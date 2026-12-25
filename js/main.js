@@ -1,6 +1,6 @@
-import { drawFox, loadArt, loadFox, spr } from './art.js';
+import { FONT, drawFox, loadArt, loadFox, rr, spr } from './art.js';
 import { pause, setSound, sfx, unlock } from './audio.js';
-import { G, Scene, clamp, drawParts, drawWipe, go, size } from './core.js';
+import { G, Scene, clamp, drawParts, drawWipe, ease, go, size } from './core.js';
 import { applyLang } from './i18n.js';
 import { openParents } from './parents.js';
 import { load, save, store } from './store.js';
@@ -19,7 +19,7 @@ class Title extends Scene {
     const i = this.seats().findIndex(p => Math.abs(x - p.x) < 80 * p.s && y < p.y + 40 * p.s && y > p.y - 160 * p.s); if (i < 0 || G.wipe) return;
     G.P = store.slots[i]; G.P.played = true; this.on = i; sfx.win(); save(); const p = this.seats()[i]; go(() => new World(() => new Title()), p.x, p.y - 70 * p.s);
   }
-  up() { this.hold = 0; }
+  up() { if (this.hold) this.tip = G.T; this.hold = 0; }
   update() { if (this.hold && G.T - this.hold > 1.6) { this.hold = 0; openParents(); } }
   draw() {
     const { W, H, T } = G, gr = ctx.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#6fc8f2'); gr.addColorStop(.62, '#d8f0ea'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
@@ -29,8 +29,9 @@ class Title extends Scene {
     spr(ctx, 'cloud', (T * 10 + W * .1) % (W + 240) - 120, H * .13, 1.2 * s); spr(ctx, 'cloud', (T * 7 + W * .6) % (W + 240) - 120, H * .24, .8 * s); spr(ctx, 'balloon', W * .3, H * .33 + Math.sin(T * .9) * 10, .8 * s); spr(ctx, 'boat', W * .86 - Math.sin(T * .15) * 40, sea + 34, .7 * s, { rot: Math.sin(T * 2) * .04 });
     this.seats().forEach((p, i) => { ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 22 * p.s, 84 * p.s, 31 * p.s, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#a0744b'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 14 * p.s, 71 * p.s, 26 * p.s, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#f6dfa8'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 4 * p.s, 71 * p.s, 26 * p.s, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#86d17a'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 1 * p.s, 60 * p.s, 20 * p.s, 0, 0, TAU); ctx.fill();
       const P = store.slots[i], k = (T + i * .5) % 3, hop = this.on === i ? Math.abs(Math.sin(T * 9)) * 22 : k < .45 ? Math.sin(k / .45 * Math.PI) * 20 : 0; drawFox(ctx, P.look, this.on === i ? 'joy' : 'smile', p.x, p.y - hop * p.s, p.s, { sy: 1 + Math.sin(T * 3 + i) * .015 }); P.friends.slice(0, 3).forEach((f, n) => spr(ctx, f + '-smile', p.x + (n - 1) * 44 * p.s, p.y + 16 * p.s, .27 * p.s)); });
+    this.seats().forEach((p, i) => { const n = store.slots[i].name.trim(); if (!n) return; const f = 21 * p.s; ctx.font = `800 ${f}px ${FONT}`; const w = Math.min(ctx.measureText(n).width, 128 * p.s) + f * 1.2, y = p.y + 50 * p.s; rr(ctx, p.x - w / 2, y - f * .78, w, f * 1.56, f * .78); ctx.fillStyle = '#fffaf0'; ctx.fill(); ctx.fillStyle = '#24405a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(n, p.x, y + f * .06, 128 * p.s); });
     if (this.idle > 3) { const p = this.seats()[Math.floor(T / 2) % 3]; spr(ctx, 'hand', p.x + 12 * p.s, p.y - 40 * p.s + Math.abs(Math.sin(T * 3.1)) * 14, p.s * .8); }
-    const g = this.gear(); spr(ctx, 'bGear', g.x, g.y, g.r / 45, { alpha: .85 }); if (this.hold) { ctx.strokeStyle = '#ff914d'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(g.x, g.y, g.r + 5, -Math.PI / 2, -Math.PI / 2 + clamp((T - this.hold) / 1.6, 0, 1) * TAU); ctx.stroke(); }
+    const g = this.gear(); spr(ctx, 'bGear', g.x, g.y, g.r / 45, { alpha: .85 }); const tip = T - (this.tip ?? -9) < 3.2 ? ((T - this.tip) % 1.6) / 1.6 : 0; if (this.hold || tip) { ctx.strokeStyle = '#ff914d'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(g.x, g.y, g.r + 5, -Math.PI / 2, -Math.PI / 2 + (this.hold ? clamp((T - this.hold) / 1.6, 0, 1) : ease(tip)) * TAU); ctx.stroke(); if (tip && !this.hold) spr(ctx, 'hand', g.x, g.y + 6, .75 * size()); }
   }
 }
 

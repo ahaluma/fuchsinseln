@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX, animals, bridge, garden, gardenOk, giveUp, newSkill, record, startLevel, subset } from '../js/math.js';
+import { AGES, MAX, forAge, animals, bridge, garden, gardenOk, giveUp, newSkill, record, startLevel, subset } from '../js/math.js';
 const each = (kind, f) => { for (let l = 0; l <= MAX[kind]; l++) for (let i = 0; i < 2000; i++) f(l); };
 
 test('jede Brücke ist lösbar und nie schon fertig', () => each('bridge', l => {
@@ -35,4 +35,9 @@ test('Abbruch nach Fehlversuchen macht es leichter, auch an einem neuen Ort', ()
 test('neue Orte starten nach dem Können', () => {
   const k = { bridge: newSkill(), garden: newSkill(), animals: newSkill() };
   assert.equal(startLevel(k, 'garden'), 0); k.bridge = { l: 8, streak: 0, solved: 5, clean: 5 }; assert.equal(startLevel(k, 'garden'), 5);
+});
+test('das Alter setzt gültige Startstufen, die nie fallen, und behält Gelöstes', () => {
+  let last = { bridge: 0, garden: 0, animals: 0 }; const base = { bridge: { ...newSkill(), solved: 7 }, garden: newSkill(), animals: newSkill() };
+  for (const a of AGES) { const s = forAge(base, a); for (const k in s) { assert.ok(s[k].l >= last[k] && s[k].l <= MAX[k], `${a} ${k}`); last[k] = s[k].l; } assert.equal(s.bridge.solved, 7); }
+  assert.equal(forAge(base, 5).garden.l, 0); assert.equal(startLevel(forAge(base, 9), 'garden'), forAge(base, 9).garden.l);
 });

@@ -17,15 +17,17 @@ h2, section label { display: block; font-size: 19px; font-weight: 700; margin: 0
 section { margin-top: 24px; }
 p { margin: 6px 0; }
 .tabs { margin: 18px 0 8px; }
-.tabs span { flex-basis: 100%; font-size: 19px; font-weight: 700; }
-button, select, textarea { font: inherit; font-size: 16px; color: inherit; border: 2px solid var(--ink); border-radius: 14px; background: #fff; }
+.sheet > h2 { margin-top: 24px; }
+.sheet > h2 + .tabs { margin-top: 8px; }
+.tabs > span { flex-basis: 100%; font-size: 19px; font-weight: 700; }
+button, select, textarea, input { font: inherit; font-size: 16px; color: inherit; border: 2px solid var(--ink); border-radius: 14px; background: #fff; }
 button { min-height: 48px; padding: 8px 16px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
 button i { width: 18px; height: 18px; border-radius: 50%; }
 button[aria-pressed=true] { background: #ffe27a; }
 button.main { background: #7ed957; }
 button.danger { border-color: #b3263c; color: #b3263c; }
-select, textarea { width: 100%; min-height: 48px; padding: 10px 12px; }
-textarea { -webkit-user-select: text; user-select: text; }
+select, textarea, input { width: 100%; min-height: 48px; padding: 10px 12px; }
+textarea, input { -webkit-user-select: text; user-select: text; }
 .row { margin-top: 10px; }
 :focus-visible { outline: 4px solid #3f8efc; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { #wait i { animation: none; } }

@@ -5,7 +5,7 @@ export const LANGS = { de: 'Deutsch', en: 'English', ne: 'नेपाली' };
 const T = {
   de: {
     title: 'Fuchsinseln', parents: 'Für Eltern', done: 'Fertig', language: 'Sprache', digits: 'Ziffern im Spiel',
-    slots: ['Blauer Schal', 'Roter Schal', 'Grüner Schal'], used: 'Das Spiel passt die Stufe selbst an. Hier kannst du sie ändern.', free: 'Dieser Platz ist noch frei. Du kannst eine Startstufe wählen.',
+    slots: ['Blauer Schal', 'Roter Schal', 'Grüner Schal'], profiles: 'Profile', add: 'Profil anlegen', fresh: 'Neues Profil', name: 'Name', age: 'Alter', noAge: 'Bitte wählen', years: n => `${n} Jahre`, ageText: 'Das Alter setzt die Startstufen. Name und Alter bleiben auf diesem Gerät.', used: 'Beim Spielen passt sich die Stufe selbst an. Hier kannst du sie für jeden Ort ändern.',
     where: { bridge: 'Brücken', garden: 'Garten', animals: 'Tiere' }, solved: (n, c) => `${n} gelöst, davon ${c} ohne Fehlversuch`, none: 'Noch nicht gespielt',
     bridge: ['Längen bis 3 erkennen', 'Den passenden Stab bis 5 finden', 'Zwei Stäbe bis 6 zusammensetzen', 'Ergänzen bis 10', 'Ergänzen bis 20', 'Mit Zehnern bis 100', 'Ergänzen bis 100', 'Mit Fünfzigern bis 1000', 'Ergänzen bis 1000'],
     garden: ['Mengen bis 4 legen', 'Zwei gleiche Reihen', 'Gleiche Reihen bis 16', 'Kleines Einmaleins bis 48', 'Einmaleins bis 90', 'Teilen: eine Seite ist vorgegeben', 'Rechtecke bis 144'],
@@ -18,7 +18,7 @@ const T = {
   },
   en: {
     title: 'Fox Islands', parents: 'For parents', done: 'Done', language: 'Language', digits: 'Digits in the game',
-    slots: ['Blue scarf', 'Red scarf', 'Green scarf'], used: 'The game adjusts the level by itself. You can change it here.', free: 'This place is still free. You can choose a starting level.',
+    slots: ['Blue scarf', 'Red scarf', 'Green scarf'], profiles: 'Profiles', add: 'Add profile', fresh: 'New profile', name: 'Name', age: 'Age', noAge: 'Please choose', years: n => `${n} years`, ageText: 'The age sets the starting levels. Name and age stay on this device.', used: 'The level adjusts by itself during play. You can change it for each place here.',
     where: { bridge: 'Bridges', garden: 'Garden', animals: 'Animals' }, solved: (n, c) => `${n} solved, ${c} of them without a mistake`, none: 'Not played yet',
     bridge: ['Recognise lengths up to 3', 'Find the matching rod up to 5', 'Combine two rods up to 6', 'Make up to 10', 'Make up to 20', 'Tens up to 100', 'Make up to 100', 'Fifties up to 1000', 'Make up to 1000'],
     garden: ['Lay out amounts up to 4', 'Two equal rows', 'Equal rows up to 16', 'Times tables up to 48', 'Times tables up to 90', 'Division: one side is given', 'Rectangles up to 144'],
@@ -31,7 +31,7 @@ const T = {
   },
   ne: {
     title: 'फ्याउरोका टापुहरू', parents: 'अभिभावकका लागि', done: 'भयो', language: 'भाषा', digits: 'खेलमा देखिने अङ्क',
-    slots: ['नीलो गलबन्दी', 'रातो गलबन्दी', 'हरियो गलबन्दी'], used: 'खेलले तह आफैँ मिलाउँछ। तपाईं यहाँ तह बदल्न सक्नुहुन्छ।', free: 'यो ठाउँ अझै खाली छ। तपाईं सुरुको तह छान्न सक्नुहुन्छ।',
+    slots: ['नीलो गलबन्दी', 'रातो गलबन्दी', 'हरियो गलबन्दी'], profiles: 'प्रोफाइलहरू', add: 'प्रोफाइल बनाउने', fresh: 'नयाँ प्रोफाइल', name: 'नाम', age: 'उमेर', noAge: 'कृपया छान्नुहोस्', years: n => `${n} वर्ष`, ageText: 'उमेरअनुसार सुरुको तह मिल्छ। नाम र उमेर यही उपकरणमा रहन्छन्।', used: 'खेल्दै जाँदा तह आफैँ मिल्छ। तपाईं यहाँ हरेक ठाउँको तह बदल्न सक्नुहुन्छ।',
     where: { bridge: 'पुल', garden: 'बगैँचा', animals: 'जनावर' }, solved: (n, c) => `${n} वटा हल भयो, तीमध्ये ${c} वटा गल्ती नगरी`, none: 'अहिलेसम्म खेलिएको छैन',
     bridge: ['३ सम्मको लम्बाइ चिन्ने', '५ सम्म मिल्ने डन्डी खोज्ने', 'दुई डन्डी जोडेर ६ सम्म बनाउने', '१० सम्म पुर्‍याउने', '२० सम्म पुर्‍याउने', 'दशका समूहले १०० सम्म', '१०० सम्म पुर्‍याउने', 'पचासका समूहले १००० सम्म', '१००० सम्म पुर्‍याउने'],
     garden: ['४ सम्मको सङ्ख्या मिलाउने', 'दुई बराबर लहर', '१६ सम्म बराबर लहर', '४८ सम्म गुणन', '९० सम्म गुणन', 'भाग: एउटा भुजा दिइएको', '१४४ सम्मका आयत'],

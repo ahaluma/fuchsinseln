@@ -83,6 +83,14 @@ export function record(skill, kind, misses, secs, helped = false) {
 /** Nach mindestens zwei Fehlversuchen abgebrochen: eine Stufe leichter. */
 export const giveUp = skill => ({ ...skill, l: Math.max(0, skill.l - 1), streak: 0, quit: (skill.quit || 0) + 1 });
 
+export const AGES = [4, 5, 6, 7, 8, 9, 10, 11, 12];
+const START = { bridge: [0, 0, 2, 3, 5, 6, 7, 8, 8], garden: [0, 0, 1, 2, 3, 4, 5, 6, 6], animals: [0, 0, 1, 2, 3, 4, 5, 6, 6] };
+/** Setzt die Startstufen passend zum Alter. Was schon gelöst wurde, bleibt gezählt. */
+export function forAge(skills, age) {
+  const i = AGES.indexOf(age); if (i < 0) return skills;
+  return Object.fromEntries(Object.entries(skills).map(([k, s]) => [k, { ...s, l: START[k][i], streak: 0 }]));
+}
+
 /** Neue Orte starten etwas leichter als das, was das Kind anderswo schon kann. */
 export function startLevel(skills, kind) {
   if (skills[kind].solved || skills[kind].quit) return skills[kind].l;
