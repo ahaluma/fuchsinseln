@@ -1,0 +1,56 @@
+// Sprachen des Spiels. Im Spiel selbst gibt es nur Ziffern, alle Texte stehen im Elternbereich.
+import { store } from './store.js';
+
+export const LANGS = { de: 'Deutsch', en: 'English', ne: 'नेपाली' };
+const T = {
+  de: {
+    title: 'Fuchsinseln', parents: 'Für Eltern', done: 'Fertig', language: 'Sprache', digits: 'Ziffern im Spiel',
+    slots: ['Blauer Schal', 'Roter Schal', 'Grüner Schal'], used: 'Das Spiel passt die Stufe selbst an. Hier kannst du sie ändern.', free: 'Dieser Platz ist noch frei. Du kannst eine Startstufe wählen.',
+    where: { bridge: 'Brücken', garden: 'Garten', animals: 'Tiere' }, solved: (n, c) => `${n} gelöst, davon ${c} ohne Fehlversuch`, none: 'Noch nicht gespielt',
+    bridge: ['Längen bis 3 erkennen', 'Den passenden Stab bis 5 finden', 'Zwei Stäbe bis 6 zusammensetzen', 'Ergänzen bis 10', 'Ergänzen bis 20', 'Mit Zehnern bis 100', 'Ergänzen bis 100', 'Mit Fünfzigern bis 1000', 'Ergänzen bis 1000'],
+    garden: ['Mengen bis 4 legen', 'Zwei gleiche Reihen', 'Gleiche Reihen bis 16', 'Kleines Einmaleins bis 48', 'Einmaleins bis 90', 'Teilen: eine Seite ist vorgegeben', 'Rechtecke bis 144'],
+    animals: ['An 2 Tiere verteilen', 'An 2 oder 3 Tiere verteilen', 'An 3 oder 4 Tiere verteilen', 'Teilen bis 25', 'Teilen bis 90', 'Teilen mit Rest', 'Teilen großer Zahlen mit Rest'],
+    sound: 'Ton', soundOff: 'Ton ausschalten', soundOn: 'Ton einschalten',
+    backup: 'Spielstand sichern', backupText: 'Alles bleibt auf diesem Gerät. Mit dem Code überträgst du alle drei Plätze auf ein anderes Gerät.', code: 'Sicherungscode', paste: 'Sicherungscode hier einfügen', make: 'Code erzeugen', load: 'Code laden',
+    copied: 'Der Code ist kopiert.', copy: 'Bitte den markierten Code kopieren.', loaded: 'Der Spielstand ist geladen.', bad: 'Dieser Code passt nicht. Bitte vollständig einfügen.',
+    offline: 'Ohne Internet spielen', offlineText: 'Öffne im Browser das Teilen-Menü (iPhone, iPad) oder das Menü mit den drei Punkten (Android) und wähle „Zum Home-Bildschirm“. Starte das Spiel danach über das neue Symbol.',
+    reset: 'Neu anfangen', del: n => `Spielstand löschen: ${n}`, sure: n => `Wirklich löschen: ${n}`,
+  },
+  en: {
+    title: 'Fox Islands', parents: 'For parents', done: 'Done', language: 'Language', digits: 'Digits in the game',
+    slots: ['Blue scarf', 'Red scarf', 'Green scarf'], used: 'The game adjusts the level by itself. You can change it here.', free: 'This place is still free. You can choose a starting level.',
+    where: { bridge: 'Bridges', garden: 'Garden', animals: 'Animals' }, solved: (n, c) => `${n} solved, ${c} of them without a mistake`, none: 'Not played yet',
+    bridge: ['Recognise lengths up to 3', 'Find the matching rod up to 5', 'Combine two rods up to 6', 'Make up to 10', 'Make up to 20', 'Tens up to 100', 'Make up to 100', 'Fifties up to 1000', 'Make up to 1000'],
+    garden: ['Lay out amounts up to 4', 'Two equal rows', 'Equal rows up to 16', 'Times tables up to 48', 'Times tables up to 90', 'Division: one side is given', 'Rectangles up to 144'],
+    animals: ['Share between 2 animals', 'Share between 2 or 3 animals', 'Share between 3 or 4 animals', 'Division up to 25', 'Division up to 90', 'Division with remainder', 'Division of large numbers with remainder'],
+    sound: 'Sound', soundOff: 'Turn sound off', soundOn: 'Turn sound on',
+    backup: 'Back up progress', backupText: 'Everything stays on this device. Use the code to move all three places to another device.', code: 'Backup code', paste: 'Paste the backup code here', make: 'Create code', load: 'Load code',
+    copied: 'The code is copied.', copy: 'Please copy the selected code.', loaded: 'Your progress is loaded.', bad: 'This code does not work. Please paste all of it.',
+    offline: 'Play without internet', offlineText: 'In the browser, open the share menu (iPhone, iPad) or the three-dot menu (Android) and choose “Add to Home Screen”. Then start the game from the new icon.',
+    reset: 'Start over', del: n => `Delete progress: ${n}`, sure: n => `Really delete: ${n}`,
+  },
+  ne: {
+    title: 'फ्याउरोका टापुहरू', parents: 'अभिभावकका लागि', done: 'भयो', language: 'भाषा', digits: 'खेलमा देखिने अङ्क',
+    slots: ['नीलो गलबन्दी', 'रातो गलबन्दी', 'हरियो गलबन्दी'], used: 'खेलले तह आफैँ मिलाउँछ। तपाईं यहाँ तह बदल्न सक्नुहुन्छ।', free: 'यो ठाउँ अझै खाली छ। तपाईं सुरुको तह छान्न सक्नुहुन्छ।',
+    where: { bridge: 'पुल', garden: 'बगैँचा', animals: 'जनावर' }, solved: (n, c) => `${n} वटा हल भयो, तीमध्ये ${c} वटा गल्ती नगरी`, none: 'अहिलेसम्म खेलिएको छैन',
+    bridge: ['३ सम्मको लम्बाइ चिन्ने', '५ सम्म मिल्ने डन्डी खोज्ने', 'दुई डन्डी जोडेर ६ सम्म बनाउने', '१० सम्म पुर्‍याउने', '२० सम्म पुर्‍याउने', 'दशका समूहले १०० सम्म', '१०० सम्म पुर्‍याउने', 'पचासका समूहले १००० सम्म', '१००० सम्म पुर्‍याउने'],
+    garden: ['४ सम्मको सङ्ख्या मिलाउने', 'दुई बराबर लहर', '१६ सम्म बराबर लहर', '४८ सम्म गुणन', '९० सम्म गुणन', 'भाग: एउटा भुजा दिइएको', '१४४ सम्मका आयत'],
+    animals: ['२ जनावरलाई बाँड्ने', '२ वा ३ जनावरलाई बाँड्ने', '३ वा ४ जनावरलाई बाँड्ने', '२५ सम्म भाग', '९० सम्म भाग', 'शेष आउने भाग', 'ठूला सङ्ख्याको शेष आउने भाग'],
+    sound: 'आवाज', soundOff: 'आवाज बन्द गर्ने', soundOn: 'आवाज खोल्ने',
+    backup: 'खेलको प्रगति जोगाउने', backupText: 'सबै कुरा यही उपकरणमा रहन्छ। कोड प्रयोग गरेर तीनै ठाउँको प्रगति अर्को उपकरणमा सार्न सकिन्छ।', code: 'सुरक्षा कोड', paste: 'सुरक्षा कोड यहाँ टाँस्नुहोस्', make: 'कोड बनाउने', load: 'कोड खोल्ने',
+    copied: 'कोड कपी भयो।', copy: 'कृपया छानिएको कोड कपी गर्नुहोस्।', loaded: 'खेलको प्रगति खुल्यो।', bad: 'यो कोड मिलेन। कृपया पूरा कोड टाँस्नुहोस्।',
+    offline: 'इन्टरनेट बिना खेल्ने', offlineText: 'ब्राउजरमा सेयर मेनु (iPhone, iPad) वा तीन थोप्ले मेनु (Android) खोल्नुहोस् र “Add to Home Screen” छान्नुहोस्। त्यसपछि नयाँ आइकनबाट खेल सुरु गर्नुहोस्।',
+    reset: 'फेरि सुरु गर्ने', del: n => `प्रगति मेटाउने: ${n}`, sure: n => `साँच्चै मेटाउने: ${n}`,
+  },
+};
+export const lang = () => store.lang || (navigator.languages || [navigator.language || 'de']).map(l => l.slice(0, 2).toLowerCase()).find(l => l in LANGS) || 'en';
+/** 'deva' zeigt १ २ ३, 'latin' zeigt 1 2 3. Ohne eigene Wahl richtet es sich nach der Sprache. */
+export const digitKind = () => store.digits || (lang() === 'ne' ? 'deva' : 'latin');
+export const digits = v => digitKind() === 'deva' ? String(v).replace(/\d/g, d => '०१२३४५६७८९'[d]) : String(v);
+export const t = () => T[lang()];
+export const texts = T;
+export function applyLang() {
+  const l = lang(), title = T[l].title; document.documentElement.lang = l; document.title = title;
+  document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute('content', title); document.querySelector('link[rel=manifest]')?.setAttribute('href', l === 'de' ? 'manifest.webmanifest' : `manifest.${l}.webmanifest`);
+  document.getElementById('game')?.setAttribute('aria-label', title);
+}

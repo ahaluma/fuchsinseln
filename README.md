@@ -20,6 +20,7 @@ Der Offline-Betrieb funktioniert nur über `https://` oder `localhost`.
 | `js/math.js` | Aufgaben, Stufen und Anpassung der Schwierigkeit |
 | `js/puzzles.js` | Brücke, Garten, Tiere |
 | `js/world.js` | Inselwelt, Wege, Schmücken |
+| `js/i18n.js` | Deutsch, Englisch, Nepali und die Ziffern १ २ ३ |
 | `js/art.js`, `js/audio.js` | Bilder und Töne, alle im Code erzeugt |
 | `js/parents.js` | Elternbereich (Zahnrad auf dem Startbild 2 Sekunden drücken) |
 | `sw.js` | Offline-Speicher. Bei jeder Änderung `VERSION` erhöhen |

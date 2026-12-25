@@ -1,6 +1,7 @@
 import { drawFox, loadArt, loadFox, spr } from './art.js';
 import { pause, setSound, sfx, unlock } from './audio.js';
 import { G, Scene, clamp, drawParts, drawWipe, go, size } from './core.js';
+import { applyLang } from './i18n.js';
 import { openParents } from './parents.js';
 import { load, save, store } from './store.js';
 import { World } from './world.js';
@@ -55,7 +56,7 @@ for (const n of ['touchstart', 'touchmove', 'contextmenu', 'gesturestart', 'dblc
 addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 250));
 document.addEventListener('visibilitychange', () => { pause(document.hidden); if (document.hidden) { if (G.scene?.keep) G.scene.keep(); else save(); } });
 
-load(); setSound(store.sound); resize();
+load(); applyLang(); setSound(store.sound); resize();
 await Promise.all([loadArt(), ...store.slots.map(s => loadFox(s.look))]);
 G.scene = new Title(); document.getElementById('wait').remove(); requestAnimationFrame(loop);
 if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});

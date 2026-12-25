@@ -1,4 +1,5 @@
 // Alle Bilder sind kleine SVG-Bausteine. Sie werden einmal gerastert und danach nur noch kopiert.
+import { digits } from './i18n.js';
 const INK = '#24405a', DARK = '#2b2233';
 export const ROD = { 1: '#fff3d6', 2: '#ff6b5e', 3: '#7ed957', 4: '#b06be0', 5: '#ffd23f', 6: '#1fa38a', 7: '#6a6ab0', 8: '#c07a4a', 9: '#3f8efc', 10: '#ff914d' };
 export const SCARF = ['#2a9df4', '#e8435a', '#35b36b', '#ffc21a', '#b06be0'];
@@ -138,7 +139,7 @@ export function spr(ctx, key, x, y, s = 1, { flip = 1, rot = 0, alpha = 1, sy = 
 }
 export const drawFox = (ctx, look, mood, x, y, s, o) => spr(ctx, foxKey(mood, look), x, y, s, o);
 export const FONT = 'ui-rounded, "Arial Rounded MT Bold", "Nunito", system-ui, sans-serif';
-export function num(ctx, t, x, y, size, color = INK, align = 'center') { ctx.font = `800 ${size}px ${FONT}`; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillStyle = color; ctx.fillText(t, x, y + size * .04); }
+export function num(ctx, t, x, y, size, color = INK, align = 'center') { ctx.font = `800 ${size}px ${FONT}`; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillStyle = color; ctx.fillText(digits(t), x, y + size * .04); }
 export function rr(ctx, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 export const rodColor = v => ROD[v <= 10 ? v : (Math.floor(v / 10) % 9) + 2];
 /** Stab der Länge v, gezeichnet ab der linken oberen Ecke. */

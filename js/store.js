@@ -2,7 +2,7 @@ import { newSkill } from './math.js';
 // Spielstand: drei Plätze, nur auf diesem Gerät.
 const KEY = 'fuchsinseln.v1';
 export const fresh = i => ({ look: { scarf: i, hat: null }, skills: { bridge: newSkill(), garden: newSkill(), animals: newSkill() }, bridges: {}, beds: {}, chests: {}, guests: {}, friends: [], bag: {}, home: [], gifts: 0, pos: null, played: false });
-export const store = { sound: true, slots: [fresh(0), fresh(1), fresh(2)] };
+export const store = { sound: true, lang: null, digits: null, slots: [fresh(0), fresh(1), fresh(2)] };
 const isObj = o => o && typeof o === 'object' && !Array.isArray(o);
 function clean(raw, i) {
   const f = fresh(i); if (!isObj(raw)) return f;
@@ -11,6 +11,6 @@ function clean(raw, i) {
   if (![0, 1, 2, 3, 4].includes(f.look.scarf)) f.look.scarf = i;
   return f;
 }
-export function apply(raw) { if (!isObj(raw) || !Array.isArray(raw.slots)) return false; store.sound = raw.sound !== false; store.slots = [0, 1, 2].map(i => clean(raw.slots[i], i)); return true; }
+export function apply(raw) { if (!isObj(raw) || !Array.isArray(raw.slots)) return false; store.sound = raw.sound !== false; store.lang = ['de', 'en', 'ne'].includes(raw.lang) ? raw.lang : null; store.digits = ['latin', 'deva'].includes(raw.digits) ? raw.digits : null; store.slots = [0, 1, 2].map(i => clean(raw.slots[i], i)); return true; }
 export function load() { try { apply(JSON.parse(localStorage.getItem(KEY))); } catch { /* ohne Speicher spielt es sich trotzdem */ } }
 export function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch { /* siehe oben */ } }
