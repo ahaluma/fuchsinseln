@@ -140,7 +140,7 @@ export function spr(ctx, key, x, y, s = 1, { flip = 1, rot = 0, alpha = 1, sy = 
 export const drawFox = (ctx, look, mood, x, y, s, o) => spr(ctx, foxKey(mood, look), x, y, s, o);
 export const FONT = 'ui-rounded, "Arial Rounded MT Bold", "Nunito", system-ui, sans-serif';
 export function num(ctx, t, x, y, size, color = INK, align = 'center') { ctx.font = `800 ${size}px ${FONT}`; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillStyle = color; ctx.fillText(digits(t), x, y + size * .04); }
-export function rr(ctx, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+export function rr(ctx, x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 export const rodColor = v => ROD[v <= 10 ? v : (Math.floor(v / 10) % 9) + 2];
 /** Stab der Länge v, gezeichnet ab der linken oberen Ecke. */
 export function rod(ctx, v, x, y, w, h, { units = v <= 10, label = true, fixed = false } = {}) {

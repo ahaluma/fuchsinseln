@@ -67,22 +67,25 @@ export function animals(level, r = Math.random) {
   return { k, n: k * q + rest, q, rest, portion: true, choices: [...c].sort((a, b) => a - b) };
 }
 
-export const newSkill = () => ({ l: 0, streak: 0, solved: 0, clean: 0 });
+export const newSkill = () => ({ l: 0, streak: 0, solved: 0, clean: 0, quit: 0 });
 
-/** Passt die Stufe nach einer gelösten Aufgabe an. */
-export function record(skill, kind, misses, secs) {
-  const s = { ...skill, solved: skill.solved + 1, clean: skill.clean + (misses ? 0 : 1) };
-  if (misses === 0) {
+/** Passt die Stufe nach einer gelösten Aufgabe an. Mit gezeigter Lösung (`helped`) steigt sie nicht. */
+export function record(skill, kind, misses, secs, helped = false) {
+  const s = { ...skill, solved: skill.solved + 1, clean: skill.clean + (misses || helped ? 0 : 1) };
+  if (misses === 0 && !helped) {
     if (s.solved <= 4) { s.l += s.l > 1 && secs < 12 ? 2 : 1; s.streak = 0; }
     else if (++s.streak >= 2) { s.l++; s.streak = 0; }
-  } else { s.streak = 0; if (misses >= 3) s.l--; }
+  } else { s.streak = 0; if (misses >= 2) s.l--; }
   s.l = Math.max(0, Math.min(MAX[kind], s.l));
   return s;
 }
 
+/** Nach mindestens zwei Fehlversuchen abgebrochen: eine Stufe leichter. */
+export const giveUp = skill => ({ ...skill, l: Math.max(0, skill.l - 1), streak: 0, quit: (skill.quit || 0) + 1 });
+
 /** Neue Orte starten etwas leichter als das, was das Kind anderswo schon kann. */
 export function startLevel(skills, kind) {
-  if (skills[kind].solved) return skills[kind].l;
+  if (skills[kind].solved || skills[kind].quit) return skills[kind].l;
   const o = Object.entries(skills).filter(([k, s]) => k !== kind && s.solved).map(([k, s]) => s.l / MAX[k]);
   return Math.max(skills[kind].l, o.length ? Math.max(0, Math.floor(Math.max(...o) * MAX[kind]) - 1) : 0);
 }

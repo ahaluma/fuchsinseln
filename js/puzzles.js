@@ -2,7 +2,7 @@
 import { PETS, drawFox, num, rod, rr, spr } from './art.js';
 import { sfx } from './audio.js';
 import { G, Scene, burst, clamp, ease, giveItem, go, lerp, near, size } from './core.js';
-import { animals, bridge, garden, gardenOk, record, startLevel, subset } from './math.js';
+import { animals, bridge, garden, gardenOk, giveUp, record, startLevel, subset } from './math.js';
 import { save } from './store.js';
 
 const TAU = Math.PI * 2;
@@ -11,14 +11,20 @@ const vgrad = (c, h, a, b) => { const g = c.createLinearGradient(0, 0, 0, h); g.
 class Puzzle extends Scene {
   constructor(kind, done) {
     super(); this.kind = kind; this.done = done; this.skill = G.P.skills[kind]; this.level = startLevel(G.P.skills, kind);
-    this.first = this.skill.solved === 0; this.misses = 0; this.t0 = G.T; this.busy = false; this.mood = 'smile'; this.fox = { x: 0, y: 0, hop: 0 };
+    this.first = this.skill.solved === 0; this.misses = 0; this.shownFor = 0; this.t0 = G.T; this.busy = false; this.mood = 'smile'; this.fox = { x: 0, y: 0, hop: 0 };
   }
-  buttons() { return this.won ? [] : [this.corner('bHome', () => this.done(null))]; }
-  help() { return this.idle > (this.first ? 2.5 : this.misses >= 2 ? 4 : 8) && !this.busy && !this.drag; }
+  buttons() { return this.won ? [] : [this.corner('bHome', () => this.leave())]; }
+  /** Abbruch: War die Aufgabe zu schwer, wird die nächste leichter. */
+  leave() { if (this.misses >= 2) { G.P.skills[this.kind] = giveUp({ ...this.skill, l: this.level }); save(); } this.done(null); }
+  tick(dt) { super.tick(dt); if (!this.won && !this.gift && this.help() && this.reveals()) this.shownFor += dt; }
+  /** Verrät die Hilfe gerade die Lösung? Dann zählt die Aufgabe nicht als selbst gelöst. */
+  reveals() { return true; }
+  get helped() { return this.shownFor > 1; }
+  help() { return this.idle > (this.first ? 2.5 : this.misses >= 2 ? 4 : 8 + 4 * Math.max(0, this.level - 2)) && !this.busy && !this.drag; }
   miss() { this.misses++; this.mood = 'oh'; }
   async finish(result, gift) {
     this.won = true; const secs = G.T - this.t0;
-    G.P.skills[this.kind] = record({ ...this.skill, l: this.level }, this.kind, this.misses, secs);
+    G.P.skills[this.kind] = record({ ...this.skill, l: this.level }, this.kind, this.misses, secs, this.helped);
     const key = await giveItem(gift); this.result = result; this.commit?.(result); save();
     await this.reveal(key); this.done(result);
   }
@@ -117,7 +123,7 @@ export class Bridge extends Puzzle {
     for (let k = 0; k < 2; k++) { ctx.beginPath(); for (let x = gx + 12; x < gx + gap - 12; x += 8) { const y = sea + 14 + k * 26 + Math.sin(x * .09 + T * 2 + k * 2) * 4; x === gx + 12 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.stroke(); }
     spr(ctx, this.open ? 'chestOpen' : 'chest', this.chestX(), gy + 2, .95 * s); if (!this.open) for (let k = 0; k < 3; k++) { const a = T * 1.5 + k * 2.1; ctx.fillStyle = `rgba(255,240,150,${.5 + .5 * Math.sin(T * 4 + k * 2)})`; ctx.beginPath(); ctx.arc(this.chestX() + Math.cos(a) * 52 * s, gy - 40 * s + Math.sin(a) * 34 * s, 4 * s, 0, TAU); ctx.fill(); }
     const rest = n - this.sum, helpOn = this.misses >= 2;
-    if (rest > 0) { rr(ctx, gx + this.sum * u + 3, gy, rest * u - 6, h - 4, h * .22); ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fill(); ctx.setLineDash([12, 10]); ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.setLineDash([]); if (helpOn && rest * u > 26) num(ctx, rest, gx + (this.sum + rest / 2) * u, gy + h / 2, Math.min(h * .55, rest * u * .5), '#fff'); }
+    if (rest > 0) { { const w = Math.max(rest * u - 6, 4); rr(ctx, gx + (this.sum + rest / 2) * u - w / 2, gy, w, h - 4, h * .22); } ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fill(); ctx.setLineDash([12, 10]); ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.setLineDash([]); if (helpOn && rest * u > 26) num(ctx, rest, gx + (this.sum + rest / 2) * u, gy + h / 2, Math.min(h * .55, rest * u * .5), '#fff'); }
     if (this.task.ticks || (helpOn && n % 10 === 0)) { const st = this.task.ticks ? 1 : n / 10, y = gy + h + 16; ctx.strokeStyle = '#24405a'; ctx.lineWidth = 2.5; for (let i = 0; i <= n; i += st) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(gx + i * u, y, i % (5 * st) ? 4 : 6, 0, TAU); ctx.fill(); ctx.stroke(); } }
     if (this.task.label) { const y = gy + h + (this.task.ticks || helpOn ? 48 : 34), t = String(n); ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(gx + 6, y - 10); ctx.lineTo(gx + 6, y); ctx.lineTo(gx + gap - 6, y); ctx.lineTo(gx + gap - 6, y - 10); ctx.stroke(); const w = 26 + t.length * 18; rr(ctx, gx + gap / 2 - w / 2, y - 18, w, 38, 19); ctx.fillStyle = '#fff'; ctx.fill(); num(ctx, t, gx + gap / 2, y + 1, 28); }
     ctx.save(); ctx.shadowColor = 'rgba(11,53,80,.3)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 5; rr(ctx, L.tx, L.ty, L.tw, L.th, 30); ctx.fillStyle = 'rgba(255,250,240,.96)'; ctx.fill(); ctx.restore();
@@ -162,6 +168,7 @@ export class Garden extends Puzzle {
     if (gardenOk(this.task, this.a, this.b)) { this.bloom = G.T; this.mood = 'joy'; const n = this.a * this.b; for (let i = 0; i < Math.min(n, 24); i++) { sfx.count(i % 11); await this.wait(60); } sfx.win(); const L = this.layout(); burst(L.ox + this.b * L.c / 2, L.oy + this.a * L.c / 2, 30, { key: 'bflyA', s: .7, v: 240, g: -120, life: 1.6 }); await this.wait(900); this.finish([this.a, this.b]); return; }
     this.miss(); sfx.no(); await this.wait(this.task.live ? 500 : 1300); this.mood = 'smile'; this.busy = false;
   }
+  reveals() { return this.first || this.misses >= 2; }
   help() { return super.help() && (!this.shown || !gardenOk(this.task, this.a, this.b)); }
   draw(ctx) {
     const { W, H, T } = G, L = this.layout(), { s, c, ox, oy } = L, { rows, cols, n, fixed } = this.task, { a, b } = this, area = a * b;
@@ -209,6 +216,7 @@ export class Animals extends Puzzle {
   }
   update(dt) { const L = this.layout(); for (const f of this.fruit) if (f !== this.drag?.f) { const t = this.spot(f, L); near(f, t.x, t.y, dt, 11); } for (const p of this.pets) p.hop = Math.max(0, p.hop - dt); }
   cards() { const L = this.layout(), c = this.task.choices, w = clamp((L.land ? G.W - 300 * L.s : G.W - 32) / c.length - 10, 60, 120 * L.s), h = 84 * L.s, x0 = L.land ? G.W - G.right - 16 - c.length * (w + 10) : (G.W - c.length * (w + 10) + 10) / 2; return c.map((v, i) => ({ v, x: x0 + i * (w + 10), y: G.H - G.bottom - h - 12, w, h })); }
+  reveals() { return !this.task.portion || this.first || this.misses >= 2; }
   petAt(x, y) { const L = this.layout(); let best = null, d = 120 * L.ps; this.pets.forEach((p, i) => { const q = L.seat(i), e = Math.hypot(x - q.x, y - q.y + 30 * L.ps); if (e < d) { d = e; best = i; } }); return best; }
   down(x, y) {
     if (this.busy) return; const L = this.layout();

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX, animals, bridge, garden, gardenOk, newSkill, record, startLevel, subset } from '../js/math.js';
+import { MAX, animals, bridge, garden, gardenOk, giveUp, newSkill, record, startLevel, subset } from '../js/math.js';
 const each = (kind, f) => { for (let l = 0; l <= MAX[kind]; l++) for (let i = 0; i < 2000; i++) f(l); };
 
 test('jede Brücke ist lösbar und nie schon fertig', () => each('bridge', l => {
@@ -22,7 +22,15 @@ test('Kirschen gehen auf, der Rest ist kleiner als die Zahl der Tiere', () => ea
 test('sichere Kinder steigen schnell, unsichere sinken wieder', () => {
   let s = newSkill(); for (let i = 0; i < 4; i++) s = record(s, 'bridge', 0, 5); assert.equal(s.l, 6);
   s = record(s, 'bridge', 3, 60); assert.equal(s.l, 5);
-  let t = newSkill(); t = record(t, 'bridge', 0, 5); t = record(t, 'bridge', 2, 40); assert.equal(t.l, 1);
+  let t = newSkill(); t = record(t, 'bridge', 0, 5); t = record(t, 'bridge', 1, 40); assert.equal(t.l, 1);
+  t = record(t, 'bridge', 2, 40); assert.equal(t.l, 0);
+});
+test('wer nur der gezeigten Lösung folgt, steigt nicht auf', () => {
+  let s = newSkill(); for (let i = 0; i < 10; i++) s = record(s, 'bridge', 0, 5, true); assert.equal(s.l, 0); assert.equal(s.clean, 0); assert.equal(s.solved, 10);
+});
+test('Abbruch nach Fehlversuchen macht es leichter, auch an einem neuen Ort', () => {
+  const k = { bridge: { ...newSkill(), l: 8, solved: 9 }, garden: newSkill(), animals: newSkill() };
+  k.garden = giveUp({ ...k.garden, l: startLevel(k, 'garden') }); assert.equal(startLevel(k, 'garden'), 4); assert.equal(giveUp(newSkill()).l, 0);
 });
 test('neue Orte starten nach dem Können', () => {
   const k = { bridge: newSkill(), garden: newSkill(), animals: newSkill() };
