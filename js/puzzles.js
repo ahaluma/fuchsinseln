@@ -144,7 +144,7 @@ export class Bridge extends Puzzle {
 export class Garden extends Puzzle {
   constructor(done, commit) {
     super('garden', done); this.commit = commit; this.task = garden(this.level);
-    this.a = this.task.fixed || 1; this.b = 1; this.shown = this.task.live; this.bloom = -1;
+    this.a = this.task.fixed; this.b = 0; this.shown = this.task.live; this.bloom = -1;
   }
   layout() {
     const { W, H } = G, { rows, cols } = this.task, s = size(), land = W > H;
@@ -160,12 +160,12 @@ export class Garden extends Puzzle {
   }
   move(x, y) {
     if (!this.drag) return; let [a, b] = this.cell(x, y); if (this.task.fixed) a = this.task.fixed;
-    if (a !== this.a || b !== this.b) { this.a = a; this.b = b; sfx.count(Math.min(a + b - 2, 10)); }
+    if (a !== this.a || b !== this.b) { this.a = a; this.b = b; sfx.count(Math.min(Math.max(0, a + b - 2), 10)); }
   }
   async up() {
     if (!this.drag) return; this.drag = false; this.busy = true; this.shown = true; this.since = G.T;
     if (!this.task.live) { sfx.leaf(); await this.wait(650); }
-    if (gardenOk(this.task, this.a, this.b)) { this.bloom = G.T; this.mood = 'joy'; const n = this.a * this.b; for (let i = 0; i < Math.min(n, 24); i++) { sfx.count(i % 11); await this.wait(60); } sfx.win(); const L = this.layout(); burst(L.ox + this.b * L.c / 2, L.oy + this.a * L.c / 2, 30, { key: 'bflyA', s: .7, v: 240, g: -120, life: 1.6 }); await this.wait(900); this.finish([this.a, this.b]); return; }
+    if (gardenOk(this.task, this.a, this.b)) { this.bloom = G.T; this.mood = 'joy'; const n = this.a * this.b; for (let i = 0; i < Math.min(n, 24); i++) { sfx.count(i % 11); await this.wait(60); } sfx.win(); const L = this.layout(); burst(L.ox + this.b * L.c / 2, L.oy - 6, 12, { key: 'bflyA', s: .7, v: 200, g: -260, life: 1.6 }); await this.wait(1500); this.finish([this.a, this.b]); return; }
     this.miss(); sfx.no(); await this.wait(this.task.live ? 500 : 1300); this.mood = 'smile'; this.busy = false;
   }
   reveals() { return this.first || this.misses >= 2; }
@@ -175,7 +175,7 @@ export class Garden extends Puzzle {
     ctx.fillStyle = '#8fd07a'; ctx.fillRect(0, 0, W, H); ctx.strokeStyle = '#7cc068'; ctx.lineWidth = 4; ctx.lineCap = 'round';
     for (let i = 0; i < 46; i++) { const x = (i * 197) % W, y = (i * 311) % H; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 4, y - 11, x + 8, y); ctx.stroke(); }
     ctx.fillStyle = 'rgba(110,70,40,.2)'; for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) { rr(ctx, ox + j * c + 2, oy + i * c + 2, c - 4, c - 4, c * .18); ctx.fill(); }
-    rr(ctx, ox - 7, oy - 7, b * c + 14, a * c + 14, 14); ctx.fillStyle = '#8a5a3b'; ctx.fill();
+    if (area) { rr(ctx, ox - 7, oy - 7, b * c + 14, a * c + 14, 14); ctx.fillStyle = '#8a5a3b'; ctx.fill(); }
     const over = this.shown && area > n && !this.drag, less = this.shown && area < n;
     for (let i = 0; i < a; i++) for (let j = 0; j < b; j++) {
       const k = i * b + j, x = ox + j * c, y = oy + i * c; rr(ctx, x + 3, y + 3, c - 6, c - 6, c * .17); ctx.fillStyle = this.shown && k >= n ? '#4a2c1a' : '#6e4329'; ctx.fill();
@@ -184,14 +184,15 @@ export class Garden extends Puzzle {
       if (grow > 0) spr(ctx, 'fl' + i % 5, x + c / 2, y + c * .92, c / 46 * (grow + Math.sin(grow * Math.PI) * .3));
       else if (this.shown && (this.task.live || (T - this.since) * area * 2 > k)) spr(ctx, 'seed', x + c / 2, y + c / 2, c / 40);
     }
-    if (this.bloom < 0) { rr(ctx, ox - 7, oy - 7, b * c + 14, a * c + 14, 14); ctx.setLineDash([12, 9]); ctx.lineWidth = 5; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.setLineDash([]); }
+    if (this.bloom < 0 && area) { rr(ctx, ox - 7, oy - 7, b * c + 14, a * c + 14, 14); ctx.setLineDash([12, 9]); ctx.lineWidth = 5; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.setLineDash([]); }
     if (fixed) for (const y of [oy - 8, oy + rows * c + 8]) for (let x = ox; x <= ox + cols * c; x += 26) spr(ctx, 'rock', x, y + 8, .36);
-    if (this.level > 0) { const f = clamp(c * .6, 24, 38), chip = (t, x, y) => { rr(ctx, x - f * .72, y - f * .62, f * 1.44, f * 1.24, f * .5); ctx.fillStyle = '#fffaf0'; ctx.fill(); num(ctx, t, x, y, f); }; chip(b, ox + b * c / 2, oy - f * .95); chip(a, Math.max(f * .8 + 4, ox - f * 1.1), oy + a * c / 2); }
-    const hx = ox + b * c + 5, hy = oy + a * c + 5; if (this.bloom < 0) { ctx.beginPath(); ctx.arc(hx, hy, 19 * s + Math.sin(T * 4) * 2, 0, TAU); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = '#24405a'; ctx.stroke(); }
+    if (this.level > 0) { const f = clamp(c * .6, 24, 38), chip = (t, x, y) => { rr(ctx, x - f * .72, y - f * .62, f * 1.44, f * 1.24, f * .5); ctx.fillStyle = '#fffaf0'; ctx.fill(); num(ctx, t, x, y, f); }; if (b) chip(b, ox + b * c / 2, oy - f * .95); if (a) chip(a, Math.max(f * .8 + 4, ox - f * 1.1), oy + a * c / 2); }
+    const hx = area ? ox + b * c + 5 : ox + c / 2, hy = area ? oy + a * c + 5 : oy + (fixed ? a * c : c) / 2; if (this.bloom < 0) { ctx.beginPath(); ctx.arc(hx, hy, 19 * s + Math.sin(T * 4) * 2, 0, TAU); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = '#24405a'; ctx.stroke(); }
     const left = this.shown ? Math.max(0, n - area) : n, jump = less && !this.drag && this.busy ? Math.abs(Math.sin(T * 9)) * 12 : 0;
     spr(ctx, 'sack', L.sx, L.sy - jump, 1.15 * s); num(ctx, left, L.sx, L.sy - jump - 36 * s, 42 * s);
     if (n <= 16) for (let i = 0; i < left; i++) spr(ctx, 'seed', L.sx + ((i % 5) - 2) * 21 * s, L.sy - jump - (104 + Math.floor(i / 5) * 22) * s, .85 * s);
     drawFox(ctx, G.P.look, this.mood, L.fx, L.sy - (this.bloom > 0 ? Math.abs(Math.sin(T * 7)) * 18 : 0), .85 * s, { flip: -1, sy: 1 + Math.sin(T * 3) * .015 });
+    if (this.bloom > 0) { const k = clamp((T - this.bloom - .3) * 3, 0, 1), f = 62 * s * (k + Math.sin(k * Math.PI) * .25), y = Math.min(oy + a * c + 52 * s, H - G.bottom - 44 * s); if (k) { rr(ctx, ox + b * c / 2 - f * 1.05, y - f * .64, f * 2.1, f * 1.28, f * .5); ctx.fillStyle = '#fffaf0'; ctx.fill(); num(ctx, n, ox + b * c / 2, y, f); } }
     if (this.help()) { let best; for (let i = 1; i <= rows; i++) for (let j = 1; j <= cols; j++) if (gardenOk(this.task, i, j) && (!best || Math.abs(i - j) < Math.abs(best[0] - best[1]))) best = [i, j]; const show = this.first || this.misses >= 2 ? best : [Math.min(rows, a + 1), Math.min(cols, b + 1)]; this.guide(ctx, { x: hx, y: hy }, { x: ox + show[1] * c - c * .4, y: oy + show[0] * c - c * .4 }); }
     else if (!this.won) spr(ctx, 'fly', L.fx - 60 * s, L.sy - (120 + Math.sin(T * 2.3) * 10) * s, .75 * s);
   }
