@@ -1,0 +1,88 @@
+// Aufgaben und Schwierigkeit. Reine Funktionen ohne Bild und Ton, damit sie testbar bleiben.
+const int = (r, a, b) => a + Math.floor(r() * (b - a + 1));
+const pick = (r, a) => a[Math.floor(r() * a.length)];
+const shuffle = (r, a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = int(r, 0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+export const MAX = { bridge: 8, garden: 6, animals: 6 };
+
+/** Findet Stäbe, deren Summe genau `goal` ergibt, oder null. */
+export function subset(rods, goal) {
+  let best = null;
+  const go = (i, sum, used) => {
+    if (sum === goal) { if (!best || used.length < best.length) best = used; return; }
+    if (i >= rods.length || sum > goal) return;
+    go(i + 1, sum + rods[i], [...used, i]);
+    go(i + 1, sum, used);
+  };
+  go(0, 0, []);
+  return best;
+}
+
+/** Brücke: eine Lücke `gap`, feste Stäbe `fixed`, Auswahl `rods`. */
+export function bridge(level, r = Math.random) {
+  let gap, fixed = [], need, extra = [];
+  const near = (v, ds, step = 1) => ds.map(d => v + d * step).filter(x => x > 0);
+  switch (level) {
+    case 0: gap = int(r, 2, 3); need = [gap]; break;
+    case 1: gap = int(r, 3, 5); need = [gap]; extra = near(gap, [-1, 1]); break;
+    case 2: { gap = int(r, 4, 6); const a = int(r, 1, gap - 1); need = [a, gap - a]; extra = [pick(r, [1, 2, 3, 5])]; break; }
+    case 3: { gap = int(r, 6, 10); const a = int(r, 2, gap - 2); fixed = [a]; need = [gap - a]; extra = near(gap - a, [-1, 1, 2]); break; }
+    case 4: { gap = int(r, 12, 20); const a = int(r, 4, 8), rest = gap - a, b = int(r, Math.max(2, rest - 10), Math.min(10, rest - 2)); fixed = [a]; need = [b, rest - b]; extra = near(b, [1, -1]); break; }
+    case 5: { gap = 10 * int(r, 4, 10); const a = 10 * int(r, 1, gap / 10 - 2), b = gap - a; const c = b > 20 ? 10 * int(r, 1, b / 10 - 1) : 0; need = c ? [a, c, b - c] : [a, b]; extra = [pick(r, [15, 25, 35])]; break; }
+    case 6: { gap = int(r, 40, 100); const a = int(r, Math.ceil(gap * .3), Math.floor(gap * .7)); fixed = [a]; need = [gap - a]; extra = near(gap - a, [10, -10, 1]); break; }
+    case 7: { gap = 50 * int(r, 6, 20); const a = 50 * int(r, 2, gap / 50 - 3), b = gap - a, c = 50 * int(r, 1, b / 50 - 1); need = [a, c, b - c]; extra = [50 * int(r, 1, 6) + 25]; break; }
+    default: { gap = int(r, 200, 1000); const a = int(r, Math.ceil(gap * .3), Math.floor(gap * .7)); fixed = [a]; need = [gap - a]; extra = near(gap - a, [10, -10, 100]); }
+  }
+  extra = [...new Set(extra)].filter(x => !need.includes(x));
+  return { gap, fixed, rods: shuffle(r, [...need, ...extra]), ticks: gap <= 20, label: level >= 3 };
+}
+
+/** Garten: `n` Samen, das Beet darf höchstens `rows` × `cols` groß sein. */
+export function garden(level, r = Math.random) {
+  const make = (rows, cols, live, a, b) => ({ rows, cols, live, n: a * b, fixed: 0 });
+  switch (level) {
+    case 0: return make(1, 5, true, 1, int(r, 2, 4));
+    case 1: return make(2, 5, true, 2, int(r, 3, 5));
+    case 2: return make(4, 5, true, ...pick(r, [[2, 3], [2, 4], [2, 5], [3, 3], [3, 4], [4, 4], [3, 5]]));
+    case 3: { const a = int(r, 2, 6), b = int(r, a === 2 ? 5 : 3, 8); return make(6, 8, false, a, b); }
+    case 4: return make(10, 10, false, int(r, 3, 9), int(r, 4, 10));
+    case 5: { const a = int(r, 3, 9); return { ...make(a, 10, false, a, int(r, 3, 10)), fixed: a }; }
+    default: return make(12, 12, false, int(r, 4, 12), int(r, 6, 12));
+  }
+}
+export const gardenOk = (g, a, b) => a * b === g.n && a <= g.rows && b <= g.cols && (!g.fixed || a === g.fixed);
+
+/** Tiere: `n` Kirschen gerecht an `k` Tiere. Ab Stufe 3 wählt das Kind die Portion. */
+export function animals(level, r = Math.random) {
+  if (level <= 2) {
+    const [k, q] = level === 0 ? [2, int(r, 1, 2)] : level === 1 ? pick(r, [[2, 3], [2, 4], [3, 1], [3, 2]]) : pick(r, [[3, 2], [3, 3], [3, 4], [4, 2], [4, 3]]);
+    return { k, n: k * q, q, rest: 0, portion: false, choices: [] };
+  }
+  const k = level === 3 ? int(r, 2, 5) : int(r, 3, 9);
+  const q = level === 3 ? int(r, 2, 5) : level < 6 ? int(r, 3, 10) : int(r, 11, 25);
+  const rest = level >= 5 ? int(r, 1, k - 1) : 0;
+  const c = new Set([q]);
+  const step = level === 6 ? [1, -1, 10, -10, 2] : [1, -1, 2, -2, 3];
+  for (const d of shuffle(r, step)) if (c.size < 4 && q + d > 0) c.add(q + d);
+  return { k, n: k * q + rest, q, rest, portion: true, choices: [...c].sort((a, b) => a - b) };
+}
+
+export const newSkill = () => ({ l: 0, streak: 0, solved: 0, clean: 0 });
+
+/** Passt die Stufe nach einer gelösten Aufgabe an. */
+export function record(skill, kind, misses, secs) {
+  const s = { ...skill, solved: skill.solved + 1, clean: skill.clean + (misses ? 0 : 1) };
+  if (misses === 0) {
+    if (s.solved <= 4) { s.l += s.l > 1 && secs < 12 ? 2 : 1; s.streak = 0; }
+    else if (++s.streak >= 2) { s.l++; s.streak = 0; }
+  } else { s.streak = 0; if (misses >= 3) s.l--; }
+  s.l = Math.max(0, Math.min(MAX[kind], s.l));
+  return s;
+}
+
+/** Neue Orte starten etwas leichter als das, was das Kind anderswo schon kann. */
+export function startLevel(skills, kind) {
+  if (skills[kind].solved) return skills[kind].l;
+  const o = Object.entries(skills).filter(([k, s]) => k !== kind && s.solved).map(([k, s]) => s.l / MAX[k]);
+  return Math.max(skills[kind].l, o.length ? Math.max(0, Math.floor(Math.max(...o) * MAX[kind]) - 1) : 0);
+}

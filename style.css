@@ -1,0 +1,30 @@
+/* Das Spiel hat bewusst nur eine helle Farbwelt. */
+:root { color-scheme: light; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); --ink: #24405a; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #6fc8f2; overscroll-behavior: none; }
+body { font: 17px/1.5 ui-rounded, "Arial Rounded MT Bold", Nunito, system-ui, sans-serif; color: var(--ink); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
+#wait { position: fixed; inset: 0; display: grid; place-items: center; }
+#wait i { width: 56px; height: 56px; border-radius: 50%; background: #ffd23f; animation: puls 1s ease-in-out infinite alternate; }
+@keyframes puls { to { transform: scale(1.35); } }
+#parents { position: fixed; inset: 0; overflow-y: auto; background: #fffaf0; -webkit-overflow-scrolling: touch; }
+#parents[hidden] { display: none; }
+.sheet { max-width: 640px; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom)); }
+header, .row, .tabs { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+header { justify-content: space-between; }
+h1 { font-size: 30px; line-height: 1.1; margin: 0; }
+h2, section label { display: block; font-size: 19px; font-weight: 700; margin: 0 0 6px; }
+section { margin-top: 24px; }
+p { margin: 6px 0; }
+.tabs { margin: 18px 0 8px; }
+button, select, textarea { font: inherit; font-size: 16px; color: inherit; border: 2px solid var(--ink); border-radius: 14px; background: #fff; }
+button { min-height: 48px; padding: 8px 16px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+button i { width: 18px; height: 18px; border-radius: 50%; }
+button[aria-pressed=true] { background: #ffe27a; }
+button.main { background: #7ed957; }
+button.danger { border-color: #b3263c; color: #b3263c; }
+select, textarea { width: 100%; min-height: 48px; padding: 10px 12px; }
+textarea { -webkit-user-select: text; user-select: text; }
+.row { margin-top: 10px; }
+:focus-visible { outline: 4px solid #3f8efc; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { #wait i { animation: none; } }

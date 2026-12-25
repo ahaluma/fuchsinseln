@@ -1,0 +1,232 @@
+// Die offene Welt: Inseln, Laufen, Segeln, Entdecken und Schmücken.
+import { HATS, PETS, SCARF, drawFox, loadFox, rod, rr, spr } from './art.js';
+import { sfx } from './audio.js';
+import { G, Scene, burst, clamp, giveItem, go, near, size } from './core.js';
+import { Animals, Bridge, Garden } from './puzzles.js';
+import { save } from './store.js';
+
+const TAU = Math.PI * 2, WW = 4300, WH = 3250;
+const rng = s => () => ((s = Math.imul(s ^ s >>> 15, 2246822519) + 0x6d2b79f5 | 0) >>> 0) / 4294967296;
+const I = (id, x, y, rx, ry, top, o = {}) => ({ id, x, y, rx, ry, top, ...o });
+export const ISLES = [
+  I('home', 2100, 1650, 430, 310, '#86d17a', { trees: ['tree', 'tree2'], n: 7 }), I('p0', 2760, 1700, 130, 105, '#9adb80', { high: 1, trees: ['tree2'], n: 2 }),
+  I('wood', 1400, 1080, 235, 175, '#5fbb74', { trees: ['pine'], n: 7 }),
+  I('p1', 910, 1030, 175, 128, '#4fb06c', { high: 1, trees: ['pine'], n: 5 }), I('p2', 480, 850, 165, 128, '#4fb06c', { high: 1, trees: ['pine', 'tree'], n: 5 }), I('p3', 420, 440, 170, 125, '#4fb06c', { high: 1, trees: ['tree3'], n: 5 }), I('p4', 850, 320, 170, 122, '#6cc27a', { high: 1, trees: ['tree3', 'pine'], n: 5 }),
+  I('p5', 1290, 450, 175, 125, '#4fb06c', { high: 1, trees: ['pine'], n: 5 }), I('p6', 1720, 310, 170, 122, '#6cc27a', { high: 1, trees: ['tree', 'tree2'], n: 5 }), I('p7', 2130, 500, 170, 125, '#4fb06c', { high: 1, trees: ['pine', 'tree3'], n: 5 }), I('p8', 2570, 340, 190, 145, '#b7a4e0', { high: 1, trees: ['tree3'], n: 3 }),
+  I('garden', 3280, 1080, 500, 350, '#a4db7d', { trees: ['tree', 'tree2'], n: 7 }), I('bay', 950, 2380, 480, 330, '#f3e2a0', { trees: ['palm'], n: 8 }),
+  I('i0', 330, 1620, 150, 110, '#f3e2a0', { trees: ['palm'], n: 2 }), I('i1', 1950, 2780, 160, 115, '#a4db7d', { trees: ['tree3'], n: 3 }), I('i2', 3150, 2450, 210, 150, '#8cc9a1', { trees: ['pine', 'palm'], n: 5 }), I('i3', 3950, 1900, 150, 115, '#f3e2a0', { trees: ['palm'], n: 3 }), I('i4', 3700, 330, 160, 115, '#c9b8ea', { trees: ['tree3'], n: 3 }),
+];
+const isle = Object.fromEntries(ISLES.map(i => [i.id, i]));
+const wob = (i, a) => 1 + .055 * Math.sin(3 * a + i.x) + .035 * Math.sin(5 * a + i.y);
+const inside = (i, x, y, k = 1) => { const u = (x - i.x) / i.rx, v = (y - i.y) / i.ry, q = k * wob(i, Math.atan2(v, u)); return u * u + v * v < q * q; };
+const isleAt = (x, y, k) => ISLES.find(i => inside(i, x, y, k));
+for (const i of ISLES) {
+  i.pts = Array.from({ length: 56 }, (_, n) => { const a = n / 56 * TAU, w = wob(i, a); return [Math.cos(a) * i.rx * w, Math.sin(a) * i.ry * w]; });
+  const path = k => { const p = new Path2D(); i.pts.forEach(([x, y], n) => p[n ? 'lineTo' : 'moveTo'](x * k, y * k)); p.closePath(); return p; };
+  i.foam = path(1.13); i.edge = path(1); i.land = path(i.high ? .94 : .88);
+  const L = i.pts.reduce((a, b) => b[0] < a[0] ? b : a), R = i.pts.reduce((a, b) => b[0] > a[0] ? b : a), d = i.high ? 62 : 20;
+  i.drop = d; i.side = new Path2D(); i.side.moveTo(L[0], L[1]); i.side.lineTo(R[0], R[1]); i.side.lineTo(R[0], R[1] + d); i.side.lineTo(L[0], L[1] + d); i.side.closePath();
+}
+const rim = (i, to, k) => { const a = Math.atan2((to.y - i.y) / i.ry, (to.x - i.x) / i.rx), w = wob(i, a) * k; return { x: i.x + Math.cos(a) * i.rx * w, y: i.y + Math.sin(a) * i.ry * w }; };
+export const BRIDGES = [['home', 'p0'], ['wood', 'p1'], ['p1', 'p2'], ['p2', 'p3'], ['p3', 'p4'], ['p4', 'p5'], ['p5', 'p6'], ['p6', 'p7'], ['p7', 'p8']].map(([a, b], n) => {
+  const A = isle[a], B = isle[b]; return { id: 'b' + n, a, b, p: rim(A, B, .95), q: rim(B, A, .95), pi: rim(A, B, .74), qi: rim(B, A, .7), last: n === 8 };
+});
+const BEDS = [[-235, -120], [-10, -150], [225, -110], [-225, 90], [15, 60], [245, 95]].map(([x, y], n) => ({ id: 'd' + n, x: isle.garden.x + x, y: isle.garden.y + y }));
+const PICNIC = [[-230, -40], [10, 90], [240, -50]].map(([x, y], n) => ({ id: 'g' + n, x: isle.bay.x + x, y: isle.bay.y + y }));
+const CHESTS = [['i0', 10, 20], ['i1', -10, 25], ['i2', 20, 30], ['i3', 0, 20], ['i4', 0, 25]].map(([i, x, y], n) => ({ id: 'c' + n, x: isle[i].x + x, y: isle[i].y + y })).concat([[2560, 2150], [3850, 2750], [1500, 1850], [2900, 640], [320, 2900]].map(([x, y], n) => ({ id: 'f' + n, x, y, float: 1 })));
+const PLANTS = [];
+{ const r = rng(77), taken = [...BEDS.map(b => [b.x, b.y, 125]), ...PICNIC.map(b => [b.x, b.y, 120]), ...CHESTS.map(b => [b.x, b.y, 65]), ...BRIDGES.flatMap(b => [[b.pi.x, b.pi.y + 30, 100], [b.qi.x, b.qi.y, 60], [(b.p.x + b.q.x) / 2, (b.p.y + b.q.y) / 2, 70]]), [2100, 1560, 150], [2100, 1700, 110]];
+  for (const i of ISLES) for (const [kinds, n, gap] of [[i.trees, i.n, 58], [['fl0', 'fl1', 'fl2', 'fl4', 'rock'], i.id === 'bay' ? 4 : Math.ceil(i.n * 1.1), 30]]) for (let k = 0, t = 0; k < n && t < 300; t++) {
+    const a = r() * TAU, q = Math.sqrt(r()) * .8, x = i.x + Math.cos(a) * i.rx * q, y = i.y + Math.sin(a) * i.ry * q;
+    if (taken.some(([X, Y, d]) => Math.hypot(x - X, y - Y) < Math.max(d, gap))) continue; taken.push([x, y, gap]); PLANTS.push({ k: kinds[Math.floor(r() * kinds.length)], x, y, s: .85 + r() * .4, t: -9, big: gap > 40 }); k++; } }
+
+export class World extends Scene {
+  constructor(back) {
+    super(); this.back = back; const P = this.P = G.P, p = P.pos || { x: 2100, y: 1735 };
+    this.f = { x: p.x, y: p.y, face: 1, walk: 0 }; this.path = []; this.cam = { x: p.x, y: p.y, z: this.zoom() }; this.fly = { x: p.x + 60, y: p.y - 120 }; this.mood = 'smile'; this.dolphin = { t: 3, x: 0, y: 0 };
+    this.pals = P.friends.map((k, i) => ({ k, x: isle.home.x - 170 + i * 85 % 340, y: isle.home.y + 90 + i * 31 % 90, tx: 0, ty: 0, w: i, hop: 0 })); this.pals.forEach(q => { q.tx = q.x; q.ty = q.y; });
+    this.clouds = Array.from({ length: 9 }, (_, i) => ({ x: i * 520 % WW, y: (i * 830 + 200) % WH, s: 1.2 + i % 3 * .4 }));
+  }
+  zoom() { return this.deco ? Math.min(G.W / 900, (G.H - 124) / 720) : clamp(Math.min(G.W, G.H) / 640, .55, 1.25); }
+  get atHome() { return inside(isle.home, this.f.x, this.f.y); }
+  buttons() {
+    if (this.deco) { const r = this.btnR(), y = G.H - G.bottom - 64, b = [this.corner('bOk', () => this.endDeco(), true)]; if (this.pages() > 1) b.push({ key: 'bBack', x: G.left + r + 6, y, r: r * .85, act: () => { this.page = (this.page + this.pages() - 1) % this.pages(); } }, { key: 'bNext', x: G.W - G.right - r - 6, y, r: r * .85, act: () => { this.page = (this.page + 1) % this.pages(); } }); return b; }
+    const b = [this.corner('bBack', () => { this.keep(); go(this.back); })]; if (this.atHome) { const r = this.btnR() * 1.15; b.push({ key: 'bBag', r, x: G.W - G.right - r - 14, y: G.H - G.bottom - r - 14, act: () => this.startDeco() }); }
+    return b.concat(this.bubbles());
+  }
+  sx(x) { return (x - this.cam.x) * this.cam.z + G.W / 2; }
+  sy(y) { return (y - this.cam.y) * this.cam.z + G.H / 2; }
+
+  /* Ziele */
+  built(b) { return !!this.P.bridges[b.id]; }
+  reach(b) { return !isle[b.a].high || BRIDGES.some(c => c.b === b.a && this.built(c)); }
+  spots() {
+    const P = this.P, all = BRIDGES.every(b => this.built(b)), s = [];
+    for (const b of BRIDGES) if (this.reach(b) && (all || !this.built(b))) s.push({ kind: 'bridge', b, x: b.pi.x, y: b.pi.y, r: 80 });
+    const full = BEDS.every(b => P.beds[b.id]); for (const b of BEDS) s.push({ kind: 'bed', b, x: b.x, y: b.y + 70, cx: b.x, cy: b.y, r: 95, quiet: P.beds[b.id] && !full });
+    for (const p of PICNIC) s.push({ kind: 'pet', b: p, x: p.x + 80, y: p.y + 45, cx: p.x, cy: p.y - 30, r: 95 });
+    for (const c of CHESTS) if (!P.chests[c.id]) s.push({ kind: 'chest', b: c, x: c.x + (c.float ? 70 : 60), y: c.y + 20, cx: c.x, cy: c.y - 20, r: 80 });
+    return s;
+  }
+  nextBridge() { return BRIDGES.find(b => !this.built(b) && this.reach(b)) || BRIDGES[1]; }
+  bubbles() {
+    const n = this.nextBridge(), r = clamp(Math.min(G.W, G.H) * .06, 25, 36), L = G.left + r + 8, R = G.W - G.right - r - 8, T = G.top + r + 10, free = G.top + this.btnR() * 2 + r + 22, B = G.H - G.bottom - r - (this.atHome ? this.btnR() * 2.3 + 22 : 10), out = [];
+    for (const [key, p] of [['iHome', { x: 2100, y: 1720 }], ['iBridge', n.pi], ['iGarden', isle.garden], ['iAnimals', isle.bay]]) {
+      const x = this.sx(p.x), y = this.sy(p.y); if (x > 0 && x < G.W && y > 0 && y < G.H) continue;
+      const cx = G.W / 2, cy = G.H / 2, k = Math.min(...[[x - cx, (x > cx ? R : L) - cx], [y - cy, (y > cy ? B : T) - cy]].map(([d, m]) => Math.abs(d) < 1 ? 1e9 : m / d)); const b = { key, r, x: clamp(cx + (x - cx) * k, L, R), y: clamp(cy + (y - cy) * k, T, B), rx: x, ry: y, act: () => this.visit(key) }; if (b.x < G.left + this.btnR() * 2 + r + 24) b.y = Math.max(b.y, free);
+      for (let t = 0; t < 8; t++) { const o = out.find(o => Math.hypot(o.x - b.x, o.y - b.y) < r * 2.2); if (!o) break; if (b.x <= L + 1 || b.x >= R - 1) b.y += b.y > (T + B) / 2 ? -r * 2.3 : r * 2.3; else b.x += b.x > cx ? -r * 2.3 : r * 2.3; } out.push(b);
+    }
+    return out;
+  }
+  visit(key) { const n = this.nextBridge(); if (key === 'iBridge') this.goSpot({ kind: 'bridge', b: n, x: n.pi.x, y: n.pi.y }); else if (key === 'iHome') this.travel(2100, 1735); else if (key === 'iGarden') this.travel(isle.garden.x, isle.garden.y + 215); else this.travel(isle.bay.x, isle.bay.y + 210); }
+
+  /* Wege */
+  comp(x, y) { const i = isleAt(x, y); return i?.high ? i.id : 'low'; }
+  travel(x, y, then) {
+    x = clamp(x, 40, WW - 40); y = clamp(y, 60, WH - 40); const from = this.comp(this.f.x, this.f.y), to = this.comp(x, y), key = id => isle[id].high ? id : 'low';
+    const prev = { [from]: null }, q = [from]; while (q.length && !(to in prev)) { const c = q.shift(); const near = BRIDGES.filter(b => key(b.a) === c || key(b.b) === c).sort((a, b) => this.built(b) - this.built(a)); for (const b of near) { const fw = key(b.a) === c, n = fw ? key(b.b) : key(b.a); if (!(n in prev)) { prev[n] = { c, b, fw }; q.push(n); } } }
+    const legs = []; let c = to; while (prev[c]) { legs.unshift(prev[c]); c = prev[c].c; }
+    this.path = []; this.then = then; let comp = from;
+    for (const { b, fw } of legs) { const [e, f] = fw ? [b.pi, b.qi] : [b.qi, b.pi]; this.path.push({ ...e, free: comp !== 'low' }); if (!this.built(b)) { this.then = () => this.enter({ kind: 'bridge', b }); return this.arm(); } this.path.push({ ...f, free: true, bridge: b }); comp = fw ? key(b.b) : key(b.a); }
+    this.path.push({ x, y, free: comp !== 'low' }); this.arm();
+  }
+  arm() { this.stuck = 0; this.side = 0; this.mark = { ...this.path.at(-1), t: 0 }; }
+  goSpot(s) { this.travel(s.x, s.y, () => this.enter(s)); }
+  step(d) {
+    const f = this.f, p = this.path[0]; if (!p) return; const dx = p.x - f.x, dy = p.y - f.y, dist = Math.hypot(dx, dy);
+    if (dist <= d + 2) { f.x = p.x; f.y = p.y; this.path.shift(); this.stuck = 0; if (!this.path.length) { this.keep(); const t = this.then; this.then = null; t?.(); } return; }
+    let a = Math.atan2(dy, dx);
+    if (!p.free) {
+      const bad = q => { const x = f.x + Math.cos(q) * (d + 16), y = f.y + Math.sin(q) * (d + 16); return ISLES.some(i => i.high && (inside(i, x, y, 1.1) || inside(i, x, y - i.drop, 1.1))); };
+      if (bad(a)) { const at = o => !bad(a + o); if (!this.side) { for (let o = .2; o < 3; o += .2) { if (at(o)) { this.side = 1; break; } if (at(-o)) { this.side = -1; break; } } } let o = 0; while (o < 3 && !at(o * this.side)) o += .15; a += o * (this.side || 1); } else this.side = 0;
+      if ((this.stuck += d) > 9000) { this.path = []; this.then = null; return; }
+    }
+    f.x += Math.cos(a) * d; f.y += Math.sin(a) * d; f.walk += d; if (Math.abs(Math.cos(a)) > .15) f.face = Math.cos(a) < 0 ? -1 : 1;
+  }
+  keep() { this.P.pos = { x: Math.round(this.f.x), y: Math.round(this.f.y) }; save(); }
+
+  enter(s) {
+    const P = this.P, sx = this.sx(this.f.x), sy = this.sy(this.f.y) - 40, back = after => () => { const w = new World(this.back); after?.(w); return w; };
+    if (s.kind === 'bridge') go(() => new Bridge(r => go(back(w => { if (r) { w.cross(s.b); } })), r => { P.bridges[s.b.id] = r; }, s.b.last && !P.bridges[s.b.id] ? 'balloon' : null), sx, sy);
+    else if (s.kind === 'bed') go(() => new Garden(() => go(back()), r => { P.beds[s.b.id] = r; }), sx, sy);
+    else if (s.kind === 'pet') { const g = this.guest(s.b.id); go(() => new Animals(() => go(back()), () => { g.n++; if (g.n >= 2) { if (!P.friends.includes(g.k)) P.friends.push(g.k); P.guests[s.b.id] = { k: this.newGuest(), n: 0 }; } }, g.k), sx, sy); }
+    else if (s.kind === 'chest') this.openChest(s.b);
+  }
+  cross(b) { this.f.x = b.pi.x; this.f.y = b.pi.y; this.cam.x = b.pi.x; this.cam.y = b.pi.y; this.mood = 'joy'; this.wait(500).then(() => { this.travel(b.qi.x, b.qi.y, () => { burst(this.sx(this.f.x), this.sy(this.f.y) - 60, 20); sfx.win(); this.wait(900).then(() => { this.mood = 'smile'; }); }); }); }
+  guest(id) { const g = this.P.guests; if (!g[id]) { g[id] = { k: this.newGuest(), n: 0 }; save(); } return g[id]; }
+  newGuest() { const P = this.P, used = Object.values(P.guests).map(g => g.k), a = PETS.filter(k => !used.includes(k)); return a.find(k => !P.friends.includes(k)) || a[Math.floor(Math.random() * a.length)]; }
+  async openChest(c) { if (this.P.chests[c.id]) return; this.P.chests[c.id] = true; this.mood = 'joy'; const key = await giveItem(); burst(this.sx(c.x), this.sy(c.y) - 30, 26); sfx.win(); await this.wait(500); await this.reveal(key); this.mood = 'smile'; }
+
+  /* Schmücken */
+  items() { return [...SCARF.map((_, i) => 'scarf' + i), ...Object.keys(this.P.bag).filter(k => HATS.includes(k) || this.P.bag[k] > this.P.home.filter(h => h.k === k).length)]; }
+  per() { return Math.max(2, Math.floor((G.W - G.left - G.right - 150) / 84)); }
+  pages() { return Math.max(1, Math.ceil(this.items().length / this.per())); }
+  tray() { const it = this.order || this.items(), n = this.per(), a = this.items().slice((this.page || 0) * n, (this.page || 0) * n + n), w = 84; return a.map((k, i) => ({ k, x: G.W / 2 + (i - (a.length - 1) / 2) * w, y: G.H - G.bottom - 64 })); }
+  startDeco() { this.deco = true; this.path = []; this.then = null; this.page = this.items().length > 5 ? Math.min(this.pages() - 1, Math.floor(5 / this.per())) : 0; }
+  endDeco() { this.deco = false; this.drag = null; sfx.win(); save(); }
+  wx(x) { return (x - G.W / 2) / this.cam.z + this.cam.x; }
+  wy(y) { return (y - G.H / 2) / this.cam.z + this.cam.y; }
+  decoDown(x, y) {
+    const P = this.P, t = this.tray().find(t => Math.abs(t.x - x) < 42 && Math.abs(t.y - y) < 54);
+    if (t) {
+      if (t.k.startsWith('scarf')) { P.look.scarf = +t.k.slice(5); loadFox(P.look); sfx.hop(); this.cheer(); return; }
+      if (HATS.includes(t.k)) { P.look.hat = P.look.hat === t.k ? null : t.k; loadFox(P.look); sfx.hop(); this.cheer(); return; }
+      this.drag = { k: t.k, isNew: true, sx: x, sy: y, x, y, moved: false }; sfx.pick(); return;
+    }
+    const h = [...P.home].sort((a, b) => b.y - a.y).find(h => { const X = this.sx(isle.home.x + h.x), Y = this.sy(isle.home.y + h.y); return Math.abs(X - x) < 48 * this.cam.z + 10 && y < Y + 14 && y > Y - 96 * this.cam.z - 8; });
+    if (h) { this.drag = { h, k: h.k, sx: x, sy: y, x, y, moved: false }; sfx.pick(); }
+  }
+  cheer() { this.mood = 'joy'; this.wait(700).then(() => { this.mood = 'smile'; }); }
+  decoUp(x, y) {
+    const d = this.drag, P = this.P; this.drag = null; if (!d) return; const drop = y < G.H - G.bottom - 128, X = this.wx(x), Y = this.wy(y) + 30 / this.cam.z, H = isle.home;
+    if (d.isNew) { let p = { x: X - H.x, y: Y - H.y }; if (!d.moved) { const n = P.home.length; p = { x: Math.round(Math.cos(n * 2.4) * (110 + n * 7 % 130)), y: Math.round(70 + Math.sin(n * 2.4) * (50 + n * 5 % 70)) }; } else if (!drop) return; if (!inside(H, H.x + p.x, H.y + p.y, .86)) { sfx.no(); return; } P.home.push({ k: d.k, x: Math.round(p.x), y: Math.round(p.y) }); sfx.rod(.5); burst(this.sx(H.x + p.x), this.sy(H.y + p.y) - 20, 10, { v: 140, life: .6 }); this.page = Math.min(this.page, this.pages() - 1); }
+    else if (d.moved) { if (!drop) { P.home.splice(P.home.indexOf(d.h), 1); sfx.leaf(); } else if (inside(H, X, Y, .86)) { d.h.x = Math.round(X - H.x); d.h.y = Math.round(Y - H.y); sfx.rod(.6); } else sfx.no(); } else { d.h.t = G.T; sfx.pet(); }
+    save();
+  }
+
+  down(x, y) {
+    if (this.deco) return this.decoDown(x, y);
+    const X = this.wx(x), Y = this.wy(y);
+    const pal = this.pals.find(p => Math.hypot(p.x - X, p.y - 40 - Y) < 52); if (pal) { pal.hop = .5; sfx.pet(); burst(x, y - 20, 5, { key: 'heart', s: .45, v: 130, g: -40 }); return; }
+    if (Math.hypot(this.f.x - X, this.f.y - 60 - Y) < 45 && !this.path.length) { this.hopT = G.T; sfx.hop(); return; }
+    const s = this.spots().filter(s => Math.hypot((s.cx ?? s.x) - X, (s.cy ?? s.y) - Y) < s.r).sort((a, b) => Math.hypot((a.cx ?? a.x) - X, (a.cy ?? a.y) - Y) - Math.hypot((b.cx ?? b.x) - X, (b.cy ?? b.y) - Y))[0];
+    if (s) { sfx.tap(); if (s.quiet) { this.travel(s.x, s.y); burst(x, y, 6, { key: 'bflyA', s: .5, v: 120, g: -80 }); } else this.goSpot(s); return; }
+    const t = PLANTS.find(p => Math.abs(p.x - X) < (p.big ? 40 : 20) && Y < p.y + 8 && Y > p.y - (p.big ? 115 : 40) * p.s); if (t) { t.t = G.T; sfx.leaf(); burst(x, y, 7, { cols: t.k === 'tree3' ? ['#f0a23c', '#e8733c'] : ['#5fbf6d', '#3fa564', '#ff8fb1'], v: 120, life: .9 }); }
+    const i = isleAt(X, Y); if (i?.high && this.comp(this.f.x, this.f.y) !== i.id && !BRIDGES.some(b => b.b === i.id && this.built(b))) { sfx.tap(); }
+    this.travel(X, Y);
+  }
+  move(x, y) { const d = this.drag; if (d) { d.moved ||= Math.hypot(x - d.sx, y - d.sy) > 10; d.x = x; d.y = y; } }
+  up(x, y) { if (this.deco) this.decoUp(x, y); }
+
+  update(dt) {
+    const f = this.f, sea = !this.path[0]?.bridge && !isleAt(f.x, f.y); if (sea !== this.sea && this.sea !== undefined) { sfx.splash(); burst(this.sx(f.x), this.sy(f.y), 12, { cols: ['#fff', '#bfeaf5'], v: 180, life: .6 }); } this.sea = sea;
+    if (!this.gift && !G.wipe && !this.deco) this.step((sea ? 560 : 340) * dt);
+    if (this.mark) this.mark.t += dt;
+    const c = this.cam, tz = this.zoom(), tx = this.deco ? isle.home.x : f.x, ty = this.deco ? isle.home.y + 62 / tz - 35 : f.y - 40; near(c, tx, ty, dt, 5); c.z += (tz - c.z) * (1 - Math.exp(-dt * 5));
+    for (const p of this.pals) { p.hop = Math.max(0, p.hop - dt); const d = Math.hypot(p.tx - p.x, p.ty - p.y); if (d > 4) { p.x += (p.tx - p.x) / d * 60 * dt; p.y += (p.ty - p.y) / d * 60 * dt; p.w += dt * 9; } else if (Math.random() < dt * .3) { const a = Math.random() * TAU, q = Math.random() * .68; const x = isle.home.x + Math.cos(a) * isle.home.rx * q, y = isle.home.y + Math.sin(a) * isle.home.ry * q; if (Math.abs(x - 2100) > 90 || y > 1610) { p.tx = x; p.ty = y; } } }
+    for (const q of this.clouds) q.x = (q.x + dt * 14) % (WW + 300);
+    const D = this.dolphin; if ((D.t += dt) > 5) { D.t = 0; const a = Math.random() * TAU; D.x = f.x + Math.cos(a) * 330; D.y = f.y + Math.sin(a) * 330; D.ok = [-90, 0, 90].every(o => !isleAt(D.x + o, D.y, 1.2)) && D.y > 0; }
+    // Das Glühwürmchen begleitet den Fuchs und fliegt bei Zögern zum nächsten Ziel voraus.
+    const goal = this.idle > (this.P.skills.bridge.solved ? 8 : 3) && !this.path.length && !this.deco ? this.goal() : null; this.lead = goal; let fx = f.x + 55 * -f.face, fy = f.y - 130;
+    if (goal) { const d = Math.hypot(goal.x - f.x, goal.y - f.y) || 1, k = (this.idle * .55 % 1) * Math.min(d, 230 / c.z); fx = f.x + (goal.x - f.x) / d * k; fy = f.y - 60 + (goal.y - f.y) / d * k; } near(this.fly, fx, fy, dt, 5);
+  }
+  goal() { if (!this.P.skills.bridge.solved) return this.nextBridge().pi; return this.spots().filter(s => !s.quiet).sort((a, b) => Math.hypot(a.x - this.f.x, a.y - this.f.y) - Math.hypot(b.x - this.f.x, b.y - this.f.y))[0]; }
+
+  draw(ctx) {
+    const { W, H, T } = G, c = this.cam, z = c.z, P = this.P, x0 = c.x - W / 2 / z, x1 = c.x + W / 2 / z, y0 = c.y - H / 2 / z, y1 = c.y + H / 2 / z, vis = (x, y, r = 130) => x > x0 - r && x < x1 + r && y > y0 - r && y < y1 + r;
+    ctx.fillStyle = '#3fb4c9'; ctx.fillRect(0, 0, W, H); ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-c.x, -c.y);
+    ctx.strokeStyle = 'rgba(255,255,255,.34)'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath();
+    for (let gx = Math.floor(x0 / 150); gx <= x1 / 150; gx++) for (let gy = Math.floor(y0 / 110); gy <= y1 / 110; gy++) { const h = Math.abs(Math.sin(gx * 12.9 + gy * 78.2) * 43758) % 1; if (h > .55) continue; const x = gx * 150 + h * 160 + Math.sin(T * .8 + h * 20) * 8, y = gy * 110 + h * 90; ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 9, y - 9, x + 18, y); ctx.quadraticCurveTo(x + 27, y + 9, x + 36, y); } ctx.stroke();
+    const D = this.dolphin; if (D.ok && D.t < 1.3) { const k = D.t / 1.3; ctx.save(); ctx.beginPath(); ctx.rect(D.x - 200, D.y - 250, 400, 250); ctx.clip(); spr(ctx, 'dolphin', D.x - 80 + k * 160, D.y + 30 - Math.sin(k * Math.PI) * 110, 1, { rot: -.8 + k * 1.6 }); ctx.restore(); }
+    const seen = ISLES.filter(i => vis(i.x, i.y, i.rx * 1.3 + 40)).sort((a, b) => a.y - b.y);
+    for (const i of seen) { ctx.save(); ctx.translate(i.x, i.y + i.drop); const p = 1 + Math.sin(T * 1.2 + i.x) * .012; ctx.scale(p, p); ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.fill(i.foam); ctx.restore(); }
+    for (const i of seen) { ctx.save(); ctx.translate(i.x, i.y); ctx.fillStyle = i.high ? '#9b7049' : '#a0744b'; ctx.fill(i.side); ctx.translate(0, i.drop); ctx.fill(i.edge); ctx.translate(0, -i.drop); ctx.fillStyle = i.high ? '#c79a6b' : '#f6dfa8'; ctx.fill(i.edge); ctx.fillStyle = i.top; ctx.fill(i.land); ctx.restore(); }
+    for (const b of BRIDGES) if (vis(b.p.x, b.p.y, 400)) this.drawBridge(ctx, b);
+    const L = [], put = (y, d) => L.push([y, d]);
+    for (const b of BEDS) if (vis(b.x, b.y, 150)) this.drawBed(ctx, b, P.beds[b.id]);
+    for (const p of PLANTS) if (vis(p.x, p.y)) put(p.y, () => { const q = T - p.t; spr(ctx, p.k, p.x, p.y, p.s, { rot: q < .7 ? Math.sin(q * 22) * .09 * (1 - q / .7) : 0, alpha: p.big && p.y > this.f.y && p.y < this.f.y + 125 && Math.abs(p.x - this.f.x) < 62 ? .4 : 1 }); });
+    if (vis(2100, 1560, 200)) put(1575, () => spr(ctx, 'house', 2100, 1575, 1.35));
+    for (const h of P.home) { if (this.drag?.h === h && this.drag.moved) continue; const x = isle.home.x + h.x, y = isle.home.y + h.y, q = T - (h.t ?? -9); if (vis(x, y, 200)) put(h.k === 'pond' ? y - 60 : y, () => spr(ctx, h.k, x, y, .95, { rot: q < .6 ? Math.sin(q * 24) * .12 : 0 })); }
+    for (const p of this.pals) if (vis(p.x, p.y)) put(p.y, () => spr(ctx, `${p.k}-${p.hop ? 'joy' : 'smile'}`, p.x, p.y - Math.abs(Math.sin(p.w)) * 6 - Math.sin(p.hop / .5 * Math.PI) * 34, .62));
+    for (const p of PICNIC) if (vis(p.x, p.y, 200)) put(p.y + 10, () => this.drawGuest(ctx, p));
+    for (const q of CHESTS) if (vis(q.x, q.y) && !(q.float && P.chests[q.id])) put(q.y, () => q.float ? spr(ctx, 'barrel', q.x, q.y + Math.sin(T * 2 + q.x) * 5, 1, { rot: Math.sin(T * 1.4 + q.y) * .12 }) : spr(ctx, P.chests[q.id] ? 'chestOpen' : 'chest', q.x, q.y, .85));
+    const f = this.f, go_ = this.path.length > 0; put(f.y + .5, () => {
+      if (this.sea) { const r = Math.sin(T * 2.4) * .05; spr(ctx, 'boat', f.x, f.y, 1.15, { flip: f.face, rot: r }); ctx.save(); ctx.beginPath(); ctx.rect(f.x - 100, f.y - 200, 200, 192); ctx.clip(); drawFox(ctx, P.look, this.mood, f.x - 22 * f.face, f.y + 14, .55, { flip: f.face, rot: r }); ctx.restore(); }
+      else { const q = T - (this.hopT ?? -9), j = go_ ? Math.abs(Math.sin(f.walk * .035)) * 13 : q < .5 ? Math.sin(q / .5 * Math.PI) * 44 : 0; drawFox(ctx, P.look, q < .5 ? 'joy' : this.mood, f.x, f.y - j, .8, { flip: f.face, rot: go_ ? Math.sin(f.walk * .035) * .05 : 0, sy: go_ ? 1 : 1 + Math.sin(T * 3) * .015 }); }
+    });
+    L.sort((a, b) => a[0] - b[0]).forEach(l => l[1]());
+    if (!this.deco) for (const s of this.spots()) if (!s.quiet && vis(s.x, s.y, 200)) this.drawMark(ctx, s);
+    if (this.mark?.t < .7 && !this.deco) { ctx.strokeStyle = `rgba(255,255,255,${1 - this.mark.t / .7})`; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(this.mark.x, this.mark.y, 14 + this.mark.t * 50, 8 + this.mark.t * 26, 0, 0, TAU); ctx.stroke(); }
+    spr(ctx, 'fly', this.fly.x, this.fly.y + Math.sin(T * 3) * 8, .85);
+    for (const q of this.clouds) spr(ctx, 'cloud', q.x - 150, q.y, q.s, { alpha: .55 });
+    ctx.restore();
+    if (this.deco) this.drawTray(ctx);
+    else { if (this.lead && !P.skills.bridge.solved) { const X = clamp(this.sx(this.lead.x), 40, W - 60), Y = clamp(this.sy(this.lead.y), 90, H - 110); spr(ctx, 'hand', X, Y + Math.abs(Math.sin(T * 3)) * 14, .9 * size()); }
+      for (const b of this.bubbles()) { const a = Math.atan2(b.ry - b.y, b.rx - b.x); ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(a); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(b.r + 9, 0); ctx.lineTo(b.r - 5, -11); ctx.lineTo(b.r - 5, 11); ctx.fill(); ctx.restore(); } }
+  }
+  drawBridge(ctx, b) {
+    const dx = b.q.x - b.p.x, dy = b.q.y - b.p.y, len = Math.hypot(dx, dy), v = this.P.bridges[b.id]; ctx.save(); ctx.translate(b.p.x, b.p.y); ctx.rotate(Math.atan2(dy, dx));
+    if (v) { const sum = v.reduce((a, c) => a + c, 0); let x = 0; ctx.fillStyle = 'rgba(11,53,80,.2)'; ctx.fillRect(0, -10, len, 44); for (const r of v) { const w = r / sum * len; rod(ctx, r, x, -20, w, 40, { label: false, units: false }); x += w; } }
+    else if (this.reach(b)) { ctx.setLineDash([14, 16]); ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 6; ctx.strokeRect(6, -20, len - 12, 40); } ctx.restore();
+  }
+  drawBed(ctx, b, v) {
+    const [rows, cols] = v || [3, 4], c = Math.min(170 / cols, 120 / rows, 34), w = cols * c, h = rows * c, x = b.x - w / 2, y = b.y - h / 2; rr(ctx, x - 9, y - 9, w + 18, h + 18, 14); ctx.fillStyle = v ? '#8a5a3b' : '#9c6a47'; ctx.fill();
+    for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) if (v) spr(ctx, 'fl' + i % 5, x + (j + .5) * c, y + (i + .92) * c, c / 44, { rot: Math.sin(G.T * 2 + j) * .06 }); else { rr(ctx, x + j * c + 3, y + i * c + 3, c - 6, c - 6, 6); ctx.fillStyle = '#7a4e33'; ctx.fill(); }
+  }
+  drawGuest(ctx, p) {
+    const g = this.guest(p.id), T = G.T; ctx.save(); ctx.translate(p.x, p.y); ctx.scale(1, .55); rr(ctx, -80, -46, 160, 110, 16); ctx.fillStyle = '#ff9a9a'; ctx.fill(); ctx.fillStyle = '#fff'; for (let i = 0; i < 4; i++) ctx.fillRect(-64 + i * 38, -46, 14, 110); ctx.restore();
+    spr(ctx, `${g.k}-smile`, p.x, p.y + 4, .82, { sy: 1 + Math.sin(T * 3 + p.x) * .02 }); if (g.n) spr(ctx, 'heart', p.x - 52, p.y - 78, .6);
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(p.x + 66, p.y - 112 + Math.sin(T * 2.5) * 5, 36, 29, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.arc(p.x + 40, p.y - 78, 7, 0, TAU); ctx.fill(); spr(ctx, 'cherry', p.x + 66, p.y - 107 + Math.sin(T * 2.5) * 5, 1);
+  }
+  drawMark(ctx, s) {
+    const T = G.T, x = s.cx ?? s.x, y = s.cy ?? s.y, bob = Math.sin(T * 3) * 7; if (s.kind === 'pet') return;
+    if (s.kind === 'bridge') { const k = (T * .8) % 1; ctx.strokeStyle = `rgba(255,255,255,${1 - k})`; ctx.lineWidth = 7; ctx.beginPath(); ctx.ellipse(x, y, 28 + k * 42, 16 + k * 24, 0, 0, TAU); ctx.stroke(); ctx.save(); ctx.translate(x - 48, y - 96 + bob); rr(ctx, -12, -14, 120, 56, 20); ctx.fillStyle = '#fffaf0'; ctx.fill(); ctx.beginPath(); ctx.moveTo(38, 40); ctx.lineTo(58, 40); ctx.lineTo(48, 56); ctx.fill(); rod(ctx, 4, 0, 0, 56, 28, { label: false }); rod(ctx, 5, 58, 0, 38, 28, { label: false, units: false }); ctx.restore(); }
+    else if (s.kind === 'bed') spr(ctx, 'sack', x, y - 8 + bob, .78);
+    else for (let i = 0; i < 3; i++) { const a = T * 1.6 + i * 2.1; ctx.fillStyle = `rgba(255,244,160,${.5 + .5 * Math.sin(T * 5 + i * 2)})`; ctx.beginPath(); ctx.arc(x + Math.cos(a) * 56, y - 14 + Math.sin(a) * 38, 6, 0, TAU); ctx.fill(); }
+  }
+  drawTray(ctx) {
+    const { W, H } = G, y = H - G.bottom - 124; ctx.save(); ctx.shadowColor = 'rgba(11,53,80,.35)'; ctx.shadowBlur = 14; rr(ctx, 8 + G.left, y, W - 16 - G.left - G.right, 116, 30); ctx.fillStyle = 'rgba(255,250,240,.97)'; ctx.fill(); ctx.restore();
+    for (const t of this.tray()) { const wear = t.k === 'scarf' + this.P.look.scarf || t.k === this.P.look.hat; if (wear) { rr(ctx, t.x - 39, t.y - 46, 78, 92, 20); ctx.fillStyle = '#ffe27a'; ctx.fill(); } const h = HATS.includes(t.k), s = t.k.startsWith('scarf'); spr(ctx, t.k, t.x, t.y + (s ? 0 : h ? 18 : 36), s || h ? .82 : t.k === 'balloon' ? .45 : t.k === 'rainbow' || t.k === 'pond' ? .48 : .6); }
+    const d = this.drag; if (d?.moved) spr(ctx, d.k, d.x, d.y + 30, .95 * this.cam.z, { alpha: .85 });
+  }
+}

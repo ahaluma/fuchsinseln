@@ -1,0 +1,63 @@
+import { drawFox, loadArt, loadFox, spr } from './art.js';
+import { pause, setSound, sfx, unlock } from './audio.js';
+import { G, Scene, clamp, drawParts, drawWipe, go, size } from './core.js';
+import { openParents } from './parents.js';
+import { load, save, store } from './store.js';
+import { World } from './world.js';
+
+const cv = document.getElementById('game'), ctx = cv.getContext('2d'), TAU = Math.PI * 2;
+
+class Title extends Scene {
+  constructor() { super(); this.refresh(); }
+  refresh() { store.slots.forEach(s => loadFox(s.look)); }
+  seats() { const { W, H } = G, tall = H > W * 1.15, s = tall ? Math.min(W / 330, H / 900) : Math.min(W / 760, H / 400); return [0, 1, 2].map(i => tall ? { x: W / 2 + (i === 0 ? 0 : i === 1 ? -88 : 88) * s, y: H * (i === 0 ? .5 : .76), s: 1.08 * s } : { x: W / 2 + (i - 1) * 215 * s, y: H * .74, s: 1.3 * s }); }
+  gear() { return this.corner('bGear', () => {}, true); }
+  buttons() { return [{ ...this.corner(store.sound ? 'bSound' : 'bMute', () => { store.sound = !store.sound; setSound(store.sound); save(); }) }]; }
+  down(x, y) {
+    const g = this.gear(); if (Math.hypot(x - g.x, y - g.y) < g.r + 8) { this.hold = G.T; return; }
+    const i = this.seats().findIndex(p => Math.abs(x - p.x) < 80 * p.s && y < p.y + 40 * p.s && y > p.y - 160 * p.s); if (i < 0 || G.wipe) return;
+    G.P = store.slots[i]; G.P.played = true; this.on = i; sfx.win(); save(); const p = this.seats()[i]; go(() => new World(() => new Title()), p.x, p.y - 70 * p.s);
+  }
+  up() { this.hold = 0; }
+  update() { if (this.hold && G.T - this.hold > 1.6) { this.hold = 0; openParents(); } }
+  draw() {
+    const { W, H, T } = G, gr = ctx.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#6fc8f2'); gr.addColorStop(.62, '#d8f0ea'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+    const s = size(), sea = H * .4; ctx.fillStyle = '#fff4b8'; ctx.beginPath(); ctx.arc(W * .72, H * .17, 46 * s, 0, TAU); ctx.fill(); ctx.fillStyle = '#3fb4c9'; ctx.fillRect(0, sea, W, H - sea);
+    ctx.fillStyle = '#9bd8c4'; for (const [x, r] of [[.12, 90], [.9, 120], [.45, 70]]) { ctx.beginPath(); ctx.ellipse(W * x, sea, r * s, r * .55 * s, 0, Math.PI, 0); ctx.fill(); }
+    ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = 5; ctx.lineCap = 'round'; for (let i = 0; i < 16; i++) { const x = (i * 173 + Math.sin(T + i) * 12) % W, y = sea + 24 + (i * 97) % (H - sea); ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 9, y - 9, x + 18, y); ctx.quadraticCurveTo(x + 27, y + 9, x + 36, y); ctx.stroke(); }
+    spr(ctx, 'cloud', (T * 10 + W * .1) % (W + 240) - 120, H * .13, 1.2 * s); spr(ctx, 'cloud', (T * 7 + W * .6) % (W + 240) - 120, H * .24, .8 * s); spr(ctx, 'balloon', W * .3, H * .33 + Math.sin(T * .9) * 10, .8 * s); spr(ctx, 'boat', W * .86 - Math.sin(T * .15) * 40, sea + 34, .7 * s, { rot: Math.sin(T * 2) * .04 });
+    this.seats().forEach((p, i) => { ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 22 * p.s, 84 * p.s, 31 * p.s, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#a0744b'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 14 * p.s, 71 * p.s, 26 * p.s, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#f6dfa8'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 4 * p.s, 71 * p.s, 26 * p.s, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#86d17a'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 1 * p.s, 60 * p.s, 20 * p.s, 0, 0, TAU); ctx.fill();
+      const P = store.slots[i], k = (T + i * .5) % 3, hop = this.on === i ? Math.abs(Math.sin(T * 9)) * 22 : k < .45 ? Math.sin(k / .45 * Math.PI) * 20 : 0; drawFox(ctx, P.look, this.on === i ? 'joy' : 'smile', p.x, p.y - hop * p.s, p.s, { sy: 1 + Math.sin(T * 3 + i) * .015 }); P.friends.slice(0, 3).forEach((f, n) => spr(ctx, f + '-smile', p.x + (n - 1) * 44 * p.s, p.y + 16 * p.s, .27 * p.s)); });
+    if (this.idle > 3) { const p = this.seats()[Math.floor(T / 2) % 3]; spr(ctx, 'hand', p.x + 12 * p.s, p.y - 40 * p.s + Math.abs(Math.sin(T * 3.1)) * 14, p.s * .8); }
+    const g = this.gear(); spr(ctx, 'bGear', g.x, g.y, g.r / 45, { alpha: .85 }); if (this.hold) { ctx.strokeStyle = '#ff914d'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(g.x, g.y, g.r + 5, -Math.PI / 2, -Math.PI / 2 + clamp((T - this.hold) / 1.6, 0, 1) * TAU); ctx.stroke(); }
+  }
+}
+
+function resize() {
+  const d = Math.min(2, devicePixelRatio || 1), cs = getComputedStyle(document.documentElement), v = k => parseFloat(cs.getPropertyValue(k)) || 0;
+  G.W = Math.max(280, innerWidth); G.H = Math.max(280, innerHeight); G.top = v('padding-top'); G.bottom = v('padding-bottom'); G.left = v('padding-left'); G.right = v('padding-right');
+  cv.width = Math.round(G.W * d); cv.height = Math.round(G.H * d); ctx.setTransform(cv.width / G.W, 0, 0, cv.height / G.H, 0, 0);
+}
+const NIL = document.createElement('canvas').getContext('2d'); // für Tests ohne Bild
+/** Ein Bild der Spielzeit. Auch die Tests rufen diese Funktion auf. */
+function frame(dt, show = true) {
+  G.T += dt; const s = G.scene; s.tick(dt); if (G.scene !== s) return;
+  if (!show) { drawParts(NIL, dt); if (s.gift) s.gift.t += dt; drawWipe(NIL, dt); return; }
+  ctx.clearRect(0, 0, G.W, G.H); s.draw(ctx, dt); drawParts(ctx, dt); s.drawButtons(ctx); s.drawGift(ctx, dt); drawWipe(ctx, dt);
+}
+let last = 0, run = true; const loop = t => { if (run) { frame(Math.min(.05, (t - last) / 1000 || 0)); last = t; } requestAnimationFrame(loop); };
+
+let finger = null; const at = e => [e.clientX, e.clientY];
+cv.addEventListener('pointerdown', e => { e.preventDefault(); unlock(); if (finger !== null || G.wipe) return; finger = e.pointerId; try { cv.setPointerCapture(finger); } catch { /* egal */ } G.scene.onDown(...at(e)); });
+cv.addEventListener('pointermove', e => { if (e.pointerId === finger) G.scene.onMove(...at(e)); });
+for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, e => { unlock(); if (e.pointerId === finger) { finger = null; G.scene.onUp(...at(e)); } });
+for (const n of ['touchstart', 'touchmove', 'contextmenu', 'gesturestart', 'dblclick']) cv.addEventListener(n, e => e.preventDefault(), { passive: false });
+addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 250));
+document.addEventListener('visibilitychange', () => { pause(document.hidden); if (document.hidden) { if (G.scene?.keep) G.scene.keep(); else save(); } });
+
+load(); setSound(store.sound); resize();
+await Promise.all([loadArt(), ...store.slots.map(s => loadFox(s.look))]);
+G.scene = new Title(); document.getElementById('wait').remove(); requestAnimationFrame(loop);
+if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
+if ('serviceWorker' in navigator && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => {});
+globalThis.fuchs = { G, store, step: (s, dt = 1 / 60, show) => { run = false; for (let t = 0; t < s; t += dt) frame(dt, show); }, live: () => { run = true; } };

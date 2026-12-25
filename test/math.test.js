@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { MAX, animals, bridge, garden, gardenOk, newSkill, record, startLevel, subset } from '../js/math.js';
+const each = (kind, f) => { for (let l = 0; l <= MAX[kind]; l++) for (let i = 0; i < 2000; i++) f(l); };
+
+test('jede Brücke ist lösbar und nie schon fertig', () => each('bridge', l => {
+  const b = bridge(l), done = b.fixed.reduce((a, c) => a + c, 0);
+  assert.ok(done < b.gap); assert.ok(b.rods.every(v => Number.isInteger(v) && v > 0), JSON.stringify(b));
+  assert.ok(subset(b.rods, b.gap - done), `${l} ${JSON.stringify(b)}`);
+}));
+test('erste Brücke hat nur einen Stab', () => { for (let i = 0; i < 100; i++) assert.equal(bridge(0).rods.length, 1); });
+test('jedes Beet ist lösbar und ab Stufe 1 nicht in einer Reihe', () => each('garden', l => {
+  const g = garden(l); let n = 0;
+  for (let a = 1; a <= g.rows; a++) for (let b = 1; b <= g.cols; b++) if (gardenOk(g, a, b)) n++;
+  assert.ok(n > 0, JSON.stringify(g));
+  if (l > 0) assert.ok(g.n > g.cols || g.fixed, `${l} ${JSON.stringify(g)}`);
+}));
+test('Kirschen gehen auf, der Rest ist kleiner als die Zahl der Tiere', () => each('animals', l => {
+  const a = animals(l); assert.equal(a.k * a.q + a.rest, a.n); assert.ok(a.rest < a.k);
+  if (a.portion) assert.equal(a.choices.filter(c => c * a.k <= a.n && a.n - c * a.k < a.k).length, 1);
+}));
+test('sichere Kinder steigen schnell, unsichere sinken wieder', () => {
+  let s = newSkill(); for (let i = 0; i < 4; i++) s = record(s, 'bridge', 0, 5); assert.equal(s.l, 6);
+  s = record(s, 'bridge', 3, 60); assert.equal(s.l, 5);
+  let t = newSkill(); t = record(t, 'bridge', 0, 5); t = record(t, 'bridge', 2, 40); assert.equal(t.l, 1);
+});
+test('neue Orte starten nach dem Können', () => {
+  const k = { bridge: newSkill(), garden: newSkill(), animals: newSkill() };
+  assert.equal(startLevel(k, 'garden'), 0); k.bridge = { l: 8, streak: 0, solved: 5, clean: 5 }; assert.equal(startLevel(k, 'garden'), 5);
+});
