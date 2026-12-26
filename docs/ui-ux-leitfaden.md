@@ -1,0 +1,146 @@
+# UI- und UX-Leitfaden
+
+Der Maßstab ist ein Kind, das noch nicht liest und das Gerät allein in der Hand hält.
+
+## Grundsätze
+
+1. **Zeigen statt schreiben.** Im Spiel steht kein erklärender Text. Bilder, Bewegung, Töne und Ziffern reichen aus.
+2. **Antippen genügt.** Für fast alles reicht Tippen. Ziehen ist ein zweiter Weg und bei den Aufgaben nie Pflicht.
+3. **Jede Berührung antwortet sofort** mit Bild und Ton. Nichts darf davon abhängen, dass man den Ton hört.
+4. **Ein Fehlversuch ist lustig oder zeigt etwas.** Der Fuchs plumpst ins Wasser, die Waage kippt, ein Tier schmollt. Danach ist die Aufgabe gleich wieder offen.
+5. **Es gibt immer einen Weg zurück.** Der Knopf oben links verlässt jede Aufgabe ohne Rückfrage.
+6. **Hoch- und Querformat sind gleich wichtig.** Kein Bild verlangt, das Gerät zu drehen.
+
+## Bildschirme
+
+| Bildschirm | Inhalt | Wichtige Knöpfe |
+| --- | --- | --- |
+| Startbild | Drei Füchse auf Inseln, darunter die Namen | Ton oben links, Zahnrad oben rechts |
+| Inselwelt | Fuchs, Orte, Tiere, Hindernisse | Zurück und Freundebuch oben links, Orte am Rand, Tasche unten rechts auf der Heimatinsel |
+| Aufgabe | Szene oben, Auswahl in einem hellen Feld unten | Haus oben links |
+| Schmücken | Heimatinsel mit Tasche unten | Haken oben rechts, Pfeile zum Blättern |
+| Freundebuch | Eine Karte pro Tier mit Herzen | Zurück oben links |
+| Geschenk | Großes Bild mit Strahlen | Tippen oder kurz warten schließt es |
+| Elternbereich | Einziger Ort mit Text | „Fertig“ oben rechts |
+
+## Verstehen ohne Text
+
+### Hilfe durch Hand und Glühwürmchen
+
+Eine Hand und das Glühwürmchen machen den nächsten Handgriff vor. Sie erscheinen, wenn das Kind eine Weile nichts tut:
+
+| Lage | Wartezeit |
+| --- | --- |
+| Erste Aufgabe dieser Art | 2,5 Sekunden |
+| Nach zwei Fehlversuchen | 4 Sekunden |
+| Sonst | Mindestens 8 Sekunden, auf hohen Stufen länger |
+
+In der Welt fliegt das Glühwürmchen nach einer Pause in Richtung eines Ziels.
+
+### Feste Zeichen
+
+| Zeichen | Bedeutung |
+| --- | --- |
+| Gestrichelter Umriss | Hier fehlt etwas |
+| Sprechblase mit Bild | Welche Aufgabe hier wartet |
+| Blinkende Stelle | Hier kann der Fuchs jetzt etwas tun |
+| Schatten im Freundebuch | Dieses Tier kennt das Kind noch nicht |
+| Kleines Geschenk auf einer Karte | Dieser Freund hat einen Wunsch |
+| Grüner Haken | Fertig, jetzt prüfen |
+| Punkte neben Ziffern | Zum Abzählen auf den ersten Stufen |
+
+Ein Zeichen behält überall dieselbe Bedeutung. Der Haken kommt nur dort vor, wo das Kind selbst entscheidet, wann es fertig ist.
+
+### Navigation
+
+- Symbole am Bildrand stehen für **Orte**, nie für Arten von Hindernissen. Es gibt sie für Zuhause, Wald, Garten, Schnee, Wüste, Regenwald, Tierbucht und Spielplatz.
+- Sie erscheinen in der Richtung des Ortes, sobald er nicht im Bild ist. Der Ort, an dem der Fuchs gerade ist, fehlt.
+- Ein Tipp genügt. In Wald, Schnee, Wüste und Regenwald hält der Fuchs vor dem nächsten offenen Hindernis.
+- Symbole dürfen sich nicht überdecken, auch nicht bei 320 × 568.
+- Ein Tipp auf ein Hindernis führt immer genau dorthin.
+- Offene und gelöste Hindernisse müssen sich auf den ersten Blick unterscheiden.
+
+## Gestaltung
+
+### Farben
+
+| Verwendung | Farbe |
+| --- | --- |
+| Linien, Ziffern, Schrift | `#24405a` |
+| Papier, Auswahlfeld, Elternbereich | `#fffaf0` |
+| Himmel, Hintergrund der App | `#6fc8f2` |
+| Ausgewählt | `#ffe27a` |
+| Bestätigen | `#7ed957` |
+| Löschen im Elternbereich | `#b3263c` |
+| Fokusrahmen im Elternbereich | `#3f8efc` |
+
+Das Spiel hat bewusst nur eine helle Farbwelt.
+
+### Farben der Längen
+
+Jede Zahl von 1 bis 10 hat bei Stäben und Gewichten immer dieselbe Farbe. Sie steht nie allein, die Ziffer oder die Länge ist immer mit zu sehen.
+
+| 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- |
+| `#fff3d6` | `#ff6b5e` | `#7ed957` | `#b06be0` | `#ffd23f` |
+
+| 6 | 7 | 8 | 9 | 10 |
+| --- | --- | --- | --- | --- |
+| `#1fa38a` | `#6a6ab0` | `#c07a4a` | `#3f8efc` | `#ff914d` |
+
+### Formen und Figuren
+
+- Runde Ecken, kräftige Umrisse und flache Farben ohne Fotos.
+- Tiere und Fuchs haben große Augen und wechseln zwischen Lächeln, Freude und Staunen.
+- Jede Landschaft hat eigene Farben, Pflanzen und eine eigene Kulisse bei den Aufgaben. Sie stehen in `LOOKS` in `js/lands.js`.
+- Alle Bilder sind im Code gezeichnet (`js/art.js`). Der Fußpunkt eines Bildes liegt unten in der Mitte.
+
+### Schrift und Ziffern
+
+- Schriftfamilie: `ui-rounded`, dann „Arial Rounded MT Bold“, Nunito und die Systemschrift. Es wird keine Schrift geladen.
+- Ziffern sind fett und möglichst groß.
+- Auf Nepali zeigt das Spiel १ २ ३. Eltern können auf 1 2 3 umstellen. Zahlen laufen deshalb immer über `num()` oder `digits()`.
+
+## Bedienung
+
+- **Größe:** Runde Knöpfe haben einen Radius von 28 bis 44 Punkten und reagieren noch 8 Punkte daneben. Symbole für Orte haben 25 bis 36 Punkte Radius. Neue Tippflächen sollen mindestens 48 × 48 Punkte groß sein.
+- **Ziehen und Tippen:** Erst ab 10 Punkten Bewegung gilt eine Berührung als Ziehen. Wer nur tippt, bekommt den nächsten passenden Platz.
+- **Ein Finger:** Weitere Finger werden ignoriert, damit eine aufliegende Hand nicht stört.
+- **Loslassen neben dem Knopf** löst nichts aus.
+- **Während einer Bewegung** nimmt die Aufgabe keine Eingabe an. Solche Pausen bleiben kurz.
+- **Sichere Ränder:** Knöpfe halten Abstand zu Kamera-Aussparung und Gestenleiste.
+- Zoomen, Textauswahl und das Kontextmenü sind im Spielfeld abgeschaltet.
+
+## Ton
+
+- Kurze, weiche Töne aus einer Fünftonleiter, dazu leise Zufallsmusik. Längere Stäbe klingen tiefer.
+- Fehlversuche klingen lustig oder leise, nie wie ein Alarm.
+- Der Ton lässt sich auf dem Startbild und im Elternbereich ausschalten.
+- Bei der Trommel hört und sieht das Kind jeden Schlag. Nach der Antwort erscheinen die Schläge als Punkte.
+
+## Elternbereich
+
+- Er öffnet sich, wenn man das Zahnrad etwa 2 Sekunden drückt. Ein kurzer Tipp zeigt mit einer Hand, dass man gedrückt halten muss.
+- Hier stehen Profile mit Name und Alter, Stufen, Sprache, Ziffern, Ton, Sicherung, Anleitung zum Home-Bildschirm und Löschen.
+- Texte sind kurz und sagen, was passiert. Jeder Text braucht eine deutsche, englische und nepalische Fassung.
+- Löschen fragt einmal nach.
+- Felder und Knöpfe sind mindestens 48 Punkte hoch, haben eine Beschriftung und einen sichtbaren Fokusrahmen.
+
+## Bekannte Grenzen
+
+- Das Spielfeld ist eine Zeichenfläche. Es lässt sich nicht mit Tastatur oder Vorleseprogramm bedienen.
+- Eine Einstellung für weniger Bewegung wirkt bisher nur auf den Ladepunkt.
+- Beim Schmetterling zählt die Farbe einer Kachel mit. Für Kinder mit Farbsehschwäche gibt es dort noch keine zweite Kennzeichnung.
+- Die nepalischen Texte sind noch nicht von einer Person mit Nepali als Muttersprache geprüft.
+
+## Prüfliste für neue Aufgaben
+
+- [ ] Die Rechnung ist die Handlung selbst und steht nicht davor.
+- [ ] Die erste Aufgabe gelingt fast von allein.
+- [ ] Sie beginnt im Zahlenraum 5 und wächst in kleinen Schritten.
+- [ ] Man sieht, was nicht passt und möglichst um wie viel.
+- [ ] Sie geht nur mit Tippen und ohne Ton.
+- [ ] Die Hilfe zeigt den richtigen nächsten Handgriff.
+- [ ] Was das Kind sieht und was gezählt wird, stimmt in jedem Augenblick überein.
+- [ ] Alles passt bei 320 × 568, 390 × 844, 844 × 390 und 1024 × 768.
+- [ ] Ein Kind hat sie ohne Erklärung ausprobiert.

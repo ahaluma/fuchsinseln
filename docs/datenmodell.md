@@ -1,0 +1,183 @@
+# Datenmodell
+
+Es gibt zwei Arten von Daten: den **Spielstand**, der sich beim Spielen ändert, und die **Spielwelt**, die fest im Code steht. Das Spiel hat keinen Server und keine Datenbank.
+
+```mermaid
+erDiagram
+  STORE ||--|{ SLOT : "slots (genau 3)"
+  SLOT ||--|{ SKILL : "skills (je Aufgabe)"
+  SLOT ||--o{ HOME_ITEM : "home"
+  SLOT }o--o{ OBSTACLE : "bridges"
+  SLOT }o--o{ FRIEND : "friends, hearts, met, wish"
+  SLOT }o--o{ CHEST : "chests"
+  ISLE ||--o| REGION : "isle"
+  ISLE ||--o{ LAND : "start"
+  REGION ||--|{ OBSTACLE : "obstacles"
+  REGION ||--o{ CHEST : "chests"
+  LAND ||--|{ OBSTACLE : "path"
+  ISLE ||--o{ FRIEND : "at"
+```
+
+## Spielstand
+
+Der ganze Spielstand liegt als ein JSON-Objekt in `localStorage` unter dem Schlüssel `fuchsinseln.v1`. Er wird in `js/store.js` angelegt, geladen, geprüft und gespeichert.
+
+### Gerät (`store`)
+
+| Feld | Typ | Bedeutung |
+| --- | --- | --- |
+| `sound` | boolean | Ton an oder aus |
+| `lang` | `'de'`, `'en'`, `'ne'` oder `null` | Gewählte Sprache. `null` folgt der Sprache des Geräts, sonst Englisch |
+| `digits` | `'latin'`, `'deva'` oder `null` | 1 2 3 oder १ २ ३. `null` folgt der Sprache |
+| `slots` | Liste mit genau 3 Einträgen | Spielstände der Kinder |
+
+### Kind (`slots[i]`)
+
+| Feld | Typ | Bedeutung |
+| --- | --- | --- |
+| `name` | Text, höchstens 14 Zeichen | Name im Profil, darf leer sein |
+| `age` | 4 bis 12 oder `null` | Alter im Profil |
+| `played` | boolean | Wurde dieser Platz schon gespielt? |
+| `look` | `{ scarf, hat }` | Schal 0 bis 4 und Name des Huts oder `null` |
+| `skills` | Objekt | Stand je Aufgabe, siehe unten |
+| `bridges` | `{ [id]: Ergebnis }` | Gelöste Hindernisse aller Arten. Bei Brücken die Längen der Stäbe, zum Beispiel `[4, 3]`, sonst `true` |
+| `broken` | id oder `null` | Hindernis, das gerade repariert werden muss |
+| `lastBroken` | id oder `null` | Zuletzt kaputtes Hindernis, damit nicht zweimal dasselbe dran ist |
+| `brokeAt` | Zahl | Summe aller gelösten Aufgaben, als zuletzt etwas kaputtging |
+| `beds` | `{ d0 … d5: [Reihen, Spalten] }` | Angelegte Beete im Blumengarten |
+| `chests` | `{ [id]: true }` | Geöffnete Truhen und Fässer |
+| `friends` | Liste von Tiernamen | Tiere, die schon Freunde sind |
+| `hearts` | `{ [Tier]: 1 bis 5 }` | Herzen im Freundebuch |
+| `met` | `{ [Tier]: Zahl }` | Summe aller gelösten Aufgaben beim letzten Besuch |
+| `wish` | `{ [Tier]: Zahl }` | Ab dieser Summe hat das Tier wieder einen Wunsch |
+| `bag` | `{ [Sache]: Anzahl }` | Alle erhaltenen Geschenke, auch die aufgestellten |
+| `home` | Liste aus `{ k, x, y }` | Aufgestellte Sachen, Abstand zur Mitte der Heimatinsel |
+| `gifts` | Zahl | Wie viele Geschenke aus der festen Reihenfolge vergeben sind |
+| `pos` | `{ x, y }` oder `null` | Letzter Standort. `null` bedeutet vor dem Haus |
+| `map` | 3 | Fassung der Weltkarte |
+| `steps` | 2 | Fassung der Brückenstufen |
+| `guests` | Objekt | Altes Feld aus der ersten Version, wird nicht mehr benutzt |
+
+### Stand je Aufgabe (`skills[kind]`)
+
+`kind` ist `bridge`, `garden`, `animals`, `steps`, `gate`, `lift`, `magic`, `wings` oder `drum`.
+
+| Feld | Bedeutung |
+| --- | --- |
+| `l` | Stufe, beginnt bei 0 |
+| `streak` | Aufgaben ohne Fehlversuch seit der letzten Stufe |
+| `solved` | Alle gelösten Aufgaben |
+| `clean` | Davon ohne Fehlversuch und ohne gezeigte Lösung |
+| `quit` | Abbrüche nach mindestens zwei Fehlversuchen. Auch eine Stufe, die Eltern von Hand wählen, setzt den Wert auf mindestens 1 |
+
+### Beispiel
+
+```json
+{
+  "sound": true, "lang": null, "digits": null,
+  "slots": [{
+    "name": "Mia", "age": 6, "played": true,
+    "look": { "scarf": 0, "hat": "party" },
+    "skills": { "bridge": { "l": 2, "streak": 1, "solved": 5, "clean": 4, "quit": 0 } },
+    "bridges": { "b1": [3], "n0": true }, "broken": null,
+    "friends": ["penguin"], "hearts": { "penguin": 1 },
+    "bag": { "snowpine": 1, "sunflower": 1, "party": 1 },
+    "home": [{ "k": "sunflower", "x": 120, "y": 80 }]
+  }]
+}
+```
+
+Das Beispiel ist gekürzt. Fehlende Felder ergänzt das Spiel beim Laden.
+
+### Laden und Umstellen
+
+`apply()` nimmt nur ein Objekt mit einer Liste `slots` an. `clean()` prüft danach jeden Platz: Fehlende oder falsche Felder bekommen den Anfangswert, unbekannte fallen weg.
+
+| Erkennung | Was passiert |
+| --- | --- |
+| Eine Aufgabe fehlt in `skills` | Sie beginnt auf der Stufe, die zum Alter passt, ohne Alter auf 0 |
+| `map` ist nicht 3 | `pos` und `broken` werden geleert, weil die Inseln anders liegen |
+| `steps` ist nicht 2 | Die alte Brückenstufe wird umgerechnet. Bis 6 Jahre beginnt sie neu nach Alter |
+
+**Regeln für Änderungen**
+
+- Der Schlüssel `fuchsinseln.v1` und bestehende ids bleiben, sonst verlieren Kinder ihren Fortschritt.
+- Ein neues Feld kommt mit Anfangswert in `fresh()`. Alte Spielstände bekommen es dann von selbst.
+- Verschieben sich Inseln, wird die Zahl bei `map` in `fresh()` und `clean()` erhöht.
+- Zu jeder Umstellung gehört ein Test in `test/store.test.js`.
+
+### Sicherungscode
+
+Eltern können alle drei Plätze übertragen. Der Code ist der Spielstand als JSON, in UTF-8 und Base64. Er ist nicht verschlüsselt und enthält Name und Alter.
+
+## Spielwelt
+
+### Inseln (`BASE` in `js/lands.js`)
+
+| Feld | Bedeutung |
+| --- | --- |
+| `id` | Fester Name der Insel |
+| `x`, `y`, `rx`, `ry` | Mitte und Halbmesser. Die Welt ist 6500 × 4400 groß |
+| `top`, `rim`, `wall` | Farben von Boden, Rand und Seite |
+| `trees`, `small`, `n` | Pflanzen und ihre Zahl |
+
+### Große Landschaften (`REGIONS` in `js/lands.js`)
+
+| Feld | Bedeutung |
+| --- | --- |
+| `id` | Kürzel, Anfang der Namen im Spielstand: `w` Wüste, `n` Schnee, `r` Regenwald |
+| `isle` | Insel aus `BASE` |
+| `look` | Aussehen aus `LOOKS` |
+| `landing` | Seite, an der das Boot anlegt, `west` oder `east` |
+| `rivers` | Einschnitte mit `x` und Neigung `lean` |
+| `walls` | Felswände im Bereich `in` auf der Höhe `y` |
+| `obstacles` | `{ id, by, river, y }` in einem Einschnitt oder `{ id, by: 'gate', in, x }` in einer Wand |
+| `chests` | Truhen mit `id`, `x`, `y` und auf Wunsch festem `gift` |
+
+`x` zählt vom Anleger ins Landesinnere, alle Maße gehen von der Inselmitte aus.
+
+`by` ist die Art der Aufgabe: `bridge`, `steps`, `gate`, `lift`, `magic`, `wings` oder `drum`.
+
+### Brückenketten (`LANDS` in `js/lands.js`)
+
+| Feld | Bedeutung |
+| --- | --- |
+| `id`, `first` | Zusammen der Name der ersten Brücke, zum Beispiel `b1` |
+| `start` | Insel, von der die Kette ausgeht |
+| `look` | Aussehen aus `LOOKS` |
+| `path` | Inseln der Reihe nach, als Abstand zur Startinsel |
+| `reward` | Geschenk für die letzte Brücke |
+
+### Tierfreunde (`FRIENDS` in `js/friends.js`)
+
+| Feld | Bedeutung |
+| --- | --- |
+| `k` | Name des Tieres, Bild in `PETS` in `js/art.js` |
+| `at`, `x`, `y` | Insel und Abstand zu ihrer Mitte |
+| `place` | Ort in Navigation und Freundebuch |
+| `by` | Art der Aufgabe bei einem Wunsch |
+| `gift` | Andenken für die erste Hilfe |
+| `always` | Hat immer einen Wunsch, gilt für die drei Tiere der Tierbucht |
+
+Nach einem erfüllten Wunsch hat ein Freund nach vier weiteren gelösten Aufgaben wieder einen.
+
+### Namen im Spielstand
+
+| Muster | Gehört zu |
+| --- | --- |
+| `b0` bis `b8` | Brücken im Wald und die einzelne Brücke an der Heimatinsel |
+| `w0` bis `w5` | Hindernisse in der Wüste |
+| `n0` bis `n6` | Hindernisse im Schnee |
+| `r0` bis `r6` | Hindernisse im Regenwald |
+| `d0` bis `d5` | Beete |
+| `c0` bis `c4`, `f0` bis `f4` | Truhen auf kleinen Inseln, Fässer im Meer |
+| `w-c0`, `n-c0`, `n-c1`, `r-c0`, `r-c1` | Truhen in den großen Landschaften |
+
+Neue Namen dürfen keinen dieser Namen wiederverwenden. Auch der Anfang `s` ist vergeben: So hießen die Brücken der früheren Schneeinseln, und sie stehen noch in alten Spielständen.
+
+## Datenschutz
+
+- Name, Alter und Fortschritt bleiben auf dem Gerät. Das Spiel schickt sie nirgendwohin.
+- Es gibt kein Konto, keine Werbung, keine Statistik und keine fremden Skripte oder Schriften.
+- Beim Laden des Spiels sieht der Webserver wie bei jeder Webseite die Anfrage, hier GitHub Pages.
+- Eltern können jeden Platz einzeln löschen.

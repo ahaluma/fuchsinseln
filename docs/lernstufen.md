@@ -1,0 +1,167 @@
+# Lernstufen
+
+Jede Art von Aufgabe hat eine eigene Stufe. Ein Kind kann bei den Brücken weit sein und beim Spiegeln am Anfang stehen. Die Regeln stehen in `js/math.js`, die Namen der Stufen in `js/i18n.js`.
+
+Hier und im Elternbereich beginnen die Stufen bei 1. Im Code und im Spielstand beginnt die Zählung bei 0, Stufe 1 ist dort also `l: 0`.
+
+## Wann es schwerer oder leichter wird
+
+| Was passiert | Folge |
+| --- | --- |
+| Aufgabe ohne Fehlversuch und ohne gezeigte Lösung | Zählt für die nächste Stufe. Nötig sind 4 solche Aufgaben, ab 8 Jahren 3 |
+| Ein Fehlversuch oder die Lösung wurde gezeigt | Die Stufe bleibt, der Zähler geht um eins zurück |
+| Zwei oder mehr Fehlversuche | Eine Stufe leichter, der Zähler beginnt neu |
+| Abbruch nach mindestens zwei Fehlversuchen | Eine Stufe leichter |
+| Abbruch ohne oder nach einem Fehlversuch | Keine Folge |
+
+Ohne Altersangabe gelten 4 Aufgaben. Die Lösung gilt als gezeigt, wenn die Hilfe länger als eine Sekunde den richtigen Handgriff vorgemacht hat.
+
+## Startstufen nach Alter
+
+Das Alter im Profil setzt die Startstufe für jede Aufgabe. Ändern Eltern das Alter, werden die Stufen neu gesetzt. Gelöstes und Geschenke bleiben erhalten. Eltern können jede Stufe auch einzeln wählen.
+
+Diese Zuordnung ist eine Einschätzung und kein geprüfter Lehrplan.
+
+| Aufgabe / Alter | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Brücken | 1 | 1 | 3 | 7 | 11 | 13 | 14 | 15 | 15 |
+| Hüpfsteine | 1 | 1 | 3 | 5 | 7 | 9 | 10 | 11 | 12 |
+| Waage | 1 | 1 | 3 | 5 | 8 | 10 | 11 | 12 | 13 |
+| Zugbrücke | 1 | 1 | 3 | 5 | 7 | 9 | 10 | 11 | 12 |
+| Zaubermaschine | 1 | 1 | 3 | 4 | 6 | 8 | 9 | 10 | 12 |
+| Schmetterling | 1 | 1 | 2 | 4 | 5 | 6 | 7 | 9 | 10 |
+| Trommel | 1 | 1 | 2 | 4 | 5 | 7 | 8 | 9 | 10 |
+| Garten | 1 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 7 |
+| Tiere | 1 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 7 |
+
+Ohne Altersangabe beginnt eine neue Aufgabe etwas leichter als das, was das Kind bei anderen Aufgaben schon kann.
+
+## Alle Stufen
+
+Die Wippe auf dem Spielplatz nutzt die Stufe der Waage.
+
+### Brücken (`bridge`)
+
+1. Längen bis 3 erkennen
+2. Den passenden Stab bis 5 finden
+3. Zwei Stäbe bis 5 zusammensetzen
+4. Ergänzen bis 5
+5. Den passenden Stab bis 10 finden
+6. Zwei Stäbe bis 10 zusammensetzen
+7. Ergänzen bis 10
+8. Zehn und Einer bis 20
+9. Ergänzen bis 20
+10. Mit Zehnern bis 50
+11. Mit Zehnern bis 100
+12. Zehner und Einer bis 100
+13. Ergänzen bis 100
+14. Mit Fünfzigern bis 1000
+15. Ergänzen bis 1000
+
+### Hüpfsteine (`steps`)
+
+1. Bis 5 weiterzählen
+2. Fehlende Zahl bis 5
+3. Fehlende Zahl bis 10
+4. Rückwärts zählen bis 10
+5. In Zweierschritten bis 10
+6. Zwei fehlende Zahlen bis 20
+7. In Zweierschritten bis 20
+8. In Dreier- und Viererschritten bis 20
+9. In Zehnerschritten bis 100
+10. In Fünferschritten bis 100
+11. Einmaleins-Schritte vor und zurück bis 100
+12. Große Schritte bis 1000
+
+### Waage (`gate`)
+
+1. Gleich schwer bis 3
+2. Gleich schwer bis 5
+3. Zwei Gewichte zusammenzählen bis 5
+4. Fehlendes Gewicht bis 5
+5. Zwei Gewichte zusammenzählen bis 10
+6. Fehlendes Gewicht bis 10
+7. Beide Seiten ausgleichen bis 10
+8. Zwei Gewichte zusammenzählen bis 20
+9. Beide Seiten ausgleichen bis 20
+10. Mit Zehnern ausgleichen bis 100
+11. Zwei Gewichte zusammenzählen bis 100
+12. Beide Seiten ausgleichen bis 100
+13. Beide Seiten ausgleichen bis 1000
+
+### Zugbrücke (`lift`)
+
+1. Eins mehr bis 5
+2. Eins mehr oder weniger bis 5
+3. Zwei mehr oder weniger bis 5
+4. Eins mehr oder weniger bis 10
+5. Zwei oder drei mehr oder weniger bis 10
+6. Unterschiede bis 10
+7. Kleine Unterschiede bis 20
+8. Große Unterschiede bis 20
+9. Unterschiede mit Zehnern bis 100
+10. Einer mehr oder weniger bis 100
+11. Unterschiede bis 100
+12. Unterschiede bis 1000
+
+### Zaubermaschine (`magic`)
+
+1. Plus 1 bis 5
+2. Minus 1 bis 5
+3. Plus und minus 1 bis 10
+4. Plus und minus 2 bis 10
+5. Plus 10 bis 20
+6. Plus und minus 3 bis 5, Zahlen bis 20
+7. Verdoppeln bis 20
+8. Plus und minus Zehner bis 100
+9. Verdoppeln bis 100
+10. Zwei Maschinen: plus 10, dann plus oder minus
+11. Zwei Maschinen: verdoppeln, dann plus oder minus
+12. Zwei Maschinen: mal 10, dann plus oder minus bis 1000
+
+### Schmetterling (`wings`)
+
+1. Zwei Farben spiegeln
+2. Zwei Reihen spiegeln
+3. Eine Ecke spiegeln
+4. Zwei Reihen mit Ecken spiegeln
+5. Drei Reihen spiegeln
+6. Drei Reihen mit Ecken spiegeln
+7. Großes Muster spiegeln
+8. Von oben nach unten spiegeln
+9. Zwei Spiegelachsen
+10. Großes Muster mit zwei Spiegelachsen
+
+### Trommel (`drum`)
+
+1. Bis 3 Schläge zählen
+2. Bis 5 Schläge zählen
+3. Bis 5 ungleichmäßige Schläge zählen
+4. Bis 8 Schläge zählen
+5. Bis 10 ungleichmäßige Schläge zählen
+6. Gleiche Gruppen nachtrommeln bis 9
+7. Gleiche Gruppen: wie viele bis 16
+8. Gleiche Gruppen: wie viele bis 25
+9. Gleiche Gruppen: wie viele bis 36
+10. Gleiche Gruppen: wie viele bis 56
+
+### Garten (`garden`)
+
+1. Mengen bis 4 legen
+2. Zwei gleiche Reihen
+3. Gleiche Reihen bis 16
+4. Kleines Einmaleins bis 48
+5. Einmaleins bis 90
+6. Teilen: eine Seite ist vorgegeben
+7. Rechtecke bis 144
+
+### Tiere (`animals`)
+
+1. An 2 Tiere verteilen
+2. An 2 oder 3 Tiere verteilen
+3. An 3 oder 4 Tiere verteilen
+4. Teilen bis 25
+5. Teilen bis 90
+6. Teilen mit Rest
+7. Teilen großer Zahlen mit Rest
+
