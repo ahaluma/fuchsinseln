@@ -174,7 +174,7 @@ export class World extends Scene {
   async openChest(c) { if (this.P.chests[c.id]) return; this.P.chests[c.id] = true; this.mood = 'joy'; const key = await giveItem(c.gift); burst(this.sx(c.x), this.sy(c.y) - 30, 26); sfx.win(); await this.wait(500); await this.reveal(key); this.mood = 'smile'; }
 
   /* Schmücken */
-  items() { return [...SCARF.map((_, i) => 'scarf' + i), ...Object.keys(this.P.bag).filter(k => HATS.includes(k) || this.P.bag[k] > this.P.home.filter(h => h.k === k).length)]; }
+  items() { return [...SCARF.map((_, i) => 'scarf' + i), ...Object.keys(this.P.bag).filter(k => HATS.includes(k) || !this.P.home.some(h => h.k === k))]; }
   trayW() { return G.W < 600 ? 62 : 84; }
   per() { return Math.max(2, Math.floor((G.W - G.left - G.right - (G.W < 600 ? 136 : 150)) / this.trayW())); }
   pages() { return Math.max(1, Math.ceil(this.items().length / this.per())); }

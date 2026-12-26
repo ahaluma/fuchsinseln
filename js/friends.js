@@ -11,17 +11,17 @@ import { PETS } from './art.js';
  */
 export const FRIENDS = [
   { k: 'cat', at: 'bay', place: 'bay', x: -230, y: -40, by: 'animals', gift: 'palm', always: true },
-  { k: 'frog', at: 'bay', place: 'bay', x: 10, y: 90, by: 'animals', gift: 'palm', always: true },
-  { k: 'chick', at: 'bay', place: 'bay', x: 240, y: -50, by: 'animals', gift: 'palm', always: true },
+  { k: 'frog', at: 'bay', place: 'bay', x: 10, y: 90, by: 'animals', gift: 'umbrella', always: true },
+  { k: 'chick', at: 'bay', place: 'bay', x: 240, y: -50, by: 'animals', gift: 'sandcastle', always: true },
   { k: 'bunny', at: 'garden', place: 'garden', x: -110, y: 225, by: 'garden', gift: 'sunflower' },
   { k: 'mouse', at: 'garden', place: 'garden', x: 150, y: 215, by: 'animals', gift: 'hive' },
   { k: 'bear', at: 'wood', place: 'wood', x: 95, y: 20, by: 'animals', gift: 'pine' },
-  { k: 'owl', at: 'p-b8', place: 'wood', x: 30, y: 0, by: 'steps', gift: 'pine' },
+  { k: 'owl', at: 'p-b8', place: 'wood', x: 30, y: 0, by: 'steps', gift: 'birdhouse' },
   { k: 'penguin', at: 'snow', place: 'snow', x: -585, y: 60, by: 'lift', gift: 'snowpine' },
-  { k: 'seal', at: 'snow', place: 'snow', x: 560, y: -40, by: 'magic', gift: 'snowpine' },
+  { k: 'seal', at: 'snow', place: 'snow', x: 560, y: -40, by: 'magic', gift: 'sled' },
   { k: 'turtle', at: 'desert', place: 'desert', x: 470, y: 60, by: 'animals', gift: 'cactus' },
   { k: 'monkey', at: 'jungle', place: 'jungle', x: -580, y: 50, by: 'drum', gift: 'jungle' },
-  { k: 'parrot', at: 'jungle', place: 'jungle', x: 570, y: -60, by: 'wings', gift: 'jungle' },
+  { k: 'parrot', at: 'jungle', place: 'jungle', x: 570, y: -60, by: 'wings', gift: 'hammock' },
   { k: 'camel', at: 'desert', place: 'desert', x: -440, y: -130, by: 'steps', gift: 'camel' },
 ];
 export const HEARTS = 5;

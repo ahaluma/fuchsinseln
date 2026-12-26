@@ -1,4 +1,5 @@
 import { AGES, forAge, newSkill, oldBridge } from './math.js';
+import { unique } from './gifts.js';
 // Spielstand: drei Plätze, nur auf diesem Gerät.
 const KEY = 'fuchsinseln.v1';
 export const fresh = i => ({ name: '', age: null, look: { scarf: i, hat: null }, skills: { bridge: newSkill(), garden: newSkill(), animals: newSkill(), steps: newSkill(), gate: newSkill(), lift: newSkill(), magic: newSkill(), wings: newSkill(), drum: newSkill(), stairs: newSkill() }, bridges: {}, broken: null, lastBroken: null, brokeAt: 0, beds: {}, chests: {}, guests: {}, friends: [], hearts: {}, met: {}, wish: {}, bag: {}, home: [], gifts: 0, pos: null, map: 4, steps: 2, played: false });
@@ -14,6 +15,7 @@ function clean(raw, i) {
   // Neue Arten von Aufgaben beginnen in alten Spielständen auf der Stufe, die zum Alter passt.
   for (const k of added) if (f.age) f.skills[k] = forAge(f.skills, f.age)[k] || f.skills[k];
   if (raw.steps !== 2) { const b = f.skills.bridge; b.l = oldBridge(b.l, f.age); b.streak = 0; f.steps = 2; }
+  f.home = f.home.filter(h => isObj(h) && typeof h.k === 'string' && Number.isFinite(h.x) && Number.isFinite(h.y)); unique(f);
   if (![0, 1, 2, 3, 4].includes(f.look.scarf)) f.look.scarf = i;
   return f;
 }

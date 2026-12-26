@@ -50,9 +50,9 @@ Der ganze Spielstand liegt als ein JSON-Objekt in `localStorage` unter dem Schl�
 | `hearts` | `{ [Tier]: 1 bis 5 }` | Herzen im Freundebuch |
 | `met` | `{ [Tier]: Zahl }` | Summe aller gelösten Aufgaben beim letzten Besuch |
 | `wish` | `{ [Tier]: Zahl }` | Ab dieser Summe hat das Tier wieder einen Wunsch |
-| `bag` | `{ [Sache]: Anzahl }` | Alle erhaltenen Geschenke, auch die aufgestellten |
-| `home` | Liste aus `{ k, x, y }` | Aufgestellte Sachen, Abstand zur Mitte der Heimatinsel |
-| `gifts` | Zahl | Wie viele Geschenke aus der festen Reihenfolge vergeben sind |
+| `bag` | `{ [Sache]: 1 }` | Alle erhaltenen Geschenke, auch die aufgestellten. Jede Sache gibt es nur einmal |
+| `home` | Liste aus `{ k, x, y }` | Aufgestellte Sachen, jede höchstens einmal, Abstand zur Mitte der Heimatinsel |
+| `gifts` | Zahl | Wie oft ein Geschenk aus der Reihe `GIFTS` vergeben wurde. Welches als Nächstes kommt, ergibt sich aus `bag` |
 | `pos` | `{ x, y }` oder `null` | Letzter Standort. `null` bedeutet vor dem Haus |
 | `map` | 4 | Fassung der Weltkarte |
 | `steps` | 2 | Fassung der Brückenstufen |
@@ -104,6 +104,7 @@ Das Beispiel ist gekürzt. Fehlende Felder ergänzt das Spiel beim Laden.
 - Der Schlüssel `fuchsinseln.v1` und bestehende ids bleiben, sonst verlieren Kinder ihren Fortschritt.
 - Ein neues Feld kommt mit Anfangswert in `fresh()`. Alte Spielstände bekommen es dann von selbst.
 - Verschieben sich Inseln, wird die Zahl bei `map` in `fresh()` und `clean()` erhöht.
+- Doppelte Gegenstände aus Ständen vor Version 17 tauscht `unique()` in `js/gifts.js` beim Laden gegen Sachen, die noch fehlen. Aufgestellte Sachen behalten ihren Platz. Fehlt nichts mehr, fällt das Doppelte weg.
 - Zu jeder Umstellung gehört ein Test in `test/store.test.js`.
 
 ### Sicherungscode

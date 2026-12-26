@@ -8,4 +8,4 @@
 | [UI- und UX-Leitfaden](ui-ux-leitfaden.md) | Wie sieht das Spiel aus, wie wird es bedient, und wie versteht man es ohne Text? |
 | [Technik](technik.md) | Wie ist der Code aufgebaut, wie wird getestet und veröffentlicht? |
 
-Die Dokumente beschreiben den Stand der Version `fuchsinseln-16`. Im Zweifel gilt der Code. Wer etwas ändert, das hier beschrieben ist, passt das Dokument in derselben Änderung an.
+Die Dokumente beschreiben den Stand der Version `fuchsinseln-17`. Im Zweifel gilt der Code. Wer etwas ändert, das hier beschrieben ist, passt das Dokument in derselben Änderung an.

@@ -1,6 +1,7 @@
 // Gemeinsames Gerüst: Bildschirm, Szenen, Knöpfe, Funken, Geschenke.
-import { GIFTS, HATS, drawFox, loadFox, spr } from './art.js';
+import { HATS, drawFox, loadFox, spr } from './art.js';
 import { sfx } from './audio.js';
+import { nextGift } from './gifts.js';
 import { save } from './store.js';
 
 export const G = { W: 0, H: 0, T: 0, top: 0, bottom: 0, left: 0, right: 0, scene: null, P: null, wipe: null };
@@ -68,10 +69,12 @@ export class Scene {
   }
 }
 
+/** Gibt dem Kind einen Gegenstand, den es noch nicht hat. Hat es schon alles, gibt es einen Stern. */
 export async function giveItem(key) {
   const P = G.P;
-  if (!key) { key = P.gifts < GIFTS.length ? GIFTS[P.gifts] : GIFTS.filter(k => !HATS.includes(k))[Math.floor(Math.random() * 15)]; P.gifts++; }
-  P.bag[key] = (P.bag[key] || 0) + 1;
+  if (!key || P.bag[key]) { key = nextGift(P.bag); P.gifts++; }
+  if (!key) { save(); return 'star'; }
+  P.bag[key] = 1;
   if (HATS.includes(key)) { P.look.hat = key; await loadFox(P.look); }
   save(); return key;
 }
