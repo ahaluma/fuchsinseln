@@ -1,7 +1,7 @@
 import { AGES, forAge, newSkill, oldBridge } from './math.js';
 // Spielstand: drei Plätze, nur auf diesem Gerät.
 const KEY = 'fuchsinseln.v1';
-export const fresh = i => ({ name: '', age: null, look: { scarf: i, hat: null }, skills: { bridge: newSkill(), garden: newSkill(), animals: newSkill(), steps: newSkill(), gate: newSkill(), lift: newSkill(), magic: newSkill() }, bridges: {}, broken: null, lastBroken: null, brokeAt: 0, beds: {}, chests: {}, guests: {}, friends: [], hearts: {}, met: {}, wish: {}, bag: {}, home: [], gifts: 0, pos: null, map: 3, steps: 2, played: false });
+export const fresh = i => ({ name: '', age: null, look: { scarf: i, hat: null }, skills: { bridge: newSkill(), garden: newSkill(), animals: newSkill(), steps: newSkill(), gate: newSkill(), lift: newSkill(), magic: newSkill(), wings: newSkill(), drum: newSkill() }, bridges: {}, broken: null, lastBroken: null, brokeAt: 0, beds: {}, chests: {}, guests: {}, friends: [], hearts: {}, met: {}, wish: {}, bag: {}, home: [], gifts: 0, pos: null, map: 3, steps: 2, played: false });
 export const store = { sound: true, lang: null, digits: null, slots: [fresh(0), fresh(1), fresh(2)] };
 const isObj = o => o && typeof o === 'object' && !Array.isArray(o);
 function clean(raw, i) {

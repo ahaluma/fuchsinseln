@@ -4,7 +4,7 @@ import { sfx } from './audio.js';
 import { FRIENDS, HEARTS, hasWish, hearts, known } from './friends.js';
 import { G, Scene, go } from './core.js';
 
-const PAGE = { bay: ['iAnimals', '#bfe8f5', '#f3e2a0'], garden: ['iGarden', '#bfe8f5', '#a4db7d'], wood: ['iWood', '#cdeedd', '#5fbb74'], snow: ['iSnow', '#a9cbef', '#f4fafd'], desert: ['iDesert', '#ffe3b0', '#efbd6b'] };
+const PAGE = { bay: ['iAnimals', '#bfe8f5', '#f3e2a0'], garden: ['iGarden', '#bfe8f5', '#a4db7d'], wood: ['iWood', '#cdeedd', '#5fbb74'], snow: ['iSnow', '#a9cbef', '#f4fafd'], jungle: ['iJungle', '#bdeedd', '#3da866'], desert: ['iDesert', '#ffe3b0', '#efbd6b'] };
 export class Book extends Scene {
   /** `visit` bekommt das angetippte Tier. */
   constructor(back, visit) { super(); this.back = back; this.visit = visit; }

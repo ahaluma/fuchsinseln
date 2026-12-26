@@ -31,6 +31,7 @@ export const sfx = {
   count: i => tone(P[Math.min(i, 10)], 0, .28, .28), boing: () => tone(50, 0, .4, .35, 'sine', 64),
   splash: () => { noise(.6, 700, .8); tone(70, .05, .3, .15, 'sine', 50); }, no: () => { tone(57, 0, .2, .2); tone(54, .16, .3, .2); },
   win: () => [60, 64, 67, 72, 76].forEach((n, i) => tone(n, i * .09, .5, .28)), gift: () => [72, 76, 79, 84, 88].forEach((n, i) => tone(n, i * .07, .6, .2, 'sine')),
+  drum: () => { tone(45, 0, .28, .6, 'sine', 33); noise(.09, 260, .7); }, ding: () => tone(86, 0, .35, .3, 'sine'),
   hop: () => tone(64, 0, .13, .2, 'sine', 76), leaf: () => noise(.2, 2500, .25), pet: () => { tone(79, 0, .1, .2, 'sine', 84); tone(84, .12, .14, .2, 'sine', 79); },
 };
 function music() {

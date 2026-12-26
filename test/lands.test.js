@@ -14,7 +14,7 @@ test('Namen der Inseln und Brücken sind eindeutig, alte Brücken heißen weiter
 test('Inseln überdecken sich nicht und Brücken haben eine brauchbare Länge', () => {
   for (let a = 0; a < all.length; a++) for (let b = a + 1; b < all.length; b++) assert.ok(gap(all[a], all[b]) > 55, `${all[a].id} ${all[b].id}`);
   for (const q of built.flatMap(b => b.bridges)) { const d = gap(byId[q.a], byId[q.b]); assert.ok(d < 215, `${q.id} ${d}`); }
-  for (const i of all) assert.ok(i.x - i.rx * 1.1 > 0 && i.y - i.ry * 1.1 > 0 && i.x + i.rx * 1.1 < 4900 && i.y + i.ry * 1.1 + 62 < 4400, i.id);
+  for (const i of all) assert.ok(i.x - i.rx * 1.1 > 0 && i.y - i.ry * 1.1 > 0 && i.x + i.rx * 1.1 < 6500 && i.y + i.ry * 1.1 + 62 < 4400, i.id);
 });
 test('eine Landschaft lässt sich an jede andere Insel hängen', () => {
   const from = { id: 'x', x: 1000, y: 1000 }, { isles, bridges } = bridgeLand({ id: 'q', start: 'x', look: 'schnee', reward: 'igloo', path: [{ x: 470, y: 130 }, { x: 910, y: 40 }] }, from);

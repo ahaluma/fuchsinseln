@@ -3,7 +3,7 @@ const int = (r, a, b) => a + Math.floor(r() * (b - a + 1));
 const pick = (r, a) => a[Math.floor(r() * a.length)];
 const shuffle = (r, a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = int(r, 0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-export const MAX = { bridge: 14, garden: 6, animals: 6, steps: 11, gate: 12, lift: 11, magic: 11 };
+export const MAX = { bridge: 14, garden: 6, animals: 6, steps: 11, gate: 12, lift: 11, magic: 11, wings: 9, drum: 9 };
 
 /** Findet Stäbe, deren Summe genau `goal` ergibt, oder null. */
 export function subset(rods, goal) {
@@ -161,6 +161,43 @@ export function magic(level, r = Math.random) {
   }
 }
 
+/** Kachel im Schmetterling: c = Farbe, k = 0 voll oder 1 bis 4 für die gefüllte Ecke oben links, oben rechts, unten rechts, unten links. */
+export const sameTile = (a, b) => a.c === b.c && a.k === b.k;
+export const flipX = t => ({ c: t.c, k: [0, 2, 1, 4, 3][t.k] }), flipY = t => ({ c: t.c, k: [0, 4, 3, 2, 1][t.k] });
+/** Schmetterling: `cells` ist das fertige Bild, `blanks` sind die leeren Felder. axis x = links und rechts, y = oben und unten, xy = beides. */
+export function wings(level, r = Math.random) {
+  // Zeilen und Spalten des vorgegebenen Teils, Farben, Zahl der Ecken-Kacheln, Achse, leere Felder (0 = der ganze zweite Flügel), falsche Kacheln
+  const [q, p, colors, wedges, axis, holes, extra] = [[1, 2, 2, 0, 'x', 0, 0], [2, 2, 3, 0, 'x', 0, 0], [1, 2, 3, 1, 'x', 0, 1], [2, 2, 3, 2, 'x', 0, 1], [3, 2, 3, 0, 'x', 0, 1], [3, 2, 3, 3, 'x', 0, 1], [3, 3, 3, 4, 'x', 6, 1], [2, 3, 3, 3, 'y', 0, 1], [2, 2, 3, 1, 'xy', 5, 1], [2, 3, 4, 3, 'xy', 7, 1]][level];
+  for (;;) {
+    const part = Array.from({ length: q * p }, () => ({ c: int(r, 0, colors - 1), k: 0 })); for (const i of shuffle(r, part.map((_, i) => i)).slice(0, wedges)) part[i].k = int(r, 1, 4);
+    const lines = axis === 'y' ? Array.from({ length: p }, (_, c) => part.filter((_, i) => i % p === c)) : Array.from({ length: q }, (_, k) => part.slice(k * p, k * p + p));
+    if (lines.some(l => l.every(t => sameTile(t, l[0])))) continue; // sonst sähe Abschreiben genauso aus wie Spiegeln
+    const dx = axis !== 'y', dy = axis !== 'x', rows = dy ? 2 * q : q, cols = dx ? 2 * p : p, cells = [], other = [];
+    for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) { const y = i >= q, x = j >= p; let t = part[(y ? rows - 1 - i : i) * p + (x ? cols - 1 - j : j)]; if (x) t = flipX(t); if (y) t = flipY(t); cells.push(t); if (x || y) other.push(i * cols + j); }
+    const blanks = (holes ? shuffle(r, other).slice(0, holes) : other).sort((a, b) => a - b), need = blanks.map(i => cells[i]), wrong = need.filter(t => t.k).flatMap(t => [flipX(t), flipY(t)]).concat(need.map(t => ({ c: (t.c + 1) % colors, k: t.k }))).filter(t => !need.some(n => sameTile(n, t)));
+    if (wrong.length < extra) continue; return { rows, cols, axis, cells, blanks, choices: shuffle(r, [...need, ...wrong.slice(0, extra)]) };
+  }
+}
+
+/** Trommel: `a` Gruppen mit je `b` Schlägen. Mit `cards` wählt das Kind die Zahl aller Schläge, sonst trommelt es nach. */
+export function drum(level, r = Math.random) {
+  let a = 1, b, pace, uneven = false, cards = null;
+  switch (level) {
+    case 0: b = int(r, 1, 3); pace = 900; break;
+    case 1: b = int(r, 2, 5); pace = 800; break;
+    case 2: b = int(r, 3, 5); pace = 600; uneven = true; break;
+    case 3: b = int(r, 5, 8); pace = 700; break;
+    case 4: b = int(r, 6, 10); pace = 560; uneven = true; break;
+    case 5: a = int(r, 2, 3); b = int(r, 2, 3); pace = 420; break;
+    case 6: a = int(r, 2, 4); b = int(r, 3, 4); pace = 360; break;
+    case 7: a = int(r, 2, 5); b = int(r, 3, 5); pace = 300; break;
+    case 8: a = int(r, 3, 6); b = int(r, 4, 6); pace = 240; break;
+    default: a = int(r, 4, 7); b = int(r, 5, 8); pace = 200;
+  }
+  const n = a * b; if (level >= 6) { const w = shuffle(r, [...new Set([n - b, n + b, n + a, n - a, n + 1, a + b])].filter(v => v > 0 && v !== n)); cards = [n, ...w.slice(0, 3)].sort((x, y) => x - y); }
+  return { a, b, pace, uneven, cards, max: Math.max(5, Math.min(20, n + 5)) };
+}
+
 export const newSkill = () => ({ l: 0, streak: 0, solved: 0, clean: 0, quit: 0 });
 
 /** So viele Aufgaben ohne Fehlversuch braucht es für die nächste Stufe. Jüngere und Kinder ohne Altersangabe üben länger. */
@@ -179,7 +216,7 @@ export function record(skill, kind, misses, helped = false, age = null) {
 export const giveUp = skill => ({ ...skill, l: Math.max(0, skill.l - 1), streak: 0, quit: (skill.quit || 0) + 1 });
 
 export const AGES = [4, 5, 6, 7, 8, 9, 10, 11, 12];
-const START = { bridge: [0, 0, 2, 6, 10, 12, 13, 14, 14], garden: [0, 0, 1, 2, 3, 4, 5, 6, 6], animals: [0, 0, 1, 2, 3, 4, 5, 6, 6], steps: [0, 0, 2, 4, 6, 8, 9, 10, 11], gate: [0, 0, 2, 4, 7, 9, 10, 11, 12], lift: [0, 0, 2, 4, 6, 8, 9, 10, 11], magic: [0, 0, 2, 3, 5, 7, 8, 9, 11] };
+const START = { bridge: [0, 0, 2, 6, 10, 12, 13, 14, 14], garden: [0, 0, 1, 2, 3, 4, 5, 6, 6], animals: [0, 0, 1, 2, 3, 4, 5, 6, 6], steps: [0, 0, 2, 4, 6, 8, 9, 10, 11], gate: [0, 0, 2, 4, 7, 9, 10, 11, 12], lift: [0, 0, 2, 4, 6, 8, 9, 10, 11], magic: [0, 0, 2, 3, 5, 7, 8, 9, 11], wings: [0, 0, 1, 3, 4, 5, 6, 8, 9], drum: [0, 0, 1, 3, 4, 6, 7, 8, 9] };
 /** Setzt die Startstufen passend zum Alter. Was schon gelöst wurde, bleibt gezählt. */
 export function forAge(skills, age) {
   const i = AGES.indexOf(age); if (i < 0) return skills;

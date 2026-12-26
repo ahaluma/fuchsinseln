@@ -5,18 +5,19 @@ import { G, Scene, burst, clamp, giveItem, go, near, size } from './core.js';
 import { Book } from './book.js';
 import { FRIENDS, greeted, hasWish, helped, known, visitors } from './friends.js';
 import { Gate, Seesaw, Steps } from './obstacles.js';
+import { Drum, Wings } from './jungle.js';
 import { Lift, Magic } from './machines.js';
 import { Animals, Bridge, Garden } from './puzzles.js';
 import { BASE, LANDS, LOOKS, REGIONS, RIVER, WALL, bridgeLand, region } from './lands.js';
 import { save } from './store.js';
 
 /** Aufgabe zu jeder Art von Hindernis. */
-const TASKS = { bridge: Bridge, steps: Steps, gate: Gate, lift: Lift, magic: Magic };
-const TAU = Math.PI * 2, WW = 4900, WH = 4400;
+const TASKS = { bridge: Bridge, steps: Steps, gate: Gate, lift: Lift, magic: Magic, wings: Wings, drum: Drum };
+const TAU = Math.PI * 2, WW = 6500, WH = 4400;
 const rng = s => () => ((s = Math.imul(s ^ s >>> 15, 2246822519) + 0x6d2b79f5 | 0) >>> 0) / 4294967296;
 export const ISLES = [...BASE];
 /** Orte der Navigation und zu welchem Ort jede Insel gehört. */
-const PLACES = [['iHome', 'home'], ['iWood', 'wood'], ['iGarden', 'garden'], ['iSnow', 'snow'], ['iDesert', 'desert'], ['iAnimals', 'bay'], ['iPlay', 'play']];
+const PLACES = [['iHome', 'home'], ['iWood', 'wood'], ['iGarden', 'garden'], ['iSnow', 'snow'], ['iDesert', 'desert'], ['iJungle', 'jungle'], ['iAnimals', 'bay'], ['iPlay', 'play']];
 const HOME_OF = Object.fromEntries(PLACES.map(([, id]) => [id, id]));
 const LINKS = LANDS.flatMap(l => { const { isles, bridges } = bridgeLand(l, ISLES.find(i => i.id === l.start)); ISLES.push(...isles); for (const i of isles) HOME_OF[i.id] = l.start; return bridges.map(b => ({ ...b, place: l.start })); });
 const isle = Object.fromEntries(ISLES.map(i => [i.id, i]));
@@ -39,7 +40,7 @@ for (const b of BRIDGES) b.m = { x: (b.p.x + b.q.x) / 2, y: (b.p.y + b.q.y) / 2 
 const off = (b, x, y) => { const dx = b.q.x - b.p.x, dy = b.q.y - b.p.y, k = clamp(((x - b.p.x) * dx + (y - b.p.y) * dy) / (dx * dx + dy * dy), 0, 1); return Math.hypot(x - b.p.x - k * dx, y - b.p.y - k * dy); };
 const BEDS = [[-235, -120], [-10, -150], [225, -110], [-225, 90], [15, 60], [245, 95]].map(([x, y], n) => ({ id: 'd' + n, x: isle.garden.x + x, y: isle.garden.y + y }));
 const PALS = FRIENDS.map(f => ({ ...f, x: isle[f.at].x + f.x, y: isle[f.at].y + f.y, seed: f.x }));
-const GROUND = { garden: ['#a4db7d', '#8fcb68'], wood: ['#7ccf8c', '#66bd78'], snow: ['#eef6fb', '#d5e6f2'], desert: ['#f5cd80', '#e6b866'] };
+const GROUND = { garden: ['#a4db7d', '#8fcb68'], wood: ['#7ccf8c', '#66bd78'], snow: ['#eef6fb', '#d5e6f2'], desert: ['#f5cd80', '#e6b866'], jungle: ['#56b878', '#43a566'] };
 /** Geräte auf dem Spielplatz. */
 const PLAY = Object.fromEntries([['swing', -185, 10], ['slide', -30, -40], ['saw', 195, 50]].map(([k, x, y]) => [k, { k, x: isle.play.x + x, y: isle.play.y + y }]));
 let today = null; // Besuch auf dem Spielplatz, bleibt bis der Fuchs die Insel verlässt
@@ -58,7 +59,7 @@ export class World extends Scene {
     super(); this.back = back; const P = this.P = G.P, p = P.pos || DOOR;
     this.f = { x: p.x, y: p.y, face: 1, walk: 0 }; this.path = []; this.cam = { x: p.x, y: p.y, z: this.zoom() }; this.fly = { x: p.x + 60, y: p.y - 120 }; this.mood = 'smile'; this.dolphin = { t: 3, x: 0, y: 0 };
     this.pals = []; this.joy = {}; if (this.here() === 'play') this.meet(today); else today = null;
-    this.clouds = Array.from({ length: 9 }, (_, i) => ({ x: i * 520 % WW, y: (i * 830 + 200) % WH, s: 1.2 + i % 3 * .4 }));
+    this.clouds = Array.from({ length: 12 }, (_, i) => ({ x: i * 540 % WW, y: (i * 830 + 200) % WH, s: 1.2 + i % 3 * .4 }));
   }
   zoom() { return this.deco ? Math.min(G.W / 900, (G.H - 124) / 720) : clamp(Math.min(G.W, G.H) / 640, .55, 1.25); }
   get atHome() { return inside(isle.home, this.f.x, this.f.y); }
@@ -162,7 +163,7 @@ export class World extends Scene {
 /** Beim Tierfreund: einen Wunsch erfüllen oder einfach Hallo sagen. */
   meetFriend(f, back, sx, sy) {
     const P = this.P, first = !known(P, f.k); if (!hasWish(P, f)) { this.hello(f.k, f.x, f.y); if (greeted(P, f.k)) { this.stick = { k: f.k, t: 0, x: f.x, y: f.y }; } save(); return; }
-    const done = r => go(back(w => { if (r) { w.hello(f.k, f.x, f.y); w.stick = { k: f.k, t: 0, x: f.x, y: f.y }; } })), commit = () => helped(P, f.k), scene = LOOKS[{ wood: 'wald', snow: 'schnee', desert: 'wueste' }[f.place] || 'wald'].scene;
+    const done = r => go(back(w => { if (r) { w.hello(f.k, f.x, f.y); w.stick = { k: f.k, t: 0, x: f.x, y: f.y }; } })), commit = () => helped(P, f.k), scene = LOOKS[{ wood: 'wald', snow: 'schnee', desert: 'wueste', jungle: 'regenwald' }[f.place] || 'wald'].scene;
     go(() => { const q = f.by === 'garden' ? new Garden(done, commit) : TASKS[f.by] ? new TASKS[f.by](done, commit, null, scene) : new Animals(done, commit, f.k); q.ground = GROUND[f.place]; if (first) q.giftKey = f.gift; return q; }, sx, sy);
   }
   hello(k, x, y) { this.joy[k] = 1.6; this.mood = 'joy'; sfx.pet(); burst(this.sx(x), this.sy(y) - 60, 9, { key: 'heart', s: .5, v: 150, g: -50 }); this.wait(1500).then(() => { this.mood = 'smile'; }); }
@@ -267,7 +268,7 @@ export class World extends Scene {
     for (const i of seen) { ctx.save(); ctx.translate(i.x, i.y + i.drop); const p = 1 + Math.sin(T * 1.2 + i.x) * .012; ctx.scale(p, p); ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.fill(i.foam); ctx.restore(); }
     for (const i of seen) { ctx.save(); ctx.translate(i.x, i.y); ctx.fillStyle = i.wall || '#a0744b'; ctx.fill(i.side); ctx.translate(0, i.drop); ctx.fill(i.edge); ctx.translate(0, -i.drop); ctx.fillStyle = i.rim || '#f6dfa8'; ctx.fill(i.edge); ctx.fillStyle = i.top; ctx.fill(i.land); ctx.restore(); }
     for (const i of seen) if (i.region) this.drawRegion(ctx, i);
-    for (const b of BRIDGES) if (vis(b.p.x, b.p.y, 400)) this[{ bridge: 'drawBridge', steps: 'drawSteps', magic: 'drawSteps', gate: 'drawGate', lift: 'drawLift' }[b.by]](ctx, b);
+    for (const b of BRIDGES) if (vis(b.p.x, b.p.y, 400)) this[{ bridge: 'drawBridge', steps: 'drawSteps', magic: 'drawSteps', gate: 'drawGate', lift: 'drawLift', wings: 'drawWings', drum: 'drawDrum' }[b.by]](ctx, b);
     const L = [], put = (y, d) => L.push([y, d]);
     for (const b of BEDS) if (vis(b.x, b.y, 150)) this.drawBed(ctx, b, P.beds[b.id]);
     for (const p of PLANTS) if (vis(p.x, p.y)) put(p.y, () => { const q = T - p.t; spr(ctx, p.k, p.x, p.y, p.s, { rot: q < .7 ? Math.sin(q * 22) * .09 * (1 - q / .7) : 0, alpha: p.big && p.y > this.f.y && p.y < this.f.y + 125 && Math.abs(p.x - this.f.x) < 62 ? .4 : 1 }); });
@@ -311,9 +312,22 @@ export class World extends Scene {
   /** Zugbrücke: offen liegt sie flach, sonst steht das Brett schräg in der Luft. */
   drawLift(ctx, b) {
     const done = this.built(b) || this.snap?.b === b && !this.snap.hit, dx = b.q.x - b.p.x, len = Math.abs(dx), d = Math.sign(dx), near = this.reach(b), { x, y } = b.p;
-    if (!done && near) { rr(ctx, Math.min(x, b.q.x) + 4, y - 19, len - 8, 38, 9); ctx.fillStyle = `rgba(255,255,255,${.22 + .16 * Math.sin(G.T * 4)})`; ctx.fill(); ctx.setLineDash([9, 8]); ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.stroke(); ctx.setLineDash([]); }
+    if (!done && near) this.blink(ctx, b);
     const e = done ? { x: b.q.x, y: b.q.y } : { x: x + d * len * .55, y: y - len * .8 }; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(x, y - 20); ctx.lineTo(e.x, e.y - 20); ctx.lineTo(e.x, e.y + 20); ctx.lineTo(x, y + 20); ctx.closePath(); ctx.fillStyle = '#b9784c'; ctx.fill(); ctx.strokeStyle = '#6b4226'; ctx.lineWidth = 4; ctx.stroke(); ctx.lineWidth = 3; ctx.beginPath(); for (let k = 1; k < 7; k++) { const X = x + (e.x - x) * k / 7, Y = y + (e.y - y) * k / 7; ctx.moveTo(X, Y - 18); ctx.lineTo(X, Y + 18); } ctx.stroke();
     for (const o of [-24, 24]) { const X = x - d * 8; ctx.fillStyle = '#6b4226'; rr(ctx, X - 6, y + o - 62, 12, 66, 5); ctx.fill(); ctx.strokeStyle = '#fff1d6'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(X, y + o - 56); ctx.lineTo(e.x, e.y + o * .8); ctx.stroke(); } spr(ctx, 'basket', x - d * 34, y + 6, .42);
+  }
+  /** Eine leere Stelle, an der der Fuchs gerade bauen kann. */
+  blink(ctx, b) { const l = Math.min(b.p.x, b.q.x); rr(ctx, l + 4, b.m.y - 19, Math.abs(b.q.x - b.p.x) - 8, 38, 9); ctx.fillStyle = `rgba(255,255,255,${.22 + .16 * Math.sin(G.T * 4)})`; ctx.fill(); ctx.setLineDash([9, 8]); ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.stroke(); ctx.setLineDash([]); }
+  /** Schmetterling als Brücke. Vor der Lösung fehlt ihm ein Flügel. */
+  drawWings(ctx, b) {
+    const done = this.built(b) || this.snap?.b === b && !this.snap.hit, { x, y } = b.m, k = done ? 1 + Math.sin(G.T * 2.4) * .04 : 1; if (!done && this.reach(b)) this.blink(ctx, b); ctx.save(); ctx.translate(x, y); ctx.scale(k, 1); ctx.lineWidth = 4;
+    for (const d of [-1, 1]) { ctx.beginPath(); ctx.moveTo(0, -12); ctx.bezierCurveTo(d * 20, -46, d * 74, -46, d * 66, -4); ctx.bezierCurveTo(d * 78, 34, d * 30, 48, 0, 14); ctx.closePath(); if (d < 0 || done) { ctx.fillStyle = '#cdb9f2'; ctx.fill(); ctx.strokeStyle = '#6b4fb0'; ctx.stroke(); for (const [u, v, q, c] of [[40, -16, 10, '#ff6b5e'], [38, 15, 8, '#ffd23f']]) { ctx.beginPath(); ctx.arc(d * u, v, q, 0, TAU); ctx.fillStyle = c; ctx.fill(); } } else { ctx.setLineDash([7, 6]); ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.setLineDash([]); } }
+    rr(ctx, -7, -30, 14, 58, 7); ctx.fillStyle = '#6b4a8f'; ctx.fill(); ctx.strokeStyle = '#24405a'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
+  }
+  /** Trommel am Ufer. Nach der Lösung liegt ein Baumstamm über dem Fluss. */
+  drawDrum(ctx, b) {
+    const done = this.built(b) || this.snap?.b === b && !this.snap.hit, d = Math.sign(b.q.x - b.p.x), y = b.m.y, len = Math.abs(b.q.x - b.p.x); if (done) { rr(ctx, Math.min(b.p.x, b.q.x) - 10, y - 17, len + 20, 34, 16); ctx.fillStyle = '#a5673f'; ctx.fill(); ctx.strokeStyle = '#6b4226'; ctx.lineWidth = 4; ctx.stroke(); ctx.lineWidth = 3; ctx.beginPath(); for (const v of [-6, 6]) { ctx.moveTo(b.p.x + d * 12, y + v); ctx.lineTo(b.q.x - d * 24, y + v); } ctx.stroke(); } else if (this.reach(b)) this.blink(ctx, b);
+    const x = b.p.x - d * 20, z = y - 34, q = done ? 0 : Math.max(0, Math.sin(G.T * 5)) * 3; rr(ctx, x - 22, z - 26 + q, 44, 30 - q, 9); ctx.fillStyle = '#3f8efc'; ctx.fill(); ctx.strokeStyle = '#24405a'; ctx.lineWidth = 3.5; ctx.stroke(); ctx.beginPath(); ctx.ellipse(x, z - 26 + q, 23, 9, 0, 0, TAU); ctx.fillStyle = '#fff4dc'; ctx.fill(); ctx.stroke();
   }
   drawGate(ctx, b) {
     const [c, d] = isle[b.region].region.look.rock, x = b.m.x, y = b.m.y + WALL - 4, open = this.built(b), box = (w, h, r, col) => { rr(ctx, x - w / 2, y - h, w, h, r); ctx.fillStyle = col; ctx.fill(); };
@@ -364,6 +378,8 @@ export class World extends Scene {
   }
   /** Bild in der Sprechblase: Stäbe, Zahlensteine, Zaubermaschine, Zugbrücke oder Waage. */
   sign(ctx, by) {
+    if (by === 'wings') { ctx.save(); ctx.translate(48, 15); for (const d of [-1, 1]) { ctx.beginPath(); ctx.moveTo(0, -5); ctx.bezierCurveTo(d * 10, -24, d * 40, -20, d * 34, -1); ctx.bezierCurveTo(d * 38, 17, d * 12, 22, 0, 7); if (d < 0) { ctx.fillStyle = '#cdb9f2'; ctx.fill(); } else ctx.setLineDash([5, 4]); ctx.lineWidth = 3; ctx.strokeStyle = '#6b4fb0'; ctx.stroke(); ctx.setLineDash([]); } rr(ctx, -4, -14, 8, 30, 4); ctx.fillStyle = '#24405a'; ctx.fill(); ctx.restore(); return; }
+    if (by === 'drum') { rr(ctx, 2, 6, 40, 24, 8); ctx.fillStyle = '#3f8efc'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#24405a'; ctx.stroke(); ctx.beginPath(); ctx.ellipse(22, 6, 21, 7, 0, 0, TAU); ctx.fillStyle = '#fff4dc'; ctx.fill(); ctx.stroke(); ctx.lineCap = 'round'; ctx.lineWidth = 4; for (const [i, q] of [[0, 9], [1, 16], [2, 23]]) { ctx.beginPath(); ctx.arc(46, 15, q, -.7, .7); ctx.strokeStyle = `rgba(255,107,94,${1 - i * .25})`; ctx.stroke(); } return; }
     if (by === 'magic') { for (const x of [0, 70]) { rr(ctx, x, 1, 26, 28, 8); ctx.fillStyle = '#ffd98a'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#a85f38'; ctx.stroke(); num(ctx, x ? '2' : '1', x + 13, 15, 19); } rr(ctx, 32, -2, 32, 33, 9); ctx.fillStyle = '#8d6fd1'; ctx.fill(); ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(43, 7); ctx.lineTo(53, 15); ctx.lineTo(43, 23); ctx.stroke(); return; }
     if (by === 'lift') { ctx.lineCap = 'round'; ctx.strokeStyle = '#b9784c'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(18, 27); ctx.lineTo(84, 6); ctx.stroke(); ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(46, 20, 7, 0, TAU); ctx.fill(); spr(ctx, 'cherry', 20, 13, .75); spr(ctx, 'cherry', 8, 17, .75); return; }
     if (by === 'bridge') { rod(ctx, 4, 0, 0, 56, 28, { label: false }); rod(ctx, 5, 58, 0, 38, 28, { label: false, units: false }); return; }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { AGES, MAX, forAge, animals, bridge, garden, gardenOk, giveUp, newSkill, gate, lift, magic, morph, oldBridge, record, startLevel, steps, subset } from '../js/math.js';
+import { AGES, MAX, forAge, animals, bridge, garden, gardenOk, giveUp, newSkill, gate, drum, flipX, flipY, lift, magic, morph, sameTile, wings, oldBridge, record, startLevel, steps, subset } from '../js/math.js';
 const each = (kind, f) => { for (let l = 0; l <= MAX[kind]; l++) for (let i = 0; i < 2000; i++) f(l); };
 
 test('jede Brücke ist lösbar und nie schon fertig', () => each('bridge', l => {
@@ -62,4 +62,14 @@ test('Zugbrücke: der eigene Korb kann das andere Ufer immer genau erreichen', (
 test('Zaubermaschine: kein Stein passt ohne Maschine, genau einer passt danach', () => {
   const top = [5, 5, 10, 10, 20, 20, 20, 100, 100, 100, 100, 1000]; assert.equal(top.length, MAX.magic + 1); assert.equal(morph([['*', 2], ['-', 3]], 5), 7);
   each('magic', l => { const t = magic(l), j = `${l} ${JSON.stringify(t)}`, need = t.seq[t.missing[0]], all = [...t.seq, ...t.choices, ...t.choices.map(v => morph(t.rules, v))]; assert.ok(all.every(v => Number.isInteger(v) && v > 0 && v <= top[l]), j); assert.ok(!t.choices.includes(need), j); assert.equal(t.choices.filter(v => morph(t.rules, v) === need).length, 1, j); assert.equal(new Set(t.choices).size, t.choices.length); });
+});
+test('Schmetterling: das Bild ist wirklich gespiegelt, jedes leere Feld hat eine passende Kachel', () => {
+  each('wings', l => {
+    const t = wings(l), at = (i, j) => t.cells[i * t.cols + j], left = [...t.choices]; for (let i = 0; i < t.rows; i++) for (let j = 0; j < t.cols; j++) { if (t.axis !== 'y') assert.ok(sameTile(at(i, j), flipX(at(i, t.cols - 1 - j)))); if (t.axis !== 'x') assert.ok(sameTile(at(i, j), flipY(at(t.rows - 1 - i, j)))); }
+    for (const b of t.blanks) { const k = left.findIndex(c => sameTile(c, t.cells[b])); assert.ok(k >= 0, `${l}`); left.splice(k, 1); } for (const c of left) assert.ok(!t.blanks.some(b => sameTile(t.cells[b], c)), `${l}`);
+  });
+});
+test('Trommel: der Zahlenraum wächst langsam, die richtige Karte ist genau einmal dabei', () => {
+  const top = [3, 5, 5, 8, 10, 9, 16, 25, 36, 56]; assert.equal(top.length, MAX.drum + 1);
+  each('drum', l => { const t = drum(l), n = t.a * t.b; assert.ok(n >= 1 && n <= top[l], `${l} ${n}`); if (t.cards) { assert.equal(t.cards.length, 4); assert.equal(new Set(t.cards).size, 4); assert.ok(t.cards.includes(n)); } else assert.ok(t.max > n); });
 });

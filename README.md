@@ -21,6 +21,8 @@ Der Offline-Betrieb funktioniert nur über `https://` oder `localhost`.
 | `js/puzzles.js` | Brücke, Garten, Tiere |
 | `js/world.js` | Inselwelt, Wege, Schmücken |
 | `js/obstacles.js` | Hüpfsteine (Zahlenreihen) und Felsentor mit Waage, dazu die Wippe auf dem Spielplatz |
+| `js/machines.js` | Schnee: Zaubermaschine (verändert die Zahl eines Steins) und Zugbrücke (Höhen angleichen) |
+| `js/jungle.js` | Regenwald: Schmetterlingsbrücke (spiegeln) und Trommel (Schläge zählen, Gruppen) |
 | `js/friends.js` | Tierfreunde: Heimat, Wunsch, Andenken, Herzen und die Besucher auf dem Spielplatz |
 | `js/book.js` | Freundebuch |
 | `js/lands.js` | Inseln, große Landschaften und Brückenketten als einstellbare Bausteine |
@@ -35,7 +37,7 @@ Ein Tier ist ein Eintrag in `FRIENDS` in `js/friends.js` und ein Bild in `PETS` 
 
 ## Neue große Landschaft
 
-Eine Landschaft wie die Wüste ist eine Insel in `BASE` und ein Eintrag in `REGIONS` in `js/lands.js`. Schluchten (`rivers`) und Felswände (`walls`) teilen die Insel in Bereiche. Dazwischen liegen Hindernisse: `bridge`, `steps` (Hüpfsteine) oder `gate` (Felsentor mit Waage). Aussehen und Kulisse stehen in `LOOKS`. `npm test` prüft, dass jeder Bereich und jede Kiste erreichbar ist.
+Eine Landschaft wie die Wüste ist eine Insel in `BASE` und ein Eintrag in `REGIONS` in `js/lands.js`. Schluchten (`rivers`) und Felswände (`walls`) teilen die Insel in Bereiche. Dazwischen liegen Hindernisse: `bridge`, `steps` (Hüpfsteine), `gate` (Felsentor mit Waage), `lift` (Zugbrücke), `magic` (Zaubermaschine), `wings` (Schmetterling) oder `drum` (Trommel). Aussehen und Kulisse stehen in `LOOKS`. `npm test` prüft, dass jeder Bereich und jede Kiste erreichbar ist.
 
 ## Neue Brückenkette
 
