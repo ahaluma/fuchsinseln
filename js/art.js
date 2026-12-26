@@ -95,6 +95,7 @@ const S = {
   bBack: [100, 104, 50, 50, btn('#fffaf0', `<path d="M8 -20L-14 0L8 20" ${line}/>`)],
   bOk: [100, 104, 50, 50, btn('#7ed957', `<path d="M-20 2L-6 17L21 -14" ${line}/>`)],
   bBag: [100, 104, 50, 50, btn('#ffd23f', `<path d="M-22 -8H22L18 24H-18Z" fill="#fff" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><path d="M-11 -8Q-11 -26 0 -26T11 -8" ${line}/>${g(0, 8, .8, petals('#ff8fb1', 8, 6))}`)],
+  bAgain: [100, 104, 50, 50, btn('#fffaf0', `<path d="M-15 -13A20 20 0 1 1 -19 8" ${line}/><path d="M-26 -22L-16 -8L0 -16Z" fill="${INK}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`)],
   bNext: [100, 104, 50, 50, btn('#fffaf0', `<path d="M-8 -20L14 0L-8 20" ${line}/>`)],
   bGear: [100, 104, 50, 50, btn('#fffaf0', `<circle r="11" ${line}/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M0 -17V-24" ${line} transform="rotate(${a})"/>`).join('')}`)],
   bSound: [100, 104, 50, 50, btn('#fffaf0', `<path d="M-20 -7H-10L3 -19V19L-10 7H-20Z" fill="${INK}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M12 -9Q18 0 12 9M20 -17Q31 0 20 17" ${line}/>`)],

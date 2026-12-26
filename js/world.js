@@ -11,7 +11,7 @@ const I = (id, x, y, rx, ry, top, o = {}) => ({ id, x, y, rx, ry, top, ...o });
 export const ISLES = [
   I('home', 2100, 1650, 430, 310, '#86d17a', { trees: ['tree', 'tree2'], n: 7 }), I('p0', 2760, 1700, 130, 105, '#9adb80', { high: 1, trees: ['tree2'], n: 2 }),
   I('wood', 1400, 1080, 235, 175, '#5fbb74', { trees: ['pine'], n: 7 }),
-  I('p1', 910, 1030, 175, 128, '#4fb06c', { high: 1, trees: ['pine'], n: 5 }), I('p2', 480, 850, 165, 128, '#4fb06c', { high: 1, trees: ['pine', 'tree'], n: 5 }), I('p3', 420, 440, 170, 125, '#4fb06c', { high: 1, trees: ['tree3'], n: 5 }), I('p4', 850, 320, 170, 122, '#6cc27a', { high: 1, trees: ['tree3', 'pine'], n: 5 }),
+  I('p1', 910, 1030, 175, 128, '#4fb06c', { high: 1, trees: ['pine'], n: 5 }), I('p2', 480, 850, 165, 128, '#4fb06c', { high: 1, trees: ['pine', 'tree'], n: 5 }), I('p3', 420, 395, 170, 125, '#4fb06c', { high: 1, trees: ['tree3'], n: 5 }), I('p4', 850, 320, 170, 122, '#6cc27a', { high: 1, trees: ['tree3', 'pine'], n: 5 }),
   I('p5', 1290, 450, 175, 125, '#4fb06c', { high: 1, trees: ['pine'], n: 5 }), I('p6', 1720, 310, 170, 122, '#6cc27a', { high: 1, trees: ['tree', 'tree2'], n: 5 }), I('p7', 2130, 500, 170, 125, '#4fb06c', { high: 1, trees: ['pine', 'tree3'], n: 5 }), I('p8', 2570, 340, 190, 145, '#b7a4e0', { high: 1, trees: ['tree3'], n: 3 }),
   I('garden', 3280, 1080, 500, 350, '#a4db7d', { trees: ['tree', 'tree2'], n: 7 }), I('bay', 950, 2380, 480, 330, '#f3e2a0', { trees: ['palm'], n: 8 }),
   I('i0', 330, 1620, 150, 110, '#f3e2a0', { trees: ['palm'], n: 2 }), I('i1', 1950, 2780, 160, 115, '#a4db7d', { trees: ['tree3'], n: 3 }), I('i2', 3150, 2450, 210, 150, '#8cc9a1', { trees: ['pine', 'palm'], n: 5 }), I('i3', 3950, 1900, 150, 115, '#f3e2a0', { trees: ['palm'], n: 3 }), I('i4', 3700, 330, 160, 115, '#c9b8ea', { trees: ['tree3'], n: 3 }),
@@ -31,6 +31,9 @@ const rim = (i, to, k) => { const a = Math.atan2((to.y - i.y) / i.ry, (to.x - i.
 export const BRIDGES = [['home', 'p0'], ['wood', 'p1'], ['p1', 'p2'], ['p2', 'p3'], ['p3', 'p4'], ['p4', 'p5'], ['p5', 'p6'], ['p6', 'p7'], ['p7', 'p8']].map(([a, b], n) => {
   const A = isle[a], B = isle[b]; return { id: 'b' + n, a, b, p: rim(A, B, .95), q: rim(B, A, .95), pi: rim(A, B, .74), qi: rim(B, A, .7), last: n === 8 };
 });
+for (const b of BRIDGES) b.m = { x: (b.p.x + b.q.x) / 2, y: (b.p.y + b.q.y) / 2 };
+/** Abstand eines Tipps von der Brücke. */
+const off = (b, x, y) => { const dx = b.q.x - b.p.x, dy = b.q.y - b.p.y, k = clamp(((x - b.p.x) * dx + (y - b.p.y) * dy) / (dx * dx + dy * dy), 0, 1); return Math.hypot(x - b.p.x - k * dx, y - b.p.y - k * dy); };
 const BEDS = [[-235, -120], [-10, -150], [225, -110], [-225, 90], [15, 60], [245, 95]].map(([x, y], n) => ({ id: 'd' + n, x: isle.garden.x + x, y: isle.garden.y + y }));
 const PICNIC = [[-230, -40], [10, 90], [240, -50]].map(([x, y], n) => ({ id: 'g' + n, x: isle.bay.x + x, y: isle.bay.y + y }));
 const CHESTS = [['i0', 10, 20], ['i1', -10, 25], ['i2', 20, 30], ['i3', 0, 20], ['i4', 0, 25]].map(([i, x, y], n) => ({ id: 'c' + n, x: isle[i].x + x, y: isle[i].y + y })).concat([[2560, 2150], [3850, 2750], [1500, 1850], [2900, 640], [320, 2900]].map(([x, y], n) => ({ id: 'f' + n, x, y, float: 1 })));
@@ -62,13 +65,13 @@ export class World extends Scene {
   reach(b) { return !isle[b.a].high || BRIDGES.some(c => c.b === b.a && this.built(c)); }
   spots() {
     const P = this.P, all = BRIDGES.every(b => this.built(b)), s = [];
-    for (const b of BRIDGES) if (this.reach(b) && (all || !this.built(b))) s.push({ kind: 'bridge', b, x: b.pi.x, y: b.pi.y, r: 80 });
+    for (const b of BRIDGES) if (all ? b === BRIDGES[1] : this.reach(b) && !this.built(b)) s.push({ kind: 'bridge', b, again: all, x: b.pi.x, y: b.pi.y, cx: all ? b.pi.x : b.m.x, cy: all ? b.pi.y : b.m.y, r: 70 });
     const full = BEDS.every(b => P.beds[b.id]); for (const b of BEDS) s.push({ kind: 'bed', b, x: b.x, y: b.y + 70, cx: b.x, cy: b.y, r: 95, quiet: P.beds[b.id] && !full });
     for (const p of PICNIC) s.push({ kind: 'pet', b: p, x: p.x + 80, y: p.y + 45, cx: p.x, cy: p.y - 30, r: 95 });
     for (const c of CHESTS) if (!P.chests[c.id]) s.push({ kind: 'chest', b: c, x: c.x + (c.float ? 70 : 60), y: c.y + 20, cx: c.x, cy: c.y - 20, r: 80 });
     return s;
   }
-  nextBridge() { return BRIDGES.find(b => !this.built(b) && this.reach(b)) || BRIDGES[1]; }
+  nextBridge() { const f = this.f; return BRIDGES.filter(b => !this.built(b) && this.reach(b)).sort((a, b) => Math.hypot(a.pi.x - f.x, a.pi.y - f.y) - Math.hypot(b.pi.x - f.x, b.pi.y - f.y))[0] || BRIDGES[1]; }
   bubbles() {
     const n = this.nextBridge(), r = clamp(Math.min(G.W, G.H) * .06, 25, 36), L = G.left + r + 8, R = G.W - G.right - r - 8, T = G.top + r + 10, free = G.top + this.btnR() * 2 + r + 22, B = G.H - G.bottom - r - (this.atHome ? this.btnR() * 2.3 + 22 : 10), out = [];
     for (const [key, p] of [['iHome', { x: 2100, y: 1720 }], ['iBridge', n.pi], ['iGarden', isle.garden], ['iAnimals', isle.bay]]) {
@@ -91,6 +94,8 @@ export class World extends Scene {
     this.path.push({ x, y, free: comp !== 'low' }); this.arm();
   }
   arm() { this.stuck = 0; this.side = 0; this.mark = { ...this.path.at(-1), t: 0 }; }
+  /** Tipp auf eine Brücke: hinüberlaufen oder zur nächsten offenen Baustelle davor. */
+  useBridge(b) { if (!this.built(b) && this.reach(b)) return this.goSpot({ kind: 'bridge', b, x: b.pi.x, y: b.pi.y }); const back = this.built(b) && this.comp(this.f.x, this.f.y) === b.b, e = back ? b.pi : b.qi; this.travel(e.x, e.y); }
   goSpot(s) { this.travel(s.x, s.y, () => this.enter(s)); }
   step(d) {
     const f = this.f, p = this.path[0]; if (!p) return; const dx = p.x - f.x, dy = p.y - f.y, dist = Math.hypot(dx, dy);
@@ -148,11 +153,14 @@ export class World extends Scene {
     if (this.deco) return this.decoDown(x, y);
     const X = this.wx(x), Y = this.wy(y);
     const pal = this.pals.find(p => Math.hypot(p.x - X, p.y - 40 - Y) < 52); if (pal) { pal.hop = .5; sfx.pet(); burst(x, y - 20, 5, { key: 'heart', s: .45, v: 130, g: -40 }); return; }
+    const br = BRIDGES.map(b => [off(b, X, Y), b]).filter(([d]) => d < 48).sort((a, b) => a[0] - b[0])[0]?.[1]; if (br && !(this.spots().some(s => s.kind !== 'bridge' && Math.hypot((s.cx ?? s.x) - X, (s.cy ?? s.y) - Y) < s.r))) { sfx.tap(); return this.useBridge(br); }
     if (Math.hypot(this.f.x - X, this.f.y - 60 - Y) < 45 && !this.path.length) { this.hopT = G.T; sfx.hop(); return; }
     const s = this.spots().filter(s => Math.hypot((s.cx ?? s.x) - X, (s.cy ?? s.y) - Y) < s.r).sort((a, b) => Math.hypot((a.cx ?? a.x) - X, (a.cy ?? a.y) - Y) - Math.hypot((b.cx ?? b.x) - X, (b.cy ?? b.y) - Y))[0];
     if (s) { sfx.tap(); if (s.quiet) { this.travel(s.x, s.y); burst(x, y, 6, { key: 'bflyA', s: .5, v: 120, g: -80 }); } else this.goSpot(s); return; }
     const t = PLANTS.find(p => Math.abs(p.x - X) < (p.big ? 40 : 20) && Y < p.y + 8 && Y > p.y - (p.big ? 115 : 40) * p.s); if (t) { t.t = G.T; sfx.leaf(); burst(x, y, 7, { cols: t.k === 'tree3' ? ['#f0a23c', '#e8733c'] : ['#5fbf6d', '#3fa564', '#ff8fb1'], v: 120, life: .9 }); }
-    const i = isleAt(X, Y); if (i?.high && this.comp(this.f.x, this.f.y) !== i.id && !BRIDGES.some(b => b.b === i.id && this.built(b))) { sfx.tap(); }
+    const here = isle[this.comp(this.f.x, this.f.y)], i = isleAt(X, Y) || ISLES.find(i => i.high && inside(i, X, Y - i.drop));
+    // Von einer hohen Insel führt ein Tipp aufs Meer nur bis an den Rand, nicht den ganzen Weg zurück zum Boot.
+    if (i ? i.high && !inside(i, X, Y, .9) : here) { const e = rim(i || here, { x: X, y: Y }, .72); return this.travel(e.x, e.y); }
     this.travel(X, Y);
   }
   move(x, y) { const d = this.drag; if (d) { d.moved ||= Math.hypot(x - d.sx, y - d.sy) > 10; d.x = x; d.y = y; } }
@@ -206,8 +214,18 @@ export class World extends Scene {
   }
   drawBridge(ctx, b) {
     const dx = b.q.x - b.p.x, dy = b.q.y - b.p.y, len = Math.hypot(dx, dy), v = this.P.bridges[b.id]; ctx.save(); ctx.translate(b.p.x, b.p.y); ctx.rotate(Math.atan2(dy, dx));
-    if (v) { const sum = v.reduce((a, c) => a + c, 0); let x = 0; ctx.fillStyle = 'rgba(11,53,80,.2)'; ctx.fillRect(0, -10, len, 44); for (const r of v) { const w = r / sum * len; rod(ctx, r, x, -20, w, 40, { label: false, units: false }); x += w; } }
-    else if (this.reach(b)) { ctx.setLineDash([14, 16]); ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 6; ctx.strokeRect(6, -20, len - 12, 40); } ctx.restore();
+    const post = x => { for (const y of [-27, 27]) { ctx.fillStyle = '#6b4226'; ctx.beginPath(); ctx.arc(x, y, 10, 0, TAU); ctx.fill(); ctx.fillStyle = '#c98a55'; ctx.beginPath(); ctx.arc(x, y - 3, 7, 0, TAU); ctx.fill(); } };
+    if (v) {
+      const sum = v.reduce((a, c) => a + c, 0); let x = 0; ctx.fillStyle = 'rgba(11,53,80,.2)'; ctx.fillRect(0, -10, len, 44); for (const r of v) { const w = r / sum * len; rod(ctx, r, x, -20, w, 40, { label: false, units: false }); x += w; }
+      ctx.strokeStyle = '#fff1d6'; ctx.lineWidth = 5; for (const y of [-27, 27]) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(len, y); ctx.stroke(); }
+    } else {
+      // Unfertig: abgebrochene Bretter an beiden Ufern, dazwischen klafft die Lücke.
+      const near = this.reach(b), n = Math.max(1, Math.floor(len * .24 / 13)); ctx.strokeStyle = '#6b4226'; ctx.lineWidth = 3;
+      for (const [x0, d] of [[2, 1], [len - 2, -1]]) for (let k = 0; k <= n; k++) { const last = k === n; ctx.save(); ctx.translate(x0 + d * (k * 13 + 6), last ? 5 : 0); ctx.rotate(last ? d * .38 : 0); rr(ctx, -5.5, -21, 11, last ? 27 : 42, 3); ctx.fillStyle = '#b9784c'; ctx.fill(); ctx.stroke(); ctx.restore(); }
+      ctx.lineWidth = 4; ctx.strokeStyle = '#fff1d6'; for (const y of [-27, 27]) for (const [x0, d] of [[0, 1], [len, -1]]) { ctx.beginPath(); ctx.moveTo(x0, y); ctx.quadraticCurveTo(x0 + d * len * .2, y + 3, x0 + d * len * .27, y + 17); ctx.stroke(); }
+      if (near) { const e = len * .3; rr(ctx, e, -19, len - 2 * e, 38, 9); ctx.fillStyle = `rgba(255,255,255,${.22 + .16 * Math.sin(G.T * 4)})`; ctx.fill(); ctx.setLineDash([9, 8]); ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.stroke(); ctx.setLineDash([]); }
+    }
+    post(0); post(len); ctx.restore();
   }
   drawBed(ctx, b, v) {
     const [rows, cols] = v || [3, 4], c = Math.min(170 / cols, 120 / rows, 34), w = cols * c, h = rows * c, x = b.x - w / 2, y = b.y - h / 2; rr(ctx, x - 9, y - 9, w + 18, h + 18, 14); ctx.fillStyle = v ? '#8a5a3b' : '#9c6a47'; ctx.fill();
@@ -220,7 +238,7 @@ export class World extends Scene {
   }
   drawMark(ctx, s) {
     const T = G.T, x = s.cx ?? s.x, y = s.cy ?? s.y, bob = Math.sin(T * 3) * 7; if (s.kind === 'pet') return;
-    if (s.kind === 'bridge') { const k = (T * .8) % 1; ctx.strokeStyle = `rgba(255,255,255,${1 - k})`; ctx.lineWidth = 7; ctx.beginPath(); ctx.ellipse(x, y, 28 + k * 42, 16 + k * 24, 0, 0, TAU); ctx.stroke(); ctx.save(); ctx.translate(x - 48, y - 96 + bob); rr(ctx, -12, -14, 120, 56, 20); ctx.fillStyle = '#fffaf0'; ctx.fill(); ctx.beginPath(); ctx.moveTo(38, 40); ctx.lineTo(58, 40); ctx.lineTo(48, 56); ctx.fill(); rod(ctx, 4, 0, 0, 56, 28, { label: false }); rod(ctx, 5, 58, 0, 38, 28, { label: false, units: false }); ctx.restore(); }
+    if (s.kind === 'bridge') { const k = (T * .8) % 1; ctx.strokeStyle = `rgba(255,255,255,${1 - k})`; ctx.lineWidth = 7; ctx.beginPath(); ctx.ellipse(x, y, 28 + k * 42, 16 + k * 24, 0, 0, TAU); ctx.stroke(); if (s.again) { spr(ctx, 'bAgain', x, y - 66 + bob, .8); return; } ctx.save(); ctx.translate(x - 48, y - 104 + bob); rr(ctx, -12, -14, 120, 56, 20); ctx.fillStyle = '#fffaf0'; ctx.fill(); ctx.beginPath(); ctx.moveTo(38, 40); ctx.lineTo(58, 40); ctx.lineTo(48, 56); ctx.fill(); rod(ctx, 4, 0, 0, 56, 28, { label: false }); rod(ctx, 5, 58, 0, 38, 28, { label: false, units: false }); ctx.restore(); }
     else if (s.kind === 'bed') spr(ctx, 'sack', x, y - 8 + bob, .78);
     else for (let i = 0; i < 3; i++) { const a = T * 1.6 + i * 2.1; ctx.fillStyle = `rgba(255,244,160,${.5 + .5 * Math.sin(T * 5 + i * 2)})`; ctx.beginPath(); ctx.arc(x + Math.cos(a) * 56, y - 14 + Math.sin(a) * 38, 6, 0, TAU); ctx.fill(); }
   }
