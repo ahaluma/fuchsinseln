@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BASE, LANDS, LOOKS, bridgeLand } from '../js/lands.js';
+import { BASE, LANDS, LOOKS, REGIONS, bridgeLand, region } from '../js/lands.js';
 const built = LANDS.map(l => ({ l, ...bridgeLand(l, BASE.find(i => i.id === l.start)) })), all = [...BASE, ...built.flatMap(b => b.isles)], byId = Object.fromEntries(all.map(i => [i.id, i]));
 // Rand einer Insel in Richtung der anderen, mit derselben Welle wie in world.js
 const wob = (i, a) => 1 + .055 * Math.sin(3 * a + i.x) + .035 * Math.sin(5 * a + i.y);
@@ -19,4 +19,14 @@ test('Inseln überdecken sich nicht und Brücken haben eine brauchbare Länge', 
 test('eine Landschaft lässt sich an jede andere Insel hängen', () => {
   const from = { id: 'x', x: 1000, y: 1000 }, { isles, bridges } = bridgeLand({ ...LANDS[2], id: 'q' }, from);
   assert.equal(bridges[0].a, 'x'); assert.equal(bridges.at(-1).reward, 'igloo'); assert.equal(bridges.filter(b => b.reward).length, 1); assert.deepEqual([isles[0].x, isles[0].y], [1470, 1130]);
+});
+test('große Landschaften: Hindernisse verbinden zwei Bereiche, alles ist erreichbar und nichts steht in einer Schlucht', () => {
+  const used = new Set(built.flatMap(b => b.bridges.map(q => q.id)));
+  for (const c of REGIONS) {
+    const i = byId[c.isle], g = region(c, i), seen = new Set(['low']), on = p => ((p.x - i.x) / i.rx) ** 2 + ((p.y - i.y) / i.ry) ** 2 < .85 ** 2;
+    for (const l of g.links) { assert.ok(!used.has(l.id)); used.add(l.id); assert.notEqual(l.ca, l.cb, l.id); for (const p of [l.pi, l.qi]) assert.ok(on(p) && !g.gap(p.x, p.y), l.id); }
+    for (const z of seen) for (const l of g.links) { if (l.ca === z) seen.add(l.cb); if (l.cb === z) seen.add(l.ca); }
+    for (const k of g.chests) { assert.ok(on(k) && !g.gap(k.x, k.y, 20) && seen.has(g.zone(k.x, k.y)), k.id); }
+    for (const l of g.links) assert.ok(seen.has(l.ca) && seen.has(l.cb), l.id);
+  }
 });

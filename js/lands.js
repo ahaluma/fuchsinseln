@@ -1,5 +1,7 @@
-// Baustein „Brückenlandschaft“: eine Kette hoher Inseln, die von einer beliebigen Insel ausgeht.
-// Eine neue Landschaft braucht nur einen Eintrag in LANDS. Wege, Rätsel, Reparaturen und Spielstand richten sich danach.
+// Bausteine der Inselwelt.
+// REGIONS: große Landschaften. Flüsse oder Schluchten und Felswände teilen eine Insel in Bereiche, dazwischen liegen Hindernisse.
+// LANDS: Brückenketten aus kleinen hohen Inseln, die von einer beliebigen Insel ausgehen.
+// Eine neue Landschaft braucht nur einen Eintrag. Wege, Rätsel, Reparaturen und Spielstand richten sich danach.
 
 /** Aussehen: Inseln und Pflanzen in der Welt, dazu die Kulisse beim Brückenbauen (`scene`). */
 export const LOOKS = {
@@ -11,6 +13,11 @@ export const LOOKS = {
     wall: '#86a0b8', rim: '#d3e4ef', tops: ['#f4fafd', '#e6f2f9'], trees: ['snowpine'], small: ['rock', 'icicle', 'icicle'],
     scene: { sky: ['#8fb4e8', '#f3e9f7'], hills: ['#d5e4f3', '#bcd3ea'], cliff: '#8ea9c0', line: '#7590a8', grass: '#f7fbfe', trees: ['snowpine', 'snowpine', 'snowpine', 'snowpine'], snow: true },
   },
+  wueste: {
+    wall: '#b8683f', rim: '#dd9a5c', tops: ['#f5cd80'], trees: ['cactus', 'cactus', 'palm'], small: ['rock', 'cactus2', 'cactus2', 'fl3'], patch: '#ecbb66',
+    river: { bank: '#8f4d31', water: '#6d3720' }, rock: ['#c67a4a', '#a85f38'],
+    scene: { sky: ['#7cc8ee', '#ffe3b0'], hills: ['#f3cf8e', '#e8b46a'], cliff: '#c67a4a', line: '#a85f38', grass: '#f5cd80', trees: ['cactus', 'palm', 'cactus', 'cactus'] },
+  },
 };
 
 const I = (id, x, y, rx, ry, top, o = {}) => ({ id, x, y, rx, ry, top, ...o });
@@ -18,6 +25,7 @@ const I = (id, x, y, rx, ry, top, o = {}) => ({ id, x, y, rx, ry, top, ...o });
 export const BASE = [
   I('home', 2400, 1900, 760, 560, '#86d17a', { trees: ['tree', 'tree2'], n: 12 }),
   I('wood', 1400, 1080, 235, 175, '#5fbb74', { trees: ['pine'], n: 7 }),
+  I('desert', 950, 3800, 760, 455, '#f5cd80', { n: 26, trees: LOOKS.wueste.trees, small: LOOKS.wueste.small, rim: LOOKS.wueste.rim, wall: LOOKS.wueste.wall }),
   I('snow', 3000, 3270, 235, 175, '#f4fafd', { trees: ['snowpine'], n: 6, small: LOOKS.schnee.small, rim: LOOKS.schnee.rim, wall: LOOKS.schnee.wall }),
   I('garden', 3880, 1240, 500, 350, '#a4db7d', { trees: ['tree', 'tree2'], n: 7 }), I('bay', 950, 2780, 480, 330, '#f3e2a0', { trees: ['palm'], n: 8 }),
   I('i0', 330, 1620, 150, 110, '#f3e2a0', { trees: ['palm'], n: 2 }), I('i1', 2250, 3180, 160, 115, '#a4db7d', { trees: ['tree3'], n: 3 }), I('i2', 3750, 2850, 210, 150, '#8cc9a1', { trees: ['pine', 'palm'], n: 5 }), I('i3', 4550, 2150, 150, 115, '#f3e2a0', { trees: ['palm'], n: 3 }), I('i4', 4300, 380, 160, 115, '#c9b8ea', { trees: ['tree3'], n: 3 }),
@@ -49,4 +57,34 @@ export function bridgeLand(land, from) {
     isles.push(isle); bridges.push({ id, a: last, b: isle.id, scene: look.scene, reward: k === land.path.length - 1 ? land.reward : undefined }); last = isle.id;
   });
   return { isles, bridges };
+}
+
+/**
+ * Große Landschaft auf einer Insel aus BASE. Alle Maße gehen von der Inselmitte aus.
+ * landing    Seite, an der das Boot anlegt: 'west' oder 'east'. x zählt von dort ins Landesinnere.
+ * rivers     Einschnitte von oben nach unten, vom Ufer ins Innere sortiert: x in der Mitte, lean = Neigung.
+ * walls      Felswände quer im Bereich `in` (1 = hinter dem ersten Einschnitt) auf der Höhe y.
+ * obstacles  Hindernisse: by = bridge, steps (Hüpfsteine) oder gate (Felsentor, nur in einer Wand). Die ids stehen im Spielstand.
+ * chests     Kisten mit x und y, auf Wunsch mit festem Geschenk.
+ */
+export const REGIONS = [
+  { id: 'w', isle: 'desert', look: 'wueste', landing: 'east', rivers: [{ x: -270, lean: .1 }, { x: 250, lean: -.08 }], walls: [{ in: 1, y: 10 }, { in: 2, y: -10 }],
+    obstacles: [{ id: 'w0', by: 'bridge', river: 0, y: -190 }, { id: 'w1', by: 'steps', river: 0, y: 190 }, { id: 'w2', by: 'gate', in: 1, x: 0 }, { id: 'w3', by: 'bridge', river: 1, y: 205 }, { id: 'w4', by: 'steps', river: 1, y: -170 }, { id: 'w5', by: 'gate', in: 2, x: 430 }],
+    chests: [{ id: 'w-c0', x: 20, y: 290 }, { id: 'w-c1', x: 450, y: -130, gift: 'camel' }] },
+];
+export const RIVER = 62, WALL = 46;
+
+/** Rechnet eine Landschaft aus: Bereiche, Hindernisse in Weltkoordinaten und die Frage, wo der Fuchs stehen darf. */
+export function region(cfg, isle) {
+  const look = LOOKS[cfg.look], s = cfg.landing === 'east' ? -1 : 1, at = (x, y) => ({ x: isle.x + s * x, y: isle.y + y }), line = (r, v) => r.x + r.lean * v;
+  const col = (u, v) => cfg.rivers.filter(r => u > line(r, v)).length;
+  /** Bereich an einer Stelle der Insel. Das Ufer am Anleger gehört zum offenen Meer ('low'). */
+  const zone = (x, y) => { const v = y - isle.y, c = col(s * (x - isle.x), v), w = cfg.walls.find(w => w.in === c); return c ? `${cfg.isle}-${c}${w ? v < w.y ? 'n' : 's' : ''}` : 'low'; };
+  /** Liegt die Stelle in einem Einschnitt oder einer Felswand? */
+  const gap = (x, y, more = 0) => { const u = s * (x - isle.x), v = y - isle.y, c = col(u, v); return cfg.rivers.some(r => Math.abs(u - line(r, v)) < RIVER + more) || cfg.walls.some(w => w.in === c && Math.abs(v - w.y) < WALL + more); };
+  const links = cfg.obstacles.map(o => {
+    const river = cfg.rivers[o.river], wall = cfg.walls.find(w => w.in === o.in), u = river ? line(river, o.y) : o.x, v = river ? o.y : wall.y, e = d => river ? at(u + d, v) : at(u, v - d), h = river ? RIVER : WALL;
+    const l = { id: o.id, by: o.by, region: cfg.isle, scene: look.scene, p: e(-h), q: e(h), pi: e(-h - 52), qi: e(h + 52) }; return { ...l, ca: zone(l.pi.x, l.pi.y), cb: zone(l.qi.x, l.qi.y) };
+  });
+  return { cfg, isle, look, s, zone, gap, links, line, chests: cfg.chests.map(c => ({ ...c, ...at(c.x, c.y) })) };
 }

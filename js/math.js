@@ -3,7 +3,7 @@ const int = (r, a, b) => a + Math.floor(r() * (b - a + 1));
 const pick = (r, a) => a[Math.floor(r() * a.length)];
 const shuffle = (r, a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = int(r, 0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-export const MAX = { bridge: 14, garden: 6, animals: 6 };
+export const MAX = { bridge: 14, garden: 6, animals: 6, steps: 11, gate: 12 };
 
 /** Findet Stäbe, deren Summe genau `goal` ergibt, oder null. */
 export function subset(rods, goal) {
@@ -78,6 +78,53 @@ export function animals(level, r = Math.random) {
   return { k, n: k * q + rest, q, rest, portion: true, choices: [...c].sort((a, b) => a - b) };
 }
 
+/** Hüpfsteine: eine Zahlenreihe `seq` mit Lücken an den Stellen `missing`, dazu `choices` zum Einsetzen. */
+export function steps(level, r = Math.random) {
+  const top = [5, 5, 10, 10, 10, 20, 20, 20, 100, 100, 100, 1000][level]; let a = 1, d = 1, gaps = 1, extra = 2, late = 1;
+  switch (level) {
+    case 0: late = 3; extra = 1; break;
+    case 1: break;
+    case 2: a = int(r, 2, 6); break;
+    case 3: a = int(r, 5, 10); d = -1; break;
+    case 4: a = int(r, 1, 2); d = 2; break;
+    case 5: a = int(r, 8, 16); gaps = 2; break;
+    case 6: a = int(r, 2, 12); d = 2; break;
+    case 7: a = int(r, 1, 4); d = int(r, 3, 4); break;
+    case 8: a = 10 * int(r, 1, 6); d = 10; gaps = 2; break;
+    case 9: a = 5 * int(r, 1, 16); d = 5; gaps = 2; break;
+    case 10: d = pick(r, [3, 4, 6, 7, 8, 9]); if (r() < .4) { a = int(r, 45, 100); d = -d; } else a = int(r, 5, 40); gaps = 2; break;
+    default: d = pick(r, [25, 50, 100, 110]); a = d * int(r, 1, 5); gaps = 2;
+  }
+  const seq = Array.from({ length: 5 }, (_, i) => a + i * d), missing = shuffle(r, [1, 2, 3, 4].filter(i => i >= late)).slice(0, gaps).sort(), need = missing.map(i => seq[i]);
+  const near = need.flatMap(v => [v - 1, v + 1, v + d, v - d, v + 10]), wrong = [...new Set(near)].filter(v => v > 0 && v <= top && !need.includes(v));
+  // Zahlen, die schon als Stein daliegen, sind die leichteren falschen Steine und kommen zuletzt.
+  const rest = shuffle(r, wrong).sort((x, y) => seq.includes(x) - seq.includes(y));
+  return { seq, missing, choices: shuffle(r, [...need, ...rest.slice(0, extra)]), dots: level <= 3 };
+}
+
+/** Waage am Felsentor: rechts kommt zu `fixed` dazu, was links in `left` liegt. */
+export function gate(level, r = Math.random) {
+  const split = (n, max = n - 1) => { const a = int(r, Math.max(1, n - max), Math.min(max, n - 1)); return [a, n - a]; };
+  let n, left, fixed = [], ds = [-1, 1];
+  switch (level) {
+    case 0: n = int(r, 1, 3); left = [n]; ds = [n === 3 ? -1 : 1]; break;
+    case 1: n = int(r, 2, 5); left = [n]; ds = [-1, n === 5 ? -2 : 1]; break;
+    case 2: n = int(r, 2, 5); left = split(n); ds = [-1, n === 5 ? -2 : 1]; break;
+    case 3: n = int(r, 3, 5); left = [n]; fixed = [int(r, 1, n - 1)]; break;
+    case 4: n = int(r, 6, 10); left = split(n); ds = [-1, n === 10 ? -2 : 1]; break;
+    case 5: n = int(r, 6, 10); left = [n]; fixed = [int(r, 2, n - 1)]; break;
+    case 6: n = int(r, 6, 10); left = split(n); fixed = [int(r, 1, n - 1)]; break;
+    case 7: n = int(r, 11, 20); left = split(n, 10); break;
+    case 8: n = int(r, 11, 20); left = split(n, 10); fixed = [int(r, 2, 10)]; ds = [-1, 1, 2]; break;
+    case 9: { n = 10 * int(r, 4, 10); left = split(n / 10).map(v => v * 10); fixed = [10 * int(r, 1, n / 10 - 1)]; ds = [-10, 10, 20]; break; }
+    case 10: n = int(r, 30, 100); left = split(n, n - 10); ds = [-10, 10, 1]; break;
+    case 11: n = int(r, 30, 100); left = split(n, n - 10); fixed = [int(r, 10, n - 10)]; ds = [-10, 10, 1]; break;
+    default: n = int(r, 200, 1000); left = split(n, n - 50); fixed = [int(r, 50, n - 50)]; ds = [-10, 10, 100];
+  }
+  const need = n - fixed.reduce((a, v) => a + v, 0);
+  return { left, fixed, choices: shuffle(r, [...new Set([need, ...ds.map(d => need + d).filter(v => v > 0)])]), dots: level <= 3 };
+}
+
 export const newSkill = () => ({ l: 0, streak: 0, solved: 0, clean: 0, quit: 0 });
 
 /** So viele Aufgaben ohne Fehlversuch braucht es für die nächste Stufe. Jüngere und Kinder ohne Altersangabe üben länger. */
@@ -96,7 +143,7 @@ export function record(skill, kind, misses, helped = false, age = null) {
 export const giveUp = skill => ({ ...skill, l: Math.max(0, skill.l - 1), streak: 0, quit: (skill.quit || 0) + 1 });
 
 export const AGES = [4, 5, 6, 7, 8, 9, 10, 11, 12];
-const START = { bridge: [0, 0, 2, 6, 10, 12, 13, 14, 14], garden: [0, 0, 1, 2, 3, 4, 5, 6, 6], animals: [0, 0, 1, 2, 3, 4, 5, 6, 6] };
+const START = { bridge: [0, 0, 2, 6, 10, 12, 13, 14, 14], garden: [0, 0, 1, 2, 3, 4, 5, 6, 6], animals: [0, 0, 1, 2, 3, 4, 5, 6, 6], steps: [0, 0, 2, 4, 6, 8, 9, 10, 11], gate: [0, 0, 2, 4, 7, 9, 10, 11, 12] };
 /** Setzt die Startstufen passend zum Alter. Was schon gelöst wurde, bleibt gezählt. */
 export function forAge(skills, age) {
   const i = AGES.indexOf(age); if (i < 0) return skills;

@@ -20,15 +20,20 @@ Der Offline-Betrieb funktioniert nur über `https://` oder `localhost`.
 | `js/math.js` | Aufgaben, Stufen und Anpassung der Schwierigkeit |
 | `js/puzzles.js` | Brücke, Garten, Tiere |
 | `js/world.js` | Inselwelt, Wege, Schmücken |
-| `js/lands.js` | Brückenlandschaften als Baustein: Startinsel, Weg, Aussehen und Geschenk einstellen |
+| `js/obstacles.js` | Hüpfsteine (Zahlenreihen) und Felsentor mit Waage |
+| `js/lands.js` | Inseln, große Landschaften und Brückenketten als einstellbare Bausteine |
 | `js/i18n.js` | Deutsch, Englisch, Nepali und die Ziffern १ २ ३ |
 | `js/art.js`, `js/audio.js` | Bilder und Töne, alle im Code erzeugt |
 | `js/parents.js` | Elternbereich mit Profilen, Name und Alter (Zahnrad auf dem Startbild 2 Sekunden drücken) |
 | `sw.js` | Offline-Speicher. Bei jeder Änderung `VERSION` erhöhen |
 
-## Neue Brückenlandschaft
+## Neue große Landschaft
 
-Eine Brückenlandschaft ist ein Eintrag in `LANDS` in `js/lands.js`. Sie kann von jeder Insel ausgehen, die das Boot erreicht:
+Eine Landschaft wie die Wüste ist eine Insel in `BASE` und ein Eintrag in `REGIONS` in `js/lands.js`. Schluchten (`rivers`) und Felswände (`walls`) teilen die Insel in Bereiche. Dazwischen liegen Hindernisse: `bridge`, `steps` (Hüpfsteine) oder `gate` (Felsentor mit Waage). Aussehen und Kulisse stehen in `LOOKS`. `npm test` prüft, dass jeder Bereich und jede Kiste erreichbar ist.
+
+## Neue Brückenkette
+
+Eine Brückenkette aus kleinen Inseln ist ein Eintrag in `LANDS` in `js/lands.js`. Sie kann von jeder Insel ausgehen, die das Boot erreicht:
 
     { id: 'w', start: 'i3', look: 'schnee', reward: 'tent', path: [{ x: 400, y: 80 }, { x: 800, y: -40 }] }
 

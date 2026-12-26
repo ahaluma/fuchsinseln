@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { AGES, MAX, forAge, animals, bridge, garden, gardenOk, giveUp, newSkill, oldBridge, record, startLevel, subset } from '../js/math.js';
+import { AGES, MAX, forAge, animals, bridge, garden, gardenOk, giveUp, newSkill, gate, oldBridge, record, startLevel, steps, subset } from '../js/math.js';
 const each = (kind, f) => { for (let l = 0; l <= MAX[kind]; l++) for (let i = 0; i < 2000; i++) f(l); };
 
 test('jede Brücke ist lösbar und nie schon fertig', () => each('bridge', l => {
@@ -46,4 +46,12 @@ test('das Alter setzt gültige Startstufen, die nie fallen, und behält Gelöste
   let last = { bridge: 0, garden: 0, animals: 0 }; const base = { bridge: { ...newSkill(), solved: 7 }, garden: newSkill(), animals: newSkill() };
   for (const a of AGES) { const s = forAge(base, a); for (const k in s) { assert.ok(s[k].l >= last[k] && s[k].l <= MAX[k], `${a} ${k}`); last[k] = s[k].l; } assert.equal(s.bridge.solved, 7); }
   assert.equal(forAge(base, 5).garden.l, 0); assert.equal(startLevel(forAge(base, 9), 'garden'), forAge(base, 9).garden.l);
+});
+test('Hüpfsteine: jede Lücke hat genau einen passenden Stein, der Zahlenraum wächst langsam', () => {
+  const top = [5, 5, 10, 10, 10, 20, 20, 20, 100, 100, 100, 1000]; assert.equal(top.length, MAX.steps + 1);
+  each('steps', l => { const s = steps(l), j = JSON.stringify(s); assert.ok(s.seq.every(v => v > 0 && v <= top[l]), `${l} ${j}`); assert.ok(s.choices.every(v => v > 0 && v <= top[l]), `${l} ${j}`); assert.ok(!s.missing.includes(0)); assert.ok(s.choices.length > s.missing.length, `${l} ${j}`); assert.equal(new Set(s.choices).size, s.choices.length); for (const i of s.missing) assert.ok(s.choices.includes(s.seq[i])); });
+});
+test('Waage: immer lösbar, nie schon im Gleichgewicht, der Zahlenraum wächst langsam', () => {
+  const top = [3, 5, 5, 5, 10, 10, 10, 20, 20, 100, 100, 100, 1000], sum = a => a.reduce((x, v) => x + v, 0); assert.equal(top.length, MAX.gate + 1);
+  each('gate', l => { const g = gate(l), n = sum(g.left), j = JSON.stringify(g); assert.ok(n <= top[l], `${l} ${j}`); assert.ok([...g.left, ...g.fixed, ...g.choices].every(v => Number.isInteger(v) && v > 0), `${l} ${j}`); assert.ok(sum(g.fixed) < n && g.choices.includes(n - sum(g.fixed)), `${l} ${j}`); assert.ok(g.choices.length > 1, `${l} ${j}`); });
 });

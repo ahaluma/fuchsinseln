@@ -1,9 +1,10 @@
 // Die offene Welt: Inseln, Laufen, Segeln, Entdecken und Schmücken.
-import { HATS, PETS, SCARF, drawFox, loadFox, rod, rr, spr } from './art.js';
+import { HATS, PETS, SCARF, drawFox, loadFox, num, rod, rr, spr } from './art.js';
 import { sfx } from './audio.js';
 import { G, Scene, burst, clamp, giveItem, go, near, size } from './core.js';
+import { Gate, Steps } from './obstacles.js';
 import { Animals, Bridge, Garden } from './puzzles.js';
-import { BASE, LANDS, bridgeLand } from './lands.js';
+import { BASE, LANDS, REGIONS, RIVER, WALL, bridgeLand, region } from './lands.js';
 import { save } from './store.js';
 
 const TAU = Math.PI * 2, WW = 4900, WH = 4400;
@@ -22,19 +23,22 @@ for (const i of ISLES) {
   i.drop = d; i.side = new Path2D(); i.side.moveTo(L[0], L[1]); i.side.lineTo(R[0], R[1]); i.side.lineTo(R[0], R[1] + d); i.side.lineTo(L[0], L[1] + d); i.side.closePath();
 }
 const rim = (i, to, k) => { const a = Math.atan2((to.y - i.y) / i.ry, (to.x - i.x) / i.rx), w = wob(i, a) * k; return { x: i.x + Math.cos(a) * i.rx * w, y: i.y + Math.sin(a) * i.ry * w }; };
-export const BRIDGES = LINKS.map(l => { const A = isle[l.a], B = isle[l.b]; return { ...l, p: rim(A, B, .95), q: rim(B, A, .95), pi: rim(A, B, .74), qi: rim(B, A, .7) }; });
+export const BRIDGES = LINKS.map(l => { const A = isle[l.a], B = isle[l.b]; return { ...l, p: rim(A, B, .95), q: rim(B, A, .95), pi: rim(A, B, .74), qi: rim(B, A, .7), by: 'bridge', ca: A.high ? A.id : 'low', cb: B.high ? B.id : 'low' }; });
+// Große Landschaften: Ihre Hindernisse verbinden Bereiche derselben Insel.
+for (const c of REGIONS) { const i = isle[c.isle]; i.region = region(c, i); BRIDGES.push(...i.region.links); }
 for (const b of BRIDGES) b.m = { x: (b.p.x + b.q.x) / 2, y: (b.p.y + b.q.y) / 2 };
 /** Abstand eines Tipps von der Brücke. */
 const off = (b, x, y) => { const dx = b.q.x - b.p.x, dy = b.q.y - b.p.y, k = clamp(((x - b.p.x) * dx + (y - b.p.y) * dy) / (dx * dx + dy * dy), 0, 1); return Math.hypot(x - b.p.x - k * dx, y - b.p.y - k * dy); };
 const BEDS = [[-235, -120], [-10, -150], [225, -110], [-225, 90], [15, 60], [245, 95]].map(([x, y], n) => ({ id: 'd' + n, x: isle.garden.x + x, y: isle.garden.y + y }));
 const PICNIC = [[-230, -40], [10, 90], [240, -50]].map(([x, y], n) => ({ id: 'g' + n, x: isle.bay.x + x, y: isle.bay.y + y }));
-const CHESTS = [['i0', 10, 20], ['i1', -10, 25], ['i2', 20, 30], ['i3', 0, 20], ['i4', 0, 25]].map(([i, x, y], n) => ({ id: 'c' + n, x: isle[i].x + x, y: isle[i].y + y })).concat([[3180, 2520], [4450, 3150], [1330, 1800], [2950, 700], [300, 3200]].map(([x, y], n) => ({ id: 'f' + n, x, y, float: 1 })));
+const CHESTS = [['i0', 10, 20], ['i1', -10, 25], ['i2', 20, 30], ['i3', 0, 20], ['i4', 0, 25]].map(([i, x, y], n) => ({ id: 'c' + n, x: isle[i].x + x, y: isle[i].y + y })).concat([[3180, 2520], [4450, 3150], [1330, 1800], [2950, 700], [300, 3200]].map(([x, y], n) => ({ id: 'f' + n, x, y, float: 1 })), ISLES.flatMap(i => i.region?.chests || []));
 // Haus und Platz davor. Die Mitte der Heimatinsel bleibt frei für gesammelte Sachen, Bäume wachsen nur am Rand.
 const HOUSE = { x: isle.home.x, y: isle.home.y - 75 }, DOOR = { x: isle.home.x, y: isle.home.y + 85 };
 const PLANTS = [];
 { const r = rng(77), taken = [...BEDS.map(b => [b.x, b.y, 125]), ...PICNIC.map(b => [b.x, b.y, 120]), ...CHESTS.map(b => [b.x, b.y, 65]), ...BRIDGES.flatMap(b => [[b.pi.x, b.pi.y + 30, 100], [b.qi.x, b.qi.y, 60], [(b.p.x + b.q.x) / 2, (b.p.y + b.q.y) / 2, 70]]), [HOUSE.x, HOUSE.y - 15, 150], [DOOR.x, DOOR.y - 35, 110]];
   for (const i of ISLES) for (const [kinds, n, gap] of [[i.trees, i.n, 58], [i.small || ['fl0', 'fl1', 'fl2', 'fl4', 'rock'], i.id === 'bay' ? 4 : Math.ceil(i.n * 1.1), 30]]) for (let k = 0, t = 0; k < n && t < 300; t++) {
     const a = r() * TAU, q = i.id === 'home' ? .66 + r() * .2 : Math.sqrt(r()) * .8, x = i.x + Math.cos(a) * i.rx * q, y = i.y + Math.sin(a) * i.ry * q;
+    if (i.region?.gap(x, y, 34)) continue;
     if (taken.some(([X, Y, d]) => Math.hypot(x - X, y - Y) < Math.max(d, gap))) continue; taken.push([x, y, gap]); PLANTS.push({ k: kinds[Math.floor(r() * kinds.length)], x, y, s: .85 + r() * .4, t: -9, big: gap > 40 }); k++; } }
 
 export class World extends Scene {
@@ -56,19 +60,24 @@ export class World extends Scene {
 
   /* Ziele */
   built(b) { return !!this.P.bridges[b.id] && this.P.broken !== b.id; }
-  /** Ab und zu springt der Delfin durch eine fertige Brücke. Es ist immer höchstens eine kaputt, und nie die direkt beim Fuchs. */
+  /** Ab und zu springt der Delfin durch eine fertige Brücke, in großen Landschaften weht ein Wirbelwind. Tore bleiben offen. Es ist immer höchstens eine kaputt, und nie die direkt beim Fuchs. */
   wear(dt) {
     const P = this.P, f = this.f, done = BRIDGES.filter(b => P.bridges[b.id]), n = Object.values(P.skills).reduce((a, s) => a + s.solved, 0);
     if (this.snap && (this.snap.t += dt) > .6 && !this.snap.hit) { const m = this.snap.b.m, x = this.sx(m.x), y = this.sy(m.y); this.snap.hit = true; if (x > -80 && x < G.W + 80 && y > -80 && y < G.H + 80) { sfx.splash(); sfx.leaf(); burst(x, y, 20, { cols: ['#fff', '#bfeaf5', '#b9784c', '#e8d2a8'], v: 260 }); } }
     if (P.broken || this.path.length || this.gift || G.wipe || this.deco || done.length < 3) { this.calm = 0; return; }
     this.calm = (this.calm || 0) + dt; const all = done.length === BRIDGES.length; if (all ? this.calm < 12 : this.calm < 4 || n - P.brokeAt < 3) return;
-    const c = done.filter(b => b.id !== P.lastBroken && off(b, f.x, f.y) > 170).sort((a, b) => Math.hypot(a.m.x - f.x, a.m.y - f.y) - Math.hypot(b.m.x - f.x, b.m.y - f.y)).slice(0, 3), b = c[Math.floor(Math.random() * c.length)]; if (!b) return;
+    const c = done.filter(b => b.by !== 'gate' && b.id !== P.lastBroken && off(b, f.x, f.y) > 170).sort((a, b) => Math.hypot(a.m.x - f.x, a.m.y - f.y) - Math.hypot(b.m.x - f.x, b.m.y - f.y)).slice(0, 3), b = c[Math.floor(Math.random() * c.length)]; if (!b) return;
     P.broken = P.lastBroken = b.id; P.brokeAt = n; this.snap = { b, t: 0 }; save();
   }
-  reach(b) { return !isle[b.a].high || BRIDGES.some(c => c.b === b.a && this.built(c)); }
+/** Alle Bereiche, die von `c` aus über Fertiges erreichbar sind. */
+  linked(c) { const seen = new Set([c]); for (const k of seen) for (const b of BRIDGES) if (this.built(b)) { if (b.ca === k) seen.add(b.cb); if (b.cb === k) seen.add(b.ca); } return seen; }
+  /** Steht der Fuchs schon davor oder kommt er ohne neue Aufgabe hin? */
+  reach(b) { const l = this.linked('low'), f = this.linked(this.comp(this.f.x, this.f.y)); return [l, f].some(z => z.has(b.ca) || z.has(b.cb)); }
+  /** Hindernis als Ziel, von der Seite aus, die der Fuchs gerade erreicht. */
+  spotOf(b) { const c = this.comp(this.f.x, this.f.y), l = this.linked(c), e = c !== b.ca && (c === b.cb || !l.has(b.ca) && l.has(b.cb)) ? b.qi : b.pi; return { kind: 'bridge', b, x: e.x, y: e.y, cx: b.m.x, cy: b.m.y, r: 70 }; }
   spots() {
     const P = this.P, s = [];
-    for (const b of BRIDGES) if (this.reach(b) && !this.built(b)) s.push({ kind: 'bridge', b, x: b.pi.x, y: b.pi.y, cx: b.m.x, cy: b.m.y, r: 70 });
+    for (const b of BRIDGES) if (this.reach(b) && !this.built(b)) s.push(this.spotOf(b));
     const full = BEDS.every(b => P.beds[b.id]); for (const b of BEDS) s.push({ kind: 'bed', b, x: b.x, y: b.y + 70, cx: b.x, cy: b.y, r: 95, quiet: P.beds[b.id] && !full });
     for (const p of PICNIC) s.push({ kind: 'pet', b: p, x: p.x + 80, y: p.y + 45, cx: p.x, cy: p.y - 30, r: 95 });
     for (const c of CHESTS) if (!P.chests[c.id]) s.push({ kind: 'chest', b: c, x: c.x + (c.float ? 70 : 60), y: c.y + 20, cx: c.x, cy: c.y - 20, r: 80 });
@@ -84,28 +93,30 @@ export class World extends Scene {
     }
     return out;
   }
-  visit(key) { const n = this.nextBridge(); if (key === 'iBridge') this.goSpot({ kind: 'bridge', b: n, x: n.pi.x, y: n.pi.y }); else if (key === 'iHome') this.travel(DOOR.x, DOOR.y); else if (key === 'iGarden') this.travel(isle.garden.x, isle.garden.y + 215); else this.travel(isle.bay.x, isle.bay.y + 210); }
+  visit(key) { const n = this.nextBridge(); if (key === 'iBridge') this.goSpot(this.spotOf(n)); else if (key === 'iHome') this.travel(DOOR.x, DOOR.y); else if (key === 'iGarden') this.travel(isle.garden.x, isle.garden.y + 215); else this.travel(isle.bay.x, isle.bay.y + 210); }
 
   /* Wege */
-  comp(x, y) { const i = isleAt(x, y); return i?.high ? i.id : 'low'; }
+  comp(x, y) { const i = isleAt(x, y); return i?.region ? i.region.zone(x, y) : i?.high ? i.id : 'low'; }
   travel(x, y, then) {
-    x = clamp(x, 40, WW - 40); y = clamp(y, 60, WH - 40); const from = this.comp(this.f.x, this.f.y), to = this.comp(x, y), key = id => isle[id].high ? id : 'low';
-    const prev = { [from]: null }, q = [from]; while (q.length && !(to in prev)) { const c = q.shift(); const near = BRIDGES.filter(b => key(b.a) === c || key(b.b) === c).sort((a, b) => this.built(b) - this.built(a)); for (const b of near) { const fw = key(b.a) === c, n = fw ? key(b.b) : key(b.a); if (!(n in prev)) { prev[n] = { c, b, fw }; q.push(n); } } }
+    x = clamp(x, 40, WW - 40); y = clamp(y, 60, WH - 40); const from = this.comp(this.f.x, this.f.y), to = this.comp(x, y);
+    // Kürzester Weg über Fertiges. Offene Hindernisse kommen nur vor, wenn es ohne sie nicht geht.
+    const prev = { [from]: null }, cost = { [from]: 0 }, todo = new Set([from]);
+    while (todo.size) { const c = [...todo].sort((a, b) => cost[a] - cost[b])[0]; todo.delete(c); for (const b of BRIDGES) { const fw = b.ca === c; if (!fw && b.cb !== c) continue; const n = fw ? b.cb : b.ca, k = cost[c] + (this.built(b) ? 1 : 1000); if (!(k >= cost[n])) { cost[n] = k; prev[n] = { b, fw, c }; todo.add(n); } } }
     const legs = []; let c = to; while (prev[c]) { legs.unshift(prev[c]); c = prev[c].c; }
     this.path = []; this.then = then; let comp = from;
-    for (const { b, fw } of legs) { const [e, f] = fw ? [b.pi, b.qi] : [b.qi, b.pi]; this.path.push({ ...e, free: comp !== 'low' }); if (!this.built(b)) { this.then = () => this.enter({ kind: 'bridge', b }); return this.arm(); } this.path.push({ ...f, free: true, bridge: b }); comp = fw ? key(b.b) : key(b.a); }
+    for (const { b, fw } of legs) { const [e, f] = fw ? [b.pi, b.qi] : [b.qi, b.pi]; this.path.push({ ...e, free: comp !== 'low' }); if (!this.built(b)) { this.then = () => this.enter({ kind: 'bridge', b }); return this.arm(); } this.path.push({ ...f, free: true, bridge: b }); comp = fw ? b.cb : b.ca; }
     this.path.push({ x, y, free: comp !== 'low' }); this.arm();
   }
   arm() { this.stuck = 0; this.side = 0; this.mark = { ...this.path.at(-1), t: 0 }; }
   /** Tipp auf eine Brücke: hinüberlaufen oder zur nächsten offenen Baustelle davor. */
-  useBridge(b) { if (!this.built(b) && this.reach(b)) return this.goSpot({ kind: 'bridge', b, x: b.pi.x, y: b.pi.y }); const back = this.built(b) && this.comp(this.f.x, this.f.y) === b.b, e = back ? b.pi : b.qi; this.travel(e.x, e.y); }
+  useBridge(b) { if (!this.built(b) && this.reach(b)) return this.goSpot(this.spotOf(b)); const back = this.built(b) && this.comp(this.f.x, this.f.y) === b.cb, e = back ? b.pi : b.qi; this.travel(e.x, e.y); }
   goSpot(s) { this.travel(s.x, s.y, () => this.enter(s)); }
   step(d) {
     const f = this.f, p = this.path[0]; if (!p) return; const dx = p.x - f.x, dy = p.y - f.y, dist = Math.hypot(dx, dy);
     if (dist <= d + 2) { f.x = p.x; f.y = p.y; this.path.shift(); this.stuck = 0; if (!this.path.length) { this.keep(); const t = this.then; this.then = null; t?.(); } return; }
     let a = Math.atan2(dy, dx);
     if (!p.free) {
-      const bad = q => { const x = f.x + Math.cos(q) * (d + 16), y = f.y + Math.sin(q) * (d + 16); return ISLES.some(i => i.high && (inside(i, x, y, 1.1) || inside(i, x, y - i.drop, 1.1))); };
+      const bad = q => { const x = f.x + Math.cos(q) * (d + 16), y = f.y + Math.sin(q) * (d + 16); return ISLES.some(i => i.high ? inside(i, x, y, 1.1) || inside(i, x, y - i.drop, 1.1) : i.region && inside(i, x, y, 1.05) && (i.region.zone(x, y) !== 'low' || i.region.gap(x, y))); };
       if (bad(a)) { const at = o => !bad(a + o); if (!this.side) { for (let o = .2; o < 3; o += .2) { if (at(o)) { this.side = 1; break; } if (at(-o)) { this.side = -1; break; } } } let o = 0; while (o < 3 && !at(o * this.side)) o += .15; a += o * (this.side || 1); } else this.side = 0;
       if ((this.stuck += d) > 9000) { this.path = []; this.then = null; return; }
     }
@@ -115,7 +126,7 @@ export class World extends Scene {
 
   enter(s) {
     const P = this.P, sx = this.sx(this.f.x), sy = this.sy(this.f.y) - 40, back = after => () => { const w = new World(this.back); after?.(w); return w; };
-    if (s.kind === 'bridge') { const far = this.comp(this.f.x, this.f.y) === s.b.b; go(() => new Bridge(r => go(back(w => { if (r) { w.cross(s.b, far); } })), r => { P.bridges[s.b.id] = r; if (P.broken === s.b.id) P.broken = null; }, s.b.reward && !P.bridges[s.b.id] ? s.b.reward : null, s.b.scene), sx, sy); }
+    if (s.kind === 'bridge') { const Play = { bridge: Bridge, steps: Steps, gate: Gate }[s.b.by], far = this.comp(this.f.x, this.f.y) === s.b.cb; go(() => new Play(r => go(back(w => { if (r) { w.cross(s.b, far); } })), r => { P.bridges[s.b.id] = r; if (P.broken === s.b.id) P.broken = null; }, s.b.reward && !P.bridges[s.b.id] ? s.b.reward : null, s.b.scene), sx, sy); }
     else if (s.kind === 'bed') go(() => new Garden(() => go(back()), r => { P.beds[s.b.id] = r; }), sx, sy);
     else if (s.kind === 'pet') { const g = this.guest(s.b.id); go(() => new Animals(() => go(back()), () => { g.n++; if (g.n >= 2) { if (!P.friends.includes(g.k)) P.friends.push(g.k); P.guests[s.b.id] = { k: this.newGuest(), n: 0 }; } }, g.k), sx, sy); }
     else if (s.kind === 'chest') this.openChest(s.b);
@@ -123,7 +134,7 @@ export class World extends Scene {
   cross(b, far) { const [p, q] = far ? [b.qi, b.pi] : [b.pi, b.qi]; this.f.x = p.x; this.f.y = p.y; this.cam.x = p.x; this.cam.y = p.y; this.mood = 'joy'; this.wait(500).then(() => { this.travel(q.x, q.y, () => { burst(this.sx(this.f.x), this.sy(this.f.y) - 60, 20); sfx.win(); this.wait(900).then(() => { this.mood = 'smile'; }); }); }); }
   guest(id) { const g = this.P.guests; if (!g[id]) { g[id] = { k: this.newGuest(), n: 0 }; save(); } return g[id]; }
   newGuest() { const P = this.P, used = Object.values(P.guests).map(g => g.k), a = PETS.filter(k => !used.includes(k)); return a.find(k => !P.friends.includes(k)) || a[Math.floor(Math.random() * a.length)]; }
-  async openChest(c) { if (this.P.chests[c.id]) return; this.P.chests[c.id] = true; this.mood = 'joy'; const key = await giveItem(); burst(this.sx(c.x), this.sy(c.y) - 30, 26); sfx.win(); await this.wait(500); await this.reveal(key); this.mood = 'smile'; }
+  async openChest(c) { if (this.P.chests[c.id]) return; this.P.chests[c.id] = true; this.mood = 'joy'; const key = await giveItem(c.gift); burst(this.sx(c.x), this.sy(c.y) - 30, 26); sfx.win(); await this.wait(500); await this.reveal(key); this.mood = 'smile'; }
 
   /* Schmücken */
   items() { return [...SCARF.map((_, i) => 'scarf' + i), ...Object.keys(this.P.bag).filter(k => HATS.includes(k) || this.P.bag[k] > this.P.home.filter(h => h.k === k).length)]; }
@@ -178,6 +189,10 @@ export class World extends Scene {
     if (s) { sfx.tap(); if (s.quiet) { this.travel(s.x, s.y); burst(x, y, 6, { key: 'bflyA', s: .5, v: 120, g: -80 }); } else this.goSpot(s); return; }
     const t = PLANTS.find(p => Math.abs(p.x - X) < (p.big ? 40 : 20) && Y < p.y + 8 && Y > p.y - (p.big ? 115 : 40) * p.s); if (t) { t.t = G.T; sfx.leaf(); burst(x, y, 7, { cols: t.k === 'tree3' ? ['#f0a23c', '#e8733c'] : ['#5fbf6d', '#3fa564', '#ff8fb1'], v: 120, life: .9 }); }
     const here = isle[this.comp(this.f.x, this.f.y)], i = isleAt(X, Y) || ISLES.find(i => i.high && inside(i, X, Y - i.drop));
+    // In einem Bereich einer großen Landschaft führt ein Tipp in Schlucht, Fels oder Meer bis an die letzte freie Stelle in dieser Richtung.
+    const land = isleAt(this.f.x, this.f.y), reg = land?.region, c0 = this.comp(this.f.x, this.f.y);
+    if (reg && (inside(land, X, Y) ? reg.gap(X, Y, 20) : c0 !== 'low')) { let e = this.f; for (let k = 1; k <= 60; k++) { const q = { x: this.f.x + (X - this.f.x) * k / 60, y: this.f.y + (Y - this.f.y) * k / 60 }; if (!inside(land, q.x, q.y, .92) || reg.gap(q.x, q.y, 24) || reg.zone(q.x, q.y) !== c0) break; e = q; } return this.travel(e.x, e.y); }
+    const wide = isleAt(X, Y)?.region; if (wide?.gap(X, Y, 20)) return wide.gap(X - wide.s * 95, Y, 20) ? this.travel(X, Y + 110) : this.travel(X - wide.s * 95, Y);
     // Von einer hohen Insel führt ein Tipp aufs Meer nur bis an den Rand, nicht den ganzen Weg zurück zum Boot.
     if (i ? i.high && !inside(i, X, Y, .9) : here) { const e = rim(i || here, { x: X, y: Y }, .72); return this.travel(e.x, e.y); }
     this.travel(X, Y);
@@ -201,7 +216,7 @@ export class World extends Scene {
     const goal = this.idle > (this.P.skills.bridge.solved ? 8 : 3) && !this.path.length && !this.deco ? this.goal() : null; this.lead = goal; let fx = f.x + 55 * -f.face, fy = f.y - 130;
     if (goal) { const d = Math.hypot(goal.x - f.x, goal.y - f.y) || 1, k = (this.idle * .55 % 1) * Math.min(d, 230 / c.z); fx = f.x + (goal.x - f.x) / d * k; fy = f.y - 60 + (goal.y - f.y) / d * k; } near(this.fly, fx, fy, dt, 5);
   }
-  goal() { if (!this.P.skills.bridge.solved) return this.nextBridge().pi; return this.spots().filter(s => !s.quiet).sort((a, b) => Math.hypot(a.x - this.f.x, a.y - this.f.y) - Math.hypot(b.x - this.f.x, b.y - this.f.y))[0]; }
+  goal() { if (!this.P.skills.bridge.solved) return this.nextBridge().pi; const l = this.linked(this.comp(this.f.x, this.f.y)); return this.spots().filter(s => !s.quiet && l.has(this.comp(s.x, s.y))).sort((a, b) => Math.hypot(a.x - this.f.x, a.y - this.f.y) - Math.hypot(b.x - this.f.x, b.y - this.f.y))[0]; }
 
   draw(ctx) {
     const { W, H, T } = G, c = this.cam, z = c.z, P = this.P, x0 = c.x - W / 2 / z, x1 = c.x + W / 2 / z, y0 = c.y - H / 2 / z, y1 = c.y + H / 2 / z, vis = (x, y, r = 130) => x > x0 - r && x < x1 + r && y > y0 - r && y < y1 + r;
@@ -212,7 +227,8 @@ export class World extends Scene {
     const seen = ISLES.filter(i => vis(i.x, i.y, i.rx * 1.3 + 40)).sort((a, b) => a.y - b.y);
     for (const i of seen) { ctx.save(); ctx.translate(i.x, i.y + i.drop); const p = 1 + Math.sin(T * 1.2 + i.x) * .012; ctx.scale(p, p); ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.fill(i.foam); ctx.restore(); }
     for (const i of seen) { ctx.save(); ctx.translate(i.x, i.y); ctx.fillStyle = i.wall || '#a0744b'; ctx.fill(i.side); ctx.translate(0, i.drop); ctx.fill(i.edge); ctx.translate(0, -i.drop); ctx.fillStyle = i.rim || '#f6dfa8'; ctx.fill(i.edge); ctx.fillStyle = i.top; ctx.fill(i.land); ctx.restore(); }
-    for (const b of BRIDGES) if (vis(b.p.x, b.p.y, 400)) this.drawBridge(ctx, b);
+    for (const i of seen) if (i.region) this.drawRegion(ctx, i);
+    for (const b of BRIDGES) if (vis(b.p.x, b.p.y, 400)) this[{ bridge: 'drawBridge', steps: 'drawSteps', gate: 'drawGate' }[b.by]](ctx, b);
     const L = [], put = (y, d) => L.push([y, d]);
     for (const b of BEDS) if (vis(b.x, b.y, 150)) this.drawBed(ctx, b, P.beds[b.id]);
     for (const p of PLANTS) if (vis(p.x, p.y)) put(p.y, () => { const q = T - p.t; spr(ctx, p.k, p.x, p.y, p.s, { rot: q < .7 ? Math.sin(q * 22) * .09 * (1 - q / .7) : 0, alpha: p.big && p.y > this.f.y && p.y < this.f.y + 125 && Math.abs(p.x - this.f.x) < 62 ? .4 : 1 }); });
@@ -227,7 +243,7 @@ export class World extends Scene {
     });
     L.sort((a, b) => a[0] - b[0]).forEach(l => l[1]());
     if (!this.deco) for (const s of this.spots()) if (!s.quiet && vis(s.x, s.y, 200) && !(this.snap?.b === s.b && !this.snap.hit)) this.drawMark(ctx, s);
-    if (this.snap?.t < 1.2) { const { b, t } = this.snap, k = t / 1.2; spr(ctx, 'dolphin', b.m.x - 90 + k * 180, b.m.y + 60 - Math.sin(k * Math.PI) * 130, 1.1, { rot: -.8 + k * 1.6, alpha: Math.min(1, k * 8, (1 - k) * 8) }); }
+    if (this.snap?.t < 1.2) { const { b, t } = this.snap, k = t / 1.2; if (b.region) spr(ctx, 'whirl', b.m.x - 90 + k * 180, b.m.y + 40 - Math.sin(k * Math.PI) * 30, 1.1, { flip: Math.cos(t * 22), alpha: Math.min(1, k * 8, (1 - k) * 8) }); else spr(ctx, 'dolphin', b.m.x - 90 + k * 180, b.m.y + 60 - Math.sin(k * Math.PI) * 130, 1.1, { rot: -.8 + k * 1.6, alpha: Math.min(1, k * 8, (1 - k) * 8) }); }
     if (this.mark?.t < .7 && !this.deco) { ctx.strokeStyle = `rgba(255,255,255,${1 - this.mark.t / .7})`; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(this.mark.x, this.mark.y, 14 + this.mark.t * 50, 8 + this.mark.t * 26, 0, 0, TAU); ctx.stroke(); }
     spr(ctx, 'fly', this.fly.x, this.fly.y + Math.sin(T * 3) * 8, .85);
     for (const q of this.clouds) spr(ctx, 'cloud', q.x - 150, q.y, q.s, { alpha: .55 });
@@ -236,8 +252,27 @@ export class World extends Scene {
     else { if (this.lead && !P.skills.bridge.solved) { const X = clamp(this.sx(this.lead.x), 40, W - 60), Y = clamp(this.sy(this.lead.y), 90, H - 110); spr(ctx, 'hand', X, Y + Math.abs(Math.sin(T * 3)) * 14, .9 * size()); }
       for (const b of this.bubbles()) { const a = Math.atan2(b.ry - b.y, b.rx - b.x); ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(a); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(b.r + 9, 0); ctx.lineTo(b.r - 5, -11); ctx.lineTo(b.r - 5, 11); ctx.fill(); ctx.restore(); } }
   }
+  drawRegion(ctx, i) {
+    const { cfg, look, s, line } = i.region, X = u => i.x + s * u, H = i.ry * 1.15;
+    if (!i.cuts) { i.cuts = cfg.rivers.map(r => { const p = new Path2D(); for (let v = -H; v <= H; v += 30) p.lineTo(X(line(r, v) + Math.sin(v * .021 + r.x) * 9), i.y + v); return p; }); i.clip = new Path2D(); i.clip.addPath(i.edge, new DOMMatrix([1, 0, 0, 1, i.x, i.y])); }
+    ctx.save(); ctx.clip(i.clip); ctx.fillStyle = look.patch; for (const [u, v, a, b] of [[-520, -90, 130, 55], [0, 300, 170, 55], [10, -260, 160, 50], [470, 210, 140, 60]]) { ctx.beginPath(); ctx.ellipse(X(u), i.y + v, a, b, 0, 0, TAU); ctx.fill(); }
+    ctx.lineCap = 'butt'; for (const p of i.cuts) { ctx.strokeStyle = look.river.bank; ctx.lineWidth = RIVER * 2 + 6; ctx.stroke(p); ctx.strokeStyle = look.river.water; ctx.lineWidth = RIVER * 2 - 34; ctx.stroke(p); }
+    // Felswände: abgerundete Blöcke, am Tor bleibt Platz.
+    for (const w of cfg.walls) { const from = line(cfg.rivers[w.in - 1], w.y) + RIVER, to = cfg.rivers[w.in] ? line(cfg.rivers[w.in], w.y) - RIVER : i.rx * 1.05, n = Math.round((to - from) / 52), q = (to - from) / n; for (const top of [0, 1]) for (let k = 0; k < n; k++) { const u = from + k * q, h = k * 7 % 3 * 9; rr(ctx, X(s > 0 ? u : u + q) - 3, i.y + w.y - 52 - h + (top ? 0 : 26), q + 6, top ? 64 + h : 70 + h, 17); ctx.fillStyle = look.rock[1 - top]; ctx.fill(); } }
+    ctx.restore();
+  }
+  drawSteps(ctx, b) {
+    const done = this.built(b) || this.snap?.b === b && !this.snap.hit, near = this.reach(b); for (let k = 0; k < 3; k++) { const q = (k + .5) / 3, x = b.p.x + (b.q.x - b.p.x) * q, y = b.p.y + (b.q.y - b.p.y) * q + (k % 2 ? 9 : -3); ctx.beginPath(); ctx.ellipse(x, y, 20, 15, 0, 0, TAU);
+      if (k === 1 && !done) { if (!near) continue; ctx.fillStyle = `rgba(255,255,255,${.25 + .16 * Math.sin(G.T * 4)})`; ctx.fill(); ctx.setLineDash([7, 6]); ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.stroke(); ctx.setLineDash([]); continue; }
+      ctx.save(); ctx.translate(0, 9); ctx.fillStyle = 'rgba(40,20,10,.45)'; ctx.fill(); ctx.restore(); ctx.beginPath(); ctx.ellipse(x, y, 20, 15, 0, 0, TAU); ctx.fillStyle = '#fff1d6'; ctx.fill(); ctx.strokeStyle = 'rgba(36,64,90,.45)'; ctx.lineWidth = 3; ctx.stroke(); }
+  }
+  drawGate(ctx, b) {
+    const [c, d] = isle[b.region].region.look.rock, x = b.m.x, y = b.m.y + WALL - 4, open = this.built(b), box = (w, h, r, col) => { rr(ctx, x - w / 2, y - h, w, h, r); ctx.fillStyle = col; ctx.fill(); };
+    box(128, 148, 36, d); box(114, 142, 32, c); box(74, 112, 32, d); if (open) { box(64, 106, 28, '#ffeeb0'); return; }
+    box(64, 106, 28, '#8a5a3b'); ctx.save(); rr(ctx, x - 32, y - 106, 64, 106, 28); ctx.clip(); ctx.fillStyle = '#a5673f'; for (let k = 0; k < 3; k++) ctx.fillRect(x - 30 + k * 21, y - 106, 18, 106); ctx.restore();
+  }
   drawBridge(ctx, b) {
-    const dx = b.q.x - b.p.x, dy = b.q.y - b.p.y, len = Math.hypot(dx, dy), v = this.P.bridges[b.id], whole = this.built(b) || this.snap?.b === b && !this.snap.hit; ctx.save(); ctx.translate(b.p.x, b.p.y); ctx.rotate(Math.atan2(dy, dx));
+    const dx = b.q.x - b.p.x, dy = b.q.y - b.p.y, len = Math.hypot(dx, dy), r0 = this.P.bridges[b.id], v = r0 && !Array.isArray(r0) ? [5] : r0, whole = this.built(b) || this.snap?.b === b && !this.snap.hit; ctx.save(); ctx.translate(b.p.x, b.p.y); ctx.rotate(Math.atan2(dy, dx));
     const post = x => { for (const y of [-27, 27]) { ctx.fillStyle = '#6b4226'; ctx.beginPath(); ctx.arc(x, y, 10, 0, TAU); ctx.fill(); ctx.fillStyle = '#c98a55'; ctx.beginPath(); ctx.arc(x, y - 3, 7, 0, TAU); ctx.fill(); } };
     if (v && whole) {
       const sum = v.reduce((a, c) => a + c, 0); let x = 0; ctx.fillStyle = 'rgba(11,53,80,.2)'; ctx.fillRect(0, -10, len, 44); for (const r of v) { const w = r / sum * len; rod(ctx, r, x, -20, w, 40, { label: false, units: false }); x += w; }
@@ -262,9 +297,15 @@ export class World extends Scene {
     spr(ctx, `${g.k}-smile`, p.x, p.y + 4, .82, { sy: 1 + Math.sin(T * 3 + p.x) * .02 }); if (g.n) spr(ctx, 'heart', p.x - 52, p.y - 78, .6);
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(p.x + 66, p.y - 112 + Math.sin(T * 2.5) * 5, 36, 29, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.arc(p.x + 40, p.y - 78, 7, 0, TAU); ctx.fill(); spr(ctx, 'cherry', p.x + 66, p.y - 107 + Math.sin(T * 2.5) * 5, 1);
   }
+  /** Bild in der Sprechblase: Stäbe, Zahlensteine oder Waage. */
+  sign(ctx, by) {
+    if (by === 'bridge') { rod(ctx, 4, 0, 0, 56, 28, { label: false }); rod(ctx, 5, 58, 0, 38, 28, { label: false, units: false }); return; }
+    if (by === 'steps') { for (const k of [0, 1, 2]) { rr(ctx, 2 + k * 33, 0, 27, 28, 8); if (k === 1) { ctx.setLineDash([5, 4]); ctx.lineWidth = 3; ctx.strokeStyle = '#a85f38'; ctx.stroke(); ctx.setLineDash([]); } else { ctx.fillStyle = '#ffd98a'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#a85f38'; ctx.stroke(); num(ctx, String(k + 1), 15.5 + k * 33, 14, 19); } } return; }
+    ctx.strokeStyle = '#24405a'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(48, 30); ctx.lineTo(48, 0); ctx.moveTo(18, 1); ctx.lineTo(78, 1); ctx.moveTo(38, 30); ctx.lineTo(58, 30); ctx.stroke(); for (const [x, c] of [[18, '#ff6b5e'], [78, '#7ed957']]) { rr(ctx, x - 12, 7, 24, 17, 5); ctx.fillStyle = c; ctx.fill(); }
+  }
   drawMark(ctx, s) {
     const T = G.T, x = s.cx ?? s.x, y = s.cy ?? s.y, bob = Math.sin(T * 3) * 7; if (s.kind === 'pet') return;
-    if (s.kind === 'bridge') { const k = (T * .8) % 1; ctx.strokeStyle = `rgba(255,255,255,${1 - k})`; ctx.lineWidth = 7; ctx.beginPath(); ctx.ellipse(x, y, 28 + k * 42, 16 + k * 24, 0, 0, TAU); ctx.stroke(); ctx.save(); ctx.translate(x - 48, y - 104 + bob); rr(ctx, -12, -14, 120, 56, 20); ctx.fillStyle = '#fffaf0'; ctx.fill(); ctx.beginPath(); ctx.moveTo(38, 40); ctx.lineTo(58, 40); ctx.lineTo(48, 56); ctx.fill(); rod(ctx, 4, 0, 0, 56, 28, { label: false }); rod(ctx, 5, 58, 0, 38, 28, { label: false, units: false }); ctx.restore(); }
+    if (s.kind === 'bridge') { const k = (T * .8) % 1; ctx.strokeStyle = `rgba(255,255,255,${1 - k})`; ctx.lineWidth = 7; ctx.beginPath(); ctx.ellipse(x, y, 28 + k * 42, 16 + k * 24, 0, 0, TAU); ctx.stroke(); ctx.save(); ctx.translate(x - 48, y - 104 + bob); rr(ctx, -12, -14, 120, 56, 20); ctx.fillStyle = '#fffaf0'; ctx.fill(); ctx.beginPath(); ctx.moveTo(38, 40); ctx.lineTo(58, 40); ctx.lineTo(48, 56); ctx.fill(); this.sign(ctx, s.b.by); ctx.restore(); }
     else if (s.kind === 'bed') spr(ctx, 'sack', x, y - 8 + bob, .78);
     else for (let i = 0; i < 3; i++) { const a = T * 1.6 + i * 2.1; ctx.fillStyle = `rgba(255,244,160,${.5 + .5 * Math.sin(T * 5 + i * 2)})`; ctx.beginPath(); ctx.arc(x + Math.cos(a) * 56, y - 14 + Math.sin(a) * 38, 6, 0, TAU); ctx.fill(); }
   }

@@ -1,16 +1,18 @@
-import { AGES, newSkill, oldBridge } from './math.js';
+import { AGES, forAge, newSkill, oldBridge } from './math.js';
 // Spielstand: drei Plätze, nur auf diesem Gerät.
 const KEY = 'fuchsinseln.v1';
-export const fresh = i => ({ name: '', age: null, look: { scarf: i, hat: null }, skills: { bridge: newSkill(), garden: newSkill(), animals: newSkill() }, bridges: {}, broken: null, lastBroken: null, brokeAt: 0, beds: {}, chests: {}, guests: {}, friends: [], bag: {}, home: [], gifts: 0, pos: null, map: 2, steps: 2, played: false });
+export const fresh = i => ({ name: '', age: null, look: { scarf: i, hat: null }, skills: { bridge: newSkill(), garden: newSkill(), animals: newSkill(), steps: newSkill(), gate: newSkill() }, bridges: {}, broken: null, lastBroken: null, brokeAt: 0, beds: {}, chests: {}, guests: {}, friends: [], bag: {}, home: [], gifts: 0, pos: null, map: 2, steps: 2, played: false });
 export const store = { sound: true, lang: null, digits: null, slots: [fresh(0), fresh(1), fresh(2)] };
 const isObj = o => o && typeof o === 'object' && !Array.isArray(o);
 function clean(raw, i) {
-  const f = fresh(i); if (!isObj(raw)) return f;
+  const f = fresh(i); if (!isObj(raw)) return f; const added = Object.keys(f.skills).filter(k => !raw.skills?.[k]);
   for (const k of Object.keys(f)) if (raw[k] !== undefined && (Array.isArray(f[k]) ? Array.isArray(raw[k]) : isObj(f[k]) ? isObj(raw[k]) : true)) f[k] = raw[k];
-  for (const k of ['bridge', 'garden', 'animals']) { const s = { ...newSkill(), ...(isObj(f.skills[k]) ? f.skills[k] : {}) }; for (const q in s) s[q] = Number.isFinite(s[q]) ? s[q] : 0; f.skills[k] = s; }
+  for (const k of Object.keys(fresh(i).skills)) { const s = { ...newSkill(), ...(isObj(f.skills[k]) ? f.skills[k] : {}) }; for (const q in s) s[q] = Number.isFinite(s[q]) ? s[q] : 0; f.skills[k] = s; }
   f.name = typeof f.name === 'string' ? f.name.slice(0, 14) : ''; if (!AGES.includes(f.age)) f.age = null;
   if (raw.map !== 2) { f.pos = null; f.map = 2; } // Die Inseln liegen seit der größeren Heimatinsel anders.
   if (!f.bridges[f.broken]) f.broken = null; if (!Number.isFinite(f.brokeAt)) f.brokeAt = 0;
+  // Neue Arten von Aufgaben beginnen in alten Spielständen auf der Stufe, die zum Alter passt.
+  for (const k of added) if (f.age) f.skills[k] = forAge(f.skills, f.age)[k] || f.skills[k];
   if (raw.steps !== 2) { const b = f.skills.bridge; b.l = oldBridge(b.l, f.age); b.streak = 0; f.steps = 2; }
   if (![0, 1, 2, 3, 4].includes(f.look.scarf)) f.look.scarf = i;
   return f;

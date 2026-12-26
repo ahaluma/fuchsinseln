@@ -2,14 +2,14 @@
 import { PETS, drawFox, num, rod, rr, spr } from './art.js';
 import { sfx } from './audio.js';
 import { G, Scene, burst, clamp, ease, giveItem, go, lerp, near, size } from './core.js';
-import { animals, bridge, garden, gardenOk, giveUp, record, startLevel, subset } from './math.js';
+import { MAX, animals, bridge, garden, gardenOk, giveUp, record, startLevel, subset } from './math.js';
 import { LOOKS } from './lands.js';
 import { save } from './store.js';
 
 const TAU = Math.PI * 2;
 const vgrad = (c, h, a, b) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, a); g.addColorStop(1, b); return g; };
 
-class Puzzle extends Scene {
+export class Puzzle extends Scene {
   constructor(kind, done) {
     super(); this.kind = kind; this.done = done; this.skill = G.P.skills[kind]; this.level = startLevel(G.P.skills, kind, G.P.age);
     this.first = this.skill.solved === 0; this.misses = 0; this.shownFor = 0; this.busy = false; this.mood = 'smile'; this.fox = { x: 0, y: 0, hop: 0 };
@@ -21,13 +21,26 @@ class Puzzle extends Scene {
   /** Verrät die Hilfe gerade die Lösung? Dann zählt die Aufgabe nicht als selbst gelöst. */
   reveals() { return true; }
   get helped() { return this.shownFor > 1; }
-  help() { return this.idle > (this.first ? 2.5 : this.misses >= 2 ? 4 : 8 + 4 * Math.max(0, this.level * (this.kind === 'bridge' ? 8 / 14 : 1) - 2)) && !this.busy && !this.drag; }
+  help() { return this.idle > (this.first ? 2.5 : this.misses >= 2 ? 4 : 8 + 4 * Math.max(0, this.level * (MAX[this.kind] > 6 ? 8 / MAX[this.kind] : 1) - 2)) && !this.busy && !this.drag; }
   miss() { this.misses++; this.mood = 'oh'; }
   async finish(result, gift) {
     this.won = true;
     G.P.skills[this.kind] = record({ ...this.skill, l: this.level }, this.kind, this.misses, this.helped, G.P.age);
     const key = await giveItem(gift); this.result = result; this.commit?.(result); save();
     await this.reveal(key); this.done(result);
+  }
+  /** Kulisse mit Schlucht zwischen gx und gx + gap, mit `solid` als durchgehender Boden. */
+  paint(gx, gap, gy, solid = false) {
+    const { W, H } = G, K = this.look, d = Math.min(2, devicePixelRatio || 1), cv = document.createElement('canvas'); cv.width = W * d; cv.height = H * d; const c = cv.getContext('2d'); c.scale(d, d);
+    c.fillStyle = vgrad(c, H, ...K.sky); c.fillRect(0, 0, W, H); c.fillStyle = '#fff4b8'; c.beginPath(); c.arc(W * .82, H * .16, Math.min(W, H) * .075, 0, TAU); c.fill();
+    const hill = (col, a, b) => { c.fillStyle = col; c.beginPath(); c.moveTo(0, gy - a); c.bezierCurveTo(W * .2, gy - b, W * .35, gy - b, W * .5, gy - a * .6); c.bezierCurveTo(W * .65, gy + 20, W * .8, gy - b * 1.1, W, gy - a * 1.6); c.lineTo(W, H); c.lineTo(0, H); c.fill(); };
+    hill(K.hills[0], H * .1, H * .24); hill(K.hills[1], H * .03, H * .12);
+    if (solid) { const s = size(); c.fillStyle = K.cliff; c.fillRect(0, gy, W, H - gy); c.fillStyle = K.line; c.fillRect(0, gy + H * .09, W, 6); c.fillStyle = K.grass; c.fillRect(0, gy - 5, W, H * .035 + 6); spr(c, K.trees[0], W * .06, gy, 1.1 * s); return cv; }
+    const sea = gy + H * .2; c.fillStyle = '#35b0c6'; c.fillRect(0, sea, W, H - sea); const s = size();
+    const cliff = (a, b, e, dir) => { c.fillStyle = K.cliff; c.beginPath(); c.moveTo(a, gy); c.lineTo(e, gy); c.lineTo(e - 12 * dir, gy + H * .12); c.lineTo(e - 3 * dir, gy + H * .2); c.lineTo(e - 20 * dir, H); c.lineTo(a, H); c.fill(); c.fillStyle = K.line; c.fillRect(Math.min(a, e - 12 * dir), gy + H * .09, Math.abs(e - 12 * dir - a), 6); c.fillStyle = K.grass; rr(c, Math.min(a, e) - (dir > 0 ? 20 : 0), gy - 5, Math.abs(e - a) + 20, H * .035 + 6, 8); c.fill(); };
+    cliff(0, 0, gx, 1); cliff(W, 0, gx + gap, -1);
+    spr(c, K.trees[0], gx * .1, gy, 1.1 * s); spr(c, K.trees[1], W - gx * .12, gy, 1.25 * s); if (gx > 200) { spr(c, K.trees[2], gx * .3, gy, 1.2 * s); spr(c, K.trees[3], W - gx * .32, gy, s); }
+    return cv;
   }
   /** Zeigt mit Hand und Glühwürmchen den nächsten Handgriff. */
   guide(ctx, a, b) {
@@ -58,17 +71,6 @@ export class Bridge extends Puzzle {
     for (let q = 0; q < rows; q++) { const a = slots.filter(s => s.row === q), wide = a.at(-1).x + a.at(-1).w + 16, off = (tw - wide) / 2; a.forEach(s => { s.x += tx + off; s.y = ty + 14 + q * (h + 14); }); }
     const key = `${W}x${H}`; if (this.bgKey !== key) { this.bgKey = key; this.bg = this.paint(gx, gap, gy); }
     return { h, gap, gx, gy, u, slots, th, ty, tx, tw, s: size() };
-  }
-  paint(gx, gap, gy) {
-    const { W, H } = G, K = this.look, d = Math.min(2, devicePixelRatio || 1), cv = document.createElement('canvas'); cv.width = W * d; cv.height = H * d; const c = cv.getContext('2d'); c.scale(d, d);
-    c.fillStyle = vgrad(c, H, ...K.sky); c.fillRect(0, 0, W, H); c.fillStyle = '#fff4b8'; c.beginPath(); c.arc(W * .82, H * .16, Math.min(W, H) * .075, 0, TAU); c.fill();
-    const hill = (col, a, b) => { c.fillStyle = col; c.beginPath(); c.moveTo(0, gy - a); c.bezierCurveTo(W * .2, gy - b, W * .35, gy - b, W * .5, gy - a * .6); c.bezierCurveTo(W * .65, gy + 20, W * .8, gy - b * 1.1, W, gy - a * 1.6); c.lineTo(W, H); c.lineTo(0, H); c.fill(); };
-    hill(K.hills[0], H * .1, H * .24); hill(K.hills[1], H * .03, H * .12);
-    const sea = gy + H * .2; c.fillStyle = '#35b0c6'; c.fillRect(0, sea, W, H - sea); const s = size();
-    const cliff = (a, b, e, dir) => { c.fillStyle = K.cliff; c.beginPath(); c.moveTo(a, gy); c.lineTo(e, gy); c.lineTo(e - 12 * dir, gy + H * .12); c.lineTo(e - 3 * dir, gy + H * .2); c.lineTo(e - 20 * dir, H); c.lineTo(a, H); c.fill(); c.fillStyle = K.line; c.fillRect(Math.min(a, e - 12 * dir), gy + H * .09, Math.abs(e - 12 * dir - a), 6); c.fillStyle = K.grass; rr(c, Math.min(a, e) - (dir > 0 ? 20 : 0), gy - 5, Math.abs(e - a) + 20, H * .035 + 6, 8); c.fill(); };
-    cliff(0, 0, gx, 1); cliff(W, 0, gx + gap, -1);
-    spr(c, K.trees[0], gx * .1, gy, 1.1 * s); spr(c, K.trees[1], W - gx * .12, gy, 1.25 * s); if (gx > 200) { spr(c, K.trees[2], gx * .3, gy, 1.2 * s); spr(c, K.trees[3], W - gx * .32, gy, s); }
-    return cv;
   }
   target(r) {
     const { gx, gy, u, h, slots } = this.L;
