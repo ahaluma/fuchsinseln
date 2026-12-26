@@ -28,7 +28,7 @@ for (const i of ISLES) {
 const rim = (i, to, k) => { const a = Math.atan2((to.y - i.y) / i.ry, (to.x - i.x) / i.rx), w = wob(i, a) * k; return { x: i.x + Math.cos(a) * i.rx * w, y: i.y + Math.sin(a) * i.ry * w }; };
 export const BRIDGES = LINKS.map(l => { const A = isle[l.a], B = isle[l.b]; return { ...l, p: rim(A, B, .95), q: rim(B, A, .95), pi: rim(A, B, .74), qi: rim(B, A, .7), by: 'bridge', ca: A.high ? A.id : 'low', cb: B.high ? B.id : 'low' }; });
 // Große Landschaften: Ihre Hindernisse verbinden Bereiche derselben Insel.
-for (const c of REGIONS) { const i = isle[c.isle]; i.region = region(c, i); BRIDGES.push(...i.region.links.map(l => ({ ...l, place: c.isle }))); }
+for (const c of REGIONS) { const i = isle[c.isle]; i.region = region(c, i); for (const l of i.region.links) { l.place = c.isle; BRIDGES.push(l); } }
 for (const b of BRIDGES) b.m = { x: (b.p.x + b.q.x) / 2, y: (b.p.y + b.q.y) / 2 };
 /** Abstand eines Tipps von der Brücke. */
 const off = (b, x, y) => { const dx = b.q.x - b.p.x, dy = b.q.y - b.p.y, k = clamp(((x - b.p.x) * dx + (y - b.p.y) * dy) / (dx * dx + dy * dy), 0, 1); return Math.hypot(x - b.p.x - k * dx, y - b.p.y - k * dy); };
