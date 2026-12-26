@@ -26,7 +26,7 @@ export class Puzzle extends Scene {
   async finish(result, gift) {
     this.won = true;
     G.P.skills[this.kind] = record({ ...this.skill, l: this.level }, this.kind, this.misses, this.helped, G.P.age);
-    const key = await giveItem(gift); this.result = result; this.commit?.(result); save();
+    const key = await giveItem(gift || this.giftKey); this.result = result; this.commit?.(result); save();
     await this.reveal(key); this.done(result);
   }
   /** Kulisse mit Schlucht zwischen gx und gx + gap, mit `solid` als durchgehender Boden. */
@@ -252,8 +252,8 @@ export class Animals extends Puzzle {
   async win() { this.busy = true; this.mood = 'joy'; this.pets.forEach(p => p.mood = 'joy'); this.party = true; sfx.win(); burst(G.W / 2, G.H * .4, 16, { key: 'heart', s: .7, v: 320, g: 60, life: 1.5 }); await this.wait(1300); this.finish(true); }
   draw(ctx) {
     const { W, H, T } = G, L = this.layout(), { s, ps } = L, t = this.task;
-    ctx.fillStyle = '#f6dfa8'; ctx.fillRect(0, 0, W, H); const hy = G.top + this.btnR() * 2 + 14; ctx.fillStyle = '#45bccb'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(W, hy - 12); for (let x = W; x >= 0; x -= 12) ctx.lineTo(x, hy - 8 + Math.sin(x * .012 + T * .8) * 9); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 6; ctx.beginPath(); for (let x = 0; x <= W; x += 12) ctx.lineTo(x, hy - 6 + Math.sin(x * .012 + T * .8) * 9); ctx.stroke();
-    ctx.fillStyle = '#ecd095'; for (let i = 0; i < 40; i++) { ctx.beginPath(); ctx.arc((i * 223) % W, hy + 20 + (i * 149) % (H - hy), 3, 0, TAU); ctx.fill(); }
+    ctx.fillStyle = this.ground?.[0] || '#f6dfa8'; ctx.fillRect(0, 0, W, H); const hy = G.top + this.btnR() * 2 + 14; ctx.fillStyle = '#45bccb'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(W, hy - 12); for (let x = W; x >= 0; x -= 12) ctx.lineTo(x, hy - 8 + Math.sin(x * .012 + T * .8) * 9); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 6; ctx.beginPath(); for (let x = 0; x <= W; x += 12) ctx.lineTo(x, hy - 6 + Math.sin(x * .012 + T * .8) * 9); ctx.stroke();
+    ctx.fillStyle = this.ground?.[1] || '#ecd095'; for (let i = 0; i < 40; i++) { ctx.beginPath(); ctx.arc((i * 223) % W, hy + 20 + (i * 149) % (H - hy), 3, 0, TAU); ctx.fill(); }
     this.pets.forEach((p, i) => {
       const q = L.seat(i), hop = p.hop > 0 ? Math.sin(p.hop / .3 * Math.PI) * 18 : this.party ? Math.abs(Math.sin(T * 7 + i)) * 20 : 0;
       spr(ctx, `${p.kind}-${p.mood}`, q.x, q.y - 14 * ps - hop, ps, { rot: p.mood === 'sad' ? Math.sin(T * 8) * .04 : 0, sy: 1 + Math.sin(T * 3 + i) * .015 });

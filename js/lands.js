@@ -5,6 +5,7 @@
 
 /** Aussehen: Inseln und Pflanzen in der Welt, dazu die Kulisse beim Brückenbauen (`scene`). */
 export const LOOKS = {
+  spiel: { scene: { sky: ['#7fd0f5', '#fff3cf'], hills: ['#c9ecb0', '#a5dc8b'], cliff: '#c79a6b', line: '#a97c50', grass: '#8fd67a', trees: ['tree', 'tree3', 'tree2', 'tree'] } },
   wald: {
     wall: '#9b7049', rim: '#c79a6b',
     scene: { sky: ['#6fc8f2', '#fdf0cf'], hills: ['#9bd8c4', '#6cc3a4'], cliff: '#b98a5e', line: '#a0744b', grass: '#58b368', trees: ['pine', 'tree', 'tree2', 'pine'] },
@@ -25,6 +26,7 @@ const I = (id, x, y, rx, ry, top, o = {}) => ({ id, x, y, rx, ry, top, ...o });
 export const BASE = [
   I('home', 2400, 1900, 760, 560, '#86d17a', { trees: ['tree', 'tree2'], n: 12 }),
   I('wood', 1400, 1080, 235, 175, '#5fbb74', { trees: ['pine'], n: 7 }),
+  I('play', 2400, 965, 340, 190, '#a9dd86', { n: 0 }),
   I('desert', 950, 3800, 760, 455, '#f5cd80', { n: 26, trees: LOOKS.wueste.trees, small: LOOKS.wueste.small, rim: LOOKS.wueste.rim, wall: LOOKS.wueste.wall }),
   I('snow', 3000, 3270, 235, 175, '#f4fafd', { trees: ['snowpine'], n: 6, small: LOOKS.schnee.small, rim: LOOKS.schnee.rim, wall: LOOKS.schnee.wall }),
   I('garden', 3880, 1240, 500, 350, '#a4db7d', { trees: ['tree', 'tree2'], n: 7 }), I('bay', 950, 2780, 480, 330, '#f3e2a0', { trees: ['palm'], n: 8 }),
@@ -70,7 +72,7 @@ export function bridgeLand(land, from) {
 export const REGIONS = [
   { id: 'w', isle: 'desert', look: 'wueste', landing: 'east', rivers: [{ x: -270, lean: .1 }, { x: 250, lean: -.08 }], walls: [{ in: 1, y: 10 }, { in: 2, y: -10 }],
     obstacles: [{ id: 'w0', by: 'bridge', river: 0, y: -190 }, { id: 'w1', by: 'steps', river: 0, y: 190 }, { id: 'w2', by: 'gate', in: 1, x: 0 }, { id: 'w3', by: 'bridge', river: 1, y: 205 }, { id: 'w4', by: 'steps', river: 1, y: -170 }, { id: 'w5', by: 'gate', in: 2, x: 430 }],
-    chests: [{ id: 'w-c0', x: 20, y: 290 }, { id: 'w-c1', x: 450, y: -130, gift: 'camel' }] },
+    chests: [{ id: 'w-c0', x: 20, y: 290 }] },
 ];
 export const RIVER = 62, WALL = 46;
 

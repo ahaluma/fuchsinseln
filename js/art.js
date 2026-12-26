@@ -31,16 +31,22 @@ const fox = (m, scarf, hat) => `${shade(38, 8)}
 ${eyes(17, -97, 6.5)}<ellipse cy="-79" rx="6" ry="4.5" fill="${DARK}"/>${mouth(m, -71)}
 <path d="M-29 -60 Q0 -46 29 -60 L27 -49 Q0 -36 -27 -49Z" fill="${scarf}"/><path d="M-22 -50 L-34 -24 L-20 -28Z" fill="${scarf}"/><path d="M-22 -50 L-34 -24 L-20 -28Z" fill="#000" opacity=".15"/>${hat ? g(0, -126, 1, HAT[hat]) : ''}`;
 
-export const PETS = ['bear', 'bunny', 'frog', 'chick', 'cat', 'mouse'];
-const PC = { bear: '#8fb8f0', bunny: '#f2a0b5', frog: '#a7d58a', chick: '#ffd966', cat: '#c9a7e8', mouse: '#c4b8ae' };
+export const PETS = ['bear', 'bunny', 'frog', 'chick', 'cat', 'mouse', 'owl', 'penguin', 'seal', 'turtle', 'camel'];
+const PC = { bear: '#8fb8f0', bunny: '#f2a0b5', frog: '#a7d58a', chick: '#ffd966', cat: '#c9a7e8', mouse: '#c4b8ae', owl: '#c08f63', penguin: '#4f6d96', seal: '#a9bccd', turtle: '#9ccf7a', camel: '#e3a660' };
 const pet = (k, m) => { const c = PC[k], ear = {
   bear: `<circle cx="-38" cy="-92" r="15" fill="${c}"/><circle cx="38" cy="-92" r="15" fill="${c}"/>`,
   bunny: `<ellipse cx="-20" cy="-118" rx="11" ry="34" fill="${c}" transform="rotate(-8 -20 -90)"/><ellipse cx="20" cy="-118" rx="11" ry="34" fill="${c}" transform="rotate(8 20 -90)"/><ellipse cx="-21" cy="-116" rx="5" ry="22" fill="#fff" opacity=".6" transform="rotate(-8 -20 -90)"/><ellipse cx="21" cy="-116" rx="5" ry="22" fill="#fff" opacity=".6" transform="rotate(8 20 -90)"/>`,
   frog: `<circle cx="-24" cy="-94" r="17" fill="${c}"/><circle cx="24" cy="-94" r="17" fill="${c}"/>`,
   chick: `<path d="M-8 -92Q-16 -116 0 -108Q6 -122 10 -94Z" fill="#ff914d"/><ellipse cx="-56" cy="-44" rx="12" ry="22" fill="#f2c53d"/><ellipse cx="56" cy="-44" rx="12" ry="22" fill="#f2c53d"/>`,
   cat: `<path d="M-46 -72L-44 -112L-14 -92ZM46 -72L44 -112L14 -92Z" fill="${c}" stroke="${c}" stroke-width="8" stroke-linejoin="round"/>`,
-  mouse: `<circle cx="-42" cy="-92" r="25" fill="${c}"/><circle cx="42" cy="-92" r="25" fill="${c}"/><circle cx="-42" cy="-92" r="14" fill="#f2b8c0"/><circle cx="42" cy="-92" r="14" fill="#f2b8c0"/>` }[k];
-  return `${shade(56, 11)}${ear}<ellipse cy="-46" rx="56" ry="50" fill="${c}"/><ellipse cy="-28" rx="34" ry="26" fill="#fff" opacity=".55"/>${k === 'frog' ? eyes(24, -95, 8) : eyes(17, -60)}${k === 'chick' ? '<path d="M-9 -50L0 -38L9 -50Z" fill="#ff914d"/>' : ''}${mouth(m, k === 'chick' ? -34 : -45, 10)}<circle cx="-34" cy="-46" r="7" fill="#ff7b8b" opacity=".4"/><circle cx="34" cy="-46" r="7" fill="#ff7b8b" opacity=".4"/>`; };
+  mouse: `<circle cx="-42" cy="-92" r="25" fill="${c}"/><circle cx="42" cy="-92" r="25" fill="${c}"/><circle cx="-42" cy="-92" r="14" fill="#f2b8c0"/><circle cx="42" cy="-92" r="14" fill="#f2b8c0"/>`,
+  owl: `<path d="M-46 -74L-42 -114L-12 -92ZM46 -74L42 -114L12 -92Z" fill="${c}" stroke="${c}" stroke-width="6" stroke-linejoin="round"/><ellipse cx="-54" cy="-42" rx="13" ry="28" fill="#94683f"/><ellipse cx="54" cy="-42" rx="13" ry="28" fill="#94683f"/>`,
+  penguin: `<ellipse cx="-56" cy="-42" rx="10" ry="27" fill="#3d587d" transform="rotate(14 -56 -42)"/><ellipse cx="56" cy="-42" rx="10" ry="27" fill="#3d587d" transform="rotate(-14 56 -42)"/><ellipse cx="-20" cy="0" rx="17" ry="7" fill="#ff914d"/><ellipse cx="20" cy="0" rx="17" ry="7" fill="#ff914d"/>`,
+  seal: `<path d="M-40 -8Q-78 -14 -74 4Q-50 10 -36 2ZM40 -8Q78 -14 74 4Q50 10 36 2Z" fill="#8aa0b4"/>`,
+  turtle: `<path d="M-70 -14C-70 -108 70 -108 70 -14Z" fill="#8a6a45"/><path d="M-46 -72L-20 -54M46 -72L20 -54M0 -86V-60" stroke="#6b4f30" stroke-width="5" stroke-linecap="round"/>`,
+  camel: `<path d="M-70 -40C-72 -96 -34 -104 -22 -78C-12 -104 40 -112 62 -52Z" fill="#c88a4a"/><ellipse cx="-40" cy="-88" rx="9" ry="14" fill="${c}" transform="rotate(-30 -40 -88)"/><ellipse cx="40" cy="-88" rx="9" ry="14" fill="${c}" transform="rotate(30 40 -88)"/>` }[k];
+  const beak = { chick: 1, owl: 1, penguin: 1 }[k], face = { owl: '<circle cx="-18" cy="-60" r="18" fill="#fff1d6"/><circle cx="18" cy="-60" r="18" fill="#fff1d6"/>', penguin: '<ellipse cx="-17" cy="-56" rx="20" ry="24" fill="#fff"/><ellipse cx="17" cy="-56" rx="20" ry="24" fill="#fff"/><ellipse cy="-26" rx="38" ry="28" fill="#fff"/>', seal: '<path d="M-22 -46L-44 -50M-22 -41L-44 -40M22 -46L44 -50M22 -41L44 -40" stroke="#5f7386" stroke-width="2.5" stroke-linecap="round"/><ellipse cy="-52" rx="8" ry="6" fill="#24405a"/>' }[k] || '';
+  return `${shade(56, 11)}${ear}<ellipse cy="-46" rx="56" ry="50" fill="${c}"/><ellipse cy="-28" rx="34" ry="26" fill="#fff" opacity=".55"/>${face}${k === 'frog' ? eyes(24, -95, 8) : eyes(17, -60)}${beak ? '<path d="M-9 -50L0 -38L9 -50Z" fill="#ff914d"/>' : ''}${mouth(m, beak ? -34 : k === 'seal' ? -40 : -45, 10)}<circle cx="-34" cy="-46" r="7" fill="#ff7b8b" opacity=".4"/><circle cx="34" cy="-46" r="7" fill="#ff7b8b" opacity=".4"/>`; };
 
 // Fundstücke zum Schmücken
 const DECO = {
@@ -104,6 +110,7 @@ const S = {
   bBack: [100, 104, 50, 50, btn('#fffaf0', `<path d="M8 -20L-14 0L8 20" ${line}/>`)],
   bOk: [100, 104, 50, 50, btn('#7ed957', `<path d="M-20 2L-6 17L21 -14" ${line}/>`)],
   bBag: [100, 104, 50, 50, btn('#ffd23f', `<path d="M-22 -8H22L18 24H-18Z" fill="#fff" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><path d="M-11 -8Q-11 -26 0 -26T11 -8" ${line}/>${g(0, 8, .8, petals('#ff8fb1', 8, 6))}`)],
+  bBook: [100, 104, 50, 50, btn('#ff8f6b', `<rect x="-24" y="-25" width="48" height="50" rx="7" fill="#fff4dc" stroke="${INK}" stroke-width="6"/><path d="M-12 -25V25" stroke="${INK}" stroke-width="5"/><path d="M6 12C-8 2 -5 -11 1 -10Q5 -9 6 -5Q7 -9 11 -10C17 -11 20 2 6 12Z" fill="#ff5d73"/>`)],
   bNext: [100, 104, 50, 50, btn('#fffaf0', `<path d="M-8 -20L14 0L-8 20" ${line}/>`)],
   bGear: [100, 104, 50, 50, btn('#fffaf0', `<circle r="11" ${line}/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M0 -17V-24" ${line} transform="rotate(${a})"/>`).join('')}`)],
   bSound: [100, 104, 50, 50, btn('#fffaf0', `<path d="M-20 -7H-10L3 -19V19L-10 7H-20Z" fill="${INK}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M12 -9Q18 0 12 9M20 -17Q31 0 20 17" ${line}/>`)],
@@ -114,6 +121,7 @@ const S = {
   iSnow: [100, 104, 50, 50, place('#7fb2e8', '#e3eff8', `<path d="M-38 24Q-20 -20 -4 -18Q14 -16 38 24Z" fill="#fff"/><path d="M-16 -8Q-4 -24 8 -8" stroke="#cfe3f2" stroke-width="3" fill="none"/>` + g(20, 28, .4, fir('#4f9a92') + '<path d="M0 -112L17 -80H-17Z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>'))],
   iDesert: [100, 104, 50, 50, place('#ffe3b0', '#efbd6b', `<circle cx="22" cy="-18" r="9" fill="#ff914d"/>` + g(-4, 28, .52, `<path d="M0 -6V-84M0 -34H-24V-58M0 -46H24V-72" fill="none" stroke="#2f8f5b" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><circle cy="-98" r="9" fill="#ff7fa8"/>`))],
   iAnimals: [100, 104, 50, 50, btn('#f3d78a', g(0, 24, .5, pet('bear', 'smile'))) + ring],
+  iPlay: [100, 104, 50, 50, place('#ffe9a8', '#8fd67a', `<path d="M-24 26V-20M-10 26V-20M-24 10H-10M-24 -4H-10" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M-18 -23Q2 -20 10 4T32 23" stroke="#e8435a" stroke-width="11" fill="none" stroke-linecap="round"/>`)],
   iHome: [100, 104, 50, 50, btn('#86d17a', g(0, 24, .38, `<path d="M-56 0V-62H56V0Z" fill="#fff1d6"/><path d="M-72 -58L0 -124L72 -58Z" fill="#ff6b5e" stroke="#ff6b5e" stroke-width="10" stroke-linejoin="round"/><rect x="-15" y="-40" width="30" height="40" rx="13" fill="#a5673f"/>`)) + ring],
 };
 for (const [k, c] of Object.entries(DECO)) S[k] = [170, 180, 85, 164, c];
@@ -139,7 +147,9 @@ function raster(key, [w, h, ax, ay, body]) {
   pending.set(key, p); return p;
 }
 export const has = k => k in S;
-export const loadArt = () => Promise.all(Object.entries(S).map(([k, v]) => raster(k, v)));
+/** Umriss eines Tieres für das Freundebuch, solange das Kind es noch nicht kennt. */
+const shadow = k => { const i = cache.get(k + '-smile'); if (!i) return; const c = document.createElement('canvas'); c.width = i.c.width; c.height = i.c.height; const x = c.getContext('2d'); x.drawImage(i.c, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = 'rgba(36,64,90,.55)'; x.fillRect(0, 0, c.width, c.height); cache.set(k + '-shadow', { ...i, c }); };
+export const loadArt = async () => { await Promise.all(Object.entries(S).map(([k, v]) => raster(k, v))); PETS.forEach(shadow); };
 const foxKey = (m, look) => `fox-${m}-${look.scarf}-${look.hat || ''}`;
 export const loadFox = look => Promise.all(['smile', 'joy', 'oh'].map(m => raster(foxKey(m, look), [190, 210, 95, 196, fox(m, SCARF[look.scarf], look.hat)])));
 

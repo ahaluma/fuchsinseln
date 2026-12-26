@@ -138,3 +138,26 @@ export class Gate extends Obstacle {
     if (this.help()) { const q = this.items.find(o => !o.on && o.v === this.total - this.sum); if (q) { const p = this.pan(1); this.guide(ctx, { x: q.x, y: q.y }, { x: p.x, y: p.y - 20 * s }); } } else if (!this.won) spr(ctx, 'fly', this.fox.x + 58 * s, gy - (110 + Math.sin(T * 2.3) * 10) * s, .75 * s);
   }
 }
+
+/* ---------- Wippe auf dem Spielplatz ---------- */
+/** Dieselben Aufgaben wie am Felsentor, aber der Fuchs und ein Freund sitzen auf einer Wippe. */
+export class Seesaw extends Gate {
+  constructor(done, commit, pal) { super(done, commit, null, LOOKS.spiel.scene); this.pal = pal; this.bob = 0; }
+  aim() { return clamp((this.sum - this.total) / this.total * .4, -.2, .2); }
+  layout() { const L = super.layout(), B = Math.min(G.W * .43, 300 * L.s); return { ...L, cx: G.W / 2, B, by: L.gy - 74 * L.s }; }
+  pan(side) { const { cx, by, B } = this.L; return { x: cx + side * B * .46 * Math.cos(this.tilt), y: by + side * B * .46 * Math.sin(this.tilt) - 7 * this.L.s }; }
+  seat(side, k, n) { const p = this.pan(side), { w, h, B } = this.L, q = Math.min(w + 2, B * .66 / n), o = (k - (n - 1) / 2) * q; return { x: p.x + o, y: p.y - h / 2 + o * Math.sin(this.tilt) }; }
+  end(side) { const { cx, by, B, s } = this.L; return { x: cx + side * B * .9 * Math.cos(this.tilt), y: by + side * B * .9 * Math.sin(this.tilt) - 6 * s }; }
+  async win() { this.mood = 'joy'; sfx.win(); burst(this.L.cx, this.L.by - 60 * this.L.s, 18, { key: 'heart', s: .6, v: 260, g: 40 }); for (let i = 1; i <= 110; i++) { this.bob = Math.sin(i / 110 * Math.PI * 6) * .17 * (1 - i / 140); if (i % 37 === 0) sfx.hop(); await this.wait(16); } this.bob = 0; this.finish(true); }
+  update(dt) { super.update(dt); if (this.bob) this.tilt = this.bob; }
+  draw(ctx) {
+    const { T } = G, L = this.L, { s, B, cx, by, gy } = L; this.drawSky(ctx);
+    ctx.fillStyle = '#3f8efc'; ctx.beginPath(); ctx.moveTo(cx - 40 * s, gy + 4 * s); ctx.lineTo(cx - 9 * s, by); ctx.lineTo(cx + 9 * s, by); ctx.lineTo(cx + 40 * s, gy + 4 * s); ctx.closePath(); ctx.fill();
+    for (const side of [-1, 1]) { const e = this.end(side); if (side < 0) spr(ctx, `${this.pal}-${this.won || this.bob ? 'joy' : 'smile'}`, e.x, e.y, .62 * s, { rot: this.tilt }); else drawFox(ctx, G.P.look, this.mood, e.x, e.y, .62 * s, { flip: -1, rot: this.tilt }); }
+    this.task.left.forEach((v, k, a) => { const q = this.seat(-1, k, a.length); this.weight(ctx, q.x, q.y, v, true); }); const a = this.right(), room = a.length + (this.items.some(o => o.on) ? 0 : 1); a.forEach((o, k) => { if (o.fixed) { const q = this.seat(1, k, room); this.weight(ctx, q.x, q.y, o.v, true); } });
+    if (!this.items.some(o => o.on)) { const q = this.seat(1, room - 1, room); rr(ctx, q.x - L.w * .4, q.y - L.h * .42, L.w * .8, L.h * .84, 9); ctx.setLineDash([7, 7]); ctx.lineWidth = 3.5; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.setLineDash([]); }
+    ctx.save(); ctx.translate(cx, by); ctx.rotate(this.tilt); rr(ctx, -B, -7 * s, 2 * B, 15 * s, 7 * s); ctx.fillStyle = '#ff6b5e'; ctx.fill(); ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(0, 0, 9 * s, 0, TAU); ctx.fill(); ctx.restore();
+    this.drawTray(ctx, L); for (const o of [...this.items].sort((x, y) => (x === this.drag?.r) - (y === this.drag?.r))) this.weight(ctx, o.x, o.y, o.v);
+    if (this.help()) { const q = this.items.find(o => !o.on && o.v === this.total - this.sum); if (q) { const p = this.pan(1); this.guide(ctx, { x: q.x, y: q.y }, { x: p.x, y: p.y - 20 * s }); } } else if (!this.won) spr(ctx, 'fly', cx, by - (120 + Math.sin(T * 2.3) * 10) * s, .75 * s);
+  }
+}

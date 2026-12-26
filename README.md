@@ -20,12 +20,18 @@ Der Offline-Betrieb funktioniert nur über `https://` oder `localhost`.
 | `js/math.js` | Aufgaben, Stufen und Anpassung der Schwierigkeit |
 | `js/puzzles.js` | Brücke, Garten, Tiere |
 | `js/world.js` | Inselwelt, Wege, Schmücken |
-| `js/obstacles.js` | Hüpfsteine (Zahlenreihen) und Felsentor mit Waage |
+| `js/obstacles.js` | Hüpfsteine (Zahlenreihen) und Felsentor mit Waage, dazu die Wippe auf dem Spielplatz |
+| `js/friends.js` | Tierfreunde: Heimat, Wunsch, Andenken, Herzen und die Besucher auf dem Spielplatz |
+| `js/book.js` | Freundebuch |
 | `js/lands.js` | Inseln, große Landschaften und Brückenketten als einstellbare Bausteine |
 | `js/i18n.js` | Deutsch, Englisch, Nepali und die Ziffern १ २ ३ |
 | `js/art.js`, `js/audio.js` | Bilder und Töne, alle im Code erzeugt |
 | `js/parents.js` | Elternbereich mit Profilen, Name und Alter (Zahnrad auf dem Startbild 2 Sekunden drücken) |
 | `sw.js` | Offline-Speicher. Bei jeder Änderung `VERSION` erhöhen |
+
+## Neuer Tierfreund
+
+Ein Tier ist ein Eintrag in `FRIENDS` in `js/friends.js` und ein Bild in `PETS` in `js/art.js`. Es bleibt auf seiner Insel, erscheint von selbst im Freundebuch und ab und zu auf dem Spielplatz.
 
 ## Neue große Landschaft
 
