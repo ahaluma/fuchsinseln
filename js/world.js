@@ -10,7 +10,10 @@ import { save } from './store.js';
 const TAU = Math.PI * 2, WW = 4900, WH = 4400;
 const rng = s => () => ((s = Math.imul(s ^ s >>> 15, 2246822519) + 0x6d2b79f5 | 0) >>> 0) / 4294967296;
 export const ISLES = [...BASE];
-const LINKS = LANDS.flatMap(l => { const { isles, bridges } = bridgeLand(l, ISLES.find(i => i.id === l.start)); ISLES.push(...isles); return bridges; });
+/** Orte der Navigation und zu welchem Ort jede Insel gehört. */
+const PLACES = [['iHome', 'home'], ['iWood', 'wood'], ['iGarden', 'garden'], ['iSnow', 'snow'], ['iDesert', 'desert'], ['iAnimals', 'bay']];
+const HOME_OF = Object.fromEntries(PLACES.map(([, id]) => [id, id]));
+const LINKS = LANDS.flatMap(l => { const { isles, bridges } = bridgeLand(l, ISLES.find(i => i.id === l.start)); ISLES.push(...isles); for (const i of isles) HOME_OF[i.id] = l.start; return bridges.map(b => ({ ...b, place: l.start })); });
 const isle = Object.fromEntries(ISLES.map(i => [i.id, i]));
 const wob = (i, a) => 1 + .055 * Math.sin(3 * a + i.x) + .035 * Math.sin(5 * a + i.y);
 const inside = (i, x, y, k = 1) => { const u = (x - i.x) / i.rx, v = (y - i.y) / i.ry, q = k * wob(i, Math.atan2(v, u)); return u * u + v * v < q * q; };
@@ -25,7 +28,7 @@ for (const i of ISLES) {
 const rim = (i, to, k) => { const a = Math.atan2((to.y - i.y) / i.ry, (to.x - i.x) / i.rx), w = wob(i, a) * k; return { x: i.x + Math.cos(a) * i.rx * w, y: i.y + Math.sin(a) * i.ry * w }; };
 export const BRIDGES = LINKS.map(l => { const A = isle[l.a], B = isle[l.b]; return { ...l, p: rim(A, B, .95), q: rim(B, A, .95), pi: rim(A, B, .74), qi: rim(B, A, .7), by: 'bridge', ca: A.high ? A.id : 'low', cb: B.high ? B.id : 'low' }; });
 // Große Landschaften: Ihre Hindernisse verbinden Bereiche derselben Insel.
-for (const c of REGIONS) { const i = isle[c.isle]; i.region = region(c, i); BRIDGES.push(...i.region.links); }
+for (const c of REGIONS) { const i = isle[c.isle]; i.region = region(c, i); BRIDGES.push(...i.region.links.map(l => ({ ...l, place: c.isle }))); }
 for (const b of BRIDGES) b.m = { x: (b.p.x + b.q.x) / 2, y: (b.p.y + b.q.y) / 2 };
 /** Abstand eines Tipps von der Brücke. */
 const off = (b, x, y) => { const dx = b.q.x - b.p.x, dy = b.q.y - b.p.y, k = clamp(((x - b.p.x) * dx + (y - b.p.y) * dy) / (dx * dx + dy * dy), 0, 1); return Math.hypot(x - b.p.x - k * dx, y - b.p.y - k * dy); };
@@ -84,16 +87,29 @@ export class World extends Scene {
     return s;
   }
   nextBridge() { const f = this.f; return BRIDGES.filter(b => !this.built(b) && this.reach(b)).sort((a, b) => Math.hypot(a.pi.x - f.x, a.pi.y - f.y) - Math.hypot(b.pi.x - f.x, b.pi.y - f.y))[0] || BRIDGES[1]; }
-  bubbles() {
-    const n = this.nextBridge(), r = clamp(Math.min(G.W, G.H) * .06, 25, 36), L = G.left + r + 8, R = G.W - G.right - r - 8, T = G.top + r + 10, free = G.top + this.btnR() * 2 + r + 22, B = G.H - G.bottom - r - (this.atHome ? this.btnR() * 2.3 + 22 : 10), out = [];
-    for (const [key, p] of [['iHome', DOOR], ['iBridge', n.pi], ['iGarden', isle.garden], ['iAnimals', isle.bay]]) {
-      const x = this.sx(p.x), y = this.sy(p.y); if (x > 0 && x < G.W && y > 0 && y < G.H) continue;
-      const cx = G.W / 2, cy = G.H / 2, k = Math.min(...[[x - cx, (x > cx ? R : L) - cx], [y - cy, (y > cy ? B : T) - cy]].map(([d, m]) => Math.abs(d) < 1 ? 1e9 : m / d)); const b = { key, r, x: clamp(cx + (x - cx) * k, L, R), y: clamp(cy + (y - cy) * k, T, B), rx: x, ry: y, act: () => this.visit(key) }; if (b.x < G.left + this.btnR() * 2 + r + 24) b.y = Math.max(b.y, free);
-      for (let t = 0; t < 8; t++) { const o = out.find(o => Math.hypot(o.x - b.x, o.y - b.y) < r * 2.2); if (!o) break; if (b.x <= L + 1 || b.x >= R - 1) b.y += b.y > (T + B) / 2 ? -r * 2.3 : r * 2.3; else b.x += b.x > cx ? -r * 2.3 : r * 2.3; } out.push(b);
-    }
-    return out;
+/** Der Ort, an dem der Fuchs gerade ist, sonst undefined. */
+  here() { return HOME_OF[isleAt(this.f.x, this.f.y)?.id]; }
+  /** Wohin ein Symbol führt: in Brücken- und Hindernislandschaften vor die nächste offene Stelle. */
+  arrive(id) {
+    const i = isle[id]; if (id === 'home') return DOOR; if (id === 'garden') return { x: i.x, y: i.y + 215 }; if (id === 'bay') return { x: i.x, y: i.y + 210 };
+    const b = BRIDGES.find(b => b.place === id && !this.built(b) && this.reach(b)); return b ? this.spotOf(b) : i.region ? i.region.links[0].pi : i;
   }
-  visit(key) { const n = this.nextBridge(); if (key === 'iBridge') this.goSpot(this.spotOf(n)); else if (key === 'iHome') this.travel(DOOR.x, DOOR.y); else if (key === 'iGarden') this.travel(isle.garden.x, isle.garden.y + 215); else this.travel(isle.bay.x, isle.bay.y + 210); }
+  /** Navigation: Symbole für Orte, die gerade nicht zu sehen sind, am Bildrand in ihrer Richtung. */
+  bubbles() {
+    const r = clamp(Math.min(G.W, G.H) * .06, 25, 36), L = G.left + r + 8, R = G.W - G.right - r - 8, T = G.top + r + 10, B = G.H - G.bottom - r - (this.atHome ? this.btnR() * 2.3 + 22 : 10), side = this.btnR() * 2 + r + 24, here = this.here();
+    // Der Rand als eine Linie: oben neben dem Zurück-Knopf beginnen, im Uhrzeigersinn bis unter den Knopf.
+    const x0 = G.left + side, y0 = G.top + side, a = R - x0, b = a + B - T, c = b + R - L, len = c + B - y0, at = t => t < a ? [x0 + t, T] : t < b ? [R, T + t - a] : t < c ? [R - t + b, B] : [L, B - t + c], out = [];
+    for (const [key, id] of PLACES) {
+      if (id === here) continue; const p = this.arrive(id), x = this.sx(p.x), y = this.sy(p.y); if (x > 0 && x < G.W && y > 0 && y < G.H) continue;
+      const cx = G.W / 2, cy = G.H / 2, dx = x - cx || .01, dy = y - cy || .01, k = Math.min(((dx > 0 ? R : L) - cx) / dx, ((dy > 0 ? B : T) - cy) / dy), X = cx + dx * k, Y = cy + dy * k;
+      const t = Y <= T + 1 ? Math.max(0, X - x0) : X >= R - 1 ? a + Y - T : Y >= B - 1 ? b + R - X : Math.min(len, c + B - Y); out.push({ key, r, t: X < x0 && Y <= T + 1 && X - L < Y - T + 1 ? len : t, rx: x, ry: y, act: () => this.visit(id) });
+    }
+    // Mindestabstand, damit sich die Symbole nie überdecken.
+    out.sort((p, q) => p.t - q.t); const gap = Math.min(r * 2.95, len / Math.max(1, out.length - 1)); out.forEach((o, i) => { if (i) o.t = Math.max(o.t, out[i - 1].t + gap); });
+    for (let i = out.length - 1, top = len; i >= 0; i--, top -= gap) out[i].t = Math.min(out[i].t, top, out[i + 1] ? out[i + 1].t - gap : len);
+    for (const o of out) [o.x, o.y] = at(o.t); return out;
+  }
+  visit(id) { const p = this.arrive(id); this.travel(p.x, p.y); }
 
   /* Wege */
   comp(x, y) { const i = isleAt(x, y); return i?.region ? i.region.zone(x, y) : i?.high ? i.id : 'low'; }

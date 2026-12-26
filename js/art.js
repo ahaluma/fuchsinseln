@@ -67,6 +67,8 @@ const DECO = {
 export const GIFTS = ['sunflower', 'party', 'mushroom', 'lantern', 'straw', 'tent', 'bench', 'windmill', 'beanie', 'pond', 'campfire', 'slide', 'wreath', 'fountain', 'pumpkin', 'flag', 'crown', 'hive', 'snowman', 'rainbow'];
 
 const ring = '<circle r="41.5" fill="none" stroke="#fff" stroke-width="7"/>';
+const fir = c => `<rect x="-6" y="-14" width="12" height="16" fill="#7a4e33"/><path d="M0 -110L26 -62H-26ZM0 -84L33 -36H-33ZM0 -58L40 -10H-40Z" fill="${c}" stroke="${c}" stroke-width="6" stroke-linejoin="round"/>`;
+const place = (sky, ground, d) => btn(sky, `<path d="M-43 12Q0 -2 43 12A45 45 0 0 1 -43 12Z" fill="${ground}"/>${d}`) + ring;
 const btn = (c, d) => `<circle cy="3" r="45" fill="#0b3550" opacity=".22"/><circle r="45" fill="${c}"/>${d}`;
 const line = `fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"`;
 const chestLow = `<rect x="-46" y="-50" width="92" height="50" rx="10" fill="#a5673f" stroke="${INK}" stroke-width="4"/>`;
@@ -106,8 +108,11 @@ const S = {
   bGear: [100, 104, 50, 50, btn('#fffaf0', `<circle r="11" ${line}/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M0 -17V-24" ${line} transform="rotate(${a})"/>`).join('')}`)],
   bSound: [100, 104, 50, 50, btn('#fffaf0', `<path d="M-20 -7H-10L3 -19V19L-10 7H-20Z" fill="${INK}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M12 -9Q18 0 12 9M20 -17Q31 0 20 17" ${line}/>`)],
   bMute: [100, 104, 50, 50, btn('#e4e4e4', `<path d="M-20 -7H-10L3 -19V19L-10 7H-20Z" fill="${INK}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M13 -8L27 8M27 -8L13 8" ${line}/>`)],
-  iBridge: [100, 104, 50, 50, btn('#4fb06c', `<rect x="-28" y="-9" width="32" height="18" rx="5" fill="#b06be0" stroke="#fff" stroke-width="4"/><rect x="6" y="-9" width="22" height="18" rx="5" fill="#ffd23f" stroke="#fff" stroke-width="4"/>`) + ring],
-  iGarden: [100, 104, 50, 50, btn('#8a5a3b', g(0, 0, 1.9, petals('#ff8fb1'))) + ring],
+  // Orte in der Navigation: jedes Symbol ist eine kleine Landschaft.
+  iGarden: [100, 104, 50, 50, place('#bfe8f5', '#7ccf6d', g(-20, 24, .8, flower('#ff8fb1')) + g(20, 24, .8, flower('#c99cff')) + g(0, 32, 1.05, flower('#ffd23f')))],
+  iWood: [100, 104, 50, 50, place('#bfe8f5', '#5fbb74', g(-17, 22, .46, fir('#2c8a63')) + g(18, 22, .4, fir('#3a9c72')) + g(2, 32, .52, fir('#2c8a63')))],
+  iSnow: [100, 104, 50, 50, place('#7fb2e8', '#e3eff8', `<path d="M-38 24Q-20 -20 -4 -18Q14 -16 38 24Z" fill="#fff"/><path d="M-16 -8Q-4 -24 8 -8" stroke="#cfe3f2" stroke-width="3" fill="none"/>` + g(20, 28, .4, fir('#4f9a92') + '<path d="M0 -112L17 -80H-17Z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>'))],
+  iDesert: [100, 104, 50, 50, place('#ffe3b0', '#efbd6b', `<circle cx="22" cy="-18" r="9" fill="#ff914d"/>` + g(-4, 28, .52, `<path d="M0 -6V-84M0 -34H-24V-58M0 -46H24V-72" fill="none" stroke="#2f8f5b" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><circle cy="-98" r="9" fill="#ff7fa8"/>`))],
   iAnimals: [100, 104, 50, 50, btn('#f3d78a', g(0, 24, .5, pet('bear', 'smile'))) + ring],
   iHome: [100, 104, 50, 50, btn('#86d17a', g(0, 24, .38, `<path d="M-56 0V-62H56V0Z" fill="#fff1d6"/><path d="M-72 -58L0 -124L72 -58Z" fill="#ff6b5e" stroke="#ff6b5e" stroke-width="10" stroke-linejoin="round"/><rect x="-15" y="-40" width="30" height="40" rx="13" fill="#a5673f"/>`)) + ring],
 };
