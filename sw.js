@@ -1,5 +1,5 @@
 // Speichert das ganze Spiel beim ersten Besuch. Bei jeder Änderung an Dateien VERSION erhöhen.
-const VERSION = 'fuchsinseln-10';
+const VERSION = 'fuchsinseln-11';
 const FILES = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'manifest.en.webmanifest', 'manifest.ne.webmanifest', 'js/main.js', 'js/core.js', 'js/world.js', 'js/puzzles.js', 'js/lands.js', 'js/parents.js', 'js/math.js', 'js/i18n.js', 'js/art.js', 'js/audio.js', 'js/store.js', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('fuchsinseln-') && n !== VERSION).map(n => caches.delete(n)))).then(() => self.clients.claim())));
