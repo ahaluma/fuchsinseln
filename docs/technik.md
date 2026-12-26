@@ -1,0 +1,88 @@
+# Technik
+
+Fuchsinseln ist eine statische Web-App ohne Abhängigkeiten und ohne Build-Schritt. Der Browser lädt die Dateien so, wie sie im Repo liegen.
+
+## Überblick
+
+```mermaid
+flowchart LR
+  main[main.js<br>Start, Eingabe, Bildschleife] --> world[world.js<br>Inselwelt]
+  main --> parents[parents.js<br>Elternbereich]
+  world --> book[book.js<br>Freundebuch]
+  world --> tasks[Aufgaben<br>puzzles, obstacles,<br>machines, jungle]
+  world --> lands[lands.js<br>Inseln und Landschaften]
+  world --> friends[friends.js<br>Tierfreunde]
+  tasks --> math[math.js<br>Aufgaben und Stufen]
+  tasks --> core[core.js<br>Szenen, Knöpfe, Geschenke]
+  world --> core
+  core --> art[art.js<br>Bilder]
+  core --> audio[audio.js<br>Töne]
+  core --> store[store.js<br>Spielstand]
+  parents --> store
+  parents --> i18n[i18n.js<br>Sprachen]
+```
+
+Das Bild zeigt die wichtigsten Verbindungen, nicht jeden Import. Was in welcher Datei steht, sagt die Tabelle im [README](../README.md).
+
+## Grundbausteine
+
+- **Zeichnen:** Alles im Spiel wird auf eine Zeichenfläche (Canvas 2D) gemalt. Bilder stehen als SVG im Code und werden beim Start einmal in Pixel umgerechnet. Nur der Elternbereich besteht aus HTML.
+- **Szene:** Jeder Bildschirm ist eine Klasse, die von `Scene` in `js/core.js` erbt. `G.scene` ist die aktive Szene, `go()` wechselt sie mit einer runden Blende.
+- **Spielzeit:** `scene.wait(ms)` wartet in Spielzeit. Nach einem Szenenwechsel läuft wartender Code nicht weiter.
+- **Aufgabe:** Jede Aufgabe erbt von `Puzzle` in `js/puzzles.js`, Hindernisse von `Obstacle` in `js/obstacles.js`. `miss()` zählt einen Fehlversuch, `finish()` passt die Stufe an, speichert und zeigt das Geschenk.
+- **Reine Logik:** `js/math.js` kennt weder Bild noch Ton. Der Zufall kommt als Parameter hinein, damit Tests ihn steuern können.
+- **Wege:** Die Welt ist ein Netz aus Bereichen, verbunden durch gelöste Hindernisse. `travel()` in `js/world.js` sucht den kürzesten Weg und hält vor dem ersten offenen Hindernis.
+- **Töne:** Alle Töne entstehen mit WebAudio. Sie starten erst nach der ersten Berührung, weil Browser das verlangen.
+
+## Offline-Betrieb
+
+`sw.js` speichert beim ersten Besuch alle Dateien aus der Liste `FILES`. Danach kommen sie zuerst aus dem Speicher des Geräts.
+
+- Bei jeder Änderung an ausgelieferten Dateien muss `VERSION` in `sw.js` steigen. Sonst sehen Geräte die neue Version nie.
+- Neue Dateien müssen in `FILES` stehen, sonst fehlen sie ohne Internet.
+- Ein Gerät holt eine neue Version beim Öffnen im Hintergrund und zeigt sie erst beim nächsten Start.
+- Der Offline-Betrieb braucht `https://` oder `localhost`.
+- Safari kann Daten von Webseiten nach [7 Tagen ohne Nutzung](https://developer.mozilla.org/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria) löschen. Auf dem iPhone und iPad gehört das Spiel deshalb auf den Home-Bildschirm.
+
+## Entwickeln und testen
+
+```sh
+npm start   # http://localhost:8080
+npm test    # Tests mit dem eingebauten Testlauf von Node
+```
+
+| Test | Prüft |
+| --- | --- |
+| `test/math.test.js` | Jede Aufgabe ist lösbar, Zahlenräume wachsen langsam, Stufen steigen und fallen richtig |
+| `test/lands.test.js` | Inseln überdecken sich nicht, jeder Bereich und jede Truhe ist erreichbar |
+| `test/friends.test.js` | Heimat, Andenken, Herzen und Besucher auf dem Spielplatz |
+| `test/store.test.js` | Alte Spielstände behalten ihren Fortschritt |
+| `test/i18n.test.js` | Alle Sprachen haben dieselben Texte und jede Stufe einen Namen |
+
+Für Tests im Browser gibt es `fuchs` in der Konsole: `fuchs.step(2)` spielt zwei Sekunden vor und hält an, `fuchs.live()` lässt weiterlaufen, `fuchs.store` ist der Spielstand.
+
+Die Tests im Repo prüfen Logik und Daten, nicht das Aussehen und nicht die Bedienung. Beides muss man im Browser und auf echten Geräten ansehen.
+
+## Veröffentlichen
+
+GitHub Pages liefert den Zweig `main` aus: <https://ahaluma.github.io/fuchsinseln/>. Was auf `main` landet, ist kurz darauf im Live-Spiel. Einen Zwischenschritt gibt es nicht.
+
+Vor dem Zusammenführen:
+
+1. `npm test` läuft ohne Fehler.
+2. `VERSION` in `sw.js` ist erhöht, neue Dateien stehen in `FILES`.
+3. Ein alter Spielstand lädt noch.
+4. Neue Texte gibt es in allen drei Sprachen.
+
+Änderungen nur an `docs/`, `README.md` oder `test/` brauchen keine neue `VERSION`, weil Geräte diese Dateien nicht speichern.
+
+## Erweitern
+
+| Vorhaben | Wo |
+| --- | --- |
+| Neuer Tierfreund | `FRIENDS` in `js/friends.js`, Bild in `PETS` und seine Zeichnung in `js/art.js` |
+| Neue Landschaft | Insel in `BASE`, Eintrag in `REGIONS`, Aussehen in `LOOKS`, alles in `js/lands.js`. Dazu ein Ort in `PLACES` in `js/world.js`, ein Symbol in `js/art.js` und eine Seite in `PAGE` in `js/book.js` |
+| Neue Art von Aufgabe | Aufgabe mit `MAX` und `START` in `js/math.js`, Klasse nach dem Muster von `Obstacle`, Eintrag in `TASKS` und Zeichen in `js/world.js`, Anfangswert in `fresh()` in `js/store.js`, Texte in `js/i18n.js`, Test in `test/math.test.js` |
+| Neue Sprache | `LANGS` und Texte in `js/i18n.js`, die erlaubten Sprachen in `js/store.js` und ein eigenes Manifest |
+
+Die Felder der Einträge stehen im [Datenmodell](datenmodell.md).

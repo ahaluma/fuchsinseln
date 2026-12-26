@@ -13,6 +13,10 @@ Das Spiel hat keine Abhängigkeiten und keinen Build-Schritt. Es braucht nur ein
 
 Der Offline-Betrieb funktioniert nur über `https://` oder `localhost`.
 
+## Dokumentation
+
+Konzept, Lernstufen, Datenmodell, UI- und UX-Leitfaden und Technik stehen in [docs](docs/README.md).
+
 ## Aufbau
 
 | Datei | Inhalt |

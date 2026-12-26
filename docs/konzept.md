@@ -1,0 +1,90 @@
+# Konzept
+
+Fuchsinseln ist ein offenes Insel-Abenteuer, in dem Mathematik das Werkzeug zum Bauen, Teilen und Entdecken ist. Ein kleiner Fuchs erkundet eine Inselwelt, überwindet Hindernisse, legt Beete an und findet Tierfreunde.
+
+## Ziel und Zielgruppe
+
+- Das Spiel soll **zuerst Spaß machen** und dabei beim Mathelernen helfen.
+- Es richtet sich an Kinder von etwa 5 bis 12 Jahren. Im Profil lässt sich ein Alter von 4 bis 12 Jahren einstellen.
+- Es läuft im Browser auf Android, iPhone und iPad. Nach dem ersten Laden braucht es kein Internet.
+- Im Spiel gibt es keinen erklärenden Text. Zu sehen sind nur Ziffern, Rechenzeichen und auf dem Startbild der Name des Kindes. Texte für Erwachsene stehen im Elternbereich, auf Deutsch, Englisch und Nepali.
+
+## Regeln, die immer gelten
+
+1. **Mathe steckt in der Handlung.** Das Kind beantwortet keine Quizfrage, um eine Belohnung zu bekommen. Es baut zum Beispiel eine Brücke, die genau so lang ist wie die Lücke.
+2. **Fehler zeigen etwas.** Die Welt macht sichtbar, was nicht passt, und das Kind versucht es sofort noch einmal. Es gibt keine Leben und keine Strafen.
+3. **Keine Uhr.** Keine Aufgabe läuft gegen die Zeit.
+4. **Nichts geht verloren.** Geschenke, Freunde und Herzen bleiben. Eine kaputte Brücke ist eine neue Aufgabe und kein Verlust.
+5. **Die Welt ist offen.** Das Boot fährt von Anfang an zu jeder Insel. Nur innerhalb der Landschaften liegen Hindernisse im Weg.
+6. **Es wird langsam schwerer.** Jüngere Kinder beginnen im Zahlenraum 5, dann folgen 10, 20 und 100.
+7. **Keine Werbung, keine Käufe, kein Konto.** Alle Daten bleiben auf dem Gerät.
+
+## Ablauf eines Spiels
+
+1. Das Kind tippt auf dem Startbild auf seinen Fuchs. Es gibt drei Plätze mit eigenem Spielstand.
+2. Es tippt auf einen Ort, ein Tier oder ein Hindernis. Der Fuchs läuft oder segelt dorthin.
+3. Es löst die Aufgabe durch Tippen oder Ziehen.
+4. Es bekommt ein Geschenk. Damit schmückt es die Heimatinsel oder den Fuchs.
+5. Neue Wege, Wünsche der Freunde und Reparaturen geben den nächsten Grund, loszuziehen.
+
+## Orte
+
+| Ort | Was es dort gibt |
+| --- | --- |
+| Heimatinsel | Haus und viel freie Fläche für gesammelte Sachen |
+| Wald | Brückenkette über kleine hohe Inseln, am Ende ein Heißluftballon |
+| Blumengarten | Sechs Beete |
+| Tierbucht | Drei Tiere, die immer Kirschen teilen möchten |
+| Schneelandschaft | Zugbrücke, Zaubermaschine, Brücke, Hüpfsteine und Felsentor, am Ende ein Iglu |
+| Wüste | Brücken, Hüpfsteine und Felsentore |
+| Regenwald | Schmetterling, Trommel, Brücke, Zaubermaschine und Felsentor, am Ende ein Baumhaus |
+| Spielplatz | Rutsche, Schaukel und Wippe, dazu zufällige Tierfreunde |
+
+Dazu kommen fünf kleine Inseln mit Truhen und schwimmende Fässer im Meer.
+
+Schnee, Wüste und Regenwald sind je **eine große, zusammenhängende Insel**. Schluchten, Flüsse und Felswände teilen sie in Bereiche. Brücken sind dort nur eine Art, weiterzukommen, und keine eigene Landschaft.
+
+## Aufgaben
+
+| Aufgabe | Was das Kind tut | Was es übt |
+| --- | --- | --- |
+| Brücke | Stäbe legen, bis die Lücke genau gefüllt ist | Längen, Zerlegen, Ergänzen |
+| Garten | Ein Beet aufziehen, in das alle Samen genau passen | Mengen, gleiche Reihen, Einmaleins |
+| Tiere | Kirschen gerecht verteilen | Teilen, später mit Rest |
+| Hüpfsteine | Den fehlenden Stein einer Zahlenreihe legen | Zählen, Schritte vor und zurück |
+| Felsentor mit Waage | Beide Seiten gleich schwer machen | Gleichheit, Plus, fehlende Zahl |
+| Wippe | Wie die Waage, mit einem Tierfreund auf dem Spielplatz | wie Waage, gleiche Stufe |
+| Zugbrücke | Den Korb füllen, bis das Brett so hoch ist wie das andere Ufer | Mehr, weniger, Unterschiede |
+| Zaubermaschine | Einen Stein verwandeln und in die Reihe legen | Rechenregeln, rückwärts denken |
+| Schmetterling | Den zweiten Flügel spiegelverkehrt legen | Achsensymmetrie |
+| Trommel | Schläge nachtrommeln oder ihre Zahl wählen | Zählen, gleiche Gruppen |
+
+Die einzelnen Stufen stehen unter [Lernstufen](lernstufen.md).
+
+## Was zum Weiterspielen einlädt
+
+- **Tierfreunde:** Dreizehn Tiere wohnen in ihrer Heimat und bleiben dort. Wer einem Tier hilft, gewinnt einen Freund und bekommt ein Andenken aus dessen Heimat.
+- **Freundebuch:** Es zeigt alle Tiere, unbekannte nur als Schatten. Ein Tipp auf ein Tier schickt den Fuchs auf den Weg dorthin. Besuche und erfüllte Wünsche füllen bis zu fünf Herzen.
+- **Spielplatz:** Bei jedem Besuch sind zwei bis fünf zufällige Tiere da.
+- **Schmücken:** Geschenke lassen sich auf der Heimatinsel frei aufstellen, Hüte und Schals trägt der Fuchs. Dabei gibt es keine Aufgabe.
+- **Reparaturen:** Ab drei gelösten Hindernissen geht ab und zu eines kaputt, im Wald durch einen Delfin, in den großen Landschaften durch einen Wirbelwind. Es ist immer höchstens eines, nie das direkt beim Fuchs, und Felsentore bleiben offen.
+
+## Grundlage aus der Recherche
+
+| Befund | Folge für das Spiel |
+| --- | --- |
+| Kinder von 7 bis 11 lernten mehr, wenn Mathe Teil der Spielhandlung war, und spielten diese Version bei freier Wahl siebenmal so lange ([Habgood und Ainsworth](https://nottingham-repository.worktribe.com/output/23577510/motivating-children-to-learn-effectively-exploring-the-value-of-intrinsic-integration-in-educational-games)) | Regel 1 |
+| Bei einem Zahlenstrahl-Spiel mit Brüchen blieb der Fortschritt ohne Rückmeldung aus ([Fazio u. a.](https://pmc.ncbi.nlm.nih.gov/articles/PMC5074569)) | Regel 2 |
+| Ob Zeitdruck Matheangst auslöst, ist umstritten. Kindern mit Rechenschwierigkeiten hilft er kaum ([Education Week](https://www.edweek.org/teaching-learning/do-timed-tasks-really-worsen-math-anxiety/2024/08?view=register)) | Regel 3 |
+| Kleine Kinder brauchen große Tippflächen, genaues Ziehen fällt ihnen schwer ([Nielsen Norman Group](https://www.nngroup.com/articles/children-ux-physical-development/)) | Alles geht auch durch Antippen |
+
+**Grenze der Belege:** Ein Spiel hilft nicht automatisch beim Lernen. Eine [Meta-Analyse von 2025](https://ojs.ehu.eus/index.php/psicodidactica/article/download/28240/26013/117642) fand für anspruchsvolles mathematisches Denken nur einen kleinen Effekt, der in der Grundschule nicht gesichert war. Tests mit Kindern bleiben deshalb wichtig.
+
+## Noch nicht enthalten
+
+Diese Ideen sind besprochen oder vorgeschlagen, aber weder gebaut noch fest zugesagt:
+
+- Wasserwerk für Brüche
+- Ballon und Taucher für Zahlenstrahl und negative Zahlen
+- Gelerntes nach einigen Tagen gezielt wiederholen
+- Daten, Zufall und Dezimalzahlen
