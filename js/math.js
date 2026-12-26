@@ -3,7 +3,7 @@ const int = (r, a, b) => a + Math.floor(r() * (b - a + 1));
 const pick = (r, a) => a[Math.floor(r() * a.length)];
 const shuffle = (r, a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = int(r, 0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-export const MAX = { bridge: 14, garden: 6, animals: 6, steps: 11, gate: 12, lift: 11, magic: 11, wings: 9, drum: 9 };
+export const MAX = { bridge: 14, garden: 6, animals: 6, steps: 11, gate: 12, lift: 11, magic: 11, wings: 9, drum: 9, stairs: 11 };
 
 /** Findet Stäbe, deren Summe genau `goal` ergibt, oder null. */
 export function subset(rods, goal) {
@@ -198,6 +198,39 @@ export function drum(level, r = Math.random) {
   return { a, b, pace, uneven, cards, max: Math.max(5, Math.min(20, n + 5)) };
 }
 
+/** Füllt alle Stufen `rests` genau mit Blöcken: je Stufe die Stellen in `blocks`, oder null, wenn es nicht aufgeht. */
+export function fillRows(rests, blocks) {
+  const go = (k, left, from, used, list) => {
+    if (k === rests.length) return [];
+    if (left === 0) { const more = go(k + 1, rests[k + 1], 0, used, []); return more && [list, ...more]; }
+    for (let i = from; i < blocks.length; i++) if (!used.includes(i) && blocks[i] <= left) { const r = go(k, left - blocks[i], i + 1, [...used, i], [...list, i]); if (r) return r; }
+    return null;
+  };
+  return go(0, rests[0], 0, [], []);
+}
+/** Treppe: `rows` sind die Längen der Stufen von unten nach oben, in den Stufen `open` fehlen Blöcke. Bei `split` braucht eine Stufe zwei Blöcke. */
+export function stairs(level, r = Math.random) {
+  let n = 5, a = 1, d = 1, gaps = 1, split = 0, extra = 1, step = 1;
+  switch (level) {
+    case 0: n = 3; break;
+    case 1: break;
+    case 2: gaps = 2; break;
+    case 3: gaps = 3; break;
+    case 4: split = 1; break;
+    case 5: a = int(r, 3, 6); gaps = 2; break;
+    case 6: a = int(r, 3, 6); split = 1; break;
+    case 7: d = int(r, 2, 4); a = d + int(r, 0, d === 4 ? 0 : 2); gaps = 2; extra = 2; break;
+    case 8: d = int(r, 2, 4); a = d + int(r, 0, d === 4 ? 0 : 2); split = 3; break;
+    case 9: d = int(r, 5, 9); a = d; gaps = 2; extra = 2; break;
+    case 10: d = a = 20; split = 20; step = 10; break;
+    default: d = int(r, 11, 18); a = int(r, 12, 100 - 4 * d); split = 12;
+  }
+  const rows = Array.from({ length: n }, (_, i) => a + (n - 1 - i) * d), max = rows[0], small = Math.max(split, level === 7 ? 3 : 1), can = rows.map((_, i) => i).filter(i => rows[i] >= Math.max(small, 2 * split)), open = shuffle(r, can).slice(0, gaps).sort((x, y) => x - y);
+  let need = open.map(i => rows[i]); if (split) { const v = need[0], b = step * int(r, split / step, (v - split) / step); need = [b, v - b]; }
+  const whole = open.map(i => rows[i]), near = need.flatMap(v => [v - step, v + step, v + d, v - d, v + 2 * step]), wrong = shuffle(r, [...new Set(near)].filter(v => v >= small && v <= max && !need.includes(v) && !whole.includes(v)));
+  return { rows, open, choices: shuffle(r, [...need, ...wrong.slice(0, extra)]) };
+}
+
 export const newSkill = () => ({ l: 0, streak: 0, solved: 0, clean: 0, quit: 0 });
 
 /** So viele Aufgaben ohne Fehlversuch braucht es für die nächste Stufe. Jüngere und Kinder ohne Altersangabe üben länger. */
@@ -216,7 +249,7 @@ export function record(skill, kind, misses, helped = false, age = null) {
 export const giveUp = skill => ({ ...skill, l: Math.max(0, skill.l - 1), streak: 0, quit: (skill.quit || 0) + 1 });
 
 export const AGES = [4, 5, 6, 7, 8, 9, 10, 11, 12];
-const START = { bridge: [0, 0, 2, 6, 10, 12, 13, 14, 14], garden: [0, 0, 1, 2, 3, 4, 5, 6, 6], animals: [0, 0, 1, 2, 3, 4, 5, 6, 6], steps: [0, 0, 2, 4, 6, 8, 9, 10, 11], gate: [0, 0, 2, 4, 7, 9, 10, 11, 12], lift: [0, 0, 2, 4, 6, 8, 9, 10, 11], magic: [0, 0, 2, 3, 5, 7, 8, 9, 11], wings: [0, 0, 1, 3, 4, 5, 6, 8, 9], drum: [0, 0, 1, 3, 4, 6, 7, 8, 9] };
+const START = { bridge: [0, 0, 2, 6, 10, 12, 13, 14, 14], garden: [0, 0, 1, 2, 3, 4, 5, 6, 6], animals: [0, 0, 1, 2, 3, 4, 5, 6, 6], steps: [0, 0, 2, 4, 6, 8, 9, 10, 11], gate: [0, 0, 2, 4, 7, 9, 10, 11, 12], lift: [0, 0, 2, 4, 6, 8, 9, 10, 11], magic: [0, 0, 2, 3, 5, 7, 8, 9, 11], wings: [0, 0, 1, 3, 4, 5, 6, 8, 9], drum: [0, 0, 1, 3, 4, 6, 7, 8, 9], stairs: [0, 0, 2, 5, 6, 8, 9, 10, 11] };
 /** Setzt die Startstufen passend zum Alter. Was schon gelöst wurde, bleibt gezählt. */
 export function forAge(skills, age) {
   const i = AGES.indexOf(age); if (i < 0) return skills;

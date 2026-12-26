@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { AGES, MAX, forAge, animals, bridge, garden, gardenOk, giveUp, newSkill, gate, drum, flipX, flipY, lift, magic, morph, sameTile, wings, oldBridge, record, startLevel, steps, subset } from '../js/math.js';
+import { AGES, MAX, forAge, animals, bridge, garden, gardenOk, giveUp, newSkill, gate, drum, flipX, flipY, lift, magic, morph, sameTile, wings, oldBridge, record, startLevel, steps, subset, fillRows, stairs } from '../js/math.js';
 const each = (kind, f) => { for (let l = 0; l <= MAX[kind]; l++) for (let i = 0; i < 2000; i++) f(l); };
 
 test('jede Brücke ist lösbar und nie schon fertig', () => each('bridge', l => {
@@ -72,4 +72,13 @@ test('Schmetterling: das Bild ist wirklich gespiegelt, jedes leere Feld hat eine
 test('Trommel: der Zahlenraum wächst langsam, die richtige Karte ist genau einmal dabei', () => {
   const top = [3, 5, 5, 8, 10, 9, 16, 25, 36, 56]; assert.equal(top.length, MAX.drum + 1);
   each('drum', l => { const t = drum(l), n = t.a * t.b; assert.ok(n >= 1 && n <= top[l], `${l} ${n}`); if (t.cards) { assert.equal(t.cards.length, 4); assert.equal(new Set(t.cards).size, 4); assert.ok(t.cards.includes(n)); } else assert.ok(t.max > n); });
+});
+test('Treppe: jede Stufe ist gleich viel kürzer, die Blöcke gehen genau auf, der Zahlenraum wächst langsam', () => {
+  const top = [3, 5, 5, 5, 5, 10, 10, 20, 20, 45, 100, 100], split = [4, 6, 8, 10, 11]; assert.equal(top.length, MAX.stairs + 1);
+  each('stairs', l => {
+    const t = stairs(l), j = `${l} ${JSON.stringify(t)}`, d = t.rows[0] - t.rows[1], need = t.open.map(i => t.rows[i]); assert.ok(t.rows[0] <= top[l], j); assert.ok(t.rows.every((v, i) => v > 0 && (!i || t.rows[i - 1] - v === d)), j);
+    assert.ok(t.open.length && t.open.length < t.rows.length, j); assert.ok(t.choices.every(v => Number.isInteger(v) && v > 0 && v <= t.rows[0]), j); assert.ok(t.choices.length > need.length, j);
+    const plan = fillRows(need, t.choices); assert.ok(plan, j); plan.forEach((p, k) => assert.equal(p.reduce((a, i) => a + t.choices[i], 0), need[k], j)); if (split.includes(l)) assert.ok(!t.choices.includes(need[0]) && plan[0].length > 1, j);
+  });
+  assert.equal(fillRows([5], [2, 4]), null); assert.deepEqual(fillRows([5, 2], [2, 3, 5]).map(p => p.map(i => [2, 3, 5][i])), [[5], [2]]);
 });

@@ -54,13 +54,13 @@ Der ganze Spielstand liegt als ein JSON-Objekt in `localStorage` unter dem Schl�
 | `home` | Liste aus `{ k, x, y }` | Aufgestellte Sachen, Abstand zur Mitte der Heimatinsel |
 | `gifts` | Zahl | Wie viele Geschenke aus der festen Reihenfolge vergeben sind |
 | `pos` | `{ x, y }` oder `null` | Letzter Standort. `null` bedeutet vor dem Haus |
-| `map` | 3 | Fassung der Weltkarte |
+| `map` | 4 | Fassung der Weltkarte |
 | `steps` | 2 | Fassung der Brückenstufen |
 | `guests` | Objekt | Altes Feld aus der ersten Version, wird nicht mehr benutzt |
 
 ### Stand je Aufgabe (`skills[kind]`)
 
-`kind` ist `bridge`, `garden`, `animals`, `steps`, `gate`, `lift`, `magic`, `wings` oder `drum`.
+`kind` ist `bridge`, `garden`, `animals`, `steps`, `gate`, `lift`, `magic`, `wings`, `drum` oder `stairs`.
 
 | Feld | Bedeutung |
 | --- | --- |
@@ -96,7 +96,7 @@ Das Beispiel ist gekürzt. Fehlende Felder ergänzt das Spiel beim Laden.
 | Erkennung | Was passiert |
 | --- | --- |
 | Eine Aufgabe fehlt in `skills` | Sie beginnt auf der Stufe, die zum Alter passt, ohne Alter auf 0 |
-| `map` ist nicht 3 | `pos` und `broken` werden geleert, weil die Inseln anders liegen |
+| `map` ist nicht 4 | `pos` und `broken` werden geleert, weil Inseln oder Felswände anders liegen |
 | `steps` ist nicht 2 | Die alte Brückenstufe wird umgerechnet. Bis 6 Jahre beginnt sie neu nach Alter |
 
 **Regeln für Änderungen**
@@ -131,12 +131,12 @@ Eltern können alle drei Plätze übertragen. Der Code ist der Spielstand als JS
 | `landing` | Seite, an der das Boot anlegt, `west` oder `east` |
 | `rivers` | Einschnitte mit `x` und Neigung `lean` |
 | `walls` | Felswände im Bereich `in` auf der Höhe `y` |
-| `obstacles` | `{ id, by, river, y }` in einem Einschnitt oder `{ id, by: 'gate', in, x }` in einer Wand |
+| `obstacles` | `{ id, by, river, y }` in einem Einschnitt oder `{ id, by, in, x }` an einer Wand |
 | `chests` | Truhen mit `id`, `x`, `y` und auf Wunsch festem `gift` |
 
 `x` zählt vom Anleger ins Landesinnere, alle Maße gehen von der Inselmitte aus.
 
-`by` ist die Art der Aufgabe: `bridge`, `steps`, `gate`, `lift`, `magic`, `wings` oder `drum`.
+`by` ist die Art der Aufgabe: `bridge`, `steps`, `gate`, `lift`, `magic`, `wings`, `drum` oder `stairs`. `gate` und `stairs` stehen an einer Wand, die anderen in einem Einschnitt.
 
 ### Brückenketten (`LANDS` in `js/lands.js`)
 
@@ -166,9 +166,9 @@ Nach einem erfüllten Wunsch hat ein Freund nach vier weiteren gelösten Aufgabe
 | Muster | Gehört zu |
 | --- | --- |
 | `b0` bis `b8` | Brücken im Wald und die einzelne Brücke an der Heimatinsel |
-| `w0` bis `w5` | Hindernisse in der Wüste |
-| `n0` bis `n6` | Hindernisse im Schnee |
-| `r0` bis `r6` | Hindernisse im Regenwald |
+| `w0` bis `w6` | Hindernisse in der Wüste |
+| `n0` bis `n7` | Hindernisse im Schnee |
+| `r0` bis `r7` | Hindernisse im Regenwald |
 | `d0` bis `d5` | Beete |
 | `c0` bis `c4`, `f0` bis `f4` | Truhen auf kleinen Inseln, Fässer im Meer |
 | `w-c0`, `n-c0`, `n-c1`, `r-c0`, `r-c1` | Truhen in den großen Landschaften |

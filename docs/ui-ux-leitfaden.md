@@ -88,6 +88,8 @@ Jede Zahl von 1 bis 10 hat bei Stäben und Gewichten immer dieselbe Farbe. Sie s
 | --- | --- | --- | --- | --- |
 | `#1fa38a` | `#6a6ab0` | `#c07a4a` | `#3f8efc` | `#ff914d` |
 
+Bei Stäben und Blöcken stimmt die Länge immer genau: Block 3 ist dreimal so lang wie Block 1. Auswahl und Szene haben denselben Maßstab. Auf den Blöcken der Treppe stehen Zahl und Punkte, bis 20 ein Punkt für jede Eins.
+
 ### Formen und Figuren
 
 - Runde Ecken, kräftige Umrisse und flache Farben ohne Fotos.

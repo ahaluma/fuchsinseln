@@ -71,18 +71,18 @@ export function bridgeLand(land, from) {
  * landing    Seite, an der das Boot anlegt: 'west' oder 'east'. x zählt von dort ins Landesinnere.
  * rivers     Einschnitte von oben nach unten, vom Ufer ins Innere sortiert: x in der Mitte, lean = Neigung.
  * walls      Felswände quer im Bereich `in` (1 = hinter dem ersten Einschnitt) auf der Höhe y.
- * obstacles  Hindernisse: by = bridge, steps (Hüpfsteine), magic (Hüpfsteine mit Zaubermaschine), lift (Zugbrücke), wings (Schmetterling), drum (Trommel) oder gate (Felsentor, nur in einer Wand). Die ids stehen im Spielstand.
+ * obstacles  Hindernisse: by = bridge, steps (Hüpfsteine), magic (Hüpfsteine mit Zaubermaschine), lift (Zugbrücke), wings (Schmetterling), drum (Trommel) gate (Felsentor) oder stairs (Treppe). Die letzten beiden stehen nur an einer Wand. Die ids stehen im Spielstand.
  * chests     Kisten mit x und y, auf Wunsch mit festem Geschenk.
  */
 export const REGIONS = [
   { id: 'w', isle: 'desert', look: 'wueste', landing: 'east', rivers: [{ x: -270, lean: .1 }, { x: 250, lean: -.08 }], walls: [{ in: 1, y: 10 }, { in: 2, y: -10 }],
-    obstacles: [{ id: 'w0', by: 'bridge', river: 0, y: -190 }, { id: 'w1', by: 'steps', river: 0, y: 190 }, { id: 'w2', by: 'gate', in: 1, x: 0 }, { id: 'w3', by: 'bridge', river: 1, y: 205 }, { id: 'w4', by: 'steps', river: 1, y: -170 }, { id: 'w5', by: 'gate', in: 2, x: 430 }],
+    obstacles: [{ id: 'w0', by: 'bridge', river: 0, y: -190 }, { id: 'w1', by: 'steps', river: 0, y: 190 }, { id: 'w2', by: 'gate', in: 1, x: 0 }, { id: 'w3', by: 'bridge', river: 1, y: 205 }, { id: 'w4', by: 'steps', river: 1, y: -170 }, { id: 'w5', by: 'gate', in: 2, x: 430 }, { id: 'w6', by: 'stairs', in: 2, x: 610 }],
     chests: [{ id: 'w-c0', x: 20, y: 290 }] },
-  { id: 'n', isle: 'snow', look: 'schnee', landing: 'west', rivers: [{ x: -400, lean: -.08 }, { x: 10, lean: .1 }, { x: 410, lean: -.06 }], walls: [{ in: 2, y: 5 }],
-    obstacles: [{ id: 'n0', by: 'lift', river: 0, y: -150 }, { id: 'n1', by: 'magic', river: 0, y: 170 }, { id: 'n2', by: 'bridge', river: 1, y: -215 }, { id: 'n3', by: 'lift', river: 1, y: 215 }, { id: 'n4', by: 'gate', in: 2, x: 215 }, { id: 'n5', by: 'magic', river: 2, y: -165 }, { id: 'n6', by: 'steps', river: 2, y: 180 }],
+  { id: 'n', isle: 'snow', look: 'schnee', landing: 'west', rivers: [{ x: -400, lean: -.08 }, { x: 10, lean: .1 }, { x: 410, lean: -.06 }], walls: [{ in: 1, y: 15 }, { in: 2, y: 5 }],
+    obstacles: [{ id: 'n0', by: 'lift', river: 0, y: -150 }, { id: 'n1', by: 'magic', river: 0, y: 170 }, { id: 'n2', by: 'bridge', river: 1, y: -215 }, { id: 'n3', by: 'lift', river: 1, y: 215 }, { id: 'n4', by: 'gate', in: 2, x: 215 }, { id: 'n5', by: 'magic', river: 2, y: -165 }, { id: 'n6', by: 'steps', river: 2, y: 180 }, { id: 'n7', by: 'stairs', in: 1, x: -195 }],
     chests: [{ id: 'n-c0', x: -200, y: 235 }, { id: 'n-c1', x: 600, y: 150, gift: 'igloo' }] },
-  { id: 'r', isle: 'jungle', look: 'regenwald', landing: 'west', rivers: [{ x: -390, lean: .1 }, { x: 30, lean: -.1 }, { x: 420, lean: .05 }], walls: [{ in: 1, y: -5 }],
-    obstacles: [{ id: 'r0', by: 'wings', river: 0, y: -165 }, { id: 'r1', by: 'drum', river: 0, y: 160 }, { id: 'r2', by: 'gate', in: 1, x: -180 }, { id: 'r3', by: 'bridge', river: 1, y: -200 }, { id: 'r4', by: 'wings', river: 1, y: 195 }, { id: 'r5', by: 'drum', river: 2, y: -170 }, { id: 'r6', by: 'magic', river: 2, y: 165 }],
+  { id: 'r', isle: 'jungle', look: 'regenwald', landing: 'west', rivers: [{ x: -390, lean: .1 }, { x: 30, lean: -.1 }, { x: 420, lean: .05 }], walls: [{ in: 1, y: -5 }, { in: 2, y: 10 }],
+    obstacles: [{ id: 'r0', by: 'wings', river: 0, y: -165 }, { id: 'r1', by: 'drum', river: 0, y: 160 }, { id: 'r2', by: 'gate', in: 1, x: -180 }, { id: 'r3', by: 'bridge', river: 1, y: -200 }, { id: 'r4', by: 'wings', river: 1, y: 195 }, { id: 'r5', by: 'drum', river: 2, y: -170 }, { id: 'r6', by: 'magic', river: 2, y: 165 }, { id: 'r7', by: 'stairs', in: 2, x: 225 }],
     chests: [{ id: 'r-c0', x: 225, y: 250 }, { id: 'r-c1', x: 610, y: 120, gift: 'treehouse' }] },
 ];
 export const RIVER = 62, WALL = 46;

@@ -1,18 +1,19 @@
 // Die offene Welt: Inseln, Laufen, Segeln, Entdecken und Schmücken.
-import { HATS, SCARF, drawFox, loadFox, num, rod, rr, spr } from './art.js';
+import { HATS, SCARF, drawFox, loadFox, num, rod, rodColor, rr, spr } from './art.js';
 import { sfx } from './audio.js';
 import { G, Scene, burst, clamp, giveItem, go, near, size } from './core.js';
 import { Book } from './book.js';
 import { FRIENDS, greeted, hasWish, helped, known, visitors } from './friends.js';
 import { Gate, Seesaw, Steps } from './obstacles.js';
 import { Drum, Wings } from './jungle.js';
+import { Stairs } from './stairs.js';
 import { Lift, Magic } from './machines.js';
 import { Animals, Bridge, Garden } from './puzzles.js';
 import { BASE, LANDS, LOOKS, REGIONS, RIVER, WALL, bridgeLand, region } from './lands.js';
 import { save } from './store.js';
 
 /** Aufgabe zu jeder Art von Hindernis. */
-const TASKS = { bridge: Bridge, steps: Steps, gate: Gate, lift: Lift, magic: Magic, wings: Wings, drum: Drum };
+const TASKS = { bridge: Bridge, steps: Steps, gate: Gate, lift: Lift, magic: Magic, wings: Wings, drum: Drum, stairs: Stairs };
 const TAU = Math.PI * 2, WW = 6500, WH = 4400;
 const rng = s => () => ((s = Math.imul(s ^ s >>> 15, 2246822519) + 0x6d2b79f5 | 0) >>> 0) / 4294967296;
 export const ISLES = [...BASE];
@@ -268,7 +269,7 @@ export class World extends Scene {
     for (const i of seen) { ctx.save(); ctx.translate(i.x, i.y + i.drop); const p = 1 + Math.sin(T * 1.2 + i.x) * .012; ctx.scale(p, p); ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.fill(i.foam); ctx.restore(); }
     for (const i of seen) { ctx.save(); ctx.translate(i.x, i.y); ctx.fillStyle = i.wall || '#a0744b'; ctx.fill(i.side); ctx.translate(0, i.drop); ctx.fill(i.edge); ctx.translate(0, -i.drop); ctx.fillStyle = i.rim || '#f6dfa8'; ctx.fill(i.edge); ctx.fillStyle = i.top; ctx.fill(i.land); ctx.restore(); }
     for (const i of seen) if (i.region) this.drawRegion(ctx, i);
-    for (const b of BRIDGES) if (vis(b.p.x, b.p.y, 400)) this[{ bridge: 'drawBridge', steps: 'drawSteps', magic: 'drawSteps', gate: 'drawGate', lift: 'drawLift', wings: 'drawWings', drum: 'drawDrum' }[b.by]](ctx, b);
+    for (const b of BRIDGES) if (vis(b.p.x, b.p.y, 400)) this[{ bridge: 'drawBridge', steps: 'drawSteps', magic: 'drawSteps', gate: 'drawGate', lift: 'drawLift', wings: 'drawWings', drum: 'drawDrum', stairs: 'drawStairs' }[b.by]](ctx, b);
     const L = [], put = (y, d) => L.push([y, d]);
     for (const b of BEDS) if (vis(b.x, b.y, 150)) this.drawBed(ctx, b, P.beds[b.id]);
     for (const p of PLANTS) if (vis(p.x, p.y)) put(p.y, () => { const q = T - p.t; spr(ctx, p.k, p.x, p.y, p.s, { rot: q < .7 ? Math.sin(q * 22) * .09 * (1 - q / .7) : 0, alpha: p.big && p.y > this.f.y && p.y < this.f.y + 125 && Math.abs(p.x - this.f.x) < 62 ? .4 : 1 }); });
@@ -334,6 +335,12 @@ export class World extends Scene {
     box(128, 148, 36, d); box(114, 142, 32, c); box(74, 112, 32, d); if (open) { box(64, 106, 28, '#ffeeb0'); return; }
     box(64, 106, 28, '#8a5a3b'); ctx.save(); rr(ctx, x - 32, y - 106, 64, 106, 28); ctx.clip(); ctx.fillStyle = '#a5673f'; for (let k = 0; k < 3; k++) ctx.fillRect(x - 30 + k * 21, y - 106, 18, 106); ctx.restore();
   }
+  /** Treppe an der Felswand. Vor der Lösung fehlen Stufen. */
+  drawStairs(ctx, b) {
+    const done = this.built(b) || this.snap?.b === b && !this.snap.hit, near = this.reach(b), x = b.m.x, y = b.m.y + WALL + 6; ctx.lineWidth = 3.5;
+    for (let k = 0; k < 5; k++) { const v = 5 - k, w = 44 + v * 17, Y = y - (k + 1) * 23, miss = !done && k % 2; rr(ctx, x - w / 2, Y, w, 23, 6);
+      if (!miss) { ctx.fillStyle = rodColor(v); ctx.fill(); ctx.strokeStyle = '#24405a'; ctx.stroke(); continue; } ctx.fillStyle = near ? `rgba(255,255,255,${.3 + .18 * Math.sin(G.T * 4)})` : 'rgba(40,30,20,.3)'; ctx.fill(); if (near) { ctx.setLineDash([7, 6]); ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.setLineDash([]); } }
+  }
   drawBridge(ctx, b) {
     const dx = b.q.x - b.p.x, dy = b.q.y - b.p.y, len = Math.hypot(dx, dy), r0 = this.P.bridges[b.id], v = r0 && !Array.isArray(r0) ? [5] : r0, whole = this.built(b) || this.snap?.b === b && !this.snap.hit; ctx.save(); ctx.translate(b.p.x, b.p.y); ctx.rotate(Math.atan2(dy, dx));
     const post = x => { for (const y of [-27, 27]) { ctx.fillStyle = '#6b4226'; ctx.beginPath(); ctx.arc(x, y, 10, 0, TAU); ctx.fill(); ctx.fillStyle = '#c98a55'; ctx.beginPath(); ctx.arc(x, y - 3, 7, 0, TAU); ctx.fill(); } };
@@ -379,6 +386,7 @@ export class World extends Scene {
   /** Bild in der Sprechblase: Stäbe, Zahlensteine, Zaubermaschine, Zugbrücke oder Waage. */
   sign(ctx, by) {
     if (by === 'wings') { ctx.save(); ctx.translate(48, 15); for (const d of [-1, 1]) { ctx.beginPath(); ctx.moveTo(0, -5); ctx.bezierCurveTo(d * 10, -24, d * 40, -20, d * 34, -1); ctx.bezierCurveTo(d * 38, 17, d * 12, 22, 0, 7); if (d < 0) { ctx.fillStyle = '#cdb9f2'; ctx.fill(); } else ctx.setLineDash([5, 4]); ctx.lineWidth = 3; ctx.strokeStyle = '#6b4fb0'; ctx.stroke(); ctx.setLineDash([]); } rr(ctx, -4, -14, 8, 30, 4); ctx.fillStyle = '#24405a'; ctx.fill(); ctx.restore(); return; }
+    if (by === 'stairs') { ctx.lineWidth = 2.5; for (const [k, v] of [[0, 4], [1, 3], [2, 2], [3, 1]]) { rr(ctx, 78 - v * 18, 22 - k * 9, v * 18, 9, 2.5); if (k === 1) { ctx.setLineDash([4, 3]); ctx.strokeStyle = '#6b4fb0'; ctx.stroke(); ctx.setLineDash([]); continue; } ctx.fillStyle = rodColor(v); ctx.fill(); ctx.strokeStyle = '#24405a'; ctx.stroke(); } return; }
     if (by === 'drum') { rr(ctx, 2, 6, 40, 24, 8); ctx.fillStyle = '#3f8efc'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#24405a'; ctx.stroke(); ctx.beginPath(); ctx.ellipse(22, 6, 21, 7, 0, 0, TAU); ctx.fillStyle = '#fff4dc'; ctx.fill(); ctx.stroke(); ctx.lineCap = 'round'; ctx.lineWidth = 4; for (const [i, q] of [[0, 9], [1, 16], [2, 23]]) { ctx.beginPath(); ctx.arc(46, 15, q, -.7, .7); ctx.strokeStyle = `rgba(255,107,94,${1 - i * .25})`; ctx.stroke(); } return; }
     if (by === 'magic') { for (const x of [0, 70]) { rr(ctx, x, 1, 26, 28, 8); ctx.fillStyle = '#ffd98a'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#a85f38'; ctx.stroke(); num(ctx, x ? '2' : '1', x + 13, 15, 19); } rr(ctx, 32, -2, 32, 33, 9); ctx.fillStyle = '#8d6fd1'; ctx.fill(); ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(43, 7); ctx.lineTo(53, 15); ctx.lineTo(43, 23); ctx.stroke(); return; }
     if (by === 'lift') { ctx.lineCap = 'round'; ctx.strokeStyle = '#b9784c'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(18, 27); ctx.lineTo(84, 6); ctx.stroke(); ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(46, 20, 7, 0, TAU); ctx.fill(); spr(ctx, 'cherry', 20, 13, .75); spr(ctx, 'cherry', 8, 17, .75); return; }

@@ -9,7 +9,7 @@ flowchart LR
   main[main.js<br>Start, Eingabe, Bildschleife] --> world[world.js<br>Inselwelt]
   main --> parents[parents.js<br>Elternbereich]
   world --> book[book.js<br>Freundebuch]
-  world --> tasks[Aufgaben<br>puzzles, obstacles,<br>machines, jungle]
+  world --> tasks[Aufgaben<br>puzzles, obstacles,<br>machines, jungle, stairs]
   world --> lands[lands.js<br>Inseln und Landschaften]
   world --> friends[friends.js<br>Tierfreunde]
   tasks --> math[math.js<br>Aufgaben und Stufen]

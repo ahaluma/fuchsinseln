@@ -31,6 +31,7 @@ Diese Zuordnung ist eine Einschätzung und kein geprüfter Lehrplan.
 | Zaubermaschine | 1 | 1 | 3 | 4 | 6 | 8 | 9 | 10 | 12 |
 | Schmetterling | 1 | 1 | 2 | 4 | 5 | 6 | 7 | 9 | 10 |
 | Trommel | 1 | 1 | 2 | 4 | 5 | 7 | 8 | 9 | 10 |
+| Treppe | 1 | 1 | 3 | 6 | 7 | 9 | 10 | 11 | 12 |
 | Garten | 1 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 7 |
 | Tiere | 1 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 7 |
 
@@ -145,6 +146,21 @@ Die Wippe auf dem Spielplatz nutzt die Stufe der Waage.
 9. Gleiche Gruppen: wie viele bis 36
 10. Gleiche Gruppen: wie viele bis 56
 
+### Treppe (`stairs`)
+
+1. Eine Stufe bis 3
+2. Eine Stufe bis 5
+3. Zwei Stufen bis 5
+4. Drei Stufen bis 5
+5. Eine Stufe aus zwei Blöcken bis 5
+6. Zwei Stufen bis 10
+7. Eine Stufe aus zwei Blöcken bis 10
+8. Treppen in Zweier- bis Viererschritten bis 20
+9. Eine Stufe aus zwei Blöcken bis 20
+10. Einmaleins-Treppen bis 45
+11. Eine Stufe aus zwei Zehnerblöcken bis 100
+12. Eine Stufe aus zwei Blöcken bis 100
+
 ### Garten (`garden`)
 
 1. Mengen bis 4 legen
@@ -164,4 +180,3 @@ Die Wippe auf dem Spielplatz nutzt die Stufe der Waage.
 5. Teilen bis 90
 6. Teilen mit Rest
 7. Teilen großer Zahlen mit Rest
-
