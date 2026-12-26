@@ -1,7 +1,7 @@
-import { AGES, newSkill } from './math.js';
+import { AGES, newSkill, oldBridge } from './math.js';
 // Spielstand: drei Plätze, nur auf diesem Gerät.
 const KEY = 'fuchsinseln.v1';
-export const fresh = i => ({ name: '', age: null, look: { scarf: i, hat: null }, skills: { bridge: newSkill(), garden: newSkill(), animals: newSkill() }, bridges: {}, broken: null, lastBroken: null, brokeAt: 0, beds: {}, chests: {}, guests: {}, friends: [], bag: {}, home: [], gifts: 0, pos: null, map: 2, played: false });
+export const fresh = i => ({ name: '', age: null, look: { scarf: i, hat: null }, skills: { bridge: newSkill(), garden: newSkill(), animals: newSkill() }, bridges: {}, broken: null, lastBroken: null, brokeAt: 0, beds: {}, chests: {}, guests: {}, friends: [], bag: {}, home: [], gifts: 0, pos: null, map: 2, steps: 2, played: false });
 export const store = { sound: true, lang: null, digits: null, slots: [fresh(0), fresh(1), fresh(2)] };
 const isObj = o => o && typeof o === 'object' && !Array.isArray(o);
 function clean(raw, i) {
@@ -11,6 +11,7 @@ function clean(raw, i) {
   f.name = typeof f.name === 'string' ? f.name.slice(0, 14) : ''; if (!AGES.includes(f.age)) f.age = null;
   if (raw.map !== 2) { f.pos = null; f.map = 2; } // Die Inseln liegen seit der größeren Heimatinsel anders.
   if (!f.bridges[f.broken]) f.broken = null; if (!Number.isFinite(f.brokeAt)) f.brokeAt = 0;
+  if (raw.steps !== 2) { const b = f.skills.bridge; b.l = oldBridge(b.l, f.age); b.streak = 0; f.steps = 2; }
   if (![0, 1, 2, 3, 4].includes(f.look.scarf)) f.look.scarf = i;
   return f;
 }

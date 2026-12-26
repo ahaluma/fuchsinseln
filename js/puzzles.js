@@ -10,8 +10,8 @@ const vgrad = (c, h, a, b) => { const g = c.createLinearGradient(0, 0, 0, h); g.
 
 class Puzzle extends Scene {
   constructor(kind, done) {
-    super(); this.kind = kind; this.done = done; this.skill = G.P.skills[kind]; this.level = startLevel(G.P.skills, kind);
-    this.first = this.skill.solved === 0; this.misses = 0; this.shownFor = 0; this.t0 = G.T; this.busy = false; this.mood = 'smile'; this.fox = { x: 0, y: 0, hop: 0 };
+    super(); this.kind = kind; this.done = done; this.skill = G.P.skills[kind]; this.level = startLevel(G.P.skills, kind, G.P.age);
+    this.first = this.skill.solved === 0; this.misses = 0; this.shownFor = 0; this.busy = false; this.mood = 'smile'; this.fox = { x: 0, y: 0, hop: 0 };
   }
   buttons() { return this.won ? [] : [this.corner('bHome', () => this.leave())]; }
   /** Abbruch: War die Aufgabe zu schwer, wird die nächste leichter. */
@@ -20,11 +20,11 @@ class Puzzle extends Scene {
   /** Verrät die Hilfe gerade die Lösung? Dann zählt die Aufgabe nicht als selbst gelöst. */
   reveals() { return true; }
   get helped() { return this.shownFor > 1; }
-  help() { return this.idle > (this.first ? 2.5 : this.misses >= 2 ? 4 : 8 + 4 * Math.max(0, this.level - 2)) && !this.busy && !this.drag; }
+  help() { return this.idle > (this.first ? 2.5 : this.misses >= 2 ? 4 : 8 + 4 * Math.max(0, this.level * (this.kind === 'bridge' ? 8 / 14 : 1) - 2)) && !this.busy && !this.drag; }
   miss() { this.misses++; this.mood = 'oh'; }
   async finish(result, gift) {
-    this.won = true; const secs = G.T - this.t0;
-    G.P.skills[this.kind] = record({ ...this.skill, l: this.level }, this.kind, this.misses, secs, this.helped);
+    this.won = true;
+    G.P.skills[this.kind] = record({ ...this.skill, l: this.level }, this.kind, this.misses, this.helped, G.P.age);
     const key = await giveItem(gift); this.result = result; this.commit?.(result); save();
     await this.reveal(key); this.done(result);
   }
