@@ -158,17 +158,23 @@ export class Garden extends Puzzle {
   down(x, y) {
     if (this.busy) return; const L = this.layout(), { rows, cols } = this.task;
     if (x < L.ox - L.c * .6 || y < L.oy - L.c * .6 || x > L.ox + cols * L.c + L.c * .7 || y > L.oy + rows * L.c + L.c * .7) return;
-    this.drag = true; this.shown = this.task.live; this.mood = 'smile'; this.move(x, y);
+    const h = this.handle(L); this.drag = { x, y, dot: Math.hypot(x - h.x, y - h.y) < 24 * L.s, a: this.a, b: this.b }; this.shown = this.task.live; this.mood = 'smile'; this.move(x, y);
   }
+  /** Der weiße Punkt zum Vergrößern des Beets. */
+  handle({ ox, oy, c }) { const { a, b } = this, { fixed } = this.task; return a * b ? { x: ox + b * c + 5, y: oy + a * c + 5 } : { x: ox + c / 2, y: oy + (fixed ? a * c : c) / 2 }; }
   move(x, y) {
-    if (!this.drag) return; let [a, b] = this.cell(x, y); if (this.task.fixed) a = this.task.fixed;
+    const d = this.drag; if (!d) return; if (Math.hypot(x - d.x, y - d.y) > 12) d.dot = false;
+    // Ein Tipp auf den Punkt ist immer genau ein Schritt, egal welche Seite des Punktes der Finger trifft.
+    let [a, b] = d.dot ? [Math.min(this.task.rows, d.a * d.b ? d.a + 1 : 1), Math.min(this.task.cols, d.b + 1)] : this.cell(x, y); if (this.task.fixed) a = this.task.fixed;
     if (a !== this.a || b !== this.b) { this.a = a; this.b = b; sfx.count(Math.min(Math.max(0, a + b - 2), 10)); }
   }
   async up() {
-    if (!this.drag) return; this.drag = false; this.busy = true; this.shown = true; this.since = G.T;
+    const d = this.drag; if (!d) return; this.drag = null; this.shown = true; this.since = G.T;
+    if (this.task.live && this.a * this.b < this.task.n) return; // Es sind noch Samen im Sack, das Kind macht einfach weiter.
+    this.busy = true;
     if (!this.task.live) { sfx.leaf(); await this.wait(650); }
     if (gardenOk(this.task, this.a, this.b)) { this.bloom = G.T; this.mood = 'joy'; const n = this.a * this.b; for (let i = 0; i < Math.min(n, 24); i++) { sfx.count(i % 11); await this.wait(60); } sfx.win(); const L = this.layout(); burst(L.ox + this.b * L.c / 2, L.oy - 6, 12, { key: 'bflyA', s: .7, v: 200, g: -260, life: 1.6 }); await this.wait(1500); this.finish([this.a, this.b]); return; }
-    this.miss(); sfx.no(); await this.wait(this.task.live ? 500 : 1300); this.mood = 'smile'; this.busy = false;
+    this.miss(); sfx.no(); await this.wait(this.task.live ? 900 : 1300); if (this.task.live) { this.a = d.a; this.b = d.b; sfx.leaf(); } this.mood = 'smile'; this.busy = false;
   }
   reveals() { return this.first || this.misses >= 2; }
   help() { return super.help() && (!this.shown || !gardenOk(this.task, this.a, this.b)); }
@@ -189,7 +195,7 @@ export class Garden extends Puzzle {
     if (this.bloom < 0 && area) { rr(ctx, ox - 7, oy - 7, b * c + 14, a * c + 14, 14); ctx.setLineDash([12, 9]); ctx.lineWidth = 5; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.setLineDash([]); }
     if (fixed) for (const y of [oy - 8, oy + rows * c + 8]) for (let x = ox; x <= ox + cols * c; x += 26) spr(ctx, 'rock', x, y + 8, .36);
     if (this.level > 0) { const f = clamp(c * .6, 24, 38), chip = (t, x, y) => { rr(ctx, x - f * .72, y - f * .62, f * 1.44, f * 1.24, f * .5); ctx.fillStyle = '#fffaf0'; ctx.fill(); num(ctx, t, x, y, f); }; if (b) chip(b, ox + b * c / 2, oy - f * .95); if (a) chip(a, Math.max(f * .8 + 4, ox - f * 1.1), oy + a * c / 2); }
-    const hx = area ? ox + b * c + 5 : ox + c / 2, hy = area ? oy + a * c + 5 : oy + (fixed ? a * c : c) / 2; if (this.bloom < 0) { ctx.beginPath(); ctx.arc(hx, hy, 19 * s + Math.sin(T * 4) * 2, 0, TAU); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = '#24405a'; ctx.stroke(); }
+    const { x: hx, y: hy } = this.handle(L); if (this.bloom < 0) { ctx.beginPath(); ctx.arc(hx, hy, 19 * s + Math.sin(T * 4) * 2, 0, TAU); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = '#24405a'; ctx.stroke(); }
     const left = this.shown ? Math.max(0, n - area) : n, jump = less && !this.drag && this.busy ? Math.abs(Math.sin(T * 9)) * 12 : 0;
     spr(ctx, 'sack', L.sx, L.sy - jump, 1.15 * s); num(ctx, left, L.sx, L.sy - jump - 36 * s, 42 * s);
     if (n <= 16) for (let i = 0; i < left; i++) spr(ctx, 'seed', L.sx + ((i % 5) - 2) * 21 * s, L.sy - jump - (104 + Math.floor(i / 5) * 22) * s, .85 * s);
