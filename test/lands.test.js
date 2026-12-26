@@ -17,7 +17,7 @@ test('Inseln überdecken sich nicht und Brücken haben eine brauchbare Länge', 
   for (const i of all) assert.ok(i.x - i.rx * 1.1 > 0 && i.y - i.ry * 1.1 > 0 && i.x + i.rx * 1.1 < 4900 && i.y + i.ry * 1.1 + 62 < 4400, i.id);
 });
 test('eine Landschaft lässt sich an jede andere Insel hängen', () => {
-  const from = { id: 'x', x: 1000, y: 1000 }, { isles, bridges } = bridgeLand({ ...LANDS[2], id: 'q' }, from);
+  const from = { id: 'x', x: 1000, y: 1000 }, { isles, bridges } = bridgeLand({ id: 'q', start: 'x', look: 'schnee', reward: 'igloo', path: [{ x: 470, y: 130 }, { x: 910, y: 40 }] }, from);
   assert.equal(bridges[0].a, 'x'); assert.equal(bridges.at(-1).reward, 'igloo'); assert.equal(bridges.filter(b => b.reward).length, 1); assert.deepEqual([isles[0].x, isles[0].y], [1470, 1130]);
 });
 test('große Landschaften: Hindernisse verbinden zwei Bereiche, alles ist erreichbar und nichts steht in einer Schlucht', () => {

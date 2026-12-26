@@ -5,10 +5,13 @@ import { G, Scene, burst, clamp, giveItem, go, near, size } from './core.js';
 import { Book } from './book.js';
 import { FRIENDS, greeted, hasWish, helped, known, visitors } from './friends.js';
 import { Gate, Seesaw, Steps } from './obstacles.js';
+import { Lift, Magic } from './machines.js';
 import { Animals, Bridge, Garden } from './puzzles.js';
 import { BASE, LANDS, LOOKS, REGIONS, RIVER, WALL, bridgeLand, region } from './lands.js';
 import { save } from './store.js';
 
+/** Aufgabe zu jeder Art von Hindernis. */
+const TASKS = { bridge: Bridge, steps: Steps, gate: Gate, lift: Lift, magic: Magic };
 const TAU = Math.PI * 2, WW = 4900, WH = 4400;
 const rng = s => () => ((s = Math.imul(s ^ s >>> 15, 2246822519) + 0x6d2b79f5 | 0) >>> 0) / 4294967296;
 export const ISLES = [...BASE];
@@ -149,7 +152,7 @@ export class World extends Scene {
 
   enter(s) {
     const P = this.P, sx = this.sx(this.f.x), sy = this.sy(this.f.y) - 40, back = after => () => { const w = new World(this.back); after?.(w); return w; };
-    if (s.kind === 'bridge') { const Play = { bridge: Bridge, steps: Steps, gate: Gate }[s.b.by], far = this.comp(this.f.x, this.f.y) === s.b.cb; go(() => new Play(r => go(back(w => { if (r) { w.cross(s.b, far); } })), r => { P.bridges[s.b.id] = r; if (P.broken === s.b.id) P.broken = null; }, s.b.reward && !P.bridges[s.b.id] ? s.b.reward : null, s.b.scene), sx, sy); }
+    if (s.kind === 'bridge') { const Play = TASKS[s.b.by], far = this.comp(this.f.x, this.f.y) === s.b.cb; go(() => new Play(r => go(back(w => { if (r) { w.cross(s.b, far); } })), r => { P.bridges[s.b.id] = r; if (P.broken === s.b.id) P.broken = null; }, s.b.reward && !P.bridges[s.b.id] ? s.b.reward : null, s.b.scene), sx, sy); }
     else if (s.kind === 'bed') go(() => new Garden(() => go(back()), r => { P.beds[s.b.id] = r; }), sx, sy);
     else if (s.kind === 'friend') this.meetFriend(s.b, back, sx, sy);
     else if (s.kind === 'play') { if (s.b.k === 'saw') { const pal = this.pals.find(p => p.on === 'saw')?.k || today[0]; go(() => new Seesaw(() => go(back()), () => {}, pal), sx, sy); } else { this.ride = { k: s.b.k, t: 0 }; this.mood = 'joy'; sfx.hop(); } }
@@ -160,7 +163,7 @@ export class World extends Scene {
   meetFriend(f, back, sx, sy) {
     const P = this.P, first = !known(P, f.k); if (!hasWish(P, f)) { this.hello(f.k, f.x, f.y); if (greeted(P, f.k)) { this.stick = { k: f.k, t: 0, x: f.x, y: f.y }; } save(); return; }
     const done = r => go(back(w => { if (r) { w.hello(f.k, f.x, f.y); w.stick = { k: f.k, t: 0, x: f.x, y: f.y }; } })), commit = () => helped(P, f.k), scene = LOOKS[{ wood: 'wald', snow: 'schnee', desert: 'wueste' }[f.place] || 'wald'].scene;
-    go(() => { const q = f.by === 'garden' ? new Garden(done, commit) : f.by === 'steps' ? new Steps(done, commit, null, scene) : f.by === 'gate' ? new Gate(done, commit, null, scene) : new Animals(done, commit, f.k); q.ground = GROUND[f.place]; if (first) q.giftKey = f.gift; return q; }, sx, sy);
+    go(() => { const q = f.by === 'garden' ? new Garden(done, commit) : TASKS[f.by] ? new TASKS[f.by](done, commit, null, scene) : new Animals(done, commit, f.k); q.ground = GROUND[f.place]; if (first) q.giftKey = f.gift; return q; }, sx, sy);
   }
   hello(k, x, y) { this.joy[k] = 1.6; this.mood = 'joy'; sfx.pet(); burst(this.sx(x), this.sy(y) - 60, 9, { key: 'heart', s: .5, v: 150, g: -50 }); this.wait(1500).then(() => { this.mood = 'smile'; }); }
   openBook() { this.keep(); const back = () => new World(this.back); go(() => new Book(back, f => { const w = back(), p = PALS.find(p => p.k === f.k); w.goSpot({ kind: 'friend', b: p, x: p.x + 80, y: p.y + 45 }); return w; }), G.left + 40, G.top + 100); }
@@ -264,7 +267,7 @@ export class World extends Scene {
     for (const i of seen) { ctx.save(); ctx.translate(i.x, i.y + i.drop); const p = 1 + Math.sin(T * 1.2 + i.x) * .012; ctx.scale(p, p); ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.fill(i.foam); ctx.restore(); }
     for (const i of seen) { ctx.save(); ctx.translate(i.x, i.y); ctx.fillStyle = i.wall || '#a0744b'; ctx.fill(i.side); ctx.translate(0, i.drop); ctx.fill(i.edge); ctx.translate(0, -i.drop); ctx.fillStyle = i.rim || '#f6dfa8'; ctx.fill(i.edge); ctx.fillStyle = i.top; ctx.fill(i.land); ctx.restore(); }
     for (const i of seen) if (i.region) this.drawRegion(ctx, i);
-    for (const b of BRIDGES) if (vis(b.p.x, b.p.y, 400)) this[{ bridge: 'drawBridge', steps: 'drawSteps', gate: 'drawGate' }[b.by]](ctx, b);
+    for (const b of BRIDGES) if (vis(b.p.x, b.p.y, 400)) this[{ bridge: 'drawBridge', steps: 'drawSteps', magic: 'drawSteps', gate: 'drawGate', lift: 'drawLift' }[b.by]](ctx, b);
     const L = [], put = (y, d) => L.push([y, d]);
     for (const b of BEDS) if (vis(b.x, b.y, 150)) this.drawBed(ctx, b, P.beds[b.id]);
     for (const p of PLANTS) if (vis(p.x, p.y)) put(p.y, () => { const q = T - p.t; spr(ctx, p.k, p.x, p.y, p.s, { rot: q < .7 ? Math.sin(q * 22) * .09 * (1 - q / .7) : 0, alpha: p.big && p.y > this.f.y && p.y < this.f.y + 125 && Math.abs(p.x - this.f.x) < 62 ? .4 : 1 }); });
@@ -303,6 +306,14 @@ export class World extends Scene {
     const done = this.built(b) || this.snap?.b === b && !this.snap.hit, near = this.reach(b); for (let k = 0; k < 3; k++) { const q = (k + .5) / 3, x = b.p.x + (b.q.x - b.p.x) * q, y = b.p.y + (b.q.y - b.p.y) * q + (k % 2 ? 9 : -3); ctx.beginPath(); ctx.ellipse(x, y, 20, 15, 0, 0, TAU);
       if (k === 1 && !done) { if (!near) continue; ctx.fillStyle = `rgba(255,255,255,${.25 + .16 * Math.sin(G.T * 4)})`; ctx.fill(); ctx.setLineDash([7, 6]); ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.stroke(); ctx.setLineDash([]); continue; }
       ctx.save(); ctx.translate(0, 9); ctx.fillStyle = 'rgba(40,20,10,.45)'; ctx.fill(); ctx.restore(); ctx.beginPath(); ctx.ellipse(x, y, 20, 15, 0, 0, TAU); ctx.fillStyle = '#fff1d6'; ctx.fill(); ctx.strokeStyle = 'rgba(36,64,90,.45)'; ctx.lineWidth = 3; ctx.stroke(); }
+    if (b.by === 'magic') { const x = b.p.x - Math.sign(b.q.x - b.p.x) * 14, y = b.p.y - 34; rr(ctx, x - 23, y - 46, 46, 44, 12); ctx.fillStyle = '#8d6fd1'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#24405a'; ctx.stroke(); ctx.beginPath(); ctx.arc(x, y - 24, 12, 0, TAU); ctx.fillStyle = '#ffe27a'; ctx.fill(); ctx.save(); ctx.translate(x, y - 24); ctx.rotate(G.T); ctx.fillStyle = '#fff'; ctx.beginPath(); for (let k = 0; k < 8; k++) { const q = k % 2 ? 3 : 9; ctx.lineTo(Math.cos(k * TAU / 8) * q, Math.sin(k * TAU / 8) * q); } ctx.fill(); ctx.restore(); }
+  }
+  /** Zugbrücke: offen liegt sie flach, sonst steht das Brett schräg in der Luft. */
+  drawLift(ctx, b) {
+    const done = this.built(b) || this.snap?.b === b && !this.snap.hit, dx = b.q.x - b.p.x, len = Math.abs(dx), d = Math.sign(dx), near = this.reach(b), { x, y } = b.p;
+    if (!done && near) { rr(ctx, Math.min(x, b.q.x) + 4, y - 19, len - 8, 38, 9); ctx.fillStyle = `rgba(255,255,255,${.22 + .16 * Math.sin(G.T * 4)})`; ctx.fill(); ctx.setLineDash([9, 8]); ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.stroke(); ctx.setLineDash([]); }
+    const e = done ? { x: b.q.x, y: b.q.y } : { x: x + d * len * .55, y: y - len * .8 }; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(x, y - 20); ctx.lineTo(e.x, e.y - 20); ctx.lineTo(e.x, e.y + 20); ctx.lineTo(x, y + 20); ctx.closePath(); ctx.fillStyle = '#b9784c'; ctx.fill(); ctx.strokeStyle = '#6b4226'; ctx.lineWidth = 4; ctx.stroke(); ctx.lineWidth = 3; ctx.beginPath(); for (let k = 1; k < 7; k++) { const X = x + (e.x - x) * k / 7, Y = y + (e.y - y) * k / 7; ctx.moveTo(X, Y - 18); ctx.lineTo(X, Y + 18); } ctx.stroke();
+    for (const o of [-24, 24]) { const X = x - d * 8; ctx.fillStyle = '#6b4226'; rr(ctx, X - 6, y + o - 62, 12, 66, 5); ctx.fill(); ctx.strokeStyle = '#fff1d6'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(X, y + o - 56); ctx.lineTo(e.x, e.y + o * .8); ctx.stroke(); } spr(ctx, 'basket', x - d * 34, y + 6, .42);
   }
   drawGate(ctx, b) {
     const [c, d] = isle[b.region].region.look.rock, x = b.m.x, y = b.m.y + WALL - 4, open = this.built(b), box = (w, h, r, col) => { rr(ctx, x - w / 2, y - h, w, h, r); ctx.fillStyle = col; ctx.fill(); };
@@ -351,8 +362,10 @@ export class World extends Scene {
       const a = Math.sin(T * 1.7) * .16; ctx.fillStyle = '#3f8efc'; ctx.beginPath(); ctx.moveTo(x - 24, y + 4); ctx.lineTo(x, y - 40); ctx.lineTo(x + 24, y + 4); ctx.fill(); ctx.save(); ctx.translate(x, y - 38); ctx.rotate(a); pet(-72, -2); rr(ctx, -98, -5, 196, 11, 5); ctx.fillStyle = '#ff6b5e'; ctx.fill(); ctx.restore();
     }
   }
-  /** Bild in der Sprechblase: Stäbe, Zahlensteine oder Waage. */
+  /** Bild in der Sprechblase: Stäbe, Zahlensteine, Zaubermaschine, Zugbrücke oder Waage. */
   sign(ctx, by) {
+    if (by === 'magic') { for (const x of [0, 70]) { rr(ctx, x, 1, 26, 28, 8); ctx.fillStyle = '#ffd98a'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#a85f38'; ctx.stroke(); num(ctx, x ? '2' : '1', x + 13, 15, 19); } rr(ctx, 32, -2, 32, 33, 9); ctx.fillStyle = '#8d6fd1'; ctx.fill(); ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(43, 7); ctx.lineTo(53, 15); ctx.lineTo(43, 23); ctx.stroke(); return; }
+    if (by === 'lift') { ctx.lineCap = 'round'; ctx.strokeStyle = '#b9784c'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(18, 27); ctx.lineTo(84, 6); ctx.stroke(); ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(46, 20, 7, 0, TAU); ctx.fill(); spr(ctx, 'cherry', 20, 13, .75); spr(ctx, 'cherry', 8, 17, .75); return; }
     if (by === 'bridge') { rod(ctx, 4, 0, 0, 56, 28, { label: false }); rod(ctx, 5, 58, 0, 38, 28, { label: false, units: false }); return; }
     if (by === 'steps') { for (const k of [0, 1, 2]) { rr(ctx, 2 + k * 33, 0, 27, 28, 8); if (k === 1) { ctx.setLineDash([5, 4]); ctx.lineWidth = 3; ctx.strokeStyle = '#a85f38'; ctx.stroke(); ctx.setLineDash([]); } else { ctx.fillStyle = '#ffd98a'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#a85f38'; ctx.stroke(); num(ctx, String(k + 1), 15.5 + k * 33, 14, 19); } } return; }
     ctx.strokeStyle = '#24405a'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(48, 30); ctx.lineTo(48, 0); ctx.moveTo(18, 1); ctx.lineTo(78, 1); ctx.moveTo(38, 30); ctx.lineTo(58, 30); ctx.stroke(); for (const [x, c] of [[18, '#ff6b5e'], [78, '#7ed957']]) { rr(ctx, x - 12, 7, 24, 17, 5); ctx.fillStyle = c; ctx.fill(); }

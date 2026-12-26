@@ -8,9 +8,9 @@ import { Puzzle } from './puzzles.js';
 
 const TAU = Math.PI * 2;
 /** Punkte zum Abzählen, in Fünferreihen. */
-const dots = (ctx, v, x, y, r) => { ctx.fillStyle = '#24405a'; for (let i = 0; i < v; i++) { const row = Math.floor(i / 5), n = Math.min(5, v - row * 5); ctx.beginPath(); ctx.arc(x + (i % 5 - (n - 1) / 2) * r * 2.7, y + row * r * 2.8, r, 0, TAU); ctx.fill(); } };
+export const dots = (ctx, v, x, y, r) => { ctx.fillStyle = '#24405a'; for (let i = 0; i < v; i++) { const row = Math.floor(i / 5), n = Math.min(5, v - row * 5); ctx.beginPath(); ctx.arc(x + (i % 5 - (n - 1) / 2) * r * 2.7, y + row * r * 2.8, r, 0, TAU); ctx.fill(); } };
 
-class Obstacle extends Puzzle {
+export class Obstacle extends Puzzle {
   constructor(kind, done, commit, gift, scene = LOOKS.wald.scene) { super(kind, done); this.commit = commit; this.giftKey = gift; this.look = scene; }
   tryWalk() {}
   /** Auswahl unten: gleich breite Felder, so viele Zeilen wie nötig. */
@@ -29,8 +29,8 @@ class Obstacle extends Puzzle {
 
 /* ---------- Hüpfsteine ---------- */
 export class Steps extends Obstacle {
-  constructor(...a) {
-    super('steps', ...a); this.task = steps(this.level); this.stones = this.task.choices.map((v, slot) => ({ v, slot, at: null })); this.down_ = -1; this.L = this.layout(); this.stones.forEach(r => Object.assign(r, this.target(r)));
+  constructor(done, commit, gift, scene, kind = 'steps', make = steps) {
+    super(kind, done, commit, gift, scene); this.task = make(this.level); this.stones = this.task.choices.map((v, slot) => ({ v, slot, at: null })); this.down_ = -1; this.L = this.layout(); this.stones.forEach(r => Object.assign(r, this.target(r)));
   }
   layout() {
     const { W, H } = G, s = size(), tall = H > W, n = this.task.seq.length, gap = Math.min(W * .66, 820), gx = (W - gap) / 2, gy = Math.round(H * (tall ? .44 : .46)), pitch = gap / n, r = Math.min(pitch * .43, 56 * s), cw = Math.max(54, Math.min(2 * r + 8, 84)), ch = clamp(H * .13, 52, 78);
@@ -65,6 +65,8 @@ export class Steps extends Obstacle {
     }
     this.mood = 'joy'; await this.glide(L.gx + L.gap + 36 * L.s, L.gy, 340, 50 * L.s); this.open = true; burst(this.chestX(), L.gy - 40 * L.s, 26); sfx.win(); await this.wait(650); this.finish(true, this.giftKey);
   }
+  /** Von wo nach wo die Hand zeigt. */
+  hint() { const i = this.free()[0], q = this.stones.find(o => o.at === null && o.v === this.task.seq[i]); if (!q) return null; const p = this.pos(i); return [{ x: q.x, y: q.y }, { x: p.x, y: p.y + this.L.r }]; }
   chestX() { const { gx, gap, s } = this.L; return gx + gap + Math.min(gx * .62, 210 * s); }
   /** Ein Stein ragt als Säule aus der Tiefe, in der Auswahl ist er eine Platte. */
   stone(ctx, x, y, r, v, foot) {
@@ -78,7 +80,7 @@ export class Steps extends Obstacle {
     if (this.sunk) this.drawFox(ctx); ctx.restore();
     spr(ctx, this.open ? 'chestOpen' : 'chest', this.chestX(), gy + 2, .95 * s); this.drawTray(ctx, L); if (!this.sunk) this.drawFox(ctx);
     const loose = q => q.at === null || q === this.drag?.r && this.drag.moved; for (const q of [...this.stones].filter(loose).sort((a, b) => (a === this.drag?.r) - (b === this.drag?.r))) { const k = L.ch / 2.4; this.stone(ctx, q.x, q.y - k * .75, Math.min(k, L.cw / 2), q.v, k * 2.1); }
-    if (this.help()) { const i = this.free()[0], q = this.stones.find(o => o.at === null && o.v === seq[i]); if (q) { const p = this.pos(i); this.guide(ctx, { x: q.x, y: q.y }, { x: p.x, y: p.y + r }); } }
+    if (this.help()) { const g = this.hint(); if (g) this.guide(ctx, ...g); }
     else if (!this.won) spr(ctx, 'fly', this.fox.x + 62 * s, gy - (150 + Math.sin(T * 2.3) * 12) * s, .75 * s);
   }
 }

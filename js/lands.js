@@ -11,7 +11,8 @@ export const LOOKS = {
     scene: { sky: ['#6fc8f2', '#fdf0cf'], hills: ['#9bd8c4', '#6cc3a4'], cliff: '#b98a5e', line: '#a0744b', grass: '#58b368', trees: ['pine', 'tree', 'tree2', 'pine'] },
   },
   schnee: {
-    wall: '#86a0b8', rim: '#d3e4ef', tops: ['#f4fafd', '#e6f2f9'], trees: ['snowpine'], small: ['rock', 'icicle', 'icicle'],
+    wall: '#86a0b8', rim: '#d3e4ef', tops: ['#f4fafd', '#e6f2f9'], trees: ['snowpine'], small: ['rock', 'icicle', 'icicle'], patch: '#e1edf6',
+    river: { bank: '#9db7cb', water: '#48b0cf' }, rock: ['#b4c9da', '#8ea9c0'],
     scene: { sky: ['#8fb4e8', '#f3e9f7'], hills: ['#d5e4f3', '#bcd3ea'], cliff: '#8ea9c0', line: '#7590a8', grass: '#f7fbfe', trees: ['snowpine', 'snowpine', 'snowpine', 'snowpine'], snow: true },
   },
   wueste: {
@@ -28,7 +29,7 @@ export const BASE = [
   I('wood', 1400, 1080, 235, 175, '#5fbb74', { trees: ['pine'], n: 7 }),
   I('play', 2400, 965, 340, 190, '#a9dd86', { n: 0 }),
   I('desert', 950, 3800, 760, 455, '#f5cd80', { n: 26, trees: LOOKS.wueste.trees, small: LOOKS.wueste.small, rim: LOOKS.wueste.rim, wall: LOOKS.wueste.wall }),
-  I('snow', 3000, 3270, 235, 175, '#f4fafd', { trees: ['snowpine'], n: 6, small: LOOKS.schnee.small, rim: LOOKS.schnee.rim, wall: LOOKS.schnee.wall }),
+  I('snow', 3610, 3690, 790, 465, '#f4fafd', { trees: ['snowpine'], n: 26, small: LOOKS.schnee.small, rim: LOOKS.schnee.rim, wall: LOOKS.schnee.wall }),
   I('garden', 3880, 1240, 500, 350, '#a4db7d', { trees: ['tree', 'tree2'], n: 7 }), I('bay', 950, 2780, 480, 330, '#f3e2a0', { trees: ['palm'], n: 8 }),
   I('i0', 330, 1620, 150, 110, '#f3e2a0', { trees: ['palm'], n: 2 }), I('i1', 2250, 3180, 160, 115, '#a4db7d', { trees: ['tree3'], n: 3 }), I('i2', 3750, 2850, 210, 150, '#8cc9a1', { trees: ['pine', 'palm'], n: 5 }), I('i3', 4550, 2150, 150, 115, '#f3e2a0', { trees: ['palm'], n: 3 }), I('i4', 4300, 380, 160, 115, '#c9b8ea', { trees: ['tree3'], n: 3 }),
 ];
@@ -47,8 +48,6 @@ export const LANDS = [
     { x: -490, y: -50, rx: 175, ry: 128, top: '#4fb06c', trees: ['pine'] }, { x: -920, y: -230, rx: 165, ry: 128, top: '#4fb06c', trees: ['pine', 'tree'] }, { x: -980, y: -685, top: '#4fb06c', trees: ['tree3'] },
     { x: -550, y: -760, ry: 122, top: '#6cc27a', trees: ['tree3', 'pine'] }, { x: -110, y: -630, rx: 175, top: '#4fb06c', trees: ['pine'] }, { x: 320, y: -770, ry: 122, top: '#6cc27a', trees: ['tree', 'tree2'] },
     { x: 730, y: -580, top: '#4fb06c', trees: ['pine', 'tree3'] }, { x: 1170, y: -740, rx: 190, ry: 145, top: '#b7a4e0', trees: ['tree3'], n: 3 }] },
-  { id: 's', start: 'snow', look: 'schnee', reward: 'igloo', path: [
-    { x: 470, y: 130 }, { x: 910, y: 40 }, { x: 1330, y: 190 }, { x: 1290, y: 620 }, { x: 850, y: 560 }, { x: 420, y: 640 }, { x: -20, y: 560, rx: 190, ry: 145, n: 3 }] },
 ];
 
 /** Baut aus einem Eintrag die Inseln und Brücken. `from` ist die Startinsel mit x und y. */
@@ -66,13 +65,16 @@ export function bridgeLand(land, from) {
  * landing    Seite, an der das Boot anlegt: 'west' oder 'east'. x zählt von dort ins Landesinnere.
  * rivers     Einschnitte von oben nach unten, vom Ufer ins Innere sortiert: x in der Mitte, lean = Neigung.
  * walls      Felswände quer im Bereich `in` (1 = hinter dem ersten Einschnitt) auf der Höhe y.
- * obstacles  Hindernisse: by = bridge, steps (Hüpfsteine) oder gate (Felsentor, nur in einer Wand). Die ids stehen im Spielstand.
+ * obstacles  Hindernisse: by = bridge, steps (Hüpfsteine), magic (Hüpfsteine mit Zaubermaschine), lift (Zugbrücke) oder gate (Felsentor, nur in einer Wand). Die ids stehen im Spielstand.
  * chests     Kisten mit x und y, auf Wunsch mit festem Geschenk.
  */
 export const REGIONS = [
   { id: 'w', isle: 'desert', look: 'wueste', landing: 'east', rivers: [{ x: -270, lean: .1 }, { x: 250, lean: -.08 }], walls: [{ in: 1, y: 10 }, { in: 2, y: -10 }],
     obstacles: [{ id: 'w0', by: 'bridge', river: 0, y: -190 }, { id: 'w1', by: 'steps', river: 0, y: 190 }, { id: 'w2', by: 'gate', in: 1, x: 0 }, { id: 'w3', by: 'bridge', river: 1, y: 205 }, { id: 'w4', by: 'steps', river: 1, y: -170 }, { id: 'w5', by: 'gate', in: 2, x: 430 }],
     chests: [{ id: 'w-c0', x: 20, y: 290 }] },
+  { id: 'n', isle: 'snow', look: 'schnee', landing: 'west', rivers: [{ x: -400, lean: -.08 }, { x: 10, lean: .1 }, { x: 410, lean: -.06 }], walls: [{ in: 2, y: 5 }],
+    obstacles: [{ id: 'n0', by: 'lift', river: 0, y: -150 }, { id: 'n1', by: 'magic', river: 0, y: 170 }, { id: 'n2', by: 'bridge', river: 1, y: -215 }, { id: 'n3', by: 'lift', river: 1, y: 215 }, { id: 'n4', by: 'gate', in: 2, x: 215 }, { id: 'n5', by: 'magic', river: 2, y: -165 }, { id: 'n6', by: 'steps', river: 2, y: 180 }],
+    chests: [{ id: 'n-c0', x: -200, y: 235 }, { id: 'n-c1', x: 600, y: 150, gift: 'igloo' }] },
 ];
 export const RIVER = 62, WALL = 46;
 

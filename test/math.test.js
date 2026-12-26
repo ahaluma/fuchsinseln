@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { AGES, MAX, forAge, animals, bridge, garden, gardenOk, giveUp, newSkill, gate, oldBridge, record, startLevel, steps, subset } from '../js/math.js';
+import { AGES, MAX, forAge, animals, bridge, garden, gardenOk, giveUp, newSkill, gate, lift, magic, morph, oldBridge, record, startLevel, steps, subset } from '../js/math.js';
 const each = (kind, f) => { for (let l = 0; l <= MAX[kind]; l++) for (let i = 0; i < 2000; i++) f(l); };
 
 test('jede Brücke ist lösbar und nie schon fertig', () => each('bridge', l => {
@@ -54,4 +54,12 @@ test('Hüpfsteine: jede Lücke hat genau einen passenden Stein, der Zahlenraum w
 test('Waage: immer lösbar, nie schon im Gleichgewicht, der Zahlenraum wächst langsam', () => {
   const top = [3, 5, 5, 5, 10, 10, 10, 20, 20, 100, 100, 100, 1000], sum = a => a.reduce((x, v) => x + v, 0); assert.equal(top.length, MAX.gate + 1);
   each('gate', l => { const g = gate(l), n = sum(g.left), j = JSON.stringify(g); assert.ok(n <= top[l], `${l} ${j}`); assert.ok([...g.left, ...g.fixed, ...g.choices].every(v => Number.isInteger(v) && v > 0), `${l} ${j}`); assert.ok(sum(g.fixed) < n && g.choices.includes(n - sum(g.fixed)), `${l} ${j}`); assert.ok(g.choices.length > 1, `${l} ${j}`); });
+});
+test('Zugbrücke: der eigene Korb kann das andere Ufer immer genau erreichen', () => {
+  const top = [5, 5, 5, 10, 10, 10, 20, 20, 100, 100, 100, 1000]; assert.equal(top.length, MAX.lift + 1);
+  each('lift', l => { const t = lift(l), j = `${l} ${JSON.stringify(t)}`; assert.ok(t.diff !== 0 && t.need === t.far + t.diff && t.far >= 1 && t.need >= 1 && t.far <= top[l] && t.need <= top[l], j); assert.equal(t.need % t.units.at(-1), 0, j); assert.ok(!t.dots || Math.abs(t.diff) <= 4, j); });
+});
+test('Zaubermaschine: kein Stein passt ohne Maschine, genau einer passt danach', () => {
+  const top = [5, 5, 10, 10, 20, 20, 20, 100, 100, 100, 100, 1000]; assert.equal(top.length, MAX.magic + 1); assert.equal(morph([['*', 2], ['-', 3]], 5), 7);
+  each('magic', l => { const t = magic(l), j = `${l} ${JSON.stringify(t)}`, need = t.seq[t.missing[0]], all = [...t.seq, ...t.choices, ...t.choices.map(v => morph(t.rules, v))]; assert.ok(all.every(v => Number.isInteger(v) && v > 0 && v <= top[l]), j); assert.ok(!t.choices.includes(need), j); assert.equal(t.choices.filter(v => morph(t.rules, v) === need).length, 1, j); assert.equal(new Set(t.choices).size, t.choices.length); });
 });

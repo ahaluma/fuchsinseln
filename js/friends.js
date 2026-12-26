@@ -5,7 +5,7 @@ import { PETS } from './art.js';
  * k      Tier aus art.js
  * at     Insel, auf der es wohnt, x und y als Abstand zur Inselmitte
  * place  Ort in der Navigation und im Freundebuch
- * by     Art der Aufgabe, wenn das Tier einen Wunsch hat: animals, garden, steps oder gate
+ * by     Art der Aufgabe, wenn das Tier einen Wunsch hat: animals, garden oder ein Hindernis wie steps, gate, lift und magic
  * gift   Andenken aus der Heimat für die erste Hilfe
  * always Hat immer einen Wunsch, damit das Teilen in der Tierbucht jederzeit geübt werden kann
  */
@@ -17,8 +17,8 @@ export const FRIENDS = [
   { k: 'mouse', at: 'garden', place: 'garden', x: 150, y: 215, by: 'animals', gift: 'hive' },
   { k: 'bear', at: 'wood', place: 'wood', x: 95, y: 20, by: 'animals', gift: 'pine' },
   { k: 'owl', at: 'p-b8', place: 'wood', x: 30, y: 0, by: 'steps', gift: 'pine' },
-  { k: 'penguin', at: 'snow', place: 'snow', x: -80, y: 30, by: 'gate', gift: 'snowpine' },
-  { k: 'seal', at: 'p-s6', place: 'snow', x: -40, y: 10, by: 'animals', gift: 'snowpine' },
+  { k: 'penguin', at: 'snow', place: 'snow', x: -585, y: 60, by: 'lift', gift: 'snowpine' },
+  { k: 'seal', at: 'snow', place: 'snow', x: 560, y: -40, by: 'magic', gift: 'snowpine' },
   { k: 'turtle', at: 'desert', place: 'desert', x: 470, y: 60, by: 'animals', gift: 'cactus' },
   { k: 'camel', at: 'desert', place: 'desert', x: -440, y: -130, by: 'steps', gift: 'camel' },
 ];
