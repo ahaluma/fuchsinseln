@@ -20,7 +20,16 @@ Der Offline-Betrieb funktioniert nur über `https://` oder `localhost`.
 | `js/math.js` | Aufgaben, Stufen und Anpassung der Schwierigkeit |
 | `js/puzzles.js` | Brücke, Garten, Tiere |
 | `js/world.js` | Inselwelt, Wege, Schmücken |
+| `js/lands.js` | Brückenlandschaften als Baustein: Startinsel, Weg, Aussehen und Geschenk einstellen |
 | `js/i18n.js` | Deutsch, Englisch, Nepali und die Ziffern १ २ ३ |
 | `js/art.js`, `js/audio.js` | Bilder und Töne, alle im Code erzeugt |
 | `js/parents.js` | Elternbereich mit Profilen, Name und Alter (Zahnrad auf dem Startbild 2 Sekunden drücken) |
 | `sw.js` | Offline-Speicher. Bei jeder Änderung `VERSION` erhöhen |
+
+## Neue Brückenlandschaft
+
+Eine Brückenlandschaft ist ein Eintrag in `LANDS` in `js/lands.js`. Sie kann von jeder Insel ausgehen, die das Boot erreicht:
+
+    { id: 'w', start: 'i3', look: 'schnee', reward: 'tent', path: [{ x: 400, y: 80 }, { x: 800, y: -40 }] }
+
+`x` und `y` sind Abstände zur Startinsel. Verschiebt sich diese, wandert die ganze Landschaft mit. Ein neues Aussehen kommt in `LOOKS`. `npm test` prüft, dass sich nichts überdeckt und jede Brücke eine brauchbare Länge hat.

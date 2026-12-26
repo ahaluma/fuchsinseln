@@ -3,19 +3,13 @@ import { HATS, PETS, SCARF, drawFox, loadFox, rod, rr, spr } from './art.js';
 import { sfx } from './audio.js';
 import { G, Scene, burst, clamp, giveItem, go, near, size } from './core.js';
 import { Animals, Bridge, Garden } from './puzzles.js';
+import { BASE, LANDS, bridgeLand } from './lands.js';
 import { save } from './store.js';
 
-const TAU = Math.PI * 2, WW = 4900, WH = 3650;
+const TAU = Math.PI * 2, WW = 4900, WH = 4400;
 const rng = s => () => ((s = Math.imul(s ^ s >>> 15, 2246822519) + 0x6d2b79f5 | 0) >>> 0) / 4294967296;
-const I = (id, x, y, rx, ry, top, o = {}) => ({ id, x, y, rx, ry, top, ...o });
-export const ISLES = [
-  I('home', 2400, 1900, 760, 560, '#86d17a', { trees: ['tree', 'tree2'], n: 12 }), I('p0', 3420, 1960, 130, 105, '#9adb80', { high: 1, trees: ['tree2'], n: 2 }),
-  I('wood', 1400, 1080, 235, 175, '#5fbb74', { trees: ['pine'], n: 7 }),
-  I('p1', 910, 1030, 175, 128, '#4fb06c', { high: 1, trees: ['pine'], n: 5 }), I('p2', 480, 850, 165, 128, '#4fb06c', { high: 1, trees: ['pine', 'tree'], n: 5 }), I('p3', 420, 395, 170, 125, '#4fb06c', { high: 1, trees: ['tree3'], n: 5 }), I('p4', 850, 320, 170, 122, '#6cc27a', { high: 1, trees: ['tree3', 'pine'], n: 5 }),
-  I('p5', 1290, 450, 175, 125, '#4fb06c', { high: 1, trees: ['pine'], n: 5 }), I('p6', 1720, 310, 170, 122, '#6cc27a', { high: 1, trees: ['tree', 'tree2'], n: 5 }), I('p7', 2130, 500, 170, 125, '#4fb06c', { high: 1, trees: ['pine', 'tree3'], n: 5 }), I('p8', 2570, 340, 190, 145, '#b7a4e0', { high: 1, trees: ['tree3'], n: 3 }),
-  I('garden', 3880, 1240, 500, 350, '#a4db7d', { trees: ['tree', 'tree2'], n: 7 }), I('bay', 950, 2780, 480, 330, '#f3e2a0', { trees: ['palm'], n: 8 }),
-  I('i0', 330, 1620, 150, 110, '#f3e2a0', { trees: ['palm'], n: 2 }), I('i1', 2250, 3180, 160, 115, '#a4db7d', { trees: ['tree3'], n: 3 }), I('i2', 3750, 2850, 210, 150, '#8cc9a1', { trees: ['pine', 'palm'], n: 5 }), I('i3', 4550, 2150, 150, 115, '#f3e2a0', { trees: ['palm'], n: 3 }), I('i4', 4300, 380, 160, 115, '#c9b8ea', { trees: ['tree3'], n: 3 }),
-];
+export const ISLES = [...BASE];
+const LINKS = LANDS.flatMap(l => { const { isles, bridges } = bridgeLand(l, ISLES.find(i => i.id === l.start)); ISLES.push(...isles); return bridges; });
 const isle = Object.fromEntries(ISLES.map(i => [i.id, i]));
 const wob = (i, a) => 1 + .055 * Math.sin(3 * a + i.x) + .035 * Math.sin(5 * a + i.y);
 const inside = (i, x, y, k = 1) => { const u = (x - i.x) / i.rx, v = (y - i.y) / i.ry, q = k * wob(i, Math.atan2(v, u)); return u * u + v * v < q * q; };
@@ -28,9 +22,7 @@ for (const i of ISLES) {
   i.drop = d; i.side = new Path2D(); i.side.moveTo(L[0], L[1]); i.side.lineTo(R[0], R[1]); i.side.lineTo(R[0], R[1] + d); i.side.lineTo(L[0], L[1] + d); i.side.closePath();
 }
 const rim = (i, to, k) => { const a = Math.atan2((to.y - i.y) / i.ry, (to.x - i.x) / i.rx), w = wob(i, a) * k; return { x: i.x + Math.cos(a) * i.rx * w, y: i.y + Math.sin(a) * i.ry * w }; };
-export const BRIDGES = [['home', 'p0'], ['wood', 'p1'], ['p1', 'p2'], ['p2', 'p3'], ['p3', 'p4'], ['p4', 'p5'], ['p5', 'p6'], ['p6', 'p7'], ['p7', 'p8']].map(([a, b], n) => {
-  const A = isle[a], B = isle[b]; return { id: 'b' + n, a, b, p: rim(A, B, .95), q: rim(B, A, .95), pi: rim(A, B, .74), qi: rim(B, A, .7), last: n === 8 };
-});
+export const BRIDGES = LINKS.map(l => { const A = isle[l.a], B = isle[l.b]; return { ...l, p: rim(A, B, .95), q: rim(B, A, .95), pi: rim(A, B, .74), qi: rim(B, A, .7) }; });
 for (const b of BRIDGES) b.m = { x: (b.p.x + b.q.x) / 2, y: (b.p.y + b.q.y) / 2 };
 /** Abstand eines Tipps von der Brücke. */
 const off = (b, x, y) => { const dx = b.q.x - b.p.x, dy = b.q.y - b.p.y, k = clamp(((x - b.p.x) * dx + (y - b.p.y) * dy) / (dx * dx + dy * dy), 0, 1); return Math.hypot(x - b.p.x - k * dx, y - b.p.y - k * dy); };
@@ -41,7 +33,7 @@ const CHESTS = [['i0', 10, 20], ['i1', -10, 25], ['i2', 20, 30], ['i3', 0, 20], 
 const HOUSE = { x: isle.home.x, y: isle.home.y - 75 }, DOOR = { x: isle.home.x, y: isle.home.y + 85 };
 const PLANTS = [];
 { const r = rng(77), taken = [...BEDS.map(b => [b.x, b.y, 125]), ...PICNIC.map(b => [b.x, b.y, 120]), ...CHESTS.map(b => [b.x, b.y, 65]), ...BRIDGES.flatMap(b => [[b.pi.x, b.pi.y + 30, 100], [b.qi.x, b.qi.y, 60], [(b.p.x + b.q.x) / 2, (b.p.y + b.q.y) / 2, 70]]), [HOUSE.x, HOUSE.y - 15, 150], [DOOR.x, DOOR.y - 35, 110]];
-  for (const i of ISLES) for (const [kinds, n, gap] of [[i.trees, i.n, 58], [['fl0', 'fl1', 'fl2', 'fl4', 'rock'], i.id === 'bay' ? 4 : Math.ceil(i.n * 1.1), 30]]) for (let k = 0, t = 0; k < n && t < 300; t++) {
+  for (const i of ISLES) for (const [kinds, n, gap] of [[i.trees, i.n, 58], [i.small || ['fl0', 'fl1', 'fl2', 'fl4', 'rock'], i.id === 'bay' ? 4 : Math.ceil(i.n * 1.1), 30]]) for (let k = 0, t = 0; k < n && t < 300; t++) {
     const a = r() * TAU, q = i.id === 'home' ? .66 + r() * .2 : Math.sqrt(r()) * .8, x = i.x + Math.cos(a) * i.rx * q, y = i.y + Math.sin(a) * i.ry * q;
     if (taken.some(([X, Y, d]) => Math.hypot(x - X, y - Y) < Math.max(d, gap))) continue; taken.push([x, y, gap]); PLANTS.push({ k: kinds[Math.floor(r() * kinds.length)], x, y, s: .85 + r() * .4, t: -9, big: gap > 40 }); k++; } }
 
@@ -123,7 +115,7 @@ export class World extends Scene {
 
   enter(s) {
     const P = this.P, sx = this.sx(this.f.x), sy = this.sy(this.f.y) - 40, back = after => () => { const w = new World(this.back); after?.(w); return w; };
-    if (s.kind === 'bridge') { const far = this.comp(this.f.x, this.f.y) === s.b.b; go(() => new Bridge(r => go(back(w => { if (r) { w.cross(s.b, far); } })), r => { P.bridges[s.b.id] = r; if (P.broken === s.b.id) P.broken = null; }, s.b.last && !P.bridges[s.b.id] ? 'balloon' : null), sx, sy); }
+    if (s.kind === 'bridge') { const far = this.comp(this.f.x, this.f.y) === s.b.b; go(() => new Bridge(r => go(back(w => { if (r) { w.cross(s.b, far); } })), r => { P.bridges[s.b.id] = r; if (P.broken === s.b.id) P.broken = null; }, s.b.reward && !P.bridges[s.b.id] ? s.b.reward : null, s.b.scene), sx, sy); }
     else if (s.kind === 'bed') go(() => new Garden(() => go(back()), r => { P.beds[s.b.id] = r; }), sx, sy);
     else if (s.kind === 'pet') { const g = this.guest(s.b.id); go(() => new Animals(() => go(back()), () => { g.n++; if (g.n >= 2) { if (!P.friends.includes(g.k)) P.friends.push(g.k); P.guests[s.b.id] = { k: this.newGuest(), n: 0 }; } }, g.k), sx, sy); }
     else if (s.kind === 'chest') this.openChest(s.b);
@@ -219,7 +211,7 @@ export class World extends Scene {
     const D = this.dolphin; if (D.ok && D.t < 1.3) { const k = D.t / 1.3; ctx.save(); ctx.beginPath(); ctx.rect(D.x - 200, D.y - 250, 400, 250); ctx.clip(); spr(ctx, 'dolphin', D.x - 80 + k * 160, D.y + 30 - Math.sin(k * Math.PI) * 110, 1, { rot: -.8 + k * 1.6 }); ctx.restore(); }
     const seen = ISLES.filter(i => vis(i.x, i.y, i.rx * 1.3 + 40)).sort((a, b) => a.y - b.y);
     for (const i of seen) { ctx.save(); ctx.translate(i.x, i.y + i.drop); const p = 1 + Math.sin(T * 1.2 + i.x) * .012; ctx.scale(p, p); ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.fill(i.foam); ctx.restore(); }
-    for (const i of seen) { ctx.save(); ctx.translate(i.x, i.y); ctx.fillStyle = i.high ? '#9b7049' : '#a0744b'; ctx.fill(i.side); ctx.translate(0, i.drop); ctx.fill(i.edge); ctx.translate(0, -i.drop); ctx.fillStyle = i.high ? '#c79a6b' : '#f6dfa8'; ctx.fill(i.edge); ctx.fillStyle = i.top; ctx.fill(i.land); ctx.restore(); }
+    for (const i of seen) { ctx.save(); ctx.translate(i.x, i.y); ctx.fillStyle = i.wall || '#a0744b'; ctx.fill(i.side); ctx.translate(0, i.drop); ctx.fill(i.edge); ctx.translate(0, -i.drop); ctx.fillStyle = i.rim || '#f6dfa8'; ctx.fill(i.edge); ctx.fillStyle = i.top; ctx.fill(i.land); ctx.restore(); }
     for (const b of BRIDGES) if (vis(b.p.x, b.p.y, 400)) this.drawBridge(ctx, b);
     const L = [], put = (y, d) => L.push([y, d]);
     for (const b of BEDS) if (vis(b.x, b.y, 150)) this.drawBed(ctx, b, P.beds[b.id]);

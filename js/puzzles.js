@@ -3,6 +3,7 @@ import { PETS, drawFox, num, rod, rr, spr } from './art.js';
 import { sfx } from './audio.js';
 import { G, Scene, burst, clamp, ease, giveItem, go, lerp, near, size } from './core.js';
 import { animals, bridge, garden, gardenOk, giveUp, record, startLevel, subset } from './math.js';
+import { LOOKS } from './lands.js';
 import { save } from './store.js';
 
 const TAU = Math.PI * 2;
@@ -39,8 +40,8 @@ class Puzzle extends Scene {
 
 /* ---------- Brücke ---------- */
 export class Bridge extends Puzzle {
-  constructor(done, commit, gift) {
-    super('bridge', done); this.commit = commit; this.giftKey = gift;
+  constructor(done, commit, gift, scene = LOOKS.wald.scene) {
+    super('bridge', done); this.look = scene; this.commit = commit; this.giftKey = gift;
     this.task = bridge(this.level); let i = 0;
     this.rods = [...this.task.fixed.map(v => ({ v, fixed: true })), ...this.task.rods.map(v => ({ v, slot: i++ }))];
     this.order = this.rods.filter(r => r.fixed); this.walk = 0; this.L = this.layout(); this.rods.forEach(r => Object.assign(r, this.target(r))); this.butter = [];
@@ -59,14 +60,14 @@ export class Bridge extends Puzzle {
     return { h, gap, gx, gy, u, slots, th, ty, tx, tw, s: size() };
   }
   paint(gx, gap, gy) {
-    const { W, H } = G, d = Math.min(2, devicePixelRatio || 1), cv = document.createElement('canvas'); cv.width = W * d; cv.height = H * d; const c = cv.getContext('2d'); c.scale(d, d);
-    c.fillStyle = vgrad(c, H, '#6fc8f2', '#fdf0cf'); c.fillRect(0, 0, W, H); c.fillStyle = '#fff4b8'; c.beginPath(); c.arc(W * .82, H * .16, Math.min(W, H) * .075, 0, TAU); c.fill();
+    const { W, H } = G, K = this.look, d = Math.min(2, devicePixelRatio || 1), cv = document.createElement('canvas'); cv.width = W * d; cv.height = H * d; const c = cv.getContext('2d'); c.scale(d, d);
+    c.fillStyle = vgrad(c, H, ...K.sky); c.fillRect(0, 0, W, H); c.fillStyle = '#fff4b8'; c.beginPath(); c.arc(W * .82, H * .16, Math.min(W, H) * .075, 0, TAU); c.fill();
     const hill = (col, a, b) => { c.fillStyle = col; c.beginPath(); c.moveTo(0, gy - a); c.bezierCurveTo(W * .2, gy - b, W * .35, gy - b, W * .5, gy - a * .6); c.bezierCurveTo(W * .65, gy + 20, W * .8, gy - b * 1.1, W, gy - a * 1.6); c.lineTo(W, H); c.lineTo(0, H); c.fill(); };
-    hill('#9bd8c4', H * .1, H * .24); hill('#6cc3a4', H * .03, H * .12);
+    hill(K.hills[0], H * .1, H * .24); hill(K.hills[1], H * .03, H * .12);
     const sea = gy + H * .2; c.fillStyle = '#35b0c6'; c.fillRect(0, sea, W, H - sea); const s = size();
-    const cliff = (a, b, e, dir) => { c.fillStyle = '#b98a5e'; c.beginPath(); c.moveTo(a, gy); c.lineTo(e, gy); c.lineTo(e - 12 * dir, gy + H * .12); c.lineTo(e - 3 * dir, gy + H * .2); c.lineTo(e - 20 * dir, H); c.lineTo(a, H); c.fill(); c.fillStyle = '#a0744b'; c.fillRect(Math.min(a, e - 12 * dir), gy + H * .09, Math.abs(e - 12 * dir - a), 6); c.fillStyle = '#58b368'; rr(c, Math.min(a, e) - (dir > 0 ? 20 : 0), gy - 5, Math.abs(e - a) + 20, H * .035 + 6, 8); c.fill(); };
+    const cliff = (a, b, e, dir) => { c.fillStyle = K.cliff; c.beginPath(); c.moveTo(a, gy); c.lineTo(e, gy); c.lineTo(e - 12 * dir, gy + H * .12); c.lineTo(e - 3 * dir, gy + H * .2); c.lineTo(e - 20 * dir, H); c.lineTo(a, H); c.fill(); c.fillStyle = K.line; c.fillRect(Math.min(a, e - 12 * dir), gy + H * .09, Math.abs(e - 12 * dir - a), 6); c.fillStyle = K.grass; rr(c, Math.min(a, e) - (dir > 0 ? 20 : 0), gy - 5, Math.abs(e - a) + 20, H * .035 + 6, 8); c.fill(); };
     cliff(0, 0, gx, 1); cliff(W, 0, gx + gap, -1);
-    spr(c, 'pine', gx * .1, gy, 1.1 * s); spr(c, 'tree', W - gx * .12, gy, 1.25 * s); if (gx > 200) { spr(c, 'tree2', gx * .3, gy, 1.2 * s); spr(c, 'pine', W - gx * .32, gy, s); }
+    spr(c, K.trees[0], gx * .1, gy, 1.1 * s); spr(c, K.trees[1], W - gx * .12, gy, 1.25 * s); if (gx > 200) { spr(c, K.trees[2], gx * .3, gy, 1.2 * s); spr(c, K.trees[3], W - gx * .32, gy, s); }
     return cv;
   }
   target(r) {
@@ -118,6 +119,7 @@ export class Bridge extends Puzzle {
   draw(ctx) {
     const { W, H, T } = G, L = this.L, { gx, gy, gap, u, h, s } = L, n = this.task.gap, sea = gy + H * .2;
     ctx.drawImage(this.bg, 0, 0, W, H); spr(ctx, 'cloud', (T * 9 + W * .2) % (W + 200) - 100, H * .16, s); spr(ctx, 'cloud', (T * 6 + W * .75) % (W + 200) - 100, H * .09, .7 * s);
+    if (this.look.snow) { ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); for (let k = 0; k < 40; k++) { const x = (k * 97.3 % 100 / 100 * W + Math.sin(T + k) * 12), y = (k * 61.7 % 100 / 100 * sea + T * (18 + k % 5 * 6)) % sea, q = (2 + k % 3) * s; ctx.moveTo(x + q, y); ctx.arc(x, y, q, 0, TAU); } ctx.fill(); }
     if (this.sink) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, sea + 8); ctx.clip(); this.drawFox(ctx); ctx.restore(); }
     ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
     for (let k = 0; k < 2; k++) { ctx.beginPath(); for (let x = gx + 12; x < gx + gap - 12; x += 8) { const y = sea + 14 + k * 26 + Math.sin(x * .09 + T * 2 + k * 2) * 4; x === gx + 12 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.stroke(); }
