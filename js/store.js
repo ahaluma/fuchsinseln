@@ -1,8 +1,8 @@
-import { AGES, forAge, newSkill, oldBridge } from './math.js';
+import { AGES, forAge, newSkill, olderLevel, oldBridge } from './math.js';
 import { cleanLook, unique } from './gifts.js';
 // Spielstand: drei Plätze, nur auf diesem Gerät.
 const KEY = 'fuchsinseln.v1';
-export const fresh = i => ({ name: '', age: null, look: cleanLook({}, i), skills: { bridge: newSkill(), garden: newSkill(), animals: newSkill(), steps: newSkill(), gate: newSkill(), lift: newSkill(), magic: newSkill(), wings: newSkill(), drum: newSkill(), stairs: newSkill() }, bridges: {}, broken: null, lastBroken: null, brokeAt: 0, beds: {}, chests: {}, guests: {}, friends: [], hearts: {}, met: {}, wish: {}, bag: {}, home: [], gifts: 0, grown: {}, grew: false, since: 0, boats: 1, boat: 0, house: 0, pos: null, map: 4, steps: 2, played: false });
+export const fresh = i => ({ name: '', age: null, look: cleanLook({}, i), skills: { bridge: newSkill(), garden: newSkill(), animals: newSkill(), steps: newSkill(), gate: newSkill(), lift: newSkill(), magic: newSkill(), wings: newSkill(), drum: newSkill(), stairs: newSkill() }, bridges: {}, broken: null, lastBroken: null, brokeAt: 0, beds: {}, chests: {}, guests: {}, friends: [], hearts: {}, met: {}, wish: {}, bag: {}, home: [], gifts: 0, grown: {}, grew: false, since: 0, boats: 1, boat: 0, house: 0, pos: null, map: 4, steps: 3, played: false });
 export const store = { sound: true, lang: null, digits: null, slots: [fresh(0), fresh(1), fresh(2)] };
 const isObj = o => o && typeof o === 'object' && !Array.isArray(o);
 function clean(raw, i) {
@@ -14,7 +14,9 @@ function clean(raw, i) {
   if (!f.bridges[f.broken]) f.broken = null; if (!Number.isFinite(f.brokeAt)) f.brokeAt = 0;
   // Neue Arten von Aufgaben beginnen in alten Spielständen auf der Stufe, die zum Alter passt.
   for (const k of added) if (f.age) f.skills[k] = forAge(f.skills, f.age)[k] || f.skills[k];
-  if (raw.steps !== 2) { const b = f.skills.bridge; b.l = oldBridge(b.l, f.age); b.streak = 0; f.steps = 2; }
+  if (![2, 3].includes(raw.steps)) { const b = f.skills.bridge; b.l = oldBridge(b.l, f.age); b.streak = 0; }
+  if (raw.steps !== 3) for (const k in olderLevel) if (!added.includes(k)) f.skills[k].l = olderLevel[k](f.skills[k].l);
+  f.steps = 3;
   f.home = f.home.filter(h => isObj(h) && typeof h.k === 'string' && Number.isFinite(h.x) && Number.isFinite(h.y)); unique(f);
   const whole = (v, a, b) => Number.isInteger(v) ? Math.max(a, Math.min(b, v)) : a; f.boats = whole(f.boats, 1, 4); f.boat = whole(f.boat, 0, f.boats - 1); f.house = whole(f.house, 0, 4);
   for (const k in f.grown) { f.grown[k] = whole(f.grown[k], 1, 10); if (!f.bag[k] || f.grown[k] < 2) delete f.grown[k]; } f.since = whole(f.since, 0, 10); f.grew = !!f.grew;

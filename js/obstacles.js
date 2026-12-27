@@ -90,8 +90,13 @@ export class Gate extends Obstacle {
   constructor(...a) {
     super('gate', ...a); this.task = gate(this.level); this.total = this.task.left.reduce((x, v) => x + v, 0); this.items = this.task.choices.map((v, slot) => ({ v, slot, on: false })); this.lift = 0; this.tilt = this.aim(); this.L = this.layout(); this.items.forEach(r => Object.assign(r, this.target(r)));
   }
-  get sum() { return [...this.task.fixed, ...this.items.filter(r => r.on).map(r => r.v)].reduce((a, v) => a + v, 0); }
-  aim() { return clamp((this.sum - this.total) / this.total * .5, -.26, .26); }
+  /** Mit Geheimnis-Kisten ist die Waage von Anfang an gerade. Ein Gewicht nimmt den Platz jeder Kiste ein, und erst dann zeigt sich, ob es gleich schwer ist. */
+  get sum() { const { fixed, boxes, need } = this.task, on = this.items.filter(r => r.on).map(r => r.v); return [...fixed, ...(boxes ? Array(boxes).fill(on.length ? on[0] : need) : on)].reduce((a, v) => a + v, 0); }
+  /** Das Gewicht, das noch fehlt. */
+  get want() { return this.task.boxes ? this.task.need : this.total - this.sum; }
+  /** Auch ein kleiner Unterschied soll die Waage sichtbar kippen. */
+  lean(k, max) { const d = this.sum - this.total; return d ? Math.sign(d) * clamp(Math.abs(d) / this.total * k, .06, max) : 0; }
+  aim() { return this.lean(.5, .26); }
   layout() {
     const { W, H } = G, s = size(), tall = H > W, w = 58 * s, h = 52 * s, cw = Math.max(54, w), ch = Math.max(50, h), B = Math.min(W * .25, 175 * s), cx = W * (tall ? .42 : .46), slots = this.slots(this.task.choices.length, cw, ch), gy = Math.round(Math.min(H * (tall ? .54 : .7), slots.ty - 18 * s));
     const key = `${W}x${H}`; if (this.bgKey !== key) { this.bgKey = key; this.bg = this.paint(0, 0, gy, true); }
@@ -100,7 +105,7 @@ export class Gate extends Obstacle {
   pan(side) { const { cx, by, B, s } = this.L; return { x: cx + side * B * Math.cos(this.tilt), y: by + side * B * Math.sin(this.tilt) + 78 * s }; }
   /** Platz des k-ten von n Gewichten auf einer Waagschale. */
   seat(side, k, n) { const p = this.pan(side), { w, h, B } = this.L, q = Math.min(w + 2, B * 1.12 / n); return { x: p.x + (k - (n - 1) / 2) * q, y: p.y - h / 2 }; }
-  right() { return [...this.task.fixed.map(v => ({ v, fixed: true })), ...this.items.filter(r => r.on)]; }
+  right() { const { boxes } = this.task, on = this.items.filter(r => r.on); return [...this.task.fixed.map(v => ({ v, fixed: true })), ...on, ...(boxes ? on.length ? Array(boxes - 1).fill({ v: on[0].v, twin: true }) : Array(boxes).fill({ box: true }) : [])]; }
   target(r) { if (!r.on) return this.L.at[r.slot]; const a = this.right(); return this.seat(1, a.indexOf(r), a.length); }
   update(dt) {
     this.L = this.layout(); this.tilt += (this.aim() - this.tilt) * (1 - Math.exp(-dt * 5)); for (const r of this.items) { if (r === this.drag?.r && this.drag.moved) continue; const t = this.target(r); near(r, t.x, t.y, dt, 16); }
@@ -111,13 +116,23 @@ export class Gate extends Obstacle {
   async put(r) {
     r.on = true; this.busy = true; this.mood = 'smile'; await this.wait(180); sfx.rod(r.v / this.total); await this.wait(620); const rest = this.total - this.sum;
     if (rest === 0) return this.win();
-    if (rest < 0 || !subset(this.items.filter(q => !q.on).map(q => q.v), rest)) { this.miss(); if (rest < 0) sfx.boing(); else sfx.no(); await this.wait(1100); r.on = false; sfx.leaf(); this.mood = 'smile'; }
+    if (rest < 0 || this.task.boxes || !subset(this.items.filter(q => !q.on).map(q => q.v), rest)) { this.miss(); if (rest < 0) sfx.boing(); else sfx.no(); await this.wait(1100); r.on = false; sfx.leaf(); this.mood = 'smile'; }
     this.busy = false;
   }
   async win() {
     this.mood = 'joy'; sfx.win(); const { door, gy, s } = this.L; burst(this.L.cx, this.L.by, 20); for (let i = 1; i <= 34; i++) { this.lift = i / 34; await this.wait(16); }
     burst(door, gy - 20 * s, 14, { cols: ['#e8d2a8', '#fff1d6'], v: 160 }); await this.walk(door); await this.wait(350); this.finish(true, this.giftKey);
   }
+  /** Geheimnis-Kiste: Niemand sieht, wie schwer sie ist. */
+  box(ctx, x, y) { const { w, h, s } = this.L, a = w * .46, b = h / 2; rr(ctx, x - a, y - b, 2 * a, h, 9 * s); ctx.fillStyle = '#8d6fd1'; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = '#24405a'; ctx.stroke(); ctx.fillStyle = '#6b4fb0'; ctx.fillRect(x - a + 2, y - b * .52, 2 * a - 4, 5 * s); num(ctx, '?', x, y + b * .24, h * .56, '#ffe27a'); }
+  /** Alles, was fest auf der Waage liegt, und der leere Platz für das fehlende Gewicht. */
+  drawLoads(ctx) {
+    const L = this.L, { boxes } = this.task, on = this.items.some(o => o.on); this.task.left.forEach((v, k, a) => { const q = this.seat(-1, k, a.length); this.weight(ctx, q.x, q.y, v, true); });
+    const a = this.right(), room = a.length + (on || boxes ? 0 : 1); a.forEach((o, k) => { const q = this.seat(1, k, room); if (o.box) this.box(ctx, q.x, q.y); else if (o.fixed || o.twin) this.weight(ctx, q.x, q.y, o.v, o.fixed); });
+    if (on || boxes || this.won) return; const q = this.seat(1, room - 1, room); rr(ctx, q.x + (room > 1 ? 4 : 0) - L.w * .4, q.y - L.h * .42, L.w * .8, L.h * .84, 9); ctx.setLineDash([7, 7]); ctx.lineWidth = 3.5; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.setLineDash([]);
+  }
+  /** Die Hand zieht das passende Gewicht auf die Waage, bei einer Kiste genau auf die Kiste. */
+  showHelp(ctx) { const q = this.items.find(o => !o.on && o.v === this.want), n = this.right().length; if (!q) return; const p = this.task.boxes ? this.seat(1, n - 1, n) : { x: this.pan(1).x, y: this.pan(1).y - 20 * this.L.s }; this.guide(ctx, { x: q.x, y: q.y }, p); }
   weight(ctx, x, y, v, fixed) {
     const { w, h } = this.L, a = w / 2, b = h / 2, t = String(v), pip = this.task.dots, fs = Math.min(h * .5, w * .64 / (t.length * .62)); ctx.lineWidth = 5; ctx.strokeStyle = '#24405a'; ctx.beginPath(); ctx.arc(x, y - b + 1, w * .13, Math.PI, TAU); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(x - a * .72, y - b + 3); ctx.lineTo(x + a * .72, y - b + 3); ctx.lineTo(x + a * .96, y + b); ctx.lineTo(x - a * .96, y + b); ctx.closePath(); ctx.lineJoin = 'round'; ctx.fillStyle = rodColor(v); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = fixed ? '#24405a' : 'rgba(36,64,90,.6)'; ctx.stroke();
@@ -132,12 +147,11 @@ export class Gate extends Obstacle {
     ctx.lineCap = 'round'; ctx.strokeStyle = '#7a4e33'; ctx.lineWidth = 13 * s; ctx.beginPath(); ctx.moveTo(cx, gy); ctx.lineTo(cx, by); ctx.moveTo(cx - 34 * s, gy); ctx.lineTo(cx + 34 * s, gy); ctx.stroke();
     const l = this.pan(-1), r = this.pan(1); ctx.strokeStyle = '#a5673f'; ctx.lineWidth = 12 * s; ctx.beginPath(); ctx.moveTo(l.x, l.y - 78 * s); ctx.lineTo(r.x, r.y - 78 * s); ctx.stroke(); ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(cx, by, 13 * s, 0, TAU); ctx.fill();
     for (const p of [l, r]) { const q = B * .58; ctx.strokeStyle = '#fff1d6'; ctx.lineWidth = 3.5 * s; ctx.beginPath(); ctx.moveTo(p.x - q, p.y); ctx.lineTo(p.x, p.y - 78 * s); ctx.lineTo(p.x + q, p.y); ctx.stroke(); }
-    this.task.left.forEach((v, k, a) => { const q = this.seat(-1, k, a.length); this.weight(ctx, q.x, q.y, v, true); }); const a = this.right(), room = a.length + (this.items.some(o => o.on) ? 0 : 1); a.forEach((o, k) => { if (o.fixed) { const q = this.seat(1, k, room); this.weight(ctx, q.x, q.y, o.v, true); } });
-    if (!this.items.some(o => o.on)) { const n = this.task.fixed.length + 1, q = this.seat(1, n - 1, n); if (!this.won) { rr(ctx, q.x + (n > 1 ? 4 : 0) - L.w * .4, q.y - L.h * .42, L.w * .8, L.h * .84, 9); ctx.setLineDash([7, 7]); ctx.lineWidth = 3.5; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.setLineDash([]); } }
+    this.drawLoads(ctx);
     this.drawTray(ctx, L); for (const o of [...this.items].sort((x, y) => (x === this.drag?.r) - (y === this.drag?.r))) this.weight(ctx, o.x, o.y, o.v);
     for (const p of [l, r]) { const q = B * .6; ctx.beginPath(); ctx.moveTo(p.x - q, p.y); ctx.quadraticCurveTo(p.x, p.y + 30 * s, p.x + q, p.y); ctx.closePath(); ctx.fillStyle = '#ffd23f'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(36,64,90,.6)'; ctx.stroke(); }
     this.drawFox(ctx);
-    if (this.help()) { const q = this.items.find(o => !o.on && o.v === this.total - this.sum); if (q) { const p = this.pan(1); this.guide(ctx, { x: q.x, y: q.y }, { x: p.x, y: p.y - 20 * s }); } } else if (!this.won) spr(ctx, 'fly', this.fox.x + 58 * s, gy - (110 + Math.sin(T * 2.3) * 10) * s, .75 * s);
+    if (this.help()) this.showHelp(ctx); else if (!this.won) spr(ctx, 'fly', this.fox.x + 58 * s, gy - (110 + Math.sin(T * 2.3) * 10) * s, .75 * s);
   }
 }
 
@@ -145,7 +159,7 @@ export class Gate extends Obstacle {
 /** Dieselben Aufgaben wie am Felsentor, aber der Fuchs und ein Freund sitzen auf einer Wippe. */
 export class Seesaw extends Gate {
   constructor(done, commit, pal) { super(done, commit, null, LOOKS.spiel.scene); this.pal = pal; this.bob = 0; }
-  aim() { return clamp((this.sum - this.total) / this.total * .4, -.2, .2); }
+  aim() { return this.lean(.4, .2); }
   layout() { const L = super.layout(), B = Math.min(G.W * .43, 300 * L.s); return { ...L, cx: G.W / 2, B, by: L.gy - 74 * L.s }; }
   pan(side) { const { cx, by, B } = this.L; return { x: cx + side * B * .46 * Math.cos(this.tilt), y: by + side * B * .46 * Math.sin(this.tilt) - 7 * this.L.s }; }
   seat(side, k, n) { const p = this.pan(side), { w, h, B } = this.L, q = Math.min(w + 2, B * .66 / n), o = (k - (n - 1) / 2) * q; return { x: p.x + o, y: p.y - h / 2 + o * Math.sin(this.tilt) }; }
@@ -156,10 +170,9 @@ export class Seesaw extends Gate {
     const { T } = G, L = this.L, { s, B, cx, by, gy } = L; this.drawSky(ctx);
     ctx.fillStyle = '#3f8efc'; ctx.beginPath(); ctx.moveTo(cx - 40 * s, gy + 4 * s); ctx.lineTo(cx - 9 * s, by); ctx.lineTo(cx + 9 * s, by); ctx.lineTo(cx + 40 * s, gy + 4 * s); ctx.closePath(); ctx.fill();
     for (const side of [-1, 1]) { const e = this.end(side); if (side < 0) spr(ctx, `${this.pal}-${this.won || this.bob ? 'joy' : 'smile'}`, e.x, e.y, .62 * s, { rot: this.tilt }); else drawFox(ctx, G.P.look, this.mood, e.x, e.y, .62 * s, { flip: -1, rot: this.tilt }); }
-    this.task.left.forEach((v, k, a) => { const q = this.seat(-1, k, a.length); this.weight(ctx, q.x, q.y, v, true); }); const a = this.right(), room = a.length + (this.items.some(o => o.on) ? 0 : 1); a.forEach((o, k) => { if (o.fixed) { const q = this.seat(1, k, room); this.weight(ctx, q.x, q.y, o.v, true); } });
-    if (!this.items.some(o => o.on)) { const q = this.seat(1, room - 1, room); rr(ctx, q.x - L.w * .4, q.y - L.h * .42, L.w * .8, L.h * .84, 9); ctx.setLineDash([7, 7]); ctx.lineWidth = 3.5; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.setLineDash([]); }
+    this.drawLoads(ctx);
     ctx.save(); ctx.translate(cx, by); ctx.rotate(this.tilt); rr(ctx, -B, -7 * s, 2 * B, 15 * s, 7 * s); ctx.fillStyle = '#ff6b5e'; ctx.fill(); ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(0, 0, 9 * s, 0, TAU); ctx.fill(); ctx.restore();
     this.drawTray(ctx, L); for (const o of [...this.items].sort((x, y) => (x === this.drag?.r) - (y === this.drag?.r))) this.weight(ctx, o.x, o.y, o.v);
-    if (this.help()) { const q = this.items.find(o => !o.on && o.v === this.total - this.sum); if (q) { const p = this.pan(1); this.guide(ctx, { x: q.x, y: q.y }, { x: p.x, y: p.y - 20 * s }); } } else if (!this.won) spr(ctx, 'fly', cx, by - (120 + Math.sin(T * 2.3) * 10) * s, .75 * s);
+    if (this.help()) this.showHelp(ctx); else if (!this.won) spr(ctx, 'fly', cx, by - (120 + Math.sin(T * 2.3) * 10) * s, .75 * s);
   }
 }

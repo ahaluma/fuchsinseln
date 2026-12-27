@@ -26,9 +26,9 @@ Diese Zuordnung ist eine Einschätzung und kein geprüfter Lehrplan.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Brücken | 1 | 1 | 3 | 7 | 11 | 13 | 14 | 15 | 15 |
 | Hüpfsteine | 1 | 1 | 3 | 5 | 7 | 9 | 10 | 11 | 12 |
-| Waage | 1 | 1 | 3 | 5 | 8 | 10 | 11 | 12 | 13 |
+| Waage | 1 | 1 | 3 | 5 | 8 | 10 | 12 | 14 | 16 |
 | Zugbrücke | 1 | 1 | 3 | 5 | 7 | 9 | 10 | 11 | 12 |
-| Zaubermaschine | 1 | 1 | 3 | 4 | 6 | 8 | 9 | 10 | 12 |
+| Zaubermaschine | 1 | 1 | 3 | 4 | 6 | 10 | 11 | 13 | 17 |
 | Schmetterling | 1 | 1 | 2 | 4 | 5 | 6 | 7 | 9 | 10 |
 | Trommel | 1 | 1 | 2 | 4 | 5 | 7 | 8 | 9 | 10 |
 | Treppe | 1 | 1 | 3 | 6 | 7 | 9 | 10 | 11 | 12 |
@@ -85,10 +85,13 @@ Die Wippe auf dem Spielplatz nutzt die Stufe der Waage.
 7. Beide Seiten ausgleichen bis 10
 8. Zwei Gewichte zusammenzählen bis 20
 9. Beide Seiten ausgleichen bis 20
-10. Mit Zehnern ausgleichen bis 100
-11. Zwei Gewichte zusammenzählen bis 100
-12. Beide Seiten ausgleichen bis 100
-13. Beide Seiten ausgleichen bis 1000
+10. Geheimnis-Kiste bis 20
+11. Mit Zehnern ausgleichen bis 100
+12. Zwei Gewichte zusammenzählen bis 100
+13. Beide Seiten ausgleichen bis 100
+14. Geheimnis-Kiste bis 100
+15. Zwei gleiche Geheimnis-Kisten bis 100
+16. Beide Seiten ausgleichen bis 1000
 
 ### Zugbrücke (`lift`)
 
@@ -114,11 +117,16 @@ Die Wippe auf dem Spielplatz nutzt die Stufe der Waage.
 5. Plus 10 bis 20
 6. Plus und minus 3 bis 5, Zahlen bis 20
 7. Verdoppeln bis 20
-8. Plus und minus Zehner bis 100
-9. Verdoppeln bis 100
-10. Zwei Maschinen: plus 10, dann plus oder minus
-11. Zwei Maschinen: verdoppeln, dann plus oder minus
-12. Zwei Maschinen: mal 10, dann plus oder minus bis 1000
+8. Halbieren bis 20
+9. Plus und minus Zehner bis 100
+10. Verdoppeln bis 100
+11. Halbieren bis 100
+12. Vierteln: zweimal halbieren bis 100
+13. Regel erraten: plus, minus, verdoppeln, halbieren
+14. Zwei Maschinen: plus 10, dann plus oder minus
+15. Zwei Maschinen: verdoppeln, dann plus oder minus
+16. Regel erraten: mal und geteilt bis 100
+17. Zwei Maschinen: mal 10, dann plus oder minus bis 1000
 
 ### Schmetterling (`wings`)
 

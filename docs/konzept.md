@@ -52,10 +52,10 @@ Schnee, Wüste und Regenwald sind je **eine große, zusammenhängende Insel**. S
 | Garten | Ein Beet aufziehen, in das alle Samen genau passen | Mengen, gleiche Reihen, Einmaleins |
 | Tiere | Kirschen gerecht verteilen | Teilen, später mit Rest |
 | Hüpfsteine | Den fehlenden Stein einer Zahlenreihe legen | Zählen, Schritte vor und zurück |
-| Felsentor mit Waage | Beide Seiten gleich schwer machen | Gleichheit, Plus, fehlende Zahl |
+| Felsentor mit Waage | Beide Seiten gleich schwer machen | Gleichheit, Plus, fehlende Zahl. Auf hohen Stufen stehen ein oder zwei Geheimnis-Kisten auf der geraden Waage, und das Kind findet ihr Gewicht |
 | Wippe | Wie die Waage, mit einem Tierfreund auf dem Spielplatz | wie Waage, gleiche Stufe |
 | Zugbrücke | Den Korb füllen, bis das Brett so hoch ist wie das andere Ufer | Mehr, weniger, Unterschiede |
-| Zaubermaschine | Einen Stein verwandeln und in die Reihe legen | Rechenregeln, rückwärts denken |
+| Zaubermaschine | Einen Stein verwandeln und in die Reihe legen | Rechenregeln, halbieren und vierteln, rückwärts denken. Auf hohen Stufen ist die Regel geheim und steckt nur in zwei Beispielen |
 | Schmetterling | Den zweiten Flügel spiegelverkehrt legen | Achsensymmetrie |
 | Treppe | Fehlende Stufen mit Blöcken füllen, die genau so lang sind wie ihre Zahl | Längen vergleichen, Ordnen, Zerlegen |
 | Trommel | Schläge nachtrommeln oder ihre Zahl wählen | Zählen, gleiche Gruppen |

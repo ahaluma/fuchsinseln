@@ -1,21 +1,25 @@
 // Hindernisse der Schneelandschaft: Zaubermaschine (Zahlen verwandeln) und Zugbrücke (Unterschiede).
 import { num, rr, spr } from './art.js';
 import { sfx } from './audio.js';
+import { lang } from './i18n.js';
 import { G, burst, clamp, size } from './core.js';
 import { lift, magic, morph } from './math.js';
 import { Obstacle, Steps, dots } from './obstacles.js';
 
 const TAU = Math.PI * 2, INK = '#24405a';
-const label = ([op, n]) => ({ '+': '+', '-': '−', '*': '×' })[op] + n;
+const label = ([op, n]) => ({ '+': '+', '-': '−', '*': '×', '/': lang() === 'de' ? ':' : '÷' })[op] + n;
 
 /* ---------- Zaubermaschine ---------- */
-/** Hüpfsteine, bei denen kein Stein passt, bis er durch die Maschine gegangen ist. Verwandeln ist nie ein Fehler. */
+/**
+ * Hüpfsteine, bei denen kein Stein passt, bis er durch die Maschine gegangen ist. Verwandeln ist nie ein Fehler.
+ * Ist die Regel geheim, muss das Kind sich vorher festlegen: Der Stein springt aus der Maschine gleich in die Lücke. So bringt Durchprobieren nichts.
+ */
 export class Magic extends Steps {
-  constructor(done, commit, gift, scene) { super(done, commit, gift, scene, 'magic', magic); this.stones.forEach(q => { q.raw = q.v; }); this.lit = -1; this.shake = 0; }
+  constructor(done, commit, gift, scene) { super(done, commit, gift, scene, 'magic', magic); this.stones.forEach(q => { q.raw = q.v; }); this.lit = -1; this.shake = 0; this.pairs = this.task.pairs; }
   layout() {
-    const L = super.layout(), { W, H } = G, { s, cw } = L, tall = H > W, w = tall ? Math.min(W - 24, 400 * s) : clamp(W * .36, 200, 380 * s), h = tall ? Math.max(84, 104 * s) : Math.max(84, L.th + 14), x = tall ? (W - w) / 2 : W - G.right - w - 10, y = tall ? L.ty - h - 12 : H - G.bottom - h - 10;
+    const L = super.layout(), { W, H } = G, { s, cw } = L, tall = H > W, w = tall ? Math.min(W - 24, 400 * s) : clamp(W * (this.pairs || this.task.rules.length > 1 ? .42 : .36), 200, 420 * s), h = tall ? Math.max(84, 104 * s) : Math.max(84, L.th + 14), x = tall ? (W - w) / 2 : W - G.right - w - 10, y = tall ? L.ty - h - 12 : H - G.bottom - h - 10;
     if (!tall) { const tx = G.left + 10, tw = x - tx - 10, n = L.at.length, g = Math.min(cw + 14, (tw - 10) / n); L.tx = tx; L.tw = tw; L.at = L.at.map((p, i) => ({ x: tx + tw / 2 + (i - (n - 1) / 2) * g, y: p.y })); }
-    const e = Math.max(cw, 56) / 2 + 12; return { ...L, M: { x, y, w, h, in: { x: x + e, y: y + h / 2 }, out: { x: x + w - e, y: y + h / 2 }, e } };
+    const e = Math.max(28, Math.min(L.ch / 2.4, cw / 2)) + 12; return { ...L, M: { x, y, w, h, in: { x: x + e, y: y + h / 2 }, out: { x: x + w - e, y: y + h / 2 }, e } };
   }
   target(q) { return q.at !== null ? this.pos(q.at) : q.going ? this.L.M.in : q.out ? this.L.M.out : this.L.at[q.slot]; }
   /** Ein Stein, der nicht passt oder zurückgelegt wird, ist wieder wie vorher. */
@@ -31,19 +35,27 @@ export class Magic extends Steps {
   async turn(q) {
     this.busy = true; for (const o of this.stones) if (o.out) this.back(o); q.going = true; sfx.rod(.4); await this.wait(420);
     for (let i = 0; i < this.task.rules.length; i++) { this.lit = i; this.shake = .5; for (let k = 0; k < 3; k++) { sfx.count(i * 3 + k); await this.wait(150); } q.v = morph([this.task.rules[i]], q.v); burst(this.L.M.x + this.L.M.w / 2, this.L.M.y + 12, 6, { cols: ['#ffe27a', '#fff', '#c9a7e8'], v: 140, life: .6 }); await this.wait(150); }
-    this.lit = -1; q.going = false; q.out = true; sfx.pet(); await this.wait(250); this.busy = false;
+    this.lit = -1; q.going = false; q.out = true; sfx.pet(); await this.wait(250);
+    if (!this.pairs) { this.busy = false; return; }
+    if (q.v === this.task.seq[this.task.missing[0]]) { this.known = true; sfx.ding(); } else if (!this.pairs.some(p => p[0] === q.raw)) this.pairs = [...this.task.pairs, [q.raw, q.v]];
+    await this.wait(900); this.place(q);
   }
   drawTray(ctx, L) {
     super.drawTray(ctx, L); const { M, s } = L, { rules } = this.task, T = G.T; ctx.save(); if (this.shake) ctx.translate(Math.sin(T * 60) * 3, 0);
     rr(ctx, M.x, M.y + 5, M.w, M.h, 26); ctx.fillStyle = 'rgba(11,53,80,.3)'; ctx.fill(); rr(ctx, M.x, M.y, M.w, M.h, 26); ctx.fillStyle = '#8d6fd1'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke();
     for (const p of [M.in, M.out]) { rr(ctx, p.x - M.e + 8, M.y + 9, 2 * M.e - 16, M.h - 18, 18); ctx.fillStyle = '#efe7ff'; ctx.fill(); if (p === M.in) { ctx.setLineDash([8, 7]); ctx.lineWidth = 3.5; ctx.strokeStyle = '#6b4fb0'; ctx.stroke(); ctx.setLineDash([]); } }
-    const x0 = M.in.x + M.e, x1 = M.out.x - M.e, n = rules.length, w = (x1 - x0) / n, cy = M.y + M.h / 2, pip = this.task.dots;
-    rules.forEach((r, i) => {
-      const x = x0 + (i + .5) * w, bw = Math.min(w - 8, 150 * s + 30), on = this.lit === i; rr(ctx, x - bw / 2, M.y + 10, bw, M.h - 20, 16); ctx.fillStyle = on ? '#ffe27a' : '#fffaf0'; ctx.fill();
+    const x0 = M.in.x + M.e, x1 = M.out.x - M.e, n = rules.length, w = (x1 - x0) / n, cy = M.y + M.h / 2; if (this.pairs && !this.known) this.drawPairs(ctx, x0 + 4, x1 - 4, M); else rules.forEach((r, i) => {
+      const x = x0 + (i + .5) * w, bw = Math.min(w - 8, 150 * s + 30), pip = this.task.show && bw > 62, on = this.lit === i; rr(ctx, x - bw / 2, M.y + 10, bw, M.h - 20, 16); ctx.fillStyle = on ? '#ffe27a' : '#fffaf0'; ctx.fill();
       const f = Math.min(M.h * .42, bw * .4); num(ctx, label(r), x, cy - (pip ? M.h * .16 : 0), pip ? f * .86 : f);
-      if (pip) { const a = r[0] === '+' ? 2 : 4, b = morph([r], a), q = Math.min(3.6, bw / 30), y = M.y + M.h * .72; dots(ctx, a, x - bw * .27, y, q); dots(ctx, b, x + bw * .27, y, q); ctx.strokeStyle = '#8d6fd1'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - 5, y - 5); ctx.lineTo(x + 2, y); ctx.lineTo(x - 5, y + 5); ctx.stroke(); }
+      if (pip) { const a = r[0] === '+' || r[0] === '*' ? 2 : 4, b = morph([r], a), q = Math.min(3.6, bw / 30), y = M.y + M.h * .72; dots(ctx, a, x - bw * .27, y, q); dots(ctx, b, x + bw * .27, y, q); ctx.strokeStyle = '#8d6fd1'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - 5, y - 5); ctx.lineTo(x + 2, y); ctx.lineTo(x - 5, y + 5); ctx.stroke(); }
     });
     ctx.restore();
+  }
+  /** Geheime Regel: Zu sehen ist nur, was die Maschine aus anderen Zahlen gemacht hat, zuletzt auch aus dem eigenen falschen Stein. */
+  drawPairs(ctx, x0, x1, M) {
+    rr(ctx, x0, M.y + 10, x1 - x0, M.h - 20, 16); ctx.fillStyle = this.lit >= 0 ? '#ffe27a' : '#fffaf0'; ctx.fill(); const n = this.pairs.length, h = (M.h - 28) / Math.max(n, 2), f = Math.min(h * .72, (x1 - x0) * .19), cx = (x0 + x1) / 2, d = Math.min((x1 - x0) * .29, 62);
+    this.pairs.forEach(([a, b], i) => { const y = M.y + 14 + (i + .5) * h; num(ctx, a, cx - d, y, f); num(ctx, b, cx + d, y, f, i > 1 ? '#c22f48' : '#6b4fb0'); ctx.strokeStyle = '#8d6fd1'; ctx.lineWidth = 3.5; ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(cx - 9, y); ctx.lineTo(cx + 9, y); ctx.moveTo(cx + 3, y - 6); ctx.lineTo(cx + 9, y); ctx.lineTo(cx + 3, y + 6); ctx.stroke(); });
+    if (!this.stones.some(q => q.out)) num(ctx, '?', M.out.x, M.y + M.h / 2, M.h * .5, '#6b4fb0');
   }
   hint() {
     const { M } = this.L, i = this.task.missing[0], ready = this.stones.find(q => q.out && q.v === this.task.seq[i]), q = ready || this.stones.find(q => q.raw === this.task.raw); if (!q || q.at !== null) return null;
