@@ -16,7 +16,7 @@ export const FRIENDS = [
   { k: 'bunny', at: 'garden', place: 'garden', x: -110, y: 225, by: 'garden', gift: 'sunflower' },
   { k: 'mouse', at: 'garden', place: 'garden', x: 150, y: 215, by: 'animals', gift: 'hive' },
   { k: 'bear', at: 'wood', place: 'wood', x: 95, y: 20, by: 'animals', gift: 'pine' },
-  { k: 'owl', at: 'p-b8', place: 'wood', x: 30, y: 0, by: 'steps', gift: 'birdhouse' },
+  { k: 'owl', at: 'p-b8', place: 'wood', x: 30, y: 0, by: 'pattern', gift: 'birdhouse' },
   { k: 'penguin', at: 'snow', place: 'snow', x: -585, y: 60, by: 'lift', gift: 'snowpine' },
   { k: 'seal', at: 'snow', place: 'snow', x: 560, y: -40, by: 'magic', gift: 'sled' },
   { k: 'turtle', at: 'desert', place: 'desert', x: 470, y: 60, by: 'animals', gift: 'cactus' },

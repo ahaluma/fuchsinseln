@@ -1,6 +1,6 @@
 # Lernstufen
 
-Jede Art von Aufgabe hat eine eigene Stufe. Ein Kind kann bei den Brücken weit sein und beim Spiegeln am Anfang stehen. Die Regeln stehen in `js/math.js`, die Namen der Stufen in `js/i18n.js`.
+Jede Art von Aufgabe hat eine eigene Stufe. Ein Kind kann bei den Brücken weit sein und beim Spiegeln am Anfang stehen. Die Regeln stehen in `js/math.js`, die Aufgaben für Muster und Formen in `js/forms.js`, die Namen der Stufen in `js/i18n.js`.
 
 Hier und im Elternbereich beginnen die Stufen bei 1. Im Code und im Spielstand beginnt die Zählung bei 0, Stufe 1 ist dort also `l: 0`.
 
@@ -40,6 +40,8 @@ Diese Zuordnung ist eine Einschätzung und kein geprüfter Lehrplan.
 | Schmetterling | 1 | 1 | 2 | 4 | 5 | 6 | 7 | 9 | 10 |
 | Trommel | 1 | 1 | 2 | 4 | 5 | 7 | 8 | 9 | 10 |
 | Treppe | 1 | 1 | 3 | 6 | 7 | 9 | 10 | 11 | 12 |
+| Muster | 1 | 1 | 2 | 4 | 5 | 6 | 7 | 8 | 8 |
+| Formen | 1 | 1 | 2 | 3 | 5 | 6 | 7 | 8 | 8 |
 | Garten | 1 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 7 |
 | Tiere | 1 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 7 |
 
@@ -176,6 +178,32 @@ Die Wippe auf dem Spielplatz nutzt die Stufe der Waage.
 10. Einmaleins-Treppen bis 45
 11. Eine Stufe aus zwei Zehnerblöcken bis 100
 12. Eine Stufe aus zwei Blöcken bis 100
+
+### Muster (`pattern`)
+
+1. Zwei Bilder im Wechsel fortsetzen
+2. Lücke in einem Wechsel füllen
+3. Drei Bilder im Wechsel fortsetzen
+4. Muster mit doppelten Bildern
+5. Längere Muster aus zwei oder drei Bildern
+6. Zwei Lücken im Muster
+7. Muster aus vier Steinen mit zwei Lücken
+8. Form und Farbe wechseln getrennt
+
+Es gibt immer genau eine Lösung. Bis Stufe 7 gehören Form und Farbe fest zusammen, damit niemand nur nach der Farbe gehen muss.
+
+### Formen (`shapes`)
+
+1. Eine von zwei Formen erkennen
+2. Eine von drei Formen erkennen
+3. Ähnliche Formen unterscheiden
+4. Gedrehte Formen erkennen
+5. Eine Form aus zwei Teilen
+6. Eine Form aus zwei Teilen mit Schrägen
+7. Eine Form aus drei Teilen
+8. Eine Form aus drei Teilen mit Schrägen
+
+Loch und Steine haben denselben Maßstab. Auf Stufe 4 dreht sich der richtige Stein beim Einlegen von selbst.
 
 ### Garten (`garden`)
 

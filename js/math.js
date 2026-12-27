@@ -1,9 +1,9 @@
 // Aufgaben und Schwierigkeit. Reine Funktionen ohne Bild und Ton, damit sie testbar bleiben.
-const int = (r, a, b) => a + Math.floor(r() * (b - a + 1));
-const pick = (r, a) => a[Math.floor(r() * a.length)];
-const shuffle = (r, a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = int(r, 0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+export const int = (r, a, b) => a + Math.floor(r() * (b - a + 1));
+export const pick = (r, a) => a[Math.floor(r() * a.length)];
+export const shuffle = (r, a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = int(r, 0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-export const MAX = { bridge: 14, garden: 6, animals: 6, steps: 11, gate: 15, lift: 11, magic: 16, wings: 9, drum: 9, stairs: 11 };
+export const MAX = { bridge: 14, garden: 6, animals: 6, steps: 11, gate: 15, lift: 11, magic: 16, wings: 9, drum: 9, stairs: 11, pattern: 7, shapes: 7 };
 
 /** Findet Stäbe, deren Summe genau `goal` ergibt, oder null. */
 export function subset(rods, goal) {
@@ -264,7 +264,7 @@ export function record(skill, kind, misses, helped = false, age = null) {
 export const giveUp = skill => ({ ...skill, l: Math.max(0, skill.l - 1), streak: 0, quit: (skill.quit || 0) + 1 });
 
 export const AGES = [4, 5, 6, 7, 8, 9, 10, 11, 12];
-const START = { bridge: [0, 0, 2, 6, 10, 12, 13, 14, 14], garden: [0, 0, 1, 2, 3, 4, 5, 6, 6], animals: [0, 0, 1, 2, 3, 4, 5, 6, 6], steps: [0, 0, 2, 4, 6, 8, 9, 10, 11], gate: [0, 0, 2, 4, 7, 9, 11, 13, 15], lift: [0, 0, 2, 4, 6, 8, 9, 10, 11], magic: [0, 0, 2, 3, 5, 9, 10, 12, 16], wings: [0, 0, 1, 3, 4, 5, 6, 8, 9], drum: [0, 0, 1, 3, 4, 6, 7, 8, 9], stairs: [0, 0, 2, 5, 6, 8, 9, 10, 11] };
+const START = { bridge: [0, 0, 2, 6, 10, 12, 13, 14, 14], garden: [0, 0, 1, 2, 3, 4, 5, 6, 6], animals: [0, 0, 1, 2, 3, 4, 5, 6, 6], steps: [0, 0, 2, 4, 6, 8, 9, 10, 11], gate: [0, 0, 2, 4, 7, 9, 11, 13, 15], lift: [0, 0, 2, 4, 6, 8, 9, 10, 11], magic: [0, 0, 2, 3, 5, 9, 10, 12, 16], wings: [0, 0, 1, 3, 4, 5, 6, 8, 9], drum: [0, 0, 1, 3, 4, 6, 7, 8, 9], stairs: [0, 0, 2, 5, 6, 8, 9, 10, 11], pattern: [0, 0, 1, 3, 4, 5, 6, 7, 7], shapes: [0, 0, 1, 2, 4, 5, 6, 7, 7] };
 /** Setzt die Startstufen passend zum Alter, aber nur für Aufgaben, die das Kind noch nicht gespielt hat. Eine erreichte Stufe ändert sich dadurch nie. */
 export function forAge(skills, age) {
   const i = AGES.indexOf(age); if (i < 0) return skills;

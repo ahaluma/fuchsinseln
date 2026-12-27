@@ -29,6 +29,7 @@ Konzept, Lernstufen, Datenmodell, UI- und UX-Leitfaden und Technik stehen in [do
 | `js/machines.js` | Schnee: Zaubermaschine (verändert die Zahl eines Steins) und Zugbrücke (Höhen angleichen) |
 | `js/jungle.js` | Regenwald: Schmetterlingsbrücke (spiegeln) und Trommel (Schläge zählen, Gruppen) |
 | `js/stairs.js` | Treppe aus Blöcken, deren Länge genau zur Zahl passt |
+| `js/forms.js`, `js/shapes.js` | Aufgaben ohne Zahlen: Muster auf Hüpfsteinen und Formen, die ein Loch im Weg füllen |
 | `js/friends.js` | Tierfreunde: Heimat, Wunsch, Andenken, Herzen und die Besucher auf dem Spielplatz |
 | `js/gifts.js` | Reihenfolge der Geschenke, Wachsen, Seltenes und Kleidung |
 | `js/lux.js` | Schönere und seltene Gegenstände als Zeichnung |
@@ -47,7 +48,7 @@ Ein Tier ist ein Eintrag in `FRIENDS` in `js/friends.js` und ein Bild in `PETS` 
 
 ## Neue große Landschaft
 
-Eine Landschaft wie die Wüste ist eine Insel in `BASE` und ein Eintrag in `REGIONS` in `js/lands.js`. Schluchten (`rivers`) und Felswände (`walls`) teilen die Insel in Bereiche. Dazwischen liegen Hindernisse: `bridge`, `steps` (Hüpfsteine), `gate` (Felsentor mit Waage), `lift` (Zugbrücke), `magic` (Zaubermaschine), `wings` (Schmetterling), `drum` (Trommel) oder `stairs` (Treppe). Felsentor und Treppe stehen an einer Felswand, alle anderen in einer Schlucht. Aussehen und Kulisse stehen in `LOOKS`. `npm test` prüft, dass jeder Bereich und jede Kiste erreichbar ist.
+Eine Landschaft wie die Wüste ist eine Insel in `BASE` und ein Eintrag in `REGIONS` in `js/lands.js`. Schluchten (`rivers`) und Felswände (`walls`) teilen die Insel in Bereiche. Dazwischen liegen Hindernisse: `bridge`, `steps` (Hüpfsteine), `pattern` (Hüpfsteine mit Mustern), `gate` (Felsentor mit Waage), `lift` (Zugbrücke), `magic` (Zaubermaschine), `wings` (Schmetterling), `drum` (Trommel), `stairs` (Treppe) oder `shapes` (Loch im Weg). Felsentor, Treppe und Loch im Weg stehen an einer Felswand, alle anderen in einer Schlucht. Aussehen und Kulisse stehen in `LOOKS`. `npm test` prüft, dass jeder Bereich und jede Kiste erreichbar ist.
 
 ## Neue Brückenkette
 

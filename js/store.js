@@ -3,7 +3,7 @@ import { cleanLook, unique } from './gifts.js';
 import { cleanPractice } from './practice.js';
 // Spielstand: drei Plätze, nur auf diesem Gerät.
 const KEY = 'fuchsinseln.v1';
-export const fresh = i => ({ name: '', age: null, look: cleanLook({}, i), skills: { bridge: newSkill(), garden: newSkill(), animals: newSkill(), steps: newSkill(), gate: newSkill(), lift: newSkill(), magic: newSkill(), wings: newSkill(), drum: newSkill(), stairs: newSkill() }, practice: {}, bridges: {}, broken: null, lastBroken: null, brokeAt: 0, beds: {}, chests: {}, guests: {}, friends: [], hearts: {}, met: {}, wish: {}, bag: {}, home: [], gifts: 0, grown: {}, grew: false, since: 0, boats: 1, boat: 0, house: 0, pos: null, map: 4, steps: 3, played: false });
+export const fresh = i => ({ name: '', age: null, look: cleanLook({}, i), skills: { bridge: newSkill(), garden: newSkill(), animals: newSkill(), steps: newSkill(), gate: newSkill(), lift: newSkill(), magic: newSkill(), wings: newSkill(), drum: newSkill(), stairs: newSkill(), pattern: newSkill(), shapes: newSkill() }, practice: {}, bridges: {}, broken: null, lastBroken: null, brokeAt: 0, beds: {}, chests: {}, guests: {}, friends: [], hearts: {}, met: {}, wish: {}, bag: {}, home: [], gifts: 0, grown: {}, grew: false, since: 0, boats: 1, boat: 0, house: 0, pos: null, map: 4, steps: 3, played: false });
 export const store = { sound: true, lang: null, digits: null, slots: [fresh(0), fresh(1), fresh(2)] };
 const isObj = o => o && typeof o === 'object' && !Array.isArray(o);
 function clean(raw, i) {

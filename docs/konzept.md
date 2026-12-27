@@ -36,7 +36,7 @@ Fuchsinseln ist ein offenes Insel-Abenteuer, in dem Mathematik das Werkzeug zum 
 | Blumengarten | Sechs Beete |
 | Tierbucht | Drei Tiere, die immer Kirschen teilen möchten |
 | Schneelandschaft | Zugbrücke, Zaubermaschine, Brücke, Hüpfsteine, Felsentor und Treppe, am Ende ein Iglu |
-| Wüste | Brücken, Hüpfsteine, Felsentore und Treppe |
+| Wüste | Brücken, Hüpfsteine mit Zahlen und mit Mustern, Loch im Weg, Felsentor und Treppe |
 | Regenwald | Schmetterling, Trommel, Brücke, Zaubermaschine, Felsentor und Treppe, am Ende ein Baumhaus |
 | Spielplatz | Rutsche, Schaukel und Wippe, dazu zufällige Tierfreunde |
 
@@ -58,6 +58,8 @@ Schnee, Wüste und Regenwald sind je **eine große, zusammenhängende Insel**. S
 | Zaubermaschine | Einen Stein verwandeln und in die Reihe legen | Rechenregeln, halbieren und vierteln, rückwärts denken. Auf hohen Stufen ist die Regel geheim und steckt nur in drei Beispielen |
 | Schmetterling | Den zweiten Flügel spiegelverkehrt legen | Achsensymmetrie |
 | Treppe | Fehlende Stufen mit Blöcken füllen, die genau so lang sind wie ihre Zahl | Längen vergleichen, Ordnen, Zerlegen |
+| Muster | Eine Reihe aus Bildern auf Hüpfsteinen fortsetzen oder ihre Lücke füllen | Regeln erkennen |
+| Formen | Den Stein finden, der das Loch im Weg füllt, später mehrere zusammen | Formen vergleichen, drehen und zusammensetzen |
 | Trommel | Schläge nachtrommeln oder ihre Zahl wählen | Zählen, gleiche Gruppen |
 
 Die einzelnen Stufen stehen unter [Lernstufen](lernstufen.md).

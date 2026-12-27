@@ -7,6 +7,7 @@ import { FRIENDS, greeted, hasWish, helped, known, visitors } from './friends.js
 import { Gate, Seesaw, Steps } from './obstacles.js';
 import { Drum, Wings } from './jungle.js';
 import { Stairs } from './stairs.js';
+import { Patterns, Shapes, formPath, mini } from './shapes.js';
 import { Lift, Magic } from './machines.js';
 import { Animals, Bridge, Garden } from './puzzles.js';
 import { BASE, LANDS, LOOKS, REGIONS, RIVER, WALL, bridgeLand, region } from './lands.js';
@@ -17,7 +18,7 @@ import { boatOf, boatsWaiting, houseWaiting, stars, swapBoat, takeBoat } from '.
 import { save } from './store.js';
 
 /** Aufgabe zu jeder Art von Hindernis. */
-const TASKS = { bridge: Bridge, steps: Steps, gate: Gate, lift: Lift, magic: Magic, wings: Wings, drum: Drum, stairs: Stairs };
+const TASKS = { bridge: Bridge, steps: Steps, gate: Gate, lift: Lift, magic: Magic, wings: Wings, drum: Drum, stairs: Stairs, pattern: Patterns, shapes: Shapes };
 const TAU = Math.PI * 2, WW = 6500, WH = 4400;
 const rng = s => () => ((s = Math.imul(s ^ s >>> 15, 2246822519) + 0x6d2b79f5 | 0) >>> 0) / 4294967296;
 export const ISLES = [...BASE];
@@ -317,7 +318,7 @@ export class World extends Scene {
     for (const i of seen) { ctx.save(); ctx.translate(i.x, i.y + i.drop); const p = 1 + Math.sin(T * 1.2 + i.x) * .012; ctx.scale(p, p); ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.fill(i.foam); ctx.restore(); }
     for (const i of seen) { ctx.save(); ctx.translate(i.x, i.y); ctx.fillStyle = i.wall || '#a0744b'; ctx.fill(i.side); ctx.translate(0, i.drop); ctx.fill(i.edge); ctx.translate(0, -i.drop); ctx.fillStyle = i.rim || '#f6dfa8'; ctx.fill(i.edge); ctx.fillStyle = i.top; ctx.fill(i.land); ctx.restore(); }
     for (const i of seen) if (i.region) this.drawRegion(ctx, i);
-    for (const b of BRIDGES) if (vis(b.p.x, b.p.y, 400)) this[{ bridge: 'drawBridge', steps: 'drawSteps', magic: 'drawSteps', gate: 'drawGate', lift: 'drawLift', wings: 'drawWings', drum: 'drawDrum', stairs: 'drawStairs' }[b.by]](ctx, b);
+    for (const b of BRIDGES) if (vis(b.p.x, b.p.y, 400)) this[{ bridge: 'drawBridge', steps: 'drawSteps', magic: 'drawSteps', gate: 'drawGate', lift: 'drawLift', wings: 'drawWings', drum: 'drawDrum', stairs: 'drawStairs', pattern: 'drawSteps', shapes: 'drawPath' }[b.by]](ctx, b);
     for (const w of this.wake || []) { ctx.globalAlpha = (1 - w.t / 1.1) * (w.smoke ? .85 : .7); ctx.fillStyle = '#fff'; ctx.beginPath(); if (w.smoke) ctx.arc(w.x, w.y - w.t * 60, 9 + w.t * 16, 0, TAU); else ctx.ellipse(w.x, w.y, 10 + w.t * 26, 4 + w.t * 7, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; }
     const L = [], put = (y, d) => L.push([y, d]);
     for (const b of BEDS) if (vis(b.x, b.y, 150)) this.drawBed(ctx, b, P.beds[b.id]);
@@ -391,6 +392,12 @@ export class World extends Scene {
     for (let k = 0; k < 5; k++) { const v = 5 - k, w = 44 + v * 17, Y = y - (k + 1) * 23, miss = !done && k % 2; rr(ctx, x - w / 2, Y, w, 23, 6);
       if (!miss) { ctx.fillStyle = rodColor(v); ctx.fill(); ctx.strokeStyle = '#24405a'; ctx.stroke(); continue; } ctx.fillStyle = near ? `rgba(255,255,255,${.3 + .18 * Math.sin(G.T * 4)})` : 'rgba(40,30,20,.3)'; ctx.fill(); if (near) { ctx.setLineDash([7, 6]); ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.setLineDash([]); } }
   }
+  /** Weg durch die Felswand. Vor der Lösung fehlt darin ein Stück. */
+  drawPath(ctx, b) {
+    const done = this.built(b) || this.snap?.b === b && !this.snap.hit, near = this.reach(b), { x, y } = b.m, h = WALL + 30; rr(ctx, x - 48, y - h - 24, 96, 2 * h + 24, 16); ctx.fillStyle = '#fff1d6'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(120,80,50,.6)'; ctx.stroke();
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(120,80,50,.28)'; ctx.beginPath(); for (const d of [-58, 40]) { ctx.moveTo(x - 46, y + d); ctx.lineTo(x + 46, y + d); } ctx.stroke();
+    if (done) return mini(ctx, 'star', x, y - 8, 30, '#ffd23f'); mini(ctx, 'star', x, y - 8, 30, '#6b442e'); if (near) { ctx.save(); ctx.globalAlpha = .55 + .35 * Math.sin(G.T * 4); ctx.translate(x, y - 8); formPath(ctx, 'star', 30); ctx.setLineDash([7, 6]); ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.stroke(); ctx.restore(); }
+  }
   drawBridge(ctx, b) {
     const dx = b.q.x - b.p.x, dy = b.q.y - b.p.y, len = Math.hypot(dx, dy), r0 = this.P.bridges[b.id], v = r0 && !Array.isArray(r0) ? [5] : r0, whole = this.built(b) || this.snap?.b === b && !this.snap.hit; ctx.save(); ctx.translate(b.p.x, b.p.y); ctx.rotate(Math.atan2(dy, dx));
     const post = x => { for (const y of [-27, 27]) { ctx.fillStyle = '#6b4226'; ctx.beginPath(); ctx.arc(x, y, 10, 0, TAU); ctx.fill(); ctx.fillStyle = '#c98a55'; ctx.beginPath(); ctx.arc(x, y - 3, 7, 0, TAU); ctx.fill(); } };
@@ -433,11 +440,13 @@ export class World extends Scene {
       const a = Math.sin(T * 1.7) * .16; ctx.fillStyle = '#3f8efc'; ctx.beginPath(); ctx.moveTo(x - 24, y + 4); ctx.lineTo(x, y - 40); ctx.lineTo(x + 24, y + 4); ctx.fill(); ctx.save(); ctx.translate(x, y - 38); ctx.rotate(a); pet(-72, -2); rr(ctx, -98, -5, 196, 11, 5); ctx.fillStyle = '#ff6b5e'; ctx.fill(); ctx.restore();
     }
   }
-  /** Bild in der Sprechblase: Stäbe, Zahlensteine, Zaubermaschine, Zugbrücke oder Waage. */
+  /** Bild in der Sprechblase: Stäbe, Zahlensteine, Muster, Formen, Zaubermaschine, Zugbrücke oder Waage. */
   sign(ctx, by) {
     if (by === 'wings') { ctx.save(); ctx.translate(48, 15); for (const d of [-1, 1]) { ctx.beginPath(); ctx.moveTo(0, -5); ctx.bezierCurveTo(d * 10, -24, d * 40, -20, d * 34, -1); ctx.bezierCurveTo(d * 38, 17, d * 12, 22, 0, 7); if (d < 0) { ctx.fillStyle = '#cdb9f2'; ctx.fill(); } else ctx.setLineDash([5, 4]); ctx.lineWidth = 3; ctx.strokeStyle = '#6b4fb0'; ctx.stroke(); ctx.setLineDash([]); } rr(ctx, -4, -14, 8, 30, 4); ctx.fillStyle = '#24405a'; ctx.fill(); ctx.restore(); return; }
     if (by === 'stairs') { ctx.lineWidth = 2.5; for (const [k, v] of [[0, 4], [1, 3], [2, 2], [3, 1]]) { rr(ctx, 78 - v * 18, 22 - k * 9, v * 18, 9, 2.5); if (k === 1) { ctx.setLineDash([4, 3]); ctx.strokeStyle = '#6b4fb0'; ctx.stroke(); ctx.setLineDash([]); continue; } ctx.fillStyle = rodColor(v); ctx.fill(); ctx.strokeStyle = '#24405a'; ctx.stroke(); } return; }
     if (by === 'drum') { rr(ctx, 2, 6, 40, 24, 8); ctx.fillStyle = '#3f8efc'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#24405a'; ctx.stroke(); ctx.beginPath(); ctx.ellipse(22, 6, 21, 7, 0, 0, TAU); ctx.fillStyle = '#fff4dc'; ctx.fill(); ctx.stroke(); ctx.lineCap = 'round'; ctx.lineWidth = 4; for (const [i, q] of [[0, 9], [1, 16], [2, 23]]) { ctx.beginPath(); ctx.arc(46, 15, q, -.7, .7); ctx.strokeStyle = `rgba(255,107,94,${1 - i * .25})`; ctx.stroke(); } return; }
+    if (by === 'pattern') { for (const [k, f, c] of [[0, 'circle', '#ff6b5e'], [1, 'square', '#3f8efc'], [2, 'circle', '#ff6b5e'], [3, 'square', null]]) mini(ctx, f, 9 + k * 26, 14, 12, c, c ? null : [4, 3]); return; }
+    if (by === 'shapes') { mini(ctx, 'triangle', 22, 14, 19, null, [5, 4]); mini(ctx, 'triangle', 72, 14, 19, '#ffd23f'); return; }
     if (by === 'magic') { for (const x of [0, 70]) { rr(ctx, x, 1, 26, 28, 8); ctx.fillStyle = '#ffd98a'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#a85f38'; ctx.stroke(); num(ctx, x ? '2' : '1', x + 13, 15, 19); } rr(ctx, 32, -2, 32, 33, 9); ctx.fillStyle = '#8d6fd1'; ctx.fill(); ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(43, 7); ctx.lineTo(53, 15); ctx.lineTo(43, 23); ctx.stroke(); return; }
     if (by === 'lift') { ctx.lineCap = 'round'; ctx.strokeStyle = '#b9784c'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(18, 27); ctx.lineTo(84, 6); ctx.stroke(); ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(46, 20, 7, 0, TAU); ctx.fill(); spr(ctx, 'cherry', 20, 13, .75); spr(ctx, 'cherry', 8, 17, .75); return; }
     if (by === 'bridge') { rod(ctx, 4, 0, 0, 56, 28, { label: false }); rod(ctx, 5, 58, 0, 38, 28, { label: false, units: false }); return; }

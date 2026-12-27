@@ -33,7 +33,7 @@ export class Steps extends Obstacle {
     super(kind, done, commit, gift, scene); this.task = this.fresh(make); this.stones = this.task.choices.map((v, slot) => ({ v, slot, at: null })); this.down_ = -1; this.L = this.layout(); this.stones.forEach(r => Object.assign(r, this.target(r)));
   }
   layout() {
-    const { W, H } = G, s = size(), tall = H > W, n = this.task.seq.length, gap = Math.min(W * .66, 820), gx = (W - gap) / 2, gy = Math.round(H * (tall ? .44 : .46)), pitch = gap / n, r = Math.min(pitch * .43, 56 * s), cw = Math.max(54, Math.min(2 * r + 8, 84)), ch = clamp(H * .13, 52, 78);
+    const { W, H } = G, s = size(), tall = H > W, n = this.task.seq.length, gap = Math.min(W * (n > 5 ? .7 : .66), 820), gx = (W - gap) / 2, gy = Math.round(H * (tall ? .44 : .46)), pitch = gap / n, r = Math.min(pitch * .43, 56 * s), cw = Math.max(54, Math.min(2 * r + 8, 84)), ch = clamp(H * .13, 52, 78);
     const key = `${W}x${H}`; if (this.bgKey !== key) { this.bgKey = key; this.bg = this.paint(gx, gap, gy); }
     return { s, gap, gx, gy, pitch, r, cw, ch, top: gy + 14 * s, sea: gy + H * .2, ...this.slots(this.task.choices.length, cw, ch) };
   }
@@ -71,7 +71,11 @@ export class Steps extends Obstacle {
   /** Ein Stein ragt als Säule aus der Tiefe, in der Auswahl ist er eine Platte. */
   stone(ctx, x, y, r, v, foot) {
     const K = this.look; rr(ctx, x - r, y - r * .3, 2 * r, foot, r * .35); ctx.fillStyle = K.line; ctx.fill(); rr(ctx, x - r, y - r * .3, 2 * r, Math.min(foot, r * 2.1), r * .35); ctx.fillStyle = '#fff1d6'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(36,64,90,.45)'; ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(x, y - r * .1, r * .86, r * .2, 0, 0, TAU); ctx.fillStyle = K.grass; ctx.fill(); const t = String(v), fs = Math.min(r * .98, r * 1.75 / (t.length * .62)), pip = this.task.dots; num(ctx, t, x, y + r * (pip ? .72 : .95), pip ? fs * .85 : fs); if (pip) dots(ctx, v, x, y + r * 1.32, r * .1);
+    ctx.beginPath(); ctx.ellipse(x, y - r * .1, r * .86, r * .2, 0, 0, TAU); ctx.fillStyle = K.grass; ctx.fill(); this.face(ctx, v, x, y, r);
+  }
+  /** Was auf dem Stein steht: die Zahl, auf leichten Stufen mit Punkten. */
+  face(ctx, v, x, y, r) {
+    const t = String(v), fs = Math.min(r * .98, r * 1.75 / (t.length * .62)), pip = this.task.dots; num(ctx, t, x, y + r * (pip ? .72 : .95), pip ? fs * .85 : fs); if (pip) dots(ctx, v, x, y + r * 1.32, r * .1);
   }
   draw(ctx) {
     const { W, H, T } = G, L = this.L, { gy, r, s, sea } = L, { seq, missing } = this.task; this.drawSky(ctx);
