@@ -39,6 +39,7 @@ const T = {
     copied: 'Der Code ist kopiert.', copy: 'Bitte den markierten Code kopieren.', loaded: 'Der Spielstand ist geladen.', bad: 'Dieser Code passt nicht. Bitte vollständig einfügen.',
     offline: 'Ohne Internet spielen', offlineText: 'Öffne im Browser das Teilen-Menü (iPhone, iPad) oder das Menü mit den drei Punkten (Android) und wähle „Zum Home-Bildschirm“. Starte das Spiel danach über das neue Symbol.',
     iphoneText: 'Auf iPhone und iPad haben Safari und das Symbol auf dem Home-Bildschirm getrennte Spielstände. So nimmst du den Spielstand mit: Erzeuge in Safari oben den Code, öffne das Spiel über das Symbol, füge ihn dort ein und tippe auf „Code laden“.',
+    about: 'Über Fuchsinseln', imprint: 'Impressum', privacy: 'Datenschutz',
     reset: 'Neu anfangen', del: n => `Spielstand löschen: ${n}`, sure: n => `Wirklich löschen: ${n}`,
   },
   en: {
@@ -77,6 +78,7 @@ const T = {
     copied: 'The code is copied.', copy: 'Please copy the selected code.', loaded: 'Your progress is loaded.', bad: 'This code does not work. Please paste all of it.',
     offline: 'Play without internet', offlineText: 'In the browser, open the share menu (iPhone, iPad) or the three-dot menu (Android) and choose “Add to Home Screen”. Then start the game from the new icon.',
     iphoneText: 'On iPhone and iPad, Safari and the icon on the home screen keep separate saved games. To take the progress with you, create the code in Safari, open the game with the icon, paste the code there and tap “Load code”.',
+    about: 'About Fox Islands', imprint: 'Legal notice (German)', privacy: 'Privacy (German)',
     reset: 'Start over', del: n => `Delete progress: ${n}`, sure: n => `Really delete: ${n}`,
   },
   ne: {
@@ -115,6 +117,7 @@ const T = {
     copied: 'कोड कपी भयो।', copy: 'कृपया छानिएको कोड कपी गर्नुहोस्।', loaded: 'खेलको प्रगति खुल्यो।', bad: 'यो कोड मिलेन। कृपया पूरा कोड टाँस्नुहोस्।',
     offline: 'इन्टरनेट बिना खेल्ने', offlineText: 'ब्राउजरमा सेयर मेनु (iPhone, iPad) वा तीन थोप्ले मेनु (Android) खोल्नुहोस् र “Add to Home Screen” छान्नुहोस्। त्यसपछि नयाँ आइकनबाट खेल सुरु गर्नुहोस्।',
     iphoneText: 'iPhone र iPad मा Safari र होम स्क्रिनको आइकनमा खेलको प्रगति छुट्टाछुट्टै बस्छ। प्रगति सार्न Safari मा कोड बनाउनुहोस्, आइकनबाट खेल खोल्नुहोस्, त्यहाँ कोड टाँस्नुहोस् र “कोड खोल्ने” थिच्नुहोस्।',
+    about: 'खेलको बारेमा', imprint: 'कानुनी जानकारी (जर्मन)', privacy: 'गोपनीयता (जर्मन)',
     reset: 'फेरि सुरु गर्ने', del: n => `प्रगति मेटाउने: ${n}`, sure: n => `साँच्चै मेटाउने: ${n}`,
   },
 };

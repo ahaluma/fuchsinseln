@@ -80,7 +80,14 @@ Die Tests im Repo prüfen Logik und Daten, nicht das Aussehen und nicht die Bedi
 
 ## Veröffentlichen
 
-GitHub Pages liefert den Zweig `main` aus: <https://ahaluma.github.io/fuchsinseln/>. Was auf `main` landet, ist kurz darauf im Live-Spiel. Einen Zwischenschritt gibt es nicht.
+Adresse: <https://fuchsinseln.ahaluma.org>. `.github/workflows/deploy.yml` testet jeden Pull Request. Nach jeder Änderung an `main` stellt es das Spiel auf Cloudflare Workers (`wrangler.jsonc`), wenn die Tests bestehen. Was auf `main` landet, ist also kurz darauf im Live-Spiel.
+
+- Unter Settings > Secrets and variables > Actions müssen `CLOUDFLARE_API_TOKEN` (Vorlage „Edit Cloudflare Workers“) und `CLOUDFLARE_ACCOUNT_ID` stehen.
+- Die Adresse wird einmal in Cloudflare eingetragen: Worker `fuchsinseln` > Settings > Domains & Routes. Unter Settings > Build darf kein Repository verbunden sein.
+- Eine neue Datei, die Besucher nicht sehen sollen, kommt in `.assetsignore`.
+- Impressum und Datenschutzerklärung stehen auf ahaluma.org, einmal für alle Spiele. Das Vorschaubild für geteilte Links liegt im Repo `website`.
+- `robots.txt`: Suche und KI-Antworten ja, Training von KI-Modellen nein.
+- Die alte Adresse <https://ahaluma.github.io/fuchsinseln/> läuft weiter, bis GitHub Pages in den Einstellungen des Repos abgeschaltet ist. Spielstände gehören zur Adresse. Mit dem Sicherungscode im Elternbereich lassen sie sich zur neuen mitnehmen.
 
 Vor dem Zusammenführen:
 

@@ -1,0 +1,14 @@
+{
+  // Cloudflare Workers, static assets only: no Worker script, no logging.
+  // Deployed by the job "cloudflare" in .github/workflows/deploy.yml after the tests pass.
+  "name": "fuchsinseln",
+  "compatibility_date": "2026-12-20",
+  // The game has no build step, so the repository itself is the site. .assetsignore leaves out the rest.
+  "assets": {
+    "directory": "."
+  },
+  // No routes here: the custom domain fuchsinseln.ahaluma.org is set in the Cloudflare dashboard
+  // (Worker > Settings > Domains & Routes), and a deploy without routes leaves it alone.
+  // The *.workers.dev address is off: without this line every deploy would turn it on again.
+  "workers_dev": false
+}
