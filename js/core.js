@@ -1,7 +1,7 @@
 // Gemeinsames Gerüst: Bildschirm, Szenen, Knöpfe, Funken, Geschenke.
-import { HATS, drawFox, loadFox, rr, spr } from './art.js';
+import { drawFox, loadFox, rr, spr } from './art.js';
 import { sfx } from './audio.js';
-import { nextGift } from './gifts.js';
+import { WEAR, nextGift } from './gifts.js';
 import { TEN, constellation, stars } from './stars.js';
 import { save } from './store.js';
 
@@ -76,7 +76,7 @@ export class Scene {
     const pop = 1 + Math.sin(Math.min(g.t * 5, Math.PI)) * .25, wob = Math.sin(g.t * 3) * .05;
     if (g.key === 'sky') { constellation(ctx, g.n / TEN - 1, cx, cy, 2.6 * s * k * pop, TEN, { T: G.T }); return; }
     if (g.n) this.drawTen(ctx, g, cx, cy + 118 * s, s);
-    if (HATS.includes(g.key)) drawFox(ctx, G.P.look, 'joy', cx, cy + 90 * s, 1.5 * s * k * pop, { rot: wob });
+    if (WEAR[g.key]) drawFox(ctx, G.P.look, 'joy', cx, cy + 90 * s, 1.5 * s * k * pop, { rot: wob });
     else spr(ctx, g.key, cx, cy + 90 * s, 2 * s * k * pop, { rot: wob });
   }
 }
@@ -90,7 +90,7 @@ export async function giveItem(key) {
   if (!key || P.bag[key]) { key = nextGift(P.bag); P.gifts++; }
   if (!key) { save(); return 'star'; }
   P.bag[key] = 1;
-  if (HATS.includes(key)) { P.look.hat = key; await loadFox(P.look); }
+  if (WEAR[key]) { P.look[WEAR[key]] = key; await loadFox(P.look); }
   save(); return key;
 }
 

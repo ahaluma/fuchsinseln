@@ -16,9 +16,10 @@ Der Maßstab ist ein Kind, das noch nicht liest und das Gerät allein in der Han
 | Bildschirm | Inhalt | Wichtige Knöpfe |
 | --- | --- | --- |
 | Startbild | Drei Füchse auf Inseln, darunter die Namen | Ton oben links, Zahnrad oben rechts |
-| Inselwelt | Fuchs, Orte, Tiere, Hindernisse | Zurück, Freundebuch und Sterne oben links, Orte am Rand, Tasche unten rechts auf der Heimatinsel |
+| Inselwelt | Fuchs, Orte, Tiere, Hindernisse | Zurück, Freundebuch und Sterne oben links, Orte am Rand, Tasche und Kleiderschrank unten rechts auf der Heimatinsel |
 | Aufgabe | Szene oben, Auswahl in einem hellen Feld unten | Haus oben links |
 | Schmücken | Heimatinsel mit Tasche unten | Haken oben rechts, Pfeile zum Blättern |
+| Kleiderschrank | Großer Fuchs im Spiegel, daneben alle Kleidung, noch nicht gefundene als Schatten | Ein Tipp zieht an, ein zweiter aus. Zurück oben links |
 | Freundebuch | Eine Karte pro Tier mit Herzen | Zurück oben links |
 | Nachthimmel | Sternbilder, Zahl der Sterne, nächste Belohnung als Schatten | Zurück oben links, Pfeile unten. Ein Tipp zählt ein Sternbild von 1 bis 10 vor |
 | Geschenk | Großes Bild mit Strahlen, nach Aufgaben ein Zehnerfeld mit Sternen | Tippen oder kurz warten schließt es |

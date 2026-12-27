@@ -20,16 +20,36 @@ const HAT = {
   beanie: `<path d="M-32 0Q-32 -36 0 -36T32 0Z" fill="#35b36b"/><rect x="-34" y="-8" width="68" height="13" rx="6" fill="#fff"/><circle cy="-38" r="10" fill="#fff"/>`,
   wreath: [-28, -14, 0, 14, 28].map((x, i) => g(x, -2 - (28 - Math.abs(x)) * .25, .8, petals(['#ff8fb1', '#ffd23f', '#c99cff', '#fff', '#ff914d'][i]))).join(''),
 };
+Object.assign(HAT, {
+  cap: `<path d="M-36 8Q-34 -26 0 -26T36 8Z" fill="#e8435a"/><path d="M0 -26V8" stroke="#c22f48" stroke-width="3"/><path d="M6 4Q56 -6 66 10Q42 17 6 14Z" fill="#c22f48"/><circle cy="-26" r="5" fill="#fff"/>`,
+  wool: `<path d="M-37 12Q-36 -30 0 -30T37 12Z" fill="#3f8efc"/><path d="M-20 -20V8M0 -28V8M20 -20V8" stroke="#2f74d8" stroke-width="4"/><rect x="-40" y="4" width="80" height="14" rx="7" fill="#fff"/><circle cy="-32" r="11" fill="#fff"/>`,
+  helmet: `<path d="M-41 14Q-42 -32 0 -32T41 14Z" fill="#7ed957"/><path d="M-24 6Q-24 -20 -12 -24M0 6V-26M24 6Q24 -20 12 -24" stroke="#24405a" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M-43 14H43" stroke="#35b36b" stroke-width="8" stroke-linecap="round"/>`,
+});
 export const HATS = Object.keys(HAT);
+/** Weitere Kleidung, gezeichnet um die Stelle, an der sie sitzt. */
+const lens = (c, o) => `<path d="M-4 0H4M-30 -2L-42 -6M30 -2L42 -6" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><g fill="${c}" fill-opacity="${o}" stroke="${INK}" stroke-width="4">`;
+const shoe = d => `${d}<g transform="translate(26,0)">${d}</g>`;
+const ACC = {
+  shades: [0, -97, `${lens('#24305e', .82)}<path d="M-31 -10H-4V2Q-6 13 -17 13T-31 2ZM31 -10H4V2Q6 13 17 13T31 2Z"/></g><path d="M-26 -5L-19 -5M9 -5L16 -5" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>`],
+  glasses: [0, -97, `${lens('#ffffff', .25)}<circle cx="-17" r="14" stroke="#e8435a"/><circle cx="17" r="14" stroke="#e8435a"/></g>`],
+  goggles: [0, -97, `<path d="M-43 -3H-38M38 -3H43" stroke="${INK}" stroke-width="8"/><path d="M-33 -15H33Q38 -15 38 -8V4Q38 15 26 15H12Q6 15 0 8Q-6 15 -12 15H-26Q-38 15 -38 4V-8Q-38 -15 -33 -15Z" fill="#bfefff" fill-opacity=".45" stroke="#ff914d" stroke-width="6" stroke-linejoin="round"/><path d="M-28 -6L-20 -6" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`],
+  pearls: [0, -46, ['#ffd23f', '#ff6b9d', '#5cc8e8', '#7ed957', '#ffd23f', '#c99cff', '#5cc8e8', '#ff6b9d', '#ffd23f'].map((c, i) => `<circle cx="${(i - 4) * 7.4}" cy="${-8 + 16 * (1 - ((i - 4) / 4) ** 2)}" r="5.600" fill="${c}" stroke="${INK}" stroke-width="1.500"/>`).join('')],
+  medal: [0, -46, `<path d="M-27 -13L0 10L27 -13" stroke="#3f8efc" stroke-width="8" fill="none" stroke-linejoin="round"/><circle cy="16" r="14" fill="#ffd23f" stroke="#e0a100" stroke-width="3"/><path d="M0 7L2.800 13L9 13.500L4 17.500L5.500 24L0 20.500L-5.500 24L-4 17.500L-9 13.500L-2.800 13Z" fill="#fff"/>`],
+  bow: [0, -51, `<path d="M0 0L-26 -14Q-32 0 -26 14ZM0 0L26 -14Q32 0 26 14Z" fill="#b06be0" stroke="#8a46bd" stroke-width="3" stroke-linejoin="round"/><circle cx="-17" r="3" fill="#fff"/><circle cx="17" r="3" fill="#fff"/><rect x="-6" y="-7" width="12" height="14" rx="5" fill="#8a46bd"/>`],
+  sneakers: [-13, 0, shoe(`<path d="M-9 -11H4Q8 -4 15 -3V3H-10Z" fill="#e8435a" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M-11 3H16" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M0 -8L5 -5" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/>`)],
+  boots: [-13, 0, shoe(`<path d="M-9 -20H7V-6Q15 -5 15 4H-10Z" fill="#ffc21a" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M-9 -15H7" stroke="#fff" stroke-width="3.500"/>`)],
+  skates: [-13, 0, shoe(`<path d="M-9 -20H6V-10Q14 -9 14 -2H-10Z" fill="#fff" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M-10 -2H15" stroke="#3f8efc" stroke-width="4" stroke-linecap="round"/><circle cx="-6" cy="4" r="4" fill="#ff6b9d" stroke="${INK}" stroke-width="1.500"/><circle cx="10" cy="4" r="4" fill="#ff6b9d" stroke="${INK}" stroke-width="1.500"/><path d="M-2 -15H6M0 -10H7" stroke="#ff6b9d" stroke-width="2.500"/>`)],
+};
+const put = k => ACC[k] ? g(ACC[k][0], ACC[k][1], 1, ACC[k][2]) : '';
 
-const fox = (m, scarf, hat) => `${shade(38, 8)}
+const fox = (m, { scarf, hat, eyes: seh, feet, neck }) => `${shade(38, 8)}
 <path d="M-18 -18 C-75 -10 -88 -62 -62 -84 C-60 -58 -40 -48 -16 -42Z" fill="#f07f2e"/><path d="M-62 -84 C-82 -68 -80 -46 -68 -34 C-62 -46 -58 -58 -62 -84Z" fill="#fff6e6"/>
 <rect x="-19" y="-16" width="13" height="18" rx="6" fill="#6b3a22"/><rect x="7" y="-16" width="13" height="18" rx="6" fill="#6b3a22"/>
 <ellipse cy="-36" rx="27" ry="30" fill="#f58a35"/><ellipse cx="4" cy="-31" rx="16" ry="21" fill="#fff6e6"/>
 <path d="M-32 -118 L-34 -148 L-10 -130Z M32 -118 L34 -148 L10 -130Z" fill="#f07f2e" stroke="#f07f2e" stroke-width="8" stroke-linejoin="round"/><path d="M-27 -124 L-29 -138 L-17 -130Z M27 -124 L29 -138 L17 -130Z" fill="#6b3a22"/>
 <ellipse cy="-94" rx="43" ry="37" fill="#f58a35"/><path d="M-41 -86 C-28 -92 -10 -84 0 -74 C10 -84 28 -92 41 -86 C36 -62 18 -56 0 -56 C-18 -56 -36 -62 -41 -86Z" fill="#fff6e6"/>
 ${eyes(17, -97, 6.5)}<ellipse cy="-79" rx="6" ry="4.5" fill="${DARK}"/>${mouth(m, -71)}
-<path d="M-29 -60 Q0 -46 29 -60 L27 -49 Q0 -36 -27 -49Z" fill="${scarf}"/><path d="M-22 -50 L-34 -24 L-20 -28Z" fill="${scarf}"/><path d="M-22 -50 L-34 -24 L-20 -28Z" fill="#000" opacity=".15"/>${hat ? g(0, -126, 1, HAT[hat]) : ''}`;
+${neck?.startsWith('scarf') ? `<path d="M-29 -60 Q0 -46 29 -60 L27 -49 Q0 -36 -27 -49Z" fill="${SCARF[scarf]}"/><path d="M-22 -50 L-34 -24 L-20 -28Z" fill="${SCARF[scarf]}"/><path d="M-22 -50 L-34 -24 L-20 -28Z" fill="#000" opacity=".15"/>` : put(neck)}${put(feet)}${put(seh)}${hat ? g(0, -126, 1, HAT[hat]) : ''}`;
 
 export const PETS = ['bear', 'bunny', 'frog', 'chick', 'cat', 'mouse', 'owl', 'penguin', 'seal', 'turtle', 'camel', 'monkey', 'parrot'];
 const PC = { bear: '#8fb8f0', bunny: '#f2a0b5', frog: '#a7d58a', chick: '#ffd966', cat: '#c9a7e8', mouse: '#c4b8ae', owl: '#c08f63', penguin: '#4f6d96', seal: '#a9bccd', turtle: '#9ccf7a', camel: '#e3a660', monkey: '#a9744f', parrot: '#ee5a4f' };
@@ -159,6 +179,7 @@ const S = {
   bBag: [100, 104, 50, 50, btn('#ffd23f', `<path d="M-22 -8H22L18 24H-18Z" fill="#fff" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><path d="M-11 -8Q-11 -26 0 -26T11 -8" ${line}/>${g(0, 8, .8, petals('#ff8fb1', 8, 6))}`)],
   bBook: [100, 104, 50, 50, btn('#ff8f6b', `<rect x="-24" y="-25" width="48" height="50" rx="7" fill="#fff4dc" stroke="${INK}" stroke-width="6"/><path d="M-12 -25V25" stroke="${INK}" stroke-width="5"/><path d="M6 12C-8 2 -5 -11 1 -10Q5 -9 6 -5Q7 -9 11 -10C17 -11 20 2 6 12Z" fill="#ff5d73"/>`)],
   bStar: [100, 104, 50, 50, btn('#33457f', `<path d="M0 -36L11 -13L36 -10L18 8L23 33L0 21L-23 33L-18 8L-36 -10L-11 -13Z" fill="#ffd23f" stroke="#ffb300" stroke-width="3" stroke-linejoin="round"/>`)],
+  bDress: [100, 104, 50, 50, btn('#c99cff', `<path d="M-11 -20Q0 -12 11 -20L29 -9L21 6L14 2V24H-14V2L-21 6L-29 -9Z" fill="#fff" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`)],
   bNext: [100, 104, 50, 50, btn('#fffaf0', `<path d="M-8 -20L14 0L-8 20" ${line}/>`)],
   bGear: [100, 104, 50, 50, btn('#fffaf0', `<circle r="11" ${line}/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M0 -17V-24" ${line} transform="rotate(${a})"/>`).join('')}`)],
   bSound: [100, 104, 50, 50, btn('#fffaf0', `<path d="M-20 -7H-10L3 -19V19L-10 7H-20Z" fill="${INK}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M12 -9Q18 0 12 9M20 -17Q31 0 20 17" ${line}/>`)],
@@ -177,7 +198,8 @@ const S = {
 S.star = [170, 180, 85, 164, `<path d="M0 -128L17 -88L60 -84L27 -56L37 -14L0 -37L-37 -14L-27 -56L-60 -84L-17 -88Z" fill="#ffd23f" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>${eyes(12, -68, 5)}<path d="M-9 -52Q0 -43 9 -52" stroke="${DARK}" stroke-width="4" fill="none" stroke-linecap="round"/>`];
 HOUSE.forEach((c, i) => { S['house' + i] = c || S.house; });
 for (const [k, c] of Object.entries(DECO)) S[k] = [170, 180, 85, 164, c];
-for (const [k, c] of Object.entries(HAT)) S[k] = [110, 90, 55, 66, c];
+for (const [k, c] of Object.entries(HAT)) S[k] = k === 'cap' ? [126, 90, 45, 56, c] : [110, 90, 55, 66, c];
+for (const [k, [, , c]] of Object.entries(ACC)) S[k] = k === 'pearls' || k === 'medal' || k === 'bow' ? [110, 90, 55, 41, c] : /s$/.test(k) && ACC[k][1] ? [110, 90, 55, 45, c] : [70, 57, 24, 36, c];
 for (const p of PETS) for (const m of ['smile', 'joy', 'sad']) S[`${p}-${m}`] = [150, 170, 75, 158, pet(p, m)];
 SCARF.forEach((c, i) => { S['scarf' + i] = [110, 90, 55, 50, `<path d="M-40 -22Q0 0 40 -22L37 2Q0 24 -37 2Z" fill="${c}"/><path d="M-28 6L-40 34L-14 30L-10 12Z" fill="${c}"/><path d="M-28 6L-40 34L-14 30L-10 12Z" opacity=".15"/>`]; });
 
@@ -201,9 +223,14 @@ function raster(key, [w, h, ax, ay, body]) {
 export const has = k => k in S;
 /** Umriss eines Tieres für das Freundebuch, solange das Kind es noch nicht kennt. */
 const shadow = (k, from = k + '-smile', col = 'rgba(36,64,90,.55)') => { const i = cache.get(from); if (!i) return; const c = document.createElement('canvas'); c.width = i.c.width; c.height = i.c.height; const x = c.getContext('2d'); x.drawImage(i.c, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height); cache.set(k + '-shadow', { ...i, c }); };
-export const loadArt = async () => { await Promise.all(Object.entries(S).map(([k, v]) => raster(k, v))); PETS.forEach(k => shadow(k)); for (const k of [...Object.keys(SHIP), 'house1', 'house2', 'house3', 'house4']) shadow(k, k, 'rgba(255,255,255,.75)'); };
-const foxKey = (m, look) => `fox-${m}-${look.scarf}-${look.hat || ''}`;
-export const loadFox = look => Promise.all(['smile', 'joy', 'oh'].map(m => raster(foxKey(m, look), [190, 210, 95, 196, fox(m, SCARF[look.scarf], look.hat)])));
+export const loadArt = async () => { await Promise.all(Object.entries(S).map(([k, v]) => raster(k, v))); PETS.forEach(k => shadow(k)); for (const k of [...Object.keys(SHIP), 'house1', 'house2', 'house3', 'house4']) shadow(k, k, 'rgba(255,255,255,.75)'); for (const k of [...HATS, ...Object.keys(ACC)]) shadow(k, k, 'rgba(36,64,90,.2)'); };
+const FACES = ['smile', 'joy', 'oh'], foxKey = (m, look) => `fox-${m}-${look.scarf}-${look.hat}-${look.eyes}-${look.neck}-${look.feet}`, worn = [], shown = {};
+/** Zeichnet den Fuchs mit seiner Kleidung vor. Nur die letzten acht Kombinationen bleiben im Speicher. */
+export function loadFox(look) {
+  const id = foxKey('smile', look), at = worn.findIndex(w => foxKey('smile', w) === id); if (at >= 0) worn.splice(at, 1); worn.push({ ...look });
+  if (worn.length > 8) { const old = worn.shift(); for (const m of FACES) { cache.delete(foxKey(m, old)); pending.delete(foxKey(m, old)); } }
+  return Promise.all(FACES.map(m => raster(foxKey(m, look), [190, 210, 95, 196, fox(m, look)])));
+}
 
 /** Zeichnet ein Bild mit dem Fußpunkt bei x,y. */
 export function spr(ctx, key, x, y, s = 1, { flip = 1, rot = 0, alpha = 1, sy = 1 } = {}) {
@@ -211,7 +238,10 @@ export function spr(ctx, key, x, y, s = 1, { flip = 1, rot = 0, alpha = 1, sy = 
   ctx.save(); ctx.translate(x, y); if (rot) ctx.rotate(rot); ctx.scale(s * flip, s * sy); if (alpha < 1) ctx.globalAlpha *= alpha;
   ctx.drawImage(i.c, -i.ax, -i.ay, i.w, i.h); ctx.restore();
 }
-export const drawFox = (ctx, look, mood, x, y, s, o) => spr(ctx, foxKey(mood, look), x, y, s, o);
+/** Bis neue Kleidung gezeichnet ist, bleibt der Fuchs kurz so, wie er war. */
+export function drawFox(ctx, look, mood, x, y, s, o) { const k = foxKey(mood, look); if (cache.has(k)) shown[mood] = k; spr(ctx, cache.has(k) ? k : shown[mood], x, y, s, o); }
+/** Zeichnet ein Bild mit seiner Mitte bei x,y. */
+export function icon(ctx, key, x, y, s, o = {}) { const i = cache.get(key); if (i) spr(ctx, key, x + (i.ax - i.w / 2) * s, y + (i.ay - i.h / 2) * s, s, o); }
 export const FONT = 'ui-rounded, "Arial Rounded MT Bold", "Nunito", system-ui, sans-serif';
 export function num(ctx, t, x, y, size, color = INK, align = 'center') { ctx.font = `800 ${size}px ${FONT}`; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillStyle = color; ctx.fillText(digits(t), x, y + size * .04); }
 export function rr(ctx, x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }

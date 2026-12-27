@@ -1,5 +1,5 @@
 // Die offene Welt: Inseln, Laufen, Segeln, Entdecken und Schmücken.
-import { HATS, SCARF, drawFox, loadFox, num, rod, rodColor, rr, spr } from './art.js';
+import { drawFox, num, rod, rodColor, rr, spr } from './art.js';
 import { sfx } from './audio.js';
 import { G, Scene, burst, clamp, giveItem, go, near, size } from './core.js';
 import { Book } from './book.js';
@@ -10,6 +10,8 @@ import { Stairs } from './stairs.js';
 import { Lift, Magic } from './machines.js';
 import { Animals, Bridge, Garden } from './puzzles.js';
 import { BASE, LANDS, LOOKS, REGIONS, RIVER, WALL, bridgeLand, region } from './lands.js';
+import { WEAR } from './gifts.js';
+import { Closet } from './closet.js';
 import { Sky } from './sky.js';
 import { boatOf, boatsWaiting, houseWaiting, stars, swapBoat, takeBoat } from './stars.js';
 import { save } from './store.js';
@@ -73,11 +75,12 @@ export class World extends Scene {
   get atHome() { return inside(isle.home, this.f.x, this.f.y); }
   buttons() {
     if (this.deco) { const r = this.btnR(), y = G.H - G.bottom - 64, b = [this.corner('bOk', () => this.endDeco(), true)]; if (this.pages() > 1) b.push({ key: 'bBack', x: G.left + r + 6, y, r: r * .85, act: () => { this.page = (this.page + this.pages() - 1) % this.pages(); } }, { key: 'bNext', x: G.W - G.right - r - 6, y, r: r * .85, act: () => { this.page = (this.page + 1) % this.pages(); } }); return b; }
-    const top = this.corner('bBack', () => { this.keep(); go(this.back); }), b = [top, { ...top, key: 'bBook', y: top.y + top.r * 2 + 14, act: () => this.openBook() }, { ...top, key: 'bStar', ...this.starPlace(top), act: () => this.openSky() }]; if (this.atHome) { const r = this.btnR() * 1.15; b.push({ key: 'bBag', r, x: G.W - G.right - r - 14, y: G.H - G.bottom - r - 14, act: () => this.startDeco() }); }
+    const top = this.corner('bBack', () => { this.keep(); go(this.back); }), b = [top, { ...top, key: 'bBook', y: top.y + top.r * 2 + 14, act: () => this.openBook() }, { ...top, key: 'bStar', ...this.starPlace(top), act: () => this.openSky() }]; if (this.atHome) { const r = this.btnR() * 1.15; b.push({ key: 'bBag', r, x: G.W - G.right - r - 14, y: G.H - G.bottom - r - 14, act: () => this.startDeco() }, { key: 'bDress', r, x: G.W - G.right - r * 3 - 28, y: G.H - G.bottom - r - 14, act: () => this.openCloset() }); }
     return b.concat(this.bubbles());
   }
   /** Sternknopf: im Hochformat unter dem Freundebuch, im Querformat neben dem Zurück-Knopf. */
   starPlace(top) { const d = top.r * 2 + 14; return G.H > G.W ? { x: top.x, y: top.y + d * 2 } : { x: top.x + d, y: top.y }; }
+  openCloset() { this.keep(); go(() => new Closet(() => new World(this.back)), this.sx(HOUSE.x), this.sy(HOUSE.y) - 40); }
   openSky() { this.keep(); go(() => new Sky(() => new World(this.back)), G.left + 40, G.top + 100); }
   sx(x) { return (x - this.cam.x) * this.cam.z + G.W / 2; }
   sy(y) { return (y - this.cam.y) * this.cam.z + G.H / 2; }
@@ -209,7 +212,7 @@ export class World extends Scene {
   }
 
   /* Schmücken */
-  items() { return [...SCARF.map((_, i) => 'scarf' + i), ...Object.keys(this.P.bag).filter(k => HATS.includes(k) || !this.P.home.some(h => h.k === k))]; }
+  items() { return Object.keys(this.P.bag).filter(k => !WEAR[k] && !this.P.home.some(h => h.k === k)); }
   trayW() { return G.W < 600 ? 62 : 84; }
   per() { return Math.max(2, Math.floor((G.W - G.left - G.right - (G.W < 600 ? 136 : 150)) / this.trayW())); }
   pages() { return Math.max(1, Math.ceil(this.items().length / this.per())); }
@@ -227,15 +230,13 @@ export class World extends Scene {
     }
     return best?.d > 80 ? best : any;
   }
-  startDeco() { this.deco = true; this.look(this.f.x, this.f.y); this.path = []; this.then = null; this.page = this.items().length > 5 ? Math.min(this.pages() - 1, Math.floor(5 / this.per())) : 0; }
+  startDeco() { this.deco = true; this.look(this.f.x, this.f.y); this.path = []; this.then = null; this.page = 0; }
   endDeco() { this.deco = false; this.drag = null; sfx.win(); save(); }
   wx(x) { return (x - G.W / 2) / this.cam.z + this.cam.x; }
   wy(y) { return (y - G.H / 2) / this.cam.z + this.cam.y; }
   decoDown(x, y) {
     const P = this.P, t = this.tray().find(t => Math.abs(t.x - x) <= this.trayW() / 2 && Math.abs(t.y - y) < 54);
     if (t) {
-      if (t.k.startsWith('scarf')) { P.look.scarf = +t.k.slice(5); loadFox(P.look); sfx.hop(); this.cheer(); return; }
-      if (HATS.includes(t.k)) { P.look.hat = P.look.hat === t.k ? null : t.k; loadFox(P.look); sfx.hop(); this.cheer(); return; }
       this.drag = { k: t.k, isNew: true, sx: x, sy: y, x, y, moved: false }; sfx.pick(); return;
     }
     const h = [...P.home].sort((a, b) => b.y - a.y).find(h => { const X = this.sx(isle.home.x + h.x), Y = this.sy(isle.home.y + h.y); return Math.abs(X - x) < 48 * this.cam.z + 10 && y < Y + 14 && y > Y - 96 * this.cam.z - 8; });
@@ -243,7 +244,6 @@ export class World extends Scene {
     if (h) { this.drag = { h, k: h.k, sx: x, sy: y, x, y, moved: false }; sfx.pick(); }
     else if (y < G.H - G.bottom - 128) this.drag = { pan: { ...this.view }, sx: x, sy: y, x, y, moved: false };
   }
-  cheer() { this.mood = 'joy'; this.wait(700).then(() => { this.mood = 'smile'; }); }
   decoUp(x, y) {
     const d = this.drag, P = this.P; this.drag = null; if (!d || d.pan) return; const drop = y < G.H - G.bottom - 128, X = this.wx(x), Y = this.wy(y) + 30 / this.cam.z, H = isle.home;
     if (d.isNew) { let p = { x: X - H.x, y: Y - H.y }; if (!d.moved) { p = this.freeSpot(); if (Math.abs(H.x + p.x - this.view.x) > G.W / 2 / this.cam.z - 50 || Math.abs(H.y + p.y - this.view.y) > (G.H - 124) / 2 / this.cam.z - 60) this.look(H.x + p.x, H.y + p.y); p = { x: p.x, y: p.y }; } else if (!drop) return; if (!inside(H, H.x + p.x, H.y + p.y, .86)) { sfx.no(); return; } if (hidden(P.house, p.x, p.y)) p = this.beside(p, 0); P.home.push({ k: d.k, x: Math.round(p.x), y: Math.round(p.y) }); sfx.rod(.5); burst(this.sx(H.x + p.x), this.sy(H.y + p.y) - 20, 10, { v: 140, life: .6 }); this.page = Math.min(this.page, this.pages() - 1); }
@@ -257,6 +257,8 @@ export class World extends Scene {
     if (this.ride) return;
     const pal = this.pals.find(p => !p.on && Math.hypot(p.x - X, p.y - 30 - Y) < 42); if (pal) { pal.hop = .5; sfx.pet(); burst(x, y - 20, 5, { key: 'heart', s: .45, v: 130, g: -40 }); return; }
     const br = BRIDGES.map(b => [off(b, X, Y), b]).filter(([d]) => d < 48).sort((a, b) => a[0] - b[0])[0]?.[1]; if (br && !(this.spots().some(s => s.kind !== 'bridge' && Math.hypot((s.cx ?? s.x) - X, (s.cy ?? s.y) - Y) < s.r))) { sfx.tap(); return this.useBridge(br); }
+    // Zu Hause führt ein Tipp auf den Fuchs oder das Haus zum Kleiderschrank.
+    if (this.atHome && !this.path.length && (Math.hypot(this.f.x - X, this.f.y - 60 - Y) < 45 || Math.abs(X - HOUSE.x) < ROOM[this.P.house][0] - 25 && Y < HOUSE.y && Y > HOUSE.y - ROOM[this.P.house][1])) { sfx.tap(); return this.openCloset(); }
     if (Math.hypot(this.f.x - X, this.f.y - 60 - Y) < 45 && !this.path.length) { this.hopT = G.T; sfx.hop(); return; }
     const s = this.spots().filter(s => Math.hypot((s.cx ?? s.x) - X, (s.cy ?? s.y) - Y) < s.r).sort((a, b) => Math.hypot((a.cx ?? a.x) - X, (a.cy ?? a.y) - Y) - Math.hypot((b.cx ?? b.x) - X, (b.cy ?? b.y) - Y))[0];
     if (s) { sfx.tap(); if (s.quiet && s.kind === 'bed') { this.travel(s.x, s.y); burst(x, y, 6, { key: 'bflyA', s: .5, v: 120, g: -80 }); } else this.goSpot(s); return; }
@@ -456,7 +458,8 @@ export class World extends Scene {
   drawTray(ctx) {
     for (const a of this.arrows()) { const k = Math.sin(G.T * 4) * 4; ctx.save(); ctx.translate(a.x + a.dx * k, a.y + a.dy * k); ctx.rotate(Math.atan2(a.dy, a.dx)); ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(-7, -15); ctx.lineTo(8, 0); ctx.lineTo(-7, 15); ctx.strokeStyle = 'rgba(36,64,90,.55)'; ctx.lineWidth = 13; ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 7; ctx.stroke(); ctx.restore(); }
     const { W, H } = G, y = H - G.bottom - 124; ctx.save(); ctx.shadowColor = 'rgba(11,53,80,.35)'; ctx.shadowBlur = 14; rr(ctx, 8 + G.left, y, W - 16 - G.left - G.right, 116, 30); ctx.fillStyle = 'rgba(255,250,240,.97)'; ctx.fill(); ctx.restore();
-    for (const t of this.tray()) { const wear = t.k === 'scarf' + this.P.look.scarf || t.k === this.P.look.hat; if (wear) { const w = this.trayW() - 4; rr(ctx, t.x - w / 2, t.y - 46, w, 92, 20); ctx.fillStyle = '#ffe27a'; ctx.fill(); } const h = HATS.includes(t.k), s = t.k.startsWith('scarf'); spr(ctx, t.k, t.x, t.y + (s ? 0 : h ? 18 : 36), s || h ? this.trayW() / 102 : t.k === 'balloon' ? .45 : t.k === 'rainbow' || t.k === 'pond' ? .48 : .6); }
+    for (const t of this.tray()) spr(ctx, t.k, t.x, t.y + 36, t.k === 'balloon' ? .45 : t.k === 'rainbow' || t.k === 'pond' ? .48 : .6);
+    if (!this.items().length) spr(ctx, 'gift', W / 2, H - G.bottom - 36, .6, { alpha: .25 });
     const d = this.drag; if (d?.moved && !d.pan) spr(ctx, d.k, d.x, d.y + 30, .95 * this.cam.z, { alpha: .85 });
   }
 }

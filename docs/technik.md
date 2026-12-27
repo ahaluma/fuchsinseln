@@ -84,6 +84,7 @@ Vor dem Zusammenführen:
 | --- | --- |
 | Neuer Tierfreund | `FRIENDS` in `js/friends.js`, Bild in `PETS` und seine Zeichnung in `js/art.js` |
 | Neues Boot, neue Hausstufe oder neues Sternbild | `BOATS`, `HOUSES` und `SHAPES` in `js/stars.js`, Zeichnungen in `SHIP` und `HOUSE` in `js/art.js`, Platzbedarf des Hauses in `ROOM` in `js/world.js`, Grenzen in `clean()` in `js/store.js` |
+| Neue Kleidung | Stelle in `WEAR` und Platz in `GIFTS` in `js/gifts.js`, Zeichnung in `HAT` oder `ACC` in `js/art.js` |
 | Neues Geschenk | Zeichnung in `DECO` und Platz in der Reihe `GIFTS` in `js/gifts.js`. Die Zeichnungen stehen in `js/art.js` |
 | Neue Landschaft | Insel in `BASE`, Eintrag in `REGIONS`, Aussehen in `LOOKS`, alles in `js/lands.js`. Dazu ein Ort in `PLACES` in `js/world.js`, ein Symbol in `js/art.js` und eine Seite in `PAGE` in `js/book.js` |
 | Neue Art von Aufgabe | Aufgabe mit `MAX` und `START` in `js/math.js`, Klasse nach dem Muster von `Obstacle`, Eintrag in `TASKS` und Zeichen in `js/world.js`, Anfangswert in `fresh()` in `js/store.js`, Texte in `js/i18n.js`, Test in `test/math.test.js` |

@@ -38,7 +38,7 @@ Der ganze Spielstand liegt als ein JSON-Objekt in `localStorage` unter dem Schl�
 | `name` | Text, höchstens 14 Zeichen | Name im Profil, darf leer sein |
 | `age` | 4 bis 12 oder `null` | Alter im Profil |
 | `played` | boolean | Wurde dieser Platz schon gespielt? |
-| `look` | `{ scarf, hat }` | Schal 0 bis 4 und Name des Huts oder `null` |
+| `look` | `{ scarf, hat, eyes, neck, feet }` | Kleidung je Stelle oder `null`, geprüft in `cleanLook()`. `scarf` ist die Farbe des zuletzt getragenen Schals, 0 bis 4 |
 | `skills` | Objekt | Stand je Aufgabe, siehe unten |
 | `bridges` | `{ [id]: Ergebnis }` | Gelöste Hindernisse aller Arten. Bei Brücken die Längen der Stäbe, zum Beispiel `[4, 3]`, sonst `true` |
 | `broken` | id oder `null` | Hindernis, das gerade repariert werden muss |
@@ -80,7 +80,7 @@ Der ganze Spielstand liegt als ein JSON-Objekt in `localStorage` unter dem Schl�
   "sound": true, "lang": null, "digits": null,
   "slots": [{
     "name": "Mia", "age": 6, "played": true,
-    "look": { "scarf": 0, "hat": "party" },
+    "look": { "scarf": 0, "hat": "party", "eyes": null, "neck": "scarf0", "feet": null },
     "skills": { "bridge": { "l": 2, "streak": 1, "solved": 5, "clean": 4, "quit": 0 } },
     "bridges": { "b1": [3], "n0": true }, "broken": null,
     "friends": ["penguin"], "hearts": { "penguin": 1 },

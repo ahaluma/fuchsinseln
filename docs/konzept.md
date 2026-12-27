@@ -71,7 +71,8 @@ Die einzelnen Stufen stehen unter [Lernstufen](lernstufen.md).
 - **Boote:** Ab 30, 80 und 150 Sternen liegt ein Motorboot, ein Dampfer und ein Piratenschiff als Geschenk am Steg. Jedes fährt etwas schneller. Ein Tipp am Steg wechselt das Boot.
 - **Haus:** Mit 2, 5, 10 und 20 Sternbildern wächst das Haus von selbst bis zum Schloss. Aufgestelltes, das dahinter verschwinden würde, rückt zur Seite.
 - **Geschenke:** Jeden Gegenstand gibt es genau einmal. Hat das Kind schon alles, bekommt es statt eines Geschenks einen Stern.
-- **Schmücken:** Geschenke lassen sich auf der Heimatinsel frei aufstellen, Hüte und Schals trägt der Fuchs. Dabei gibt es keine Aufgabe.
+- **Schmücken:** Geschenke lassen sich auf der Heimatinsel frei aufstellen. Dabei gibt es keine Aufgabe.
+- **Kleiderschrank:** Siebzehn Geschenke sind Kleidung für Kopf, Augen, Hals und Füße, dazu kommen fünf Schals von Anfang an. An jeder Stelle trägt der Fuchs höchstens eine Sache. Alle Kinder bekommen dieselbe Auswahl, das Profil fragt nicht nach dem Geschlecht.
 - **Reparaturen:** Ab drei gelösten Hindernissen geht ab und zu eines kaputt, im Wald durch einen Delfin, in den großen Landschaften durch einen Wirbelwind. Es ist immer höchstens eines, nie das direkt beim Fuchs, und Felsentore bleiben offen.
 
 ## Grundlage aus der Recherche
