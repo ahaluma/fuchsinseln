@@ -9,10 +9,13 @@ flowchart LR
   main[main.js<br>Start, Eingabe, Bildschleife] --> world[world.js<br>Inselwelt]
   main --> parents[parents.js<br>Elternbereich]
   world --> book[book.js<br>Freundebuch]
-  world --> tasks[Aufgaben<br>puzzles, obstacles,<br>machines, jungle, stairs]
+  world --> space[space.js<br>Flug und Raumstation]
+  space --> tasks
+  world --> tasks[Aufgaben<br>puzzles, obstacles,<br>machines, jungle,<br>stairs, shapes]
   world --> lands[lands.js<br>Inseln und Landschaften]
   world --> friends[friends.js<br>Tierfreunde]
-  tasks --> math[math.js<br>Aufgaben und Stufen]
+  tasks --> math[math.js, forms.js<br>Aufgaben und Stufen]
+  tasks --> practice[practice.js<br>Wiederholen]
   tasks --> core[core.js<br>Szenen, Knöpfe, Geschenke]
   world --> core
   core --> art[art.js<br>Bilder]
@@ -30,7 +33,7 @@ Das Bild zeigt die wichtigsten Verbindungen, nicht jeden Import. Was in welcher 
 - **Szene:** Jeder Bildschirm ist eine Klasse, die von `Scene` in `js/core.js` erbt. `G.scene` ist die aktive Szene, `go()` wechselt sie mit einer runden Blende.
 - **Spielzeit:** `scene.wait(ms)` wartet in Spielzeit. Nach einem Szenenwechsel läuft wartender Code nicht weiter.
 - **Aufgabe:** Jede Aufgabe erbt von `Puzzle` in `js/puzzles.js`, Hindernisse von `Obstacle` in `js/obstacles.js`. `miss()` zählt einen Fehlversuch, `finish()` passt die Stufe an, speichert und zeigt das Geschenk.
-- **Reine Logik:** `js/math.js` kennt weder Bild noch Ton. Der Zufall kommt als Parameter hinein, damit Tests ihn steuern können.
+- **Reine Logik:** `js/math.js` und `js/forms.js` kennen weder Bild noch Ton. Der Zufall kommt als Parameter hinein, damit Tests ihn steuern können.
 - **Wege:** Die Welt ist ein Netz aus Bereichen, verbunden durch gelöste Hindernisse. `travel()` in `js/world.js` sucht den kürzesten Weg und hält vor dem ersten offenen Hindernis.
 - **Töne:** Alle Töne entstehen mit WebAudio. Sie starten erst nach der ersten Berührung, weil Browser das verlangen.
 
@@ -54,13 +57,15 @@ npm test    # Tests mit dem eingebauten Testlauf von Node
 | Test | Prüft |
 | --- | --- |
 | `test/math.test.js` | Jede Aufgabe ist lösbar, Zahlenräume wachsen langsam, Stufen steigen und fallen richtig |
+| `test/forms.test.js` | Muster und Formen haben genau eine Lösung, Teile füllen das Loch genau |
+| `test/space.test.js` | Flug nur mit Rakete, Reparaturen der Station, Rakete im ersten goldenen Paket |
 | `test/lands.test.js` | Inseln überdecken sich nicht, jeder Bereich und jede Truhe ist erreichbar |
 | `test/friends.test.js` | Heimat, Andenken, Herzen und Besucher auf dem Spielplatz |
 | `test/practice.test.js` | Aufgaben wiederholen sich nicht gleich, gelernte Stufen kehren nach 2, 5 und 10 Tagen zurück |
 | `test/gifts.test.js` | Kein Geschenk kommt doppelt, Reihenfolge von Neuem, Wachsen und Seltenem, Kleidung |
 | `test/stars.test.js` | Sternbilder haben zehn Sterne, Boote und Haus kommen zur richtigen Zeit |
 | `test/store.test.js` | Alte Spielstände behalten ihren Fortschritt |
-| `test/i18n.test.js` | Alle Sprachen haben dieselben Texte und jede Stufe einen Namen |
+| `test/i18n.test.js` | Alle Sprachen haben dieselben Texte, jede Stufe einen Namen und jede Aufgabe einen Ort |
 
 Für Tests im Browser gibt es `fuchs` in der Konsole: `fuchs.step(2)` spielt zwei Sekunden vor und hält an, `fuchs.live()` lässt weiterlaufen, `fuchs.store` ist der Spielstand.
 
@@ -91,6 +96,8 @@ Vor dem Zusammenführen:
 | Neues Geschenk | Zeichnung in `DECO` und Platz in der Reihe `GIFTS` in `js/gifts.js`. Die Zeichnungen stehen in `js/art.js` |
 | Neue Landschaft | Insel in `BASE`, Eintrag in `REGIONS`, Aussehen in `LOOKS`, alles in `js/lands.js`. Dazu ein Ort in `PLACES` in `js/world.js`, ein Symbol in `js/art.js` und eine Seite in `PAGE` in `js/book.js` |
 | Neue Art von Aufgabe | Aufgabe mit `MAX` und `START` in `js/math.js`, Klasse nach dem Muster von `Obstacle`, Eintrag in `TASKS` und Zeichen in `js/world.js`, Anfangswert in `fresh()` in `js/store.js`, Texte in `js/i18n.js`, Test in `test/math.test.js` |
+| Neues Teil der Raumstation | `PARTS` und Zeichnung in `js/space.js`, Feld in `clean()` in `js/store.js` |
+| Neuer Hinweis für Eltern | `guideText` in `js/i18n.js`, in allen drei Sprachen |
 | Neue Sprache | `LANGS` und Texte in `js/i18n.js`, die erlaubten Sprachen in `js/store.js` und ein eigenes Manifest |
 
 Die Felder der Einträge stehen im [Datenmodell](datenmodell.md).

@@ -68,7 +68,7 @@ Der ganze Spielstand liegt als ein JSON-Objekt in `localStorage` unter dem Schl�
 
 ### Stand je Aufgabe (`skills[kind]`)
 
-`kind` ist `bridge`, `garden`, `animals`, `steps`, `gate`, `lift`, `magic`, `wings`, `drum` oder `stairs`.
+`kind` ist `bridge`, `garden`, `animals`, `steps`, `gate`, `lift`, `magic`, `wings`, `drum`, `stairs`, `pattern` oder `shapes`.
 
 | Feld | Bedeutung |
 | --- | --- |
@@ -147,7 +147,7 @@ Eltern können alle drei Plätze übertragen. Der Code ist der Spielstand als JS
 
 `x` zählt vom Anleger ins Landesinnere, alle Maße gehen von der Inselmitte aus.
 
-`by` ist die Art der Aufgabe: `bridge`, `steps`, `gate`, `lift`, `magic`, `wings`, `drum` oder `stairs`. `gate` und `stairs` stehen an einer Wand, die anderen in einem Einschnitt.
+`by` ist die Art der Aufgabe: `bridge`, `steps`, `gate`, `lift`, `magic`, `wings`, `drum`, `stairs`, `pattern` oder `shapes`. `gate`, `stairs` und `shapes` stehen an einer Wand, die anderen in einem Einschnitt.
 
 ### Brückenketten (`LANDS` in `js/lands.js`)
 
@@ -163,7 +163,7 @@ Eltern können alle drei Plätze übertragen. Der Code ist der Spielstand als JS
 
 | Feld | Bedeutung |
 | --- | --- |
-| `k` | Name des Tieres, Bild in `PETS` in `js/art.js` |
+| `k` | Name des Tieres, Bild in `PETS` in `js/art.js`. `FOLK` sind alle Tiere und der Roboter |
 | `at`, `x`, `y` | Insel und Abstand zu ihrer Mitte |
 | `place` | Ort in Navigation und Freundebuch. Der Roboter hat `space` und keine Insel in `at` |
 | `by` | Art der Aufgabe bei einem Wunsch |
@@ -184,7 +184,17 @@ Nach einem erfüllten Wunsch hat ein Freund nach vier weiteren gelösten Aufgabe
 | `c0` bis `c4`, `f0` bis `f4` | Truhen auf kleinen Inseln, Fässer im Meer |
 | `w-c0`, `n-c0`, `n-c1`, `r-c0`, `r-c1` | Truhen in den großen Landschaften |
 
+Von den Truhen und Fässern gibt es nur noch fünf, `NO_GIFT` in `js/world.js` und die Einträge `chests` legen fest, welche. Die übrigen Namen stehen noch in alten Spielständen.
+
 Neue Namen dürfen keinen dieser Namen wiederverwenden. Auch der Anfang `s` ist vergeben: So hießen die Brücken der früheren Schneeinseln, und sie stehen noch in alten Spielständen.
+
+### Raumstation (`js/space.js`)
+
+| Name | Bedeutung |
+| --- | --- |
+| `PARTS` | Teile der Station und ihre Aufgabe: `panel` mit `shapes`, `tower` mit `stairs` |
+| `AGAIN` | Nach so vielen gelösten Aufgaben braucht ein Teil wieder Hilfe, derzeit 6 |
+| `canFly()` | Fliegen geht nur mit `rocket` in `bag` |
 
 ## Datenschutz
 

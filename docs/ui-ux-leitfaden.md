@@ -136,7 +136,10 @@ Bei Stäben und Blöcken stimmt die Länge immer genau: Block 3 ist dreimal so l
 ## Elternbereich
 
 - Er öffnet sich, wenn man das Zahnrad etwa 2 Sekunden drückt. Ein kurzer Tipp zeigt mit einer Hand, dass man gedrückt halten muss.
-- Hier stehen Profile mit Name und Alter, Stufen, Sprache, Ziffern, Ton, Sicherung, Anleitung zum Home-Bildschirm und Löschen.
+- Oben steht zugeklappt „So funktioniert das Spiel“ mit kurzen Hinweisen zu Sternen, Geschenken, Freunden, Raumstation, Hilfe, kaputten Wegen und Blumenfeld. Ändert sich eine dieser Regeln, ändert sich auch der Hinweis (`guideText` in `js/i18n.js`).
+- Danach kommen Profile mit Name und Alter, Stufen, Sprache, Ziffern, Ton, Sicherung, Anleitung zum Home-Bildschirm, Hinweis zu neuen Versionen und Löschen.
+- Unter jeder Aufgabe steht, an welchen Orten sie vorkommt. Das liest `placesOf()` in `js/parents.js` aus der Spielwelt ab, es muss also nicht gepflegt werden.
+- Beim Hinweis zu neuen Versionen steht die Nummer der Version auf diesem Gerät.
 - Texte sind kurz und sagen, was passiert. Jeder Text braucht eine deutsche, englische und nepalische Fassung.
 - Löschen fragt einmal nach.
 - Felder und Knöpfe sind mindestens 48 Punkte hoch, haben eine Beschriftung und einen sichtbaren Fokusrahmen.
