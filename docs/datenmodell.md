@@ -53,6 +53,9 @@ Der ganze Spielstand liegt als ein JSON-Objekt in `localStorage` unter dem Schl�
 | `bag` | `{ [Sache]: 1 }` | Alle erhaltenen Geschenke, auch die aufgestellten. Jede Sache gibt es nur einmal |
 | `home` | Liste aus `{ k, x, y }` | Aufgestellte Sachen, jede höchstens einmal, Abstand zur Mitte der Heimatinsel |
 | `gifts` | Zahl | Wie oft ein Geschenk aus der Reihe `GIFTS` vergeben wurde. Welches als Nächstes kommt, ergibt sich aus `bag` |
+| `boats` | 1 bis 4 | Wie viele Boote das Kind schon ausgepackt hat |
+| `boat` | 0 bis 3 | Boot, mit dem der Fuchs fährt, Platz in `BOATS` in `js/stars.js` |
+| `house` | 0 bis 4 | Stufe des Hauses, die das Kind schon gesehen hat |
 | `pos` | `{ x, y }` oder `null` | Letzter Standort. `null` bedeutet vor dem Haus |
 | `map` | 4 | Fassung der Weltkarte |
 | `steps` | 2 | Fassung der Brückenstufen |
@@ -105,6 +108,7 @@ Das Beispiel ist gekürzt. Fehlende Felder ergänzt das Spiel beim Laden.
 - Ein neues Feld kommt mit Anfangswert in `fresh()`. Alte Spielstände bekommen es dann von selbst.
 - Verschieben sich Inseln, wird die Zahl bei `map` in `fresh()` und `clean()` erhöht.
 - Doppelte Gegenstände aus Ständen vor Version 17 tauscht `unique()` in `js/gifts.js` beim Laden gegen Sachen, die noch fehlen. Aufgestellte Sachen behalten ihren Platz. Fehlt nichts mehr, fällt das Doppelte weg.
+- Sterne werden nicht gespeichert, sie sind die Summe aller `solved`. Alte Stände haben dadurch sofort Sterne. Boote und Hausstufen holt das Spiel am Steg und zu Hause nach.
 - Zu jeder Umstellung gehört ein Test in `test/store.test.js`.
 
 ### Sicherungscode

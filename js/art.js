@@ -97,7 +97,32 @@ const place = (sky, ground, d) => btn(sky, `<path d="M-43 12Q0 -2 43 12A45 45 0 
 const btn = (c, d) => `<circle cy="3" r="45" fill="#0b3550" opacity=".22"/><circle r="45" fill="${c}"/>${d}`;
 const line = `fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"`;
 const chestLow = `<rect x="-46" y="-50" width="92" height="50" rx="10" fill="#a5673f" stroke="${INK}" stroke-width="4"/>`;
+const pane = (x, y, r = 11) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#7fd0ee" stroke="#fff" stroke-width="4"/>`;
+const roof = (x, y, w, h, c = '#ff6b5e') => `<path d="M${x - w} ${y}L${x} ${y - h}L${x + w} ${y}Z" fill="${c}" stroke="${c}" stroke-width="10" stroke-linejoin="round"/>`;
+const wallBox = (x, w, h, c = '#fff1d6') => `<path d="M${x} 0V${-h}H${x + w}V0Z" fill="${c}"/>`;
+const gate = `<rect x="-15" y="-40" width="30" height="40" rx="13" fill="#a5673f"/><circle cx="7" cy="-18" r="3" fill="#ffd23f"/>`;
+const flowerBox = (x, y) => `<rect x="${x - 15}" y="${y}" width="30" height="8" rx="3" fill="#a5673f"/>${[-9, 0, 9].map((d, i) => g(x + d, y - 3, .45, petals(['#ff8fb1', '#ffd23f', '#c99cff'][i]))).join('')}`;
+const fence = (a, b) => { let o = `<path d="M${a} -13H${b}" stroke="#fff" stroke-width="5"/>`; for (let x = a; x <= b; x += 13) o += `<path d="M${x} 0V-22" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`; return o; };
+const lamps = (a, y, b, z) => [0, 1, 2, 3, 4, 5, 6].map(i => `<circle cx="${a + (b - a) * i / 6}" cy="${y + (z - y) * i / 6 + Math.sin(i / 6 * Math.PI) * 9}" r="4" fill="${['#ffd23f', '#ff8fb1', '#6fc8f2', '#7ed957'][i % 4]}"/>`).join('');
+const pennant = (x, y, c = '#ffd23f') => `<path d="M${x} ${y}V${y - 30}" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M${x + 2} ${y - 30}L${x + 26} ${y - 21}L${x + 2} ${y - 12}Z" fill="${c}"/>`;
+const turret = (x, w, h, c) => `${wallBox(x - w / 2, w, h, '#fff8e6')}<path d="M${x - w / 2} -${h * .5}h${w}" stroke="#ecd9b0" stroke-width="4"/>${roof(x, -h, w / 2 + 6, w * 1.15, c)}${pennant(x, -h - w * 1.15 - 2, c === '#ff6b5e' ? '#ffd23f' : '#ff6b5e')}`;
+// Das Haus wächst mit den Sternbildern. Die Tür bleibt immer an derselben Stelle.
+const HOUSE = [
+  null,
+  [250, 170, 125, 156, `${shade(96, 14)}${fence(-112, -64)}${fence(64, 112)}${wallBox(-56, 112, 62)}${roof(0, -58, 72, 66)}<rect x="30" y="-120" width="16" height="34" fill="#c98a55"/>${gate}${pane(36, -38)}${pane(-36, -38)}${flowerBox(36, -24)}${flowerBox(-36, -24)}${lamps(-70, -52, 70, -52)}`],
+  [310, 210, 125, 190, `${shade(132, 15)}${fence(-112, -64)}${wallBox(50, 92, 96, '#ffe3c2')}${roof(96, -94, 58, 46, '#3f8efc')}${pane(96, -72, 12)}<rect x="66" y="-46" width="60" height="7" rx="3" fill="#a5673f"/>${[70, 82, 94, 106, 118].map(x => `<path d="M${x} -46V-60" stroke="#a5673f" stroke-width="4"/>`).join('')}<path d="M66 -60H126" stroke="#a5673f" stroke-width="5" stroke-linecap="round"/>${pane(96, -20, 10)}${wallBox(-62, 118, 70)}${roof(-3, -66, 76, 74)}<rect x="28" y="-138" width="17" height="38" fill="#c98a55"/>${gate}${pane(36, -42, 12)}${pane(-38, -42, 12)}${flowerBox(36, -27)}${flowerBox(-38, -27)}${lamps(-76, -59, 70, -59)}`],
+  [330, 290, 155, 268, `${shade(142, 16)}${wallBox(-140, 68, 150, '#fff8e6')}<path d="M-140 -78h68" stroke="#ecd9b0" stroke-width="5"/>${roof(-110, -150, 38, 58, '#b06be0')}${pennant(-110, -210)}${pane(-110, -118, 12)}${pane(-110, -48, 12)}${wallBox(54, 94, 88, '#ffe3c2')}${roof(102, -86, 60, 46, '#3f8efc')}${pane(102, -52, 14)}${flowerBox(102, -34)}${wallBox(-76, 142, 134)}<path d="M-76 -70H66" stroke="#ecd9b0" stroke-width="7"/>${roof(-5, -130, 90, 80)}<rect x="32" y="-206" width="18" height="42" fill="#c98a55"/>${gate}${pane(40, -40, 13)}${pane(-44, -40, 13)}${pane(-44, -100, 13)}${pane(-5, -100, 13)}${pane(36, -100, 13)}${flowerBox(40, -24)}${flowerBox(-44, -24)}${lamps(-88, -123, 78, -123)}`],
+  [420, 350, 210, 326, `${shade(196, 18)}${turret(-156, 58, 150, '#b06be0')}${turret(156, 58, 150, '#b06be0')}${pane(-156, -104, 12)}${pane(156, -104, 12)}${pane(-156, -42, 12)}${pane(156, -42, 12)}${wallBox(-130, 260, 92, '#fff1d6')}${[-126, -98, 78, 106].map(x => `<rect x="${x}" y="-108" width="20" height="20" fill="#fff1d6"/>`).join('')}${turret(-74, 50, 176, '#3f8efc')}${turret(74, 50, 176, '#3f8efc')}${wallBox(-52, 104, 186, '#fff8e6')}${roof(0, -184, 64, 78)}${pennant(0, -264)}<path d="M-130 -90H130" stroke="#ecd9b0" stroke-width="7"/><circle cy="-142" r="25" fill="#7fd0ee" stroke="#ffd23f" stroke-width="6"/><path d="M-14 -152L-10 -134L0 -126L10 -134L14 -152L5 -146H-5Z" fill="#f58a35" stroke="#f58a35" stroke-width="3" stroke-linejoin="round"/><path d="M-26 0V-46A26 26 0 0 1 26 -46V0Z" fill="#ffd23f"/><path d="M-19 0V-44A19 19 0 0 1 19 -44V0Z" fill="#a5673f"/><path d="M0 0V-62" stroke="#7a4e33" stroke-width="3"/>${pane(74, -124, 11)}${pane(-74, -124, 11)}${pane(74, -46, 13)}${pane(-74, -46, 13)}${flowerBox(74, -28)}${flowerBox(-74, -28)}${lamps(-128, -80, -30, -80)}${lamps(30, -80, 128, -80)}`],
+];
+// Boote: Der Fußpunkt liegt auf der Wasserlinie, der Bug zeigt nach rechts.
+const HULL = `stroke="${INK}" stroke-width="4" stroke-linejoin="round"`;
+const SHIP = {
+  motor: [210, 90, 108, 58, `<rect x="-92" y="-28" width="20" height="28" rx="5" fill="${INK}"/><path d="M-84 0V18" stroke="${INK}" stroke-width="6"/><path d="M-74 -14H80Q68 22 40 22H-60Z" fill="#fff" ${HULL}/><path d="M-69 2H69Q61 12 54 14H-64Z" fill="#e8435a"/><path d="M6 -14L20 -42H32L42 -14Z" fill="#7fd0ee" ${HULL}/>`],
+  steam: [220, 150, 100, 118, `<path d="M-86 -8H104L82 24H-68Z" fill="#3f8efc" ${HULL}/><path d="M-80 4H94" stroke="#fff" stroke-width="5"/><rect x="-64" y="-42" width="98" height="34" rx="6" fill="#fff" ${HULL}/>${[-46, -16, 14].map(x => `<circle cx="${x}" cy="-26" r="8" fill="#7fd0ee" stroke="${INK}" stroke-width="3"/>`).join('')}<path d="M-30 -42V-88H-4V-42Z" fill="#e8435a" ${HULL}/><path d="M-30 -72H-4" stroke="#fff" stroke-width="8"/><rect x="-35" y="-94" width="36" height="11" rx="3" fill="${INK}"/>`],
+  pirate: [230, 180, 108, 144, `<path d="M-32 -10V-128M16 -10V-100" stroke="#7a4e33" stroke-width="7"/><path d="M-66 -112H2Q11 -78 2 -46H-66Q-54 -78 -66 -112Z" fill="#fff" ${HULL}/><path d="M-4 -90H44Q51 -66 44 -42H-4Q5 -66 -4 -90Z" fill="#ffd23f" ${HULL}/><path d="M-32 -132l28 9l-28 9Z" fill="#e8435a"/>${g(-28, -78, 1.05, '<path d="M0 22C-34 -2 -26 -26 -11 -24C-4 -24 0 -16 0 -12C0 -16 4 -24 11 -24C26 -26 34 -2 0 22Z" fill="#ff5b7f"/>')}<path d="M-100 -40L-74 -14H72L112 -30L78 26H-66Z" fill="#8a5a3b" ${HULL}/><path d="M-84 0H92" stroke="#ffd23f" stroke-width="6"/>${[-46, -8, 30].map(x => `<circle cx="${x}" cy="12" r="6" fill="${INK}"/>`).join('')}`],
+};
 const S = {
+  ...SHIP, spark: [40, 40, 20, 20, `<path d="M0 -17L5 -6L17 -5L8 4L11 16L0 10L-11 16L-8 4L-17 -5L-5 -6Z" fill="#ffd23f" stroke="#ffb300" stroke-width="2" stroke-linejoin="round"/>`],
   tree: [112, 136, 56, 126, tree('#3fa564')], tree2: [112, 136, 56, 126, tree('#5fbf6d')], tree3: [112, 136, 56, 126, tree('#f0a23c')],
   snowpine: [100, 130, 50, 120, `${shade(26, 7)}<rect x="-6" y="-18" width="12" height="20" fill="#7a4e33"/><path d="M0 -110 L26 -62 H-26Z M0 -84 L33 -36 H-33Z M0 -58 L40 -10 H-40Z" fill="#4f9a92" stroke="#4f9a92" stroke-width="6" stroke-linejoin="round"/><path d="M0 -112L17 -80Q8 -86 0 -79Q-8 -86 -17 -80Z M-20 -58Q-10 -64 0 -56Q10 -64 20 -58L26 -46Q12 -52 0 -44Q-12 -52 -26 -46Z M-24 -31Q-12 -38 0 -29Q12 -38 24 -31L32 -18Q14 -25 0 -16Q-14 -25 -32 -18Z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>`],
   cactus: [90, 120, 45, 110, `${shade(20, 6)}<path d="M0 -6V-84M0 -34H-24V-58M0 -46H24V-72" fill="none" stroke="#2f8f5b" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="M-4 -14V-82M4 -20V-78M-24 -44V-56M24 -54V-70" stroke="#7fd09a" stroke-width="3" stroke-linecap="round"/><circle cy="-96" r="7" fill="#ff7fa8"/><circle cx="24" cy="-84" r="5" fill="#ffd23f"/>`],
@@ -133,6 +158,7 @@ const S = {
   bOk: [100, 104, 50, 50, btn('#7ed957', `<path d="M-20 2L-6 17L21 -14" ${line}/>`)],
   bBag: [100, 104, 50, 50, btn('#ffd23f', `<path d="M-22 -8H22L18 24H-18Z" fill="#fff" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><path d="M-11 -8Q-11 -26 0 -26T11 -8" ${line}/>${g(0, 8, .8, petals('#ff8fb1', 8, 6))}`)],
   bBook: [100, 104, 50, 50, btn('#ff8f6b', `<rect x="-24" y="-25" width="48" height="50" rx="7" fill="#fff4dc" stroke="${INK}" stroke-width="6"/><path d="M-12 -25V25" stroke="${INK}" stroke-width="5"/><path d="M6 12C-8 2 -5 -11 1 -10Q5 -9 6 -5Q7 -9 11 -10C17 -11 20 2 6 12Z" fill="#ff5d73"/>`)],
+  bStar: [100, 104, 50, 50, btn('#33457f', `<path d="M0 -36L11 -13L36 -10L18 8L23 33L0 21L-23 33L-18 8L-36 -10L-11 -13Z" fill="#ffd23f" stroke="#ffb300" stroke-width="3" stroke-linejoin="round"/>`)],
   bNext: [100, 104, 50, 50, btn('#fffaf0', `<path d="M-8 -20L14 0L-8 20" ${line}/>`)],
   bGear: [100, 104, 50, 50, btn('#fffaf0', `<circle r="11" ${line}/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M0 -17V-24" ${line} transform="rotate(${a})"/>`).join('')}`)],
   bSound: [100, 104, 50, 50, btn('#fffaf0', `<path d="M-20 -7H-10L3 -19V19L-10 7H-20Z" fill="${INK}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M12 -9Q18 0 12 9M20 -17Q31 0 20 17" ${line}/>`)],
@@ -149,6 +175,7 @@ const S = {
 };
 // Wenn das Kind schon alles hat, gibt es statt eines Geschenks einen Stern.
 S.star = [170, 180, 85, 164, `<path d="M0 -128L17 -88L60 -84L27 -56L37 -14L0 -37L-37 -14L-27 -56L-60 -84L-17 -88Z" fill="#ffd23f" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>${eyes(12, -68, 5)}<path d="M-9 -52Q0 -43 9 -52" stroke="${DARK}" stroke-width="4" fill="none" stroke-linecap="round"/>`];
+HOUSE.forEach((c, i) => { S['house' + i] = c || S.house; });
 for (const [k, c] of Object.entries(DECO)) S[k] = [170, 180, 85, 164, c];
 for (const [k, c] of Object.entries(HAT)) S[k] = [110, 90, 55, 66, c];
 for (const p of PETS) for (const m of ['smile', 'joy', 'sad']) S[`${p}-${m}`] = [150, 170, 75, 158, pet(p, m)];
@@ -173,8 +200,8 @@ function raster(key, [w, h, ax, ay, body]) {
 }
 export const has = k => k in S;
 /** Umriss eines Tieres für das Freundebuch, solange das Kind es noch nicht kennt. */
-const shadow = k => { const i = cache.get(k + '-smile'); if (!i) return; const c = document.createElement('canvas'); c.width = i.c.width; c.height = i.c.height; const x = c.getContext('2d'); x.drawImage(i.c, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = 'rgba(36,64,90,.55)'; x.fillRect(0, 0, c.width, c.height); cache.set(k + '-shadow', { ...i, c }); };
-export const loadArt = async () => { await Promise.all(Object.entries(S).map(([k, v]) => raster(k, v))); PETS.forEach(shadow); };
+const shadow = (k, from = k + '-smile', col = 'rgba(36,64,90,.55)') => { const i = cache.get(from); if (!i) return; const c = document.createElement('canvas'); c.width = i.c.width; c.height = i.c.height; const x = c.getContext('2d'); x.drawImage(i.c, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height); cache.set(k + '-shadow', { ...i, c }); };
+export const loadArt = async () => { await Promise.all(Object.entries(S).map(([k, v]) => raster(k, v))); PETS.forEach(k => shadow(k)); for (const k of [...Object.keys(SHIP), 'house1', 'house2', 'house3', 'house4']) shadow(k, k, 'rgba(255,255,255,.75)'); };
 const foxKey = (m, look) => `fox-${m}-${look.scarf}-${look.hat || ''}`;
 export const loadFox = look => Promise.all(['smile', 'joy', 'oh'].map(m => raster(foxKey(m, look), [190, 210, 95, 196, fox(m, SCARF[look.scarf], look.hat)])));
 

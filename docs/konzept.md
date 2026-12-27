@@ -67,6 +67,9 @@ Die einzelnen Stufen stehen unter [Lernstufen](lernstufen.md).
 - **Tierfreunde:** Dreizehn Tiere wohnen in ihrer Heimat und bleiben dort. Wer einem Tier hilft, gewinnt einen Freund und bekommt ein Andenken aus dessen Heimat.
 - **Freundebuch:** Es zeigt alle Tiere, unbekannte nur als Schatten. Ein Tipp auf ein Tier schickt den Fuchs auf den Weg dorthin. Besuche und erfüllte Wünsche füllen bis zu fünf Herzen.
 - **Spielplatz:** Bei jedem Besuch sind zwei bis fünf zufällige Tiere da.
+- **Sterne:** Jede gelöste Aufgabe bringt einen Stern, egal wie viele Versuche es waren. Zehn Sterne sind ein Sternbild am Nachthimmel. Sterne werden nie ausgegeben oder abgezogen.
+- **Boote:** Ab 30, 80 und 150 Sternen liegt ein Motorboot, ein Dampfer und ein Piratenschiff als Geschenk am Steg. Jedes fährt etwas schneller. Ein Tipp am Steg wechselt das Boot.
+- **Haus:** Mit 2, 5, 10 und 20 Sternbildern wächst das Haus von selbst bis zum Schloss. Aufgestelltes, das dahinter verschwinden würde, rückt zur Seite.
 - **Geschenke:** Jeden Gegenstand gibt es genau einmal. Hat das Kind schon alles, bekommt es statt eines Geschenks einen Stern.
 - **Schmücken:** Geschenke lassen sich auf der Heimatinsel frei aufstellen, Hüte und Schals trägt der Fuchs. Dabei gibt es keine Aufgabe.
 - **Reparaturen:** Ab drei gelösten Hindernissen geht ab und zu eines kaputt, im Wald durch einen Delfin, in den großen Landschaften durch einen Wirbelwind. Es ist immer höchstens eines, nie das direkt beim Fuchs, und Felsentore bleiben offen.

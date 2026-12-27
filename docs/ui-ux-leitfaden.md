@@ -16,11 +16,12 @@ Der Maßstab ist ein Kind, das noch nicht liest und das Gerät allein in der Han
 | Bildschirm | Inhalt | Wichtige Knöpfe |
 | --- | --- | --- |
 | Startbild | Drei Füchse auf Inseln, darunter die Namen | Ton oben links, Zahnrad oben rechts |
-| Inselwelt | Fuchs, Orte, Tiere, Hindernisse | Zurück und Freundebuch oben links, Orte am Rand, Tasche unten rechts auf der Heimatinsel |
+| Inselwelt | Fuchs, Orte, Tiere, Hindernisse | Zurück, Freundebuch und Sterne oben links, Orte am Rand, Tasche unten rechts auf der Heimatinsel |
 | Aufgabe | Szene oben, Auswahl in einem hellen Feld unten | Haus oben links |
 | Schmücken | Heimatinsel mit Tasche unten | Haken oben rechts, Pfeile zum Blättern |
 | Freundebuch | Eine Karte pro Tier mit Herzen | Zurück oben links |
-| Geschenk | Großes Bild mit Strahlen | Tippen oder kurz warten schließt es |
+| Nachthimmel | Sternbilder, Zahl der Sterne, nächste Belohnung als Schatten | Zurück oben links, Pfeile unten. Ein Tipp zählt ein Sternbild von 1 bis 10 vor |
+| Geschenk | Großes Bild mit Strahlen, nach Aufgaben ein Zehnerfeld mit Sternen | Tippen oder kurz warten schließt es |
 | Elternbereich | Einziger Ort mit Text | „Fertig“ oben rechts |
 
 ## Verstehen ohne Text
@@ -46,6 +47,7 @@ In der Welt fliegt das Glühwürmchen nach einer Pause in Richtung eines Ziels.
 | Blinkende Stelle | Hier kann der Fuchs jetzt etwas tun |
 | Schatten im Freundebuch | Dieses Tier kennt das Kind noch nicht |
 | Kleines Geschenk auf einer Karte | Dieser Freund hat einen Wunsch |
+| Kleines Geschenk am Haus-Symbol | Zu Hause wartet ein neues Boot oder das Haus wächst |
 | Grüner Haken | Fertig, jetzt prüfen |
 | Punkte neben Ziffern | Zum Abzählen auf den ersten Stufen |
 

@@ -10,6 +10,8 @@ import { Stairs } from './stairs.js';
 import { Lift, Magic } from './machines.js';
 import { Animals, Bridge, Garden } from './puzzles.js';
 import { BASE, LANDS, LOOKS, REGIONS, RIVER, WALL, bridgeLand, region } from './lands.js';
+import { Sky } from './sky.js';
+import { boatOf, boatsWaiting, houseWaiting, stars, swapBoat, takeBoat } from './stars.js';
 import { save } from './store.js';
 
 /** Aufgabe zu jeder Art von Hindernis. */
@@ -48,8 +50,13 @@ let today = null; // Besuch auf dem Spielplatz, bleibt bis der Fuchs die Insel v
 const CHESTS = [['i0', 10, 20], ['i1', -10, 25], ['i2', 20, 30], ['i3', 0, 20], ['i4', 0, 25]].map(([i, x, y], n) => ({ id: 'c' + n, x: isle[i].x + x, y: isle[i].y + y })).concat([[3180, 2520], [4450, 3150], [1330, 1800], [2950, 700], [300, 3200]].map(([x, y], n) => ({ id: 'f' + n, x, y, float: 1 })), ISLES.flatMap(i => i.region?.chests || []));
 // Haus und Platz davor. Die Mitte der Heimatinsel bleibt frei für gesammelte Sachen, Bäume wachsen nur am Rand.
 const HOUSE = { x: isle.home.x, y: isle.home.y - 75 }, DOOR = { x: isle.home.x, y: isle.home.y + 85 };
+/** Steg am Südufer der Heimatinsel: Hier liegen neue Boote, und ein Tipp wechselt das Boot. */
+const DOCK = { x: isle.home.x - 150, y: isle.home.y + 435 };
+/** Halbe Breite und Höhe des Hauses je Stufe. Dahinter wäre Aufgestelltes nicht zu sehen. */
+const ROOM = [[100, 150], [165, 160], [200, 185], [220, 270], [285, 330]];
+const hidden = (n, x, y) => { const [w, h] = ROOM[n]; return Math.abs(x) < w && y > -75 - h && y < -45; };
 const PLANTS = [];
-{ const r = rng(77), taken = [...BEDS.map(b => [b.x, b.y, 125]), ...PALS.flatMap(b => [[b.x, b.y, 105], [b.x + 80, b.y + 45, 45]]), ...Object.values(PLAY).map(b => [b.x, b.y - 30, 125]), ...CHESTS.map(b => [b.x, b.y, 65]), ...BRIDGES.flatMap(b => [[b.pi.x, b.pi.y + 30, 100], [b.qi.x, b.qi.y, 60], [(b.p.x + b.q.x) / 2, (b.p.y + b.q.y) / 2, 70]]), [HOUSE.x, HOUSE.y - 15, 150], [DOOR.x, DOOR.y - 35, 110]];
+{ const r = rng(77), taken = [...BEDS.map(b => [b.x, b.y, 125]), ...PALS.flatMap(b => [[b.x, b.y, 105], [b.x + 80, b.y + 45, 45]]), ...Object.values(PLAY).map(b => [b.x, b.y - 30, 125]), ...CHESTS.map(b => [b.x, b.y, 65]), ...BRIDGES.flatMap(b => [[b.pi.x, b.pi.y + 30, 100], [b.qi.x, b.qi.y, 60], [(b.p.x + b.q.x) / 2, (b.p.y + b.q.y) / 2, 70]]), [HOUSE.x, HOUSE.y - 15, 150], [DOOR.x, DOOR.y - 35, 110], [DOCK.x, DOCK.y, 90]];
   for (const i of ISLES) for (const [kinds, n, gap] of [[i.trees, i.n, 58], [i.small || ['fl0', 'fl1', 'fl2', 'fl4', 'rock'], i.id === 'bay' ? 4 : Math.ceil(i.n * 1.1), 30]]) for (let k = 0, t = 0; k < n && t < 300; t++) {
     const a = r() * TAU, q = i.id === 'home' ? .66 + r() * .2 : Math.sqrt(r()) * .8, x = i.x + Math.cos(a) * i.rx * q, y = i.y + Math.sin(a) * i.ry * q;
     if (i.region?.gap(x, y, 34)) continue;
@@ -66,9 +73,12 @@ export class World extends Scene {
   get atHome() { return inside(isle.home, this.f.x, this.f.y); }
   buttons() {
     if (this.deco) { const r = this.btnR(), y = G.H - G.bottom - 64, b = [this.corner('bOk', () => this.endDeco(), true)]; if (this.pages() > 1) b.push({ key: 'bBack', x: G.left + r + 6, y, r: r * .85, act: () => { this.page = (this.page + this.pages() - 1) % this.pages(); } }, { key: 'bNext', x: G.W - G.right - r - 6, y, r: r * .85, act: () => { this.page = (this.page + 1) % this.pages(); } }); return b; }
-    const top = this.corner('bBack', () => { this.keep(); go(this.back); }), b = [top, { ...top, key: 'bBook', y: top.y + top.r * 2 + 14, act: () => this.openBook() }]; if (this.atHome) { const r = this.btnR() * 1.15; b.push({ key: 'bBag', r, x: G.W - G.right - r - 14, y: G.H - G.bottom - r - 14, act: () => this.startDeco() }); }
+    const top = this.corner('bBack', () => { this.keep(); go(this.back); }), b = [top, { ...top, key: 'bBook', y: top.y + top.r * 2 + 14, act: () => this.openBook() }, { ...top, key: 'bStar', ...this.starPlace(top), act: () => this.openSky() }]; if (this.atHome) { const r = this.btnR() * 1.15; b.push({ key: 'bBag', r, x: G.W - G.right - r - 14, y: G.H - G.bottom - r - 14, act: () => this.startDeco() }); }
     return b.concat(this.bubbles());
   }
+  /** Sternknopf: im Hochformat unter dem Freundebuch, im Querformat neben dem Zurück-Knopf. */
+  starPlace(top) { const d = top.r * 2 + 14; return G.H > G.W ? { x: top.x, y: top.y + d * 2 } : { x: top.x + d, y: top.y }; }
+  openSky() { this.keep(); go(() => new Sky(() => new World(this.back)), G.left + 40, G.top + 100); }
   sx(x) { return (x - this.cam.x) * this.cam.z + G.W / 2; }
   sy(y) { return (y - this.cam.y) * this.cam.z + G.H / 2; }
 
@@ -95,6 +105,7 @@ export class World extends Scene {
     const full = BEDS.every(b => P.beds[b.id]); for (const b of BEDS) s.push({ kind: 'bed', b, x: b.x, y: b.y + 70, cx: b.x, cy: b.y, r: 95, quiet: P.beds[b.id] && !full });
     for (const f of PALS) s.push({ kind: 'friend', b: f, x: f.x + 80, y: f.y + 45, cx: f.x, cy: f.y - 30, r: 80, quiet: !hasWish(P, f) });
     for (const q of Object.values(PLAY)) s.push({ kind: 'play', b: q, x: q.x + (q.k === 'slide' ? -75 : 0), y: q.y + 42, cx: q.x, cy: q.y - 50, r: 80, quiet: q.k !== 'saw' });
+    s.push({ kind: 'dock', b: DOCK, x: DOCK.x, y: DOCK.y, cx: DOCK.x + 45, cy: DOCK.y + 105, r: 95, quiet: !boatsWaiting(P) });
     for (const c of CHESTS) if (!P.chests[c.id]) s.push({ kind: 'chest', b: c, x: c.x + (c.float ? 70 : 60), y: c.y + 20, cx: c.x, cy: c.y - 20, r: 80 });
     return s;
   }
@@ -110,7 +121,9 @@ export class World extends Scene {
   bubbles() {
     const r = clamp(Math.min(G.W, G.H) * .06, 25, 36), L = G.left + r + 8, R = G.W - G.right - r - 8, T = G.top + r + 10, B = G.H - G.bottom - r - (this.atHome ? this.btnR() * 2.3 + 22 : 10), side = this.btnR() * 2 + r + 24, here = this.here();
     // Der Rand als eine Linie: oben neben dem Zurück-Knopf beginnen, im Uhrzeigersinn bis unter den Knopf.
-    const x0 = G.left + side, y0 = G.top + side + this.btnR() * 2 + 14, a = R - x0, b = a + B - T, c = b + R - L, len = c + B - y0, at = t => t < a ? [x0 + t, T] : t < b ? [R, T + t - a] : t < c ? [R - t + b, B] : [L, B - t + c], out = [];
+    const more = this.btnR() * 2 + 14, tall = G.H > G.W, x0 = G.left + side + (tall ? 0 : more), y0 = G.top + side + more * (tall ? 2 : 1), a = R - x0, b = a + B - T, c = b + R - L, len = c + B - y0, at = t => t < a ? [x0 + t, T] : t < b ? [R, T + t - a] : t < c ? [R - t + b, B] : [L, B - t + c], out = [];
+    // Steht der Fuchs am Steg, darf kein Symbol das Boot verdecken.
+    const dock = Math.hypot(this.f.x - DOCK.x, this.f.y - DOCK.y) < 60 && [this.sx(DOCK.x + 100), this.sy(DOCK.y + 100)];
     for (const [key, id] of PLACES) {
       if (id === here) continue; const p = this.arrive(id), x = this.sx(p.x), y = this.sy(p.y); if (x > 0 && x < G.W && y > 0 && y < G.H) continue;
       const cx = G.W / 2, cy = G.H / 2, dx = x - cx || .01, dy = y - cy || .01, k = Math.min(((dx > 0 ? R : L) - cx) / dx, ((dy > 0 ? B : T) - cy) / dy), X = cx + dx * k, Y = cy + dy * k;
@@ -119,7 +132,7 @@ export class World extends Scene {
     // Mindestabstand, damit sich die Symbole nie überdecken.
     out.sort((p, q) => p.t - q.t); const gap = Math.min(r * 2.95, len / Math.max(1, out.length - 1)); out.forEach((o, i) => { if (i) o.t = Math.max(o.t, out[i - 1].t + gap); });
     for (let i = out.length - 1, top = len; i >= 0; i--, top -= gap) out[i].t = Math.min(out[i].t, top, out[i + 1] ? out[i + 1].t - gap : len);
-    for (const o of out) [o.x, o.y] = at(o.t); return out;
+    for (const o of out) [o.x, o.y] = at(o.t); return dock ? out.filter(o => Math.abs(o.x - dock[0]) > 110 * this.cam.z + r || Math.abs(o.y - dock[1]) > 90 * this.cam.z + r) : out;
   }
   visit(id) { const p = this.arrive(id); this.travel(p.x, p.y); }
 
@@ -159,6 +172,7 @@ export class World extends Scene {
     else if (s.kind === 'friend') this.meetFriend(s.b, back, sx, sy);
     else if (s.kind === 'play') { if (s.b.k === 'saw') { const pal = this.pals.find(p => p.on === 'saw')?.k || today[0]; go(() => new Seesaw(() => go(back()), () => {}, pal), sx, sy); } else { this.ride = { k: s.b.k, t: 0 }; this.mood = 'joy'; sfx.hop(); } }
     else if (s.kind === 'chest') this.openChest(s.b);
+    else if (s.kind === 'dock') this.useDock();
   }
   cross(b, far) { const [p, q] = far ? [b.qi, b.pi] : [b.pi, b.qi]; this.f.x = p.x; this.f.y = p.y; this.cam.x = p.x; this.cam.y = p.y; this.mood = 'joy'; this.wait(500).then(() => { this.travel(q.x, q.y, () => { burst(this.sx(this.f.x), this.sy(this.f.y) - 60, 20); sfx.win(); this.wait(900).then(() => { this.mood = 'smile'; }); }); }); }
 /** Beim Tierfreund: einen Wunsch erfüllen oder einfach Hallo sagen. */
@@ -173,6 +187,27 @@ export class World extends Scene {
   meet(list) { today = list || visitors(this.P); this.pals = today.map((k, i) => { const x = isle.play.x - 60 + i * 47, y = isle.play.y + 75 + i % 2 * 30; return { k, on: ['saw', 'swing', 'slide'][i], x, y, tx: x, ty: y, w: i, hop: 0 }; }); }
   async openChest(c) { if (this.P.chests[c.id]) return; this.P.chests[c.id] = true; this.mood = 'joy'; const key = await giveItem(c.gift); burst(this.sx(c.x), this.sy(c.y) - 30, 26); sfx.win(); await this.wait(500); await this.reveal(key); this.mood = 'smile'; }
 
+  /** Am Steg: ein neues Boot auspacken, sonst mit dem nächsten eigenen Boot weiterfahren. */
+  async useDock() {
+    const P = this.P, neu = boatsWaiting(P), x = this.sx(DOCK.x + 95), y = this.sy(DOCK.y + 135);
+    if (!neu && P.boats < 2) return; if (neu) takeBoat(P); else swapBoat(P); save(); this.mood = 'joy'; sfx.splash(); burst(x, y, 16, { cols: ['#fff', '#bfeaf5'], v: 200, life: .7 });
+    if (neu) { sfx.win(); await this.reveal(boatOf(P).k); } else await this.wait(700); this.mood = 'smile';
+  }
+  /** Das Haus wächst eine Stufe, sobald der Fuchs zu Hause ist und das Haus im Bild steht. */
+  growHouse(dt) {
+    const P = this.P, g = this.grow;
+    if (g) { if ((g.t += dt) > .9 && !g.done) { g.done = true; P.house++; this.makeRoom(); save(); sfx.win(); for (const d of [-90, 0, 90]) burst(this.sx(HOUSE.x + d), this.sy(HOUSE.y - 40), 14); } if (g.t > 2.6) { this.grow = null; this.mood = 'smile'; } return; }
+    const x = this.sx(HOUSE.x), y = this.sy(HOUSE.y); if (!houseWaiting(P) || !this.atHome || this.path.length || this.gift || G.wipe || this.deco || this.ride || x < 0 || x > G.W || y < 60 || y > G.H) { this.still = 0; return; }
+    if ((this.still = (this.still || 0) + dt) > .7) { this.still = 0; this.grow = { t: 0 }; this.mood = 'joy'; sfx.drum(); }
+  }
+  /** Aufgestelltes, das hinter dem größeren Haus verschwinden würde, rückt an den nächsten freien Platz. */
+  makeRoom() { for (const h of this.P.home) if (hidden(this.P.house, h.x, h.y)) { Object.assign(h, this.beside(h)); h.t = G.T; } }
+  beside(h, gap = 75) {
+    const H = isle.home, solid = [...this.P.home.filter(o => o !== h).map(o => [o.x, o.y]), ...PLANTS.filter(p => p.big && inside(H, p.x, p.y)).map(p => [p.x - H.x, p.y - H.y]), [0, 60]];
+    for (const d of [gap, 45, 0]) for (let r = 0; r < 900; r += 18) for (let k = 0; k < 24; k++) { const x = Math.round(h.x + Math.cos(k / 24 * TAU) * r), y = Math.round(h.y + Math.sin(k / 24 * TAU) * r * .75); if (inside(H, H.x + x, H.y + y, .8) && !hidden(this.P.house, x, y) && !solid.some(([a, b]) => Math.hypot(a - x, (b - y) * 1.2) < d)) return { x, y }; }
+    return { x: h.x, y: h.y };
+  }
+
   /* Schmücken */
   items() { return [...SCARF.map((_, i) => 'scarf' + i), ...Object.keys(this.P.bag).filter(k => HATS.includes(k) || !this.P.home.some(h => h.k === k))]; }
   trayW() { return G.W < 600 ? 62 : 84; }
@@ -184,9 +219,9 @@ export class World extends Scene {
   arrows() { const H = isle.home, v = this.view, { a, b } = this.room, m = G.H - G.bottom - 150, e = 30; return [[-1, 0, v.x - H.x + a, G.left + e, m / 2 + 20], [1, 0, H.x + a - v.x, G.W - G.right - e, m / 2 + 20], [0, -1, v.y - H.y + b, G.W / 2, G.top + e], [0, 1, H.y + b - v.y, G.W / 2, m]].filter(q => q[2] > 12).map(([dx, dy, , x, y]) => ({ dx, dy, x, y })); }
   /** Freier Platz mit möglichst viel Abstand zu allem, zuerst im sichtbaren Teil der Insel. */
   freeSpot() {
-    const H = isle.home, z = this.zoom(), taken = [...this.P.home.map(h => [h.x, h.y]), ...PLANTS.filter(p => p.big && inside(H, p.x, p.y)).map(p => [p.x - H.x, p.y - H.y]), [0, -75], [0, -130], [0, 60]]; let best = null, any = null;
+    const H = isle.home, z = this.zoom(), taken = [...this.P.home.map(h => [h.x, h.y]), ...PLANTS.filter(p => p.big && inside(H, p.x, p.y)).map(p => [p.x - H.x, p.y - H.y]), [0, -75], [0, -130], [0, 60], [DOCK.x - H.x, DOCK.y - H.y]]; let best = null, any = null;
     for (let k = 0; k < 400; k++) {
-      const q = Math.sqrt((k + .5) / 400) * .8, x = Math.cos(k * 2.39996) * q * H.rx, y = Math.sin(k * 2.39996) * q * H.ry; if (!inside(H, H.x + x, H.y + y, .8)) continue; const d = Math.min(130, ...taken.map(([X, Y]) => Math.hypot(X - x, (Y - y) * 1.2)));
+      const q = Math.sqrt((k + .5) / 400) * .8, x = Math.cos(k * 2.39996) * q * H.rx, y = Math.sin(k * 2.39996) * q * H.ry; if (!inside(H, H.x + x, H.y + y, .8) || hidden(this.P.house, x, y)) continue; const d = Math.min(130, ...taken.map(([X, Y]) => Math.hypot(X - x, (Y - y) * 1.2)));
       const vis = Math.abs(H.x + x - this.view.x) < G.W / 2 / z - 60 && Math.abs(H.y + y - this.view.y) < (G.H - 124) / 2 / z - 80, o = { x: Math.round(x), y: Math.round(y), d };
       if (!any || d > any.d + 1) any = o; if (vis && (!best || d > best.d + 1)) best = o;
     }
@@ -211,8 +246,8 @@ export class World extends Scene {
   cheer() { this.mood = 'joy'; this.wait(700).then(() => { this.mood = 'smile'; }); }
   decoUp(x, y) {
     const d = this.drag, P = this.P; this.drag = null; if (!d || d.pan) return; const drop = y < G.H - G.bottom - 128, X = this.wx(x), Y = this.wy(y) + 30 / this.cam.z, H = isle.home;
-    if (d.isNew) { let p = { x: X - H.x, y: Y - H.y }; if (!d.moved) { p = this.freeSpot(); if (Math.abs(H.x + p.x - this.view.x) > G.W / 2 / this.cam.z - 50 || Math.abs(H.y + p.y - this.view.y) > (G.H - 124) / 2 / this.cam.z - 60) this.look(H.x + p.x, H.y + p.y); p = { x: p.x, y: p.y }; } else if (!drop) return; if (!inside(H, H.x + p.x, H.y + p.y, .86)) { sfx.no(); return; } P.home.push({ k: d.k, x: Math.round(p.x), y: Math.round(p.y) }); sfx.rod(.5); burst(this.sx(H.x + p.x), this.sy(H.y + p.y) - 20, 10, { v: 140, life: .6 }); this.page = Math.min(this.page, this.pages() - 1); }
-    else if (d.moved) { if (!drop) { P.home.splice(P.home.indexOf(d.h), 1); sfx.leaf(); } else if (inside(H, X, Y, .86)) { d.h.x = Math.round(X - H.x); d.h.y = Math.round(Y - H.y); sfx.rod(.6); } else sfx.no(); } else { d.h.t = G.T; sfx.pet(); }
+    if (d.isNew) { let p = { x: X - H.x, y: Y - H.y }; if (!d.moved) { p = this.freeSpot(); if (Math.abs(H.x + p.x - this.view.x) > G.W / 2 / this.cam.z - 50 || Math.abs(H.y + p.y - this.view.y) > (G.H - 124) / 2 / this.cam.z - 60) this.look(H.x + p.x, H.y + p.y); p = { x: p.x, y: p.y }; } else if (!drop) return; if (!inside(H, H.x + p.x, H.y + p.y, .86)) { sfx.no(); return; } if (hidden(P.house, p.x, p.y)) p = this.beside(p, 0); P.home.push({ k: d.k, x: Math.round(p.x), y: Math.round(p.y) }); sfx.rod(.5); burst(this.sx(H.x + p.x), this.sy(H.y + p.y) - 20, 10, { v: 140, life: .6 }); this.page = Math.min(this.page, this.pages() - 1); }
+    else if (d.moved) { if (!drop) { P.home.splice(P.home.indexOf(d.h), 1); sfx.leaf(); } else if (inside(H, X, Y, .86)) { d.h.x = Math.round(X - H.x); d.h.y = Math.round(Y - H.y); if (hidden(P.house, d.h.x, d.h.y)) Object.assign(d.h, this.beside(d.h, 0)); sfx.rod(.6); } else sfx.no(); } else { d.h.t = G.T; sfx.pet(); }
     save();
   }
 
@@ -240,7 +275,7 @@ export class World extends Scene {
 
   update(dt) {
     const f = this.f, sea = !this.path[0]?.bridge && !isleAt(f.x, f.y); if (sea !== this.sea && this.sea !== undefined) { sfx.splash(); burst(this.sx(f.x), this.sy(f.y), 12, { cols: ['#fff', '#bfeaf5'], v: 180, life: .6 }); } this.sea = sea;
-    if (!this.gift && !G.wipe && !this.deco && !this.ride) this.step((sea ? 560 : 340) * dt);
+    if (!this.gift && !G.wipe && !this.deco && !this.ride && !this.grow) this.step((sea ? boatOf(this.P).v : 340) * dt); this.sail(dt); this.growHouse(dt);
     if (this.mark) this.mark.t += dt;
     this.wear(dt);
     const c = this.cam, tz = this.zoom(), tx = this.deco ? this.view.x : f.x, ty = this.deco ? this.view.y + 62 / tz - 35 : f.y - 40, dr = this.drag;
@@ -257,6 +292,11 @@ export class World extends Scene {
     const goal = this.idle > (this.P.skills.bridge.solved ? 8 : 3) && !this.path.length && !this.deco ? this.goal() : null; this.lead = goal; let fx = f.x + 55 * -f.face, fy = f.y - 130;
     if (goal) { const d = Math.hypot(goal.x - f.x, goal.y - f.y) || 1, k = (this.idle * .55 % 1) * Math.min(d, 230 / c.z); fx = f.x + (goal.x - f.x) / d * k; fy = f.y - 60 + (goal.y - f.y) / d * k; } near(this.fly, fx, fy, dt, 5);
   }
+  /** Schaum hinter dem Motorboot, Rauch über dem Dampfer. */
+  sail(dt) {
+    this.wake = (this.wake || []).filter(w => (w.t += dt) < 1.1); const k = boatOf(this.P).k, f = this.f; if (!this.sea || !this.path.length || k === 'boat') return;
+    if ((this.puff = (this.puff || 0) + dt) > (k === 'steam' ? .22 : .09)) { this.puff = 0; this.wake.push(k === 'steam' ? { smoke: 1, x: f.x - 20 * f.face, y: f.y - 112, t: 0 } : { x: f.x - 100 * f.face, y: f.y + 14 + Math.random() * 10, t: 0 }); }
+  }
   goal() { if (!this.P.skills.bridge.solved) return this.nextBridge().pi; const l = this.linked(this.comp(this.f.x, this.f.y)); return this.spots().filter(s => !s.quiet && l.has(this.comp(s.x, s.y))).sort((a, b) => Math.hypot(a.x - this.f.x, a.y - this.f.y) - Math.hypot(b.x - this.f.x, b.y - this.f.y))[0]; }
 
   draw(ctx) {
@@ -270,17 +310,19 @@ export class World extends Scene {
     for (const i of seen) { ctx.save(); ctx.translate(i.x, i.y); ctx.fillStyle = i.wall || '#a0744b'; ctx.fill(i.side); ctx.translate(0, i.drop); ctx.fill(i.edge); ctx.translate(0, -i.drop); ctx.fillStyle = i.rim || '#f6dfa8'; ctx.fill(i.edge); ctx.fillStyle = i.top; ctx.fill(i.land); ctx.restore(); }
     for (const i of seen) if (i.region) this.drawRegion(ctx, i);
     for (const b of BRIDGES) if (vis(b.p.x, b.p.y, 400)) this[{ bridge: 'drawBridge', steps: 'drawSteps', magic: 'drawSteps', gate: 'drawGate', lift: 'drawLift', wings: 'drawWings', drum: 'drawDrum', stairs: 'drawStairs' }[b.by]](ctx, b);
+    for (const w of this.wake || []) { ctx.globalAlpha = (1 - w.t / 1.1) * (w.smoke ? .85 : .7); ctx.fillStyle = '#fff'; ctx.beginPath(); if (w.smoke) ctx.arc(w.x, w.y - w.t * 60, 9 + w.t * 16, 0, TAU); else ctx.ellipse(w.x, w.y, 10 + w.t * 26, 4 + w.t * 7, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; }
     const L = [], put = (y, d) => L.push([y, d]);
     for (const b of BEDS) if (vis(b.x, b.y, 150)) this.drawBed(ctx, b, P.beds[b.id]);
     for (const p of PLANTS) if (vis(p.x, p.y)) put(p.y, () => { const q = T - p.t; spr(ctx, p.k, p.x, p.y, p.s, { rot: q < .7 ? Math.sin(q * 22) * .09 * (1 - q / .7) : 0, alpha: p.big && p.y > this.f.y && p.y < this.f.y + 125 && Math.abs(p.x - this.f.x) < 62 ? .4 : 1 }); });
-    if (vis(HOUSE.x, HOUSE.y, 200)) put(HOUSE.y, () => spr(ctx, 'house', HOUSE.x, HOUSE.y, 1.35));
+    if (vis(HOUSE.x, HOUSE.y, 440)) put(HOUSE.y, () => { const g = this.grow, q = g ? g.t < .9 ? 1 + Math.sin(g.t * 30) * .03 * g.t - g.t * .1 : 1 + Math.sin(Math.min((g.t - .9) * 5, Math.PI)) * .14 : 1, f = this.f; spr(ctx, 'house' + P.house, HOUSE.x, HOUSE.y, 1.35 * q, { alpha: hidden(P.house, f.x - isle.home.x, f.y - isle.home.y) && f.y < HOUSE.y ? .45 : 1 }); });
+    if (vis(DOCK.x, DOCK.y, 260)) this.drawDock(ctx);
     for (const h of P.home) { if (this.drag?.h === h && this.drag.moved) continue; const x = isle.home.x + h.x, y = isle.home.y + h.y, q = T - (h.t ?? -9); if (vis(x, y, 200)) put(h.k === 'pond' ? y - 60 : y, () => spr(ctx, h.k, x, y, .95, { rot: q < .6 ? Math.sin(q * 24) * .12 : 0 })); }
     for (const p of this.pals) if (!p.on && vis(p.x, p.y)) put(p.y, () => spr(ctx, `${p.k}-${p.hop ? 'joy' : 'smile'}`, p.x, p.y - Math.abs(Math.sin(p.w)) * 6 - Math.sin(p.hop / .5 * Math.PI) * 34, .56));
     if (vis(isle.play.x, isle.play.y, 380)) for (const q of Object.values(PLAY)) put(q.y, () => this.drawPlay(ctx, q));
     for (const p of PALS) if (vis(p.x, p.y, 200)) put(p.y + 10, () => this.drawFriend(ctx, p));
     for (const q of CHESTS) if (vis(q.x, q.y) && !(q.float && P.chests[q.id])) put(q.y, () => q.float ? spr(ctx, 'barrel', q.x, q.y + Math.sin(T * 2 + q.x) * 5, 1, { rot: Math.sin(T * 1.4 + q.y) * .12 }) : spr(ctx, P.chests[q.id] ? 'chestOpen' : 'chest', q.x, q.y, .85));
     const f = this.f, go_ = this.path.length > 0; if (!this.ride) put(f.y + .5, () => {
-      if (this.sea) { const r = Math.sin(T * 2.4) * .05; spr(ctx, 'boat', f.x, f.y, 1.15, { flip: f.face, rot: r }); ctx.save(); ctx.beginPath(); ctx.rect(f.x - 100, f.y - 200, 200, 192); ctx.clip(); drawFox(ctx, P.look, this.mood, f.x - 22 * f.face, f.y + 14, .55, { flip: f.face, rot: r }); ctx.restore(); }
+      if (this.sea) { const r = Math.sin(T * 2.4) * .05; const b = boatOf(P), [bx, by, bs] = b.fox; spr(ctx, b.k, f.x, f.y, 1.15, { flip: f.face, rot: r }); ctx.save(); ctx.beginPath(); ctx.rect(f.x - 160, f.y - 200, 320, 200 - b.cut); ctx.clip(); drawFox(ctx, P.look, this.mood, f.x + bx * f.face, f.y + by, bs, { flip: f.face, rot: r }); ctx.restore(); }
       else { const q = T - (this.hopT ?? -9), j = go_ ? Math.abs(Math.sin(f.walk * .035)) * 13 : q < .5 ? Math.sin(q / .5 * Math.PI) * 44 : 0; drawFox(ctx, P.look, q < .5 ? 'joy' : this.mood, f.x, f.y - j, .8, { flip: f.face, rot: go_ ? Math.sin(f.walk * .035) * .05 : 0, sy: go_ ? 1 : 1 + Math.sin(T * 3) * .015 }); }
     });
     L.sort((a, b) => a[0] - b[0]).forEach(l => l[1]());
@@ -393,6 +435,16 @@ export class World extends Scene {
     if (by === 'bridge') { rod(ctx, 4, 0, 0, 56, 28, { label: false }); rod(ctx, 5, 58, 0, 38, 28, { label: false, units: false }); return; }
     if (by === 'steps') { for (const k of [0, 1, 2]) { rr(ctx, 2 + k * 33, 0, 27, 28, 8); if (k === 1) { ctx.setLineDash([5, 4]); ctx.lineWidth = 3; ctx.strokeStyle = '#a85f38'; ctx.stroke(); ctx.setLineDash([]); } else { ctx.fillStyle = '#ffd98a'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#a85f38'; ctx.stroke(); num(ctx, String(k + 1), 15.5 + k * 33, 14, 19); } } return; }
     ctx.strokeStyle = '#24405a'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(48, 30); ctx.lineTo(48, 0); ctx.moveTo(18, 1); ctx.lineTo(78, 1); ctx.moveTo(38, 30); ctx.lineTo(58, 30); ctx.stroke(); for (const [x, c] of [[18, '#ff6b5e'], [78, '#7ed957']]) { rr(ctx, x - 12, 7, 24, 17, 5); ctx.fillStyle = c; ctx.fill(); }
+  }
+  /** Über den Knöpfen: Zahl der Sterne und ein Päckchen am Haus-Symbol, wenn zu Hause etwas Neues wartet. */
+  drawButtons(ctx) {
+    super.drawButtons(ctx); if (this.deco) return; const P = this.P, n = stars(P);
+    for (const b of this.buttons()) if (b.key === 'bStar') num(ctx, n, b.x, b.y + b.r * .06, b.r * (n > 99 ? .5 : .62)); else if (b.key === 'iHome' && (boatsWaiting(P) || houseWaiting(P))) spr(ctx, 'gift', b.x + b.r * .75, b.y - b.r * .35 + Math.sin(G.T * 4) * 2, b.r / 95);
+  }
+  drawDock(ctx) {
+    const { x, y } = DOCK, T = G.T, P = this.P; ctx.fillStyle = '#7a4e33'; for (const d of [40, 88, 136]) for (const e of [-27, 27]) ctx.fillRect(x + e - 5, y + d - 6, 10, 34);
+    for (let i = 0; i < 9; i++) { rr(ctx, x - 34, y + i * 17, 68, 15, 4); ctx.fillStyle = i % 2 ? '#c98a55' : '#b9784c'; ctx.fill(); }
+    if (!this.sea) spr(ctx, boatOf(P).k, x + 132, y + 122, .95, { rot: Math.sin(T * 2) * .035 }); if (boatsWaiting(P)) spr(ctx, 'gift', x, y + 128 - Math.abs(Math.sin(T * 3)) * 12, .72);
   }
   drawMark(ctx, s) {
     const T = G.T, x = s.cx ?? s.x, y = s.cy ?? s.y, bob = Math.sin(T * 3) * 7; if (s.kind === 'friend') return;

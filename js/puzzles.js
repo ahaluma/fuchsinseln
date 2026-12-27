@@ -1,7 +1,7 @@
 // Die drei Handlungen: Brücke bauen, Beet anlegen, gerecht teilen.
 import { PETS, drawFox, num, rod, rr, spr } from './art.js';
 import { sfx } from './audio.js';
-import { G, Scene, burst, clamp, ease, giveItem, go, lerp, near, size } from './core.js';
+import { G, Scene, burst, clamp, ease, giveItem, go, lerp, near, reward, size } from './core.js';
 import { MAX, animals, bridge, garden, gardenOk, giveUp, record, startLevel, subset } from './math.js';
 import { LOOKS } from './lands.js';
 import { save } from './store.js';
@@ -27,7 +27,7 @@ export class Puzzle extends Scene {
     this.won = true;
     G.P.skills[this.kind] = record({ ...this.skill, l: this.level }, this.kind, this.misses, this.helped, G.P.age);
     const key = await giveItem(gift || this.giftKey); this.result = result; this.commit?.(result); save();
-    await this.reveal(key); this.done(result);
+    await reward(this, key); this.done(result);
   }
   /** Kulisse mit Schlucht zwischen gx und gx + gap, mit `solid` als durchgehender Boden. */
   paint(gx, gap, gy, solid = false) {
