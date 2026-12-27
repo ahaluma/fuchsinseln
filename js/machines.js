@@ -17,7 +17,7 @@ const label = ([op, n]) => ({ '+': '+', '-': '−', '*': '×', '/': lang() === '
 export class Magic extends Steps {
   constructor(done, commit, gift, scene) { super(done, commit, gift, scene, 'magic', magic); this.stones.forEach(q => { q.raw = q.v; }); this.lit = -1; this.shake = 0; this.pairs = this.task.pairs; }
   layout() {
-    const L = super.layout(), { W, H } = G, { s, cw } = L, tall = H > W, w = tall ? Math.min(W - 24, 400 * s) : clamp(W * (this.pairs || this.task.rules.length > 1 ? .42 : .36), 200, 420 * s), h = tall ? Math.max(84, 104 * s) : Math.max(84, L.th + 14), x = tall ? (W - w) / 2 : W - G.right - w - 10, y = tall ? L.ty - h - 12 : H - G.bottom - h - 10;
+    const L = super.layout(), { W, H } = G, { s, cw } = L, tall = H > W, big = this.pairs ? 118 : 84, w = tall ? Math.min(W - 24, (this.pairs ? 460 : 400) * s) : clamp(W * (this.pairs || this.task.rules.length > 1 ? .42 : .36), 200, 420 * s), h = tall ? Math.max(big, (this.pairs ? 134 : 104) * s) : Math.max(big, L.th + 14), x = tall ? (W - w) / 2 : W - G.right - w - 10, y = tall ? L.ty - h - 12 : H - G.bottom - h - 10;
     if (!tall) { const tx = G.left + 10, tw = x - tx - 10, n = L.at.length, g = Math.min(cw + 14, (tw - 10) / n); L.tx = tx; L.tw = tw; L.at = L.at.map((p, i) => ({ x: tx + tw / 2 + (i - (n - 1) / 2) * g, y: p.y })); }
     const e = Math.max(28, Math.min(L.ch / 2.4, cw / 2)) + 12; return { ...L, M: { x, y, w, h, in: { x: x + e, y: y + h / 2 }, out: { x: x + w - e, y: y + h / 2 }, e } };
   }
@@ -53,8 +53,8 @@ export class Magic extends Steps {
   }
   /** Geheime Regel: Zu sehen ist nur, was die Maschine aus anderen Zahlen gemacht hat, zuletzt auch aus dem eigenen falschen Stein. */
   drawPairs(ctx, x0, x1, M) {
-    rr(ctx, x0, M.y + 10, x1 - x0, M.h - 20, 16); ctx.fillStyle = this.lit >= 0 ? '#ffe27a' : '#fffaf0'; ctx.fill(); const n = this.pairs.length, h = (M.h - 28) / Math.max(n, 2), f = Math.min(h * .72, (x1 - x0) * .19), cx = (x0 + x1) / 2, d = Math.min((x1 - x0) * .29, 62);
-    this.pairs.forEach(([a, b], i) => { const y = M.y + 14 + (i + .5) * h; num(ctx, a, cx - d, y, f); num(ctx, b, cx + d, y, f, i > 1 ? '#c22f48' : '#6b4fb0'); ctx.strokeStyle = '#8d6fd1'; ctx.lineWidth = 3.5; ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(cx - 9, y); ctx.lineTo(cx + 9, y); ctx.moveTo(cx + 3, y - 6); ctx.lineTo(cx + 9, y); ctx.lineTo(cx + 3, y + 6); ctx.stroke(); });
+    rr(ctx, x0, M.y + 10, x1 - x0, M.h - 20, 16); ctx.fillStyle = this.lit >= 0 ? '#ffe27a' : '#fffaf0'; ctx.fill(); const n = this.pairs.length, h = (M.h - 28) / Math.max(n, 3), f = Math.min(h * .72, (x1 - x0) * .19), cx = (x0 + x1) / 2, d = Math.min((x1 - x0) * .29, 62);
+    this.pairs.forEach(([a, b], i) => { const y = M.y + 14 + (i + .5) * h; num(ctx, a, cx - d, y, f); num(ctx, b, cx + d, y, f, i > 2 ? '#c22f48' : '#6b4fb0'); ctx.strokeStyle = '#8d6fd1'; ctx.lineWidth = 3.5; ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(cx - 9, y); ctx.lineTo(cx + 9, y); ctx.moveTo(cx + 3, y - 6); ctx.lineTo(cx + 9, y); ctx.lineTo(cx + 3, y + 6); ctx.stroke(); });
     if (!this.stones.some(q => q.out)) num(ctx, '?', M.out.x, M.y + M.h / 2, M.h * .5, '#6b4fb0');
   }
   hint() {

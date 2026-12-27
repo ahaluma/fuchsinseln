@@ -63,9 +63,9 @@ test('Zaubermaschine: kein Stein passt ohne Maschine, genau einer passt danach',
   const top = [5, 5, 10, 10, 20, 20, 20, 20, 100, 100, 100, 100, 100, 100, 100, 100, 1000]; assert.equal(top.length, MAX.magic + 1); assert.equal(morph([['/', 2], ['/', 2]], 12), 3); assert.equal(morph([['*', 2], ['-', 3]], 5), 7);
   each('magic', l => { const t = magic(l), j = `${l} ${JSON.stringify(t)}`, need = t.seq[t.missing[0]], all = [...t.seq, ...t.choices, ...t.choices.map(v => morph(t.rules, v))]; assert.ok(all.every(v => Number.isInteger(v) && v > 0 && v <= top[l]), j); assert.ok(!t.choices.includes(need), j); assert.equal(t.choices.filter(v => morph(t.rules, v) === need).length, 1, j); assert.equal(new Set(t.choices).size, t.choices.length); assert.ok(t.choices.length >= (l ? 3 : 2), j); });
 });
-test('geheime Regel: zwei Beispiele legen sie eindeutig fest und verraten die Lösung nicht', () => {
+test('geheime Regel: drei Beispiele legen sie eindeutig fest und verraten die Lösung nicht', () => {
   const list = []; for (let n = 1; n <= 30; n++) for (const op of '+-*/') list.push([op, n]);
-  each('magic', l => { const t = magic(l), j = `${l} ${JSON.stringify(t)}`; assert.equal(!!t.pairs, l === 12 || l === 15, j); if (!t.pairs) return; assert.equal(t.rules.length, 1); assert.equal(t.pairs.length, 2); for (const [a, b] of t.pairs) { assert.equal(morph(t.rules, a), b, j); assert.ok(!t.choices.includes(a) && b !== t.seq[t.missing[0]], j); }
+  each('magic', l => { const t = magic(l), j = `${l} ${JSON.stringify(t)}`; assert.equal(!!t.pairs, l === 12 || l === 15, j); if (!t.pairs) return; assert.equal(t.rules.length, 1); assert.equal(t.pairs.length, 3); for (const [a, b] of t.pairs) { assert.equal(morph(t.rules, a), b, j); assert.ok(!t.choices.includes(a) && b !== t.seq[t.missing[0]], j); }
     const fit = list.filter(q => t.pairs.every(([a, b]) => morph([q], a) === b)); assert.equal(new Set(fit.map(q => morph([q], t.raw))).size, 1, j); });
 });
 test('alte Stufen von Waage und Zaubermaschine führen zu denselben Aufgaben', () => {

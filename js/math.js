@@ -152,7 +152,7 @@ export function lift(level, r = Math.random) {
 
 /** Was die Zaubermaschine aus einer Zahl macht. Mehrere Regeln laufen nacheinander. */
 export const morph = (rules, v) => rules.reduce((a, [op, n]) => op === '+' ? a + n : op === '-' ? a - n : op === '/' ? a / n : a * n, v);
-/** Zaubermaschine: eine Zahlenreihe mit einer Lücke. Der passende Stein entsteht erst in der Maschine. Bei `pairs` ist die Regel geheim, und das Kind sieht nur, was aus zwei anderen Zahlen geworden ist. */
+/** Zaubermaschine: eine Zahlenreihe mit einer Lücke. Der passende Stein entsteht erst in der Maschine. Bei `pairs` ist die Regel geheim, und das Kind sieht nur, was aus drei anderen Zahlen geworden ist. */
 export function magic(level, r = Math.random) {
   const top = [5, 5, 10, 10, 20, 20, 20, 20, 100, 100, 100, 100, 100, 100, 100, 100, 1000][level], pm = () => r() < .5 ? '+' : '-', ok = v => Number.isInteger(v) && v >= 1 && v <= top;
   const [rows, make] = [
@@ -168,7 +168,7 @@ export function magic(level, r = Math.random) {
     // Beim Halbieren und Teilen liegen nur Zahlen zur Wahl, die aufgehen.
     const part = rules.reduce((a, [op, n]) => op === '/' ? a * n : a, 1), s = part > 1 ? part : level >= 7 && level !== 16 && raw % 10 === 0 ? 10 : 1, wrong = shuffle(r, [raw - s, raw + s, raw + 2 * s, raw - 2 * s, raw + 3 * s, raw - 3 * s].filter(v => ok(v) && v !== need && all(v)));
     if (wrong.length < 2) continue; const choices = shuffle(r, [raw, ...wrong.slice(0, level ? 2 : 1)]); let pairs = null;
-    if (hidden) { const free = shuffle(r, Array.from({ length: 12 }, (_, k) => (k + 1) * part)).filter(v => v > 1 && !choices.includes(v) && all(v) && morph(rules, v) !== need); if (free.length < 2) continue; pairs = free.slice(0, 2).sort((a, b) => a - b).map(v => [v, morph(rules, v)]); }
+    if (hidden) { const free = shuffle(r, Array.from({ length: 12 }, (_, k) => (k + 1) * part)).filter(v => v > 1 && !choices.includes(v) && all(v) && morph(rules, v) !== need); if (free.length < 3) continue; pairs = free.slice(0, 3).sort((a, b) => a - b).map(v => [v, morph(rules, v)]); }
     return { seq, missing: [i], rules, raw, choices, pairs, dots: level <= 3, show: level <= 3 || part > 1 && !hidden };
   }
 }
