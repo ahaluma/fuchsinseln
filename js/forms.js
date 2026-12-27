@@ -12,6 +12,22 @@ export function patternWays({ seq, missing, choices, p }) {
   const values = [...new Set(choices)], ways = [], go = (s, k) => { if (k === missing.length) { if (follows(s, p)) ways.push(s); return; } for (const v of values) go(s.map((o, i) => i === missing[k] ? v : o), k + 1); };
   go(seq, 0); return ways;
 }
+/**
+ * Alle Antworten, die ein Kind gut begründen kann: Die sichtbaren Steine wiederholen sich nach q Steinen, und jede Lücke hat einen sichtbaren Stein als Vorbild.
+ * Auch längere Muster zählen, solange sich mindestens zwei Steine wiederholen.
+ */
+export function readings({ seq, missing, choices }) {
+  const n = seq.length, fill = f => {
+    const all = [];
+    for (let q = 1; q <= n - 2; q++) {
+      const seen = Array.from({ length: q }, () => new Set()); seq.forEach((v, i) => { if (!missing.includes(i)) seen[i % q].add(f(v)); });
+      if (seen.every(s => s.size < 2) && missing.every(i => seen[i % q].size)) all.push(missing.map(i => [...seen[i % q]][0]));
+    }
+    return all;
+  };
+  const ways = new Set(); for (const a of fill(v => Math.floor(v / 10))) for (const b of fill(v => v % 10)) { const w = a.map((v, k) => 10 * v + b[k]); if (w.every(v => choices.includes(v))) ways.add(w.join()); }
+  return [...ways].map(w => w.split(',').map(Number));
+}
 /** Muster auf den Hüpfsteinen: `seq` wiederholt sich nach `p` Steinen, an den Stellen `missing` fehlt ein Bild. Es gibt immer genau eine Lösung. */
 export function pattern(level, r = Math.random) {
   // Grundmuster (null: Form und Farbe laufen getrennt), Länge, Lücken, fehlt der letzte Stein?, falsche Steine
@@ -20,7 +36,7 @@ export function pattern(level, r = Math.random) {
     const f = shuffle(r, [0, 1, 2, 3, 4]), c = shuffle(r, [0, 1, 2, 3, 4]), unit = units && pick(r, units), p = unit ? unit.length : 3;
     const seq = Array.from({ length: n }, (_, i) => unit ? 11 * f['ABC'.indexOf(unit[i % p])] : 10 * f[i % 2] + c[i % 3]), missing = last ? [n - 1] : shuffle(r, Array.from({ length: n - 1 }, (_, i) => i + 1)).slice(0, gaps).sort();
     const need = missing.map(i => seq[i]), near = shuffle(r, [...new Set(seq)]), more = unit ? shuffle(r, [0, 1, 2, 3, 4].map(v => 11 * v)) : [], wrong = [...new Set([...near, ...more])].filter(v => !need.includes(v)).slice(0, extra);
-    const t = { seq, missing, choices: shuffle(r, [...need, ...wrong]), p }; if (wrong.length === extra && patternWays(t).length === 1) return t;
+    const t = { seq, missing, choices: shuffle(r, [...need, ...wrong]), p }; if (wrong.length === extra && patternWays(t).length === 1 && readings(t).length === 1) return t;
   }
 }
 

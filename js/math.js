@@ -223,6 +223,17 @@ export function fillRows(rests, blocks) {
   };
   return go(0, rests[0], 0, [], []);
 }
+/** Darf Block `v` auf eine Stufe, auf der noch `rest` fehlt? Danach muss sie sich mit den übrigen Blöcken `free` noch füllen lassen. */
+export const blockFits = (rest, v, free) => rest === v || rest > v && !!fillRows([rest - v], free);
+/** Kann das Kind Blöcke so legen, dass jeder einzelne angenommen wird und die Treppe am Ende doch nicht aufgeht? */
+export function deadEnd({ rows, open, choices }) {
+  const seen = new Set(), go = (rests, free) => {
+    const key = `${rests}|${free}`, left = rests.filter(v => v > 0); if (seen.has(key) || !left.length) return false; seen.add(key);
+    if (!fillRows(left, free)) return true;
+    return free.some((v, i) => { const more = free.filter((_, k) => k !== i); return rests.some((q, k) => q > 0 && blockFits(q, v, more) && go(rests.map((o, m) => m === k ? o - v : o), more)); });
+  };
+  return go(open.map(i => rows[i]), choices);
+}
 /** Treppe: `rows` sind die Längen der Stufen von unten nach oben, in den Stufen `open` fehlen Blöcke. Bei `split` braucht eine Stufe zwei Blöcke. */
 export function stairs(level, r = Math.random) {
   let n = 5, a = 1, d = 1, gaps = 1, split = 0, extra = 1, step = 1;
@@ -243,7 +254,9 @@ export function stairs(level, r = Math.random) {
   const rows = Array.from({ length: n }, (_, i) => a + (n - 1 - i) * d), max = rows[0], small = Math.max(split, level === 7 ? 3 : 1), can = rows.map((_, i) => i).filter(i => rows[i] >= Math.max(small, 2 * split)), open = shuffle(r, can).slice(0, gaps).sort((x, y) => x - y);
   let need = open.map(i => rows[i]); if (split) { const v = need[0], b = step * int(r, split / step, (v - split) / step); need = [b, v - b]; }
   const whole = open.map(i => rows[i]), near = need.flatMap(v => [v - step, v + step, v + d, v - d, v + 2 * step]), wrong = shuffle(r, [...new Set(near)].filter(v => v >= small && v <= max && !need.includes(v) && !whole.includes(v)));
-  return { rows, open, choices: shuffle(r, [...need, ...wrong.slice(0, extra)]) };
+  // Bei drei Lücken im Zahlenraum 5 führt fast jeder fremde Block in eine Sackgasse. Dann liegt einer der richtigen doppelt da.
+  const task = { rows, open, choices: shuffle(r, [...need, ...(gaps === 3 ? shuffle(r, [...wrong, ...need]) : wrong).slice(0, extra)]) };
+  return deadEnd(task) ? stairs(level, r) : task;
 }
 
 export const newSkill = () => ({ l: 0, streak: 0, solved: 0, clean: 0, quit: 0 });

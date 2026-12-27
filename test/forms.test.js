@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MAX } from '../js/math.js';
 import { texts } from '../js/i18n.js';
-import { cut, extent, fills, outline, pattern, patternWays, shapes } from '../js/forms.js';
+import { cut, extent, fills, outline, pattern, patternWays, readings, shapes } from '../js/forms.js';
 import { mark } from '../js/practice.js';
 const each = (kind, n, f) => { for (let l = 0; l <= MAX[kind]; l++) for (let i = 0; i < n; i++) f(l); };
 
@@ -12,6 +12,10 @@ test('jedes Muster hat genau eine Lösung, und die liegt zur Auswahl', () => eac
   assert.ok(left.length >= 1 && left.every(v => !t.missing.some(i => t.seq[i] === v)), j); assert.ok(!t.missing.includes(0) && t.seq.length <= 7, j);
   if (l < 7) assert.ok(t.seq.every(v => v % 11 === 0), j);
 }));
+test('kein Muster hat eine zweite Antwort, die sich gut begründen lässt', () => {
+  assert.equal(readings({ seq: [33, 33, 44, 33, 33, 44, 33], missing: [1, 2], choices: [33, 44, 0] }).length, 2); assert.equal(readings({ seq: [22, 44, 22, 44, 22, 44], missing: [3], choices: [44, 0] }).length, 1);
+  each('pattern', 1500, l => { const t = pattern(l), ways = readings(t); assert.equal(ways.length, 1, JSON.stringify(t)); assert.deepEqual(ways[0], t.missing.map(i => t.seq[i])); });
+});
 test('auf den ersten Stufen ist genau ein Stein richtig und nur einer oder zwei sind falsch', () => { for (let i = 0; i < 300; i++) { assert.equal(pattern(0).choices.length, 2); assert.equal(pattern(0).missing[0], 5); assert.equal(shapes(0).choices.length, 2); } });
 test('einzelne Formen: genau ein Stein passt', () => { for (let l = 0; l < 4; l++) for (let i = 0; i < 800; i++) { const t = shapes(l); assert.equal(t.choices.filter(c => c.form === t.form).length, 1); assert.equal(new Set(t.choices.map(c => c.form)).size, t.choices.length); assert.ok(l === 3 ? t.choices.every(c => c.turn > 0) : t.choices.every(c => !c.turn)); } });
 test('zusammengesetzte Formen: nur die richtigen Steine füllen das Loch, und es bleibt ein ganzer Umriss', () => {

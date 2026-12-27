@@ -179,6 +179,8 @@ Die Wippe auf dem Spielplatz nutzt die Stufe der Waage.
 11. Eine Stufe aus zwei Zehnerblöcken bis 100
 12. Eine Stufe aus zwei Blöcken bis 100
 
+Jeder Block, den das Spiel annimmt, lässt die Treppe lösbar. Aufgaben mit einer Sackgasse kommen nicht vor.
+
 ### Muster (`pattern`)
 
 1. Zwei Bilder im Wechsel fortsetzen
@@ -190,7 +192,7 @@ Die Wippe auf dem Spielplatz nutzt die Stufe der Waage.
 7. Muster aus vier Steinen mit zwei Lücken
 8. Form und Farbe wechseln getrennt
 
-Es gibt immer genau eine Lösung. Bis Stufe 7 gehören Form und Farbe fest zusammen, damit niemand nur nach der Farbe gehen muss.
+Es gibt immer genau eine Lösung. Passt auch ein längeres Muster zu den sichtbaren Steinen und führt es zu einer anderen Antwort, kommt die Aufgabe nicht vor. Bis Stufe 7 gehören Form und Farbe fest zusammen, damit niemand nur nach der Farbe gehen muss.
 
 ### Formen (`shapes`)
 
