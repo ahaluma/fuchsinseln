@@ -24,7 +24,7 @@ Fuchsinseln ist ein offenes Insel-Abenteuer, in dem Mathematik das Werkzeug zum 
 1. Das Kind tippt auf dem Startbild auf seinen Fuchs. Es gibt drei Plätze mit eigenem Spielstand.
 2. Es tippt auf einen Ort, ein Tier oder ein Hindernis. Der Fuchs läuft oder segelt dorthin.
 3. Es löst die Aufgabe durch Tippen oder Ziehen.
-4. Es bekommt ein Geschenk. Damit schmückt es die Heimatinsel oder den Fuchs.
+4. Es bekommt einen Stern und nach jeder fünften Aufgabe ein Geschenk. Damit schmückt es die Heimatinsel oder den Fuchs.
 5. Neue Wege, Wünsche der Freunde und Reparaturen geben den nächsten Grund, loszuziehen.
 
 ## Orte
@@ -70,9 +70,9 @@ Die einzelnen Stufen stehen unter [Lernstufen](lernstufen.md).
 - **Sterne:** Jede gelöste Aufgabe bringt einen Stern, egal wie viele Versuche es waren. Zehn Sterne sind ein Sternbild am Nachthimmel. Sterne werden nie ausgegeben oder abgezogen.
 - **Boote:** Ab 30, 80 und 150 Sternen liegt ein Motorboot, ein Dampfer und ein Piratenschiff als Geschenk am Steg. Jedes fährt etwas schneller. Ein Tipp am Steg wechselt das Boot.
 - **Haus:** Mit 2, 5, 10 und 20 Sternbildern wächst das Haus von selbst bis zum Schloss. Aufgestelltes, das dahinter verschwinden würde, rückt zur Seite.
-- **Geschenke:** Jeden Gegenstand gibt es genau einmal. Die ersten zehn Geschenke sind neu. Danach wechseln sich ein neuer Gegenstand und ein Schritt für einen vorhandenen ab. Ist alles gesammelt und prächtig, gibt es Sterne.
+- **Geschenke:** Geschenke sind selten, damit sie etwas Besonderes bleiben. Jede Aufgabe bringt einen Stern, erst jeder fünfte Stern ein Geschenk. Dazu kommen das Andenken jedes neuen Tierfreundes, das Geschenk für die letzte Waldbrücke und fünf Kisten in der ganzen Welt. Jeden Gegenstand gibt es genau einmal. Die ersten fünf Geschenke sind neu. Danach wechseln sich ein neuer Gegenstand und ein Schritt für einen vorhandenen ab. Ist alles gesammelt und prächtig, gibt es Sterne.
 - **Schönere Gegenstände:** Verdient das Kind einen Gegenstand noch einmal, füllt sich ein Feld in seinem Zehnerfeld. Beim 5. Mal wird er schöner, beim 10. Mal prächtig. Das Spiel lässt immer nur einen Gegenstand wachsen, das Kind muss nichts auswählen. Kleidung wächst nicht.
-- **Seltenes:** Acht Sachen, zum Beispiel Drache, Einhorn und Karussell, stecken in einem goldenen Paket. Spätestens jedes zehnte Geschenk ist so ein Paket, bis das Kind alle acht hat.
+- **Seltenes:** Acht Sachen, zum Beispiel Drache, Einhorn und Karussell, stecken in einem goldenen Paket. Spätestens jedes fünfte Geschenk ist so ein Paket, bis das Kind alle acht hat.
 - **Schmücken:** Geschenke lassen sich auf der Heimatinsel frei aufstellen. Dabei gibt es keine Aufgabe.
 - **Kleiderschrank:** Siebzehn Geschenke sind Kleidung für Kopf, Augen, Hals und Füße, dazu kommen fünf Schals von Anfang an. An jeder Stelle trägt der Fuchs höchstens eine Sache. Alle Kinder bekommen dieselbe Auswahl, das Profil fragt nicht nach dem Geschlecht.
 - **Reparaturen:** Ab drei gelösten Hindernissen geht ab und zu eines kaputt, im Wald durch einen Delfin, in den großen Landschaften durch einen Wirbelwind. Es ist immer höchstens eines, nie das direkt beim Fuchs, und Felsentore bleiben offen.

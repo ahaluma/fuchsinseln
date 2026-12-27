@@ -22,7 +22,7 @@ Der Maßstab ist ein Kind, das noch nicht liest und das Gerät allein in der Han
 | Kleiderschrank | Großer Fuchs im Spiegel, daneben alle Kleidung, noch nicht gefundene als Schatten | Ein Tipp zieht an, ein zweiter aus. Zurück oben links |
 | Freundebuch | Eine Karte pro Tier mit Herzen | Zurück oben links |
 | Nachthimmel | Sternbilder, Zahl der Sterne, nächste Belohnung als Schatten | Zurück oben links, Pfeile unten. Ein Tipp zählt ein Sternbild von 1 bis 10 vor |
-| Geschenk | Großes Bild mit Strahlen, nach Aufgaben ein dunkles Zehnerfeld mit Sternen. Wächst ein Gegenstand, steht links daneben sein helles Zehnerfeld. Seltenes kommt zuerst als goldenes Paket | Tippen oder kurz warten schließt es |
+| Geschenk | Großes Bild mit Strahlen, nach Aufgaben ein dunkles Zehnerfeld mit Sternen. Auf dem fünften und zehnten Platz liegt darin ein kleines Paket, dort gibt es das nächste Geschenk. Dazwischen erscheint nur das Zehnerfeld. Wächst ein Gegenstand, steht links daneben sein helles Zehnerfeld. Seltenes kommt zuerst als goldenes Paket | Tippen oder kurz warten schließt es |
 | Elternbereich | Einziger Ort mit Text | „Fertig“ oben rechts |
 
 ## Verstehen ohne Text

@@ -49,7 +49,9 @@ const GROUND = { garden: ['#a4db7d', '#8fcb68'], wood: ['#7ccf8c', '#66bd78'], s
 /** Geräte auf dem Spielplatz. */
 const PLAY = Object.fromEntries([['swing', -185, 10], ['slide', -30, -40], ['saw', 195, 50]].map(([k, x, y]) => [k, { k, x: isle.play.x + x, y: isle.play.y + y }]));
 let today = null; // Besuch auf dem Spielplatz, bleibt bis der Fuchs die Insel verlässt
-const CHESTS = [['i0', 10, 20], ['i1', -10, 25], ['i2', 20, 30], ['i3', 0, 20], ['i4', 0, 25]].map(([i, x, y], n) => ({ id: 'c' + n, x: isle[i].x + x, y: isle[i].y + y })).concat([[3180, 2520], [4450, 3150], [1330, 1800], [2950, 700], [300, 3200]].map(([x, y], n) => ({ id: 'f' + n, x, y, float: 1 })), ISLES.flatMap(i => i.region?.chests || []));
+/** Geschenke sind selten, deshalb gibt es diese früheren Kisten und Fässer nicht mehr. Ihre Namen bleiben frei, weil alte Spielstände sie kennen. */
+const NO_GIFT = ['c0', 'c1', 'c2', 'c3', 'f0', 'f2', 'f3', 'f4'];
+const CHESTS = [['i0', 10, 20], ['i1', -10, 25], ['i2', 20, 30], ['i3', 0, 20], ['i4', 0, 25]].map(([i, x, y], n) => ({ id: 'c' + n, x: isle[i].x + x, y: isle[i].y + y })).concat([[3180, 2520], [4450, 3150], [1330, 1800], [2950, 700], [300, 3200]].map(([x, y], n) => ({ id: 'f' + n, x, y, float: 1 })), ISLES.flatMap(i => i.region?.chests || [])).filter(c => !NO_GIFT.includes(c.id));
 // Haus und Platz davor. Die Mitte der Heimatinsel bleibt frei für gesammelte Sachen, Bäume wachsen nur am Rand.
 const HOUSE = { x: isle.home.x, y: isle.home.y - 75 }, DOOR = { x: isle.home.x, y: isle.home.y + 85 };
 /** Steg am Südufer der Heimatinsel: Hier liegen neue Boote, und ein Tipp wechselt das Boot. */

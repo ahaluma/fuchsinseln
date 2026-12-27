@@ -27,8 +27,11 @@ export const RARE = ['dragon', 'carousel', 'unicorn', 'crown', 'rocket', 'dino',
 /** Das nächste Geschenk, das noch fehlt, oder null, wenn das Kind schon alles hat. */
 export const nextGift = (bag, ok = () => true) => GIFTS.find(k => !bag[k] && ok(k)) || null;
 
+/** Geschenke sind selten: Jede Aufgabe bringt einen Stern, erst jeder fünfte Stern ein Geschenk. */
+export const EVERY = 5;
+export const giftDue = stars => stars > 0 && stars % EVERY === 0;
 /** Ab so vielen Sachen wechseln sich Neues und Wachsen ab, ab 5-mal ist ein Gegenstand schöner, ab 10-mal prächtig. */
-export const FIRST = 10, NICE = 5, FULL = 10, RARE_AT = 10, RARE_CHANCE = .05;
+export const FIRST = 5, NICE = 5, FULL = 10, RARE_AT = 5, RARE_CHANCE = .05;
 export const grown = (P, k) => P.grown[k] || 1;
 export const quality = n => n >= FULL ? 2 : n >= NICE ? 1 : 0;
 /** Welcher Gegenstand gerade wächst: erst der angefangene, dann einer von der Insel, zuletzt einer aus der Tasche. */

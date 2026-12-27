@@ -55,7 +55,7 @@ Der ganze Spielstand liegt als ein JSON-Objekt in `localStorage` unter dem Schl√
 | `gifts` | Zahl | Wie oft ein Geschenk nach einer Aufgabe ausgesucht wurde, siehe `pick()` in `js/gifts.js` |
 | `grown` | `{ [Sache]: 2 bis 10 }` | Wie oft ein Gegenstand verdient wurde. Fehlt der Eintrag, ist es einmal |
 | `grew` | `true` oder `false` | Ob zuletzt ein Gegenstand gewachsen ist. Danach kommt etwas Neues |
-| `since` | 0 bis 10 | Geschenke seit dem letzten goldenen Paket |
+| `since` | 0 bis 5 | Geschenke seit dem letzten goldenen Paket |
 | `boats` | 1 bis 4 | Wie viele Boote das Kind schon ausgepackt hat |
 | `boat` | 0 bis 3 | Boot, mit dem der Fuchs f√§hrt, Platz in `BOATS` in `js/stars.js` |
 | `house` | 0 bis 4 | Stufe des Hauses, die das Kind schon gesehen hat |

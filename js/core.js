@@ -1,7 +1,7 @@
 // Gemeinsames Gerüst: Bildschirm, Szenen, Knöpfe, Funken, Geschenke.
 import { drawFox, item, loadFox, loadItem, rr, spr } from './art.js';
 import { sfx } from './audio.js';
-import { FULL, NICE, WEAR, pick, quality } from './gifts.js';
+import { FULL, NICE, WEAR, giftDue, pick, quality } from './gifts.js';
 import { LUX } from './lux.js';
 import { TEN, constellation, stars } from './stars.js';
 import { save } from './store.js';
@@ -52,12 +52,12 @@ export class Scene {
     if (b) { if (Math.hypot(x - b.x, y - b.y) < b.r + 24) b.act(); return; }
     this.up?.(x, y);
   }
-  /** Zeigt das Geschenk groß, bis das Kind tippt oder kurze Zeit vergeht. Mit `n` Sternen erscheint darunter die Zehnerreihe, `sky` zeigt das volle Sternbild. Statt eines Namens geht auch das Ergebnis von `giveItem`. */
+  /** Zeigt das Geschenk groß, bis das Kind tippt oder kurze Zeit vergeht. Mit `n` Sternen erscheint darunter die Zehnerreihe, `ten` zeigt nur die Zehnerreihe, `sky` das volle Sternbild. Statt eines Namens geht auch das Ergebnis von `giveItem`. */
   reveal(what, n = 0) {
     return new Promise(res => {
       const got = typeof what === 'string' ? { key: what } : what, step = got.grown === NICE || got.grown === FULL;
-      sfx.gift(); const g = this.gift = { ...got, step, n, t: got.rare ? -1.3 : 0, end: () => { if (this.gift === g) { this.gift = null; res(); } } };
-      this.wait(got.rare || step ? 4600 : 3200).then(g.end);
+      if (got.key !== 'ten') sfx.gift(); const g = this.gift = { ...got, step, n, t: got.rare ? -1.3 : 0, end: () => { if (this.gift === g) { this.gift = null; res(); } } };
+      this.wait(got.rare || step ? 4600 : got.key === 'ten' ? 2000 : 3200).then(g.end);
     });
   }
   /** Zehnerfeld mit den Sternen des angefangenen Sternbilds, der neue fliegt hinein. */
@@ -65,6 +65,7 @@ export class Scene {
     const have = (g.n - 1) % TEN + 1, d = 40 * s; rr(ctx, cx - d * 2.75, y, d * 5.5, d * 2.4, d * .5); ctx.fillStyle = 'rgba(27,36,80,.9)'; ctx.fill();
     for (let i = 0; i < TEN; i++) {
       const x = cx + (i % 5 - 2) * d, Y = y + d * (.7 + Math.floor(i / 5)), q = i === have - 1 ? clamp((g.t - .5) * 2.2, 0, 1) : 1; ctx.beginPath(); ctx.arc(x, Y, d * .3, 0, 7); ctx.fillStyle = 'rgba(200,212,255,.2)'; ctx.fill();
+      if (giftDue(i + 1) && !(i < have && q === 1)) spr(ctx, 'gift', x, Y + d * .32, s * .36);
       if (i < have && q) { const e = ease(q); spr(ctx, 'spark', x, Y - (1 - e) * 200 * s, s * (1 + (1 - e) * 2.5), { rot: (1 - e) * 5 }); }
     }
     if (!g.ding && g.t > .95) { g.ding = true; sfx.count(have - 1); }
@@ -88,6 +89,7 @@ export class Scene {
     if (g.wrapped) { g.wrapped = false; sfx.win(); burst(cx, cy, 34, { cols: ['#ffd23f', '#fff7d0', '#ff914d'], v: 420 }); }
     if (g.step && !g.done && g.t > 1.3) { g.done = true; g.at = g.t; sfx.win(); burst(cx, cy, 30, { v: 380 }); }
     const pop = 1 + Math.sin(Math.min(g.t * 5, Math.PI)) * .25, wob = Math.sin(g.t * 3) * .05;
+    if (g.key === 'ten') { this.drawTen(ctx, g, cx, cy - 48 * s * 1.5, s * 1.5); return; }
     if (g.key === 'sky') { constellation(ctx, g.n / TEN - 1, cx, cy, 2.6 * s * k * pop, TEN, { T: G.T }); return; }
     if (g.grown) this.drawGrown(ctx, g, cx - (g.n ? 116 * s : 0), cy + 118 * s, s); if (g.n) this.drawTen(ctx, g, cx + (g.grown ? 116 * s : 0), cy + 118 * s, s);
     if (WEAR[g.key]) drawFox(ctx, G.P.look, 'joy', cx, cy + 90 * s, 1.5 * s * k * pop, { rot: wob });
@@ -99,8 +101,10 @@ export class Scene {
   }
 }
 
-/** Nach einer gelösten Aufgabe: Geschenk mit dem neuen Stern, bei jedem zehnten danach das Sternbild. */
-export async function reward(scene, key) { const n = stars(G.P); await scene.reveal(key, n); if (n % TEN === 0) await scene.reveal('sky', n); }
+/** Nach einer gelösten Aufgabe gibt es nur bei jedem fünften Stern ein Geschenk, sonst null. Ein festes Geschenk `key`, etwa das Andenken eines neuen Freundes, gibt es immer. */
+export async function earn(key) { return key && !G.P.bag[key] || giftDue(stars(G.P)) ? giveItem(key) : null; }
+/** Zeigt nach einer gelösten Aufgabe den neuen Stern, dazu das Geschenk, falls es eins gab, und bei jedem zehnten danach das Sternbild. */
+export async function reward(scene, got) { const n = stars(G.P); await scene.reveal(got || 'ten', n); if (n % TEN === 0) await scene.reveal('sky', n); }
 
 /** Gibt dem Kind ein Geschenk: `key` allein, mit `rare` aus dem goldenen Paket oder mit `grown`, wenn etwas Vorhandenes gewachsen ist. */
 export async function giveItem(key) {
