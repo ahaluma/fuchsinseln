@@ -1,4 +1,4 @@
-// Elternbereich. Der einzige Ort mit erklärendem Text, erreichbar durch langes Drücken auf das Zahnrad.
+// Elternbereich. Der einzige Ort mit erklärendem Text, erreichbar durch einen Tipp auf das Zahnrad und eine Malaufgabe.
 import { SCARF } from './art.js';
 import { setSound } from './audio.js';
 import { G } from './core.js';
@@ -22,8 +22,34 @@ export function placesOf(kind) {
 /** Nummer der Version, die der Offline-Speicher gerade hält, oder null. */
 async function version() { try { const n = (await caches.keys()).map(k => +k.match(/^fuchsinseln-(\d+)$/)?.[1]).filter(Boolean); return n.length ? Math.max(...n) : null; } catch { return null; } }
 
-export function openParents() {
-  const box = document.getElementById('parents'); let slot = Math.max(0, store.slots.findIndex(taken)), sure = false, guide = false;
+/** Ein Tipp auf das Zahnrad: erst die Malaufgabe, dann der Elternbereich. Die Frage kommt jedes Mal neu. */
+export function openParents() { const box = document.getElementById('parents'); box.hidden = false; box.scrollTop = 0; gate(box); }
+const leave = box => { box.hidden = true; G.scene.refresh?.(); };
+
+/** Malaufgabe wie in slides&ice, mit eigenen Zifferntasten, weil die Tastatur des Handys die Seite verdecken würde. Zifferntasten, Rücktaste und Enter gehen auch. */
+function gate(box) {
+  const L = t(), pick = () => 3 + Math.floor(Math.random() * 7); let a, b, typed = '';
+  const ask = el('p', { className: 'ask', id: 'ask' }), shown = el('output', { className: 'typed' }), msg = el('p', { className: 'msg', role: 'alert' });
+  shown.setAttribute('aria-labelledby', 'ask');
+  const show = () => { shown.textContent = digits(typed) || '\u00a0'; }, next = () => { a = pick(); b = pick(); typed = ''; ask.textContent = L.gateAsk(digits(a), digits(b)); show(); };
+  const type = d => { if (typed.length < 3) typed += d; msg.textContent = ''; show(); }, erase = () => { typed = typed.slice(0, -1); show(); };
+  const end = then => { removeEventListener('keydown', onKey); then(box); };
+  const submit = () => { if (!typed) return; if (+typed === a * b) end(area); else { next(); msg.textContent = L.gateWrong; } };
+  const onKey = e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/^[0-9]$/.test(e.key)) type(e.key); else if (e.key === 'Backspace') erase(); else if (e.key === 'Enter' && !e.target.closest?.('button')) submit(); else return;
+    e.preventDefault();
+  };
+  const key = (label, onclick, name = '', className = '') => { const k = el('button', { type: 'button', onclick, className }, label); if (name) k.setAttribute('aria-label', name); return k; }, num = d => key(digits(d), () => type(d));
+  box.replaceChildren(el('div', { className: 'sheet' },
+    el('header', { className: 'slim' }, el('h1', {}, L.gateTitle), key(L.back, () => end(leave))),
+    // Zwei Reihen zu sechs Tasten, damit alles auch auf ein quer gehaltenes Handy passt.
+    el('div', { className: 'gate' }, ask, shown, msg, el('div', { className: 'pad' }, ...[...'12345'].map(num), key('⌫', erase, L.erase), ...[...'67890'].map(num), key('✓', submit, L.gateOk, 'main')))));
+  next(); addEventListener('keydown', onKey);
+}
+
+function area(box) {
+  let slot = Math.max(0, store.slots.findIndex(taken)), sure = false, guide = false;
   const draw = () => {
     const P = store.slots[slot], used = taken(P), L = t(), label = i => store.slots[i].name.trim() || (taken(store.slots[i]) ? L.slots[i] : L.fresh);
     const add = store.slots.findIndex((s, i) => !taken(s) && i !== slot), tabs = el('div', { className: 'tabs' }, ...store.slots.flatMap((s, i) => {
@@ -57,6 +83,6 @@ export function openParents() {
       used ? el('section', {}, el('h2', {}, L.reset), btn(sure ? L.sure(label(slot)) : L.del(label(slot)), () => { if (!sure) { sure = true; draw(); return; } store.slots[slot] = fresh(slot); sure = false; save(); draw(); }, 'danger')) : '',
       el('nav', { className: 'legal' }, ...links().map(([file, k]) => el('a', { href: SITE + file }, L[k])))));
   };
-  const close = () => { box.hidden = true; G.scene.refresh?.(); };
-  box.hidden = false; draw(); box.scrollTop = 0;
+  const close = () => leave(box);
+  draw(); box.scrollTop = 0;
 }
