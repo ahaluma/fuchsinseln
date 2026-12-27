@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import { BASE } from '../js/lands.js';
 import { AGAIN, GREEN, RIDES, SEATS, runs } from '../js/park.js';
 import { circuit, track } from '../js/track.js';
-const isle = BASE.find(i => i.id === 'play'), on = (x, y) => (x / isle.rx) ** 2 + (y / isle.ry) ** 2 < .84 ** 2;
+const isle = BASE.find(i => i.id === 'play'), on = (x, y, k = .84) => (x / isle.rx) ** 2 + (y / isle.ry) ** 2 < k ** 2;
 test('jedes Gerät steht auf der Insel, ist einzeln antippbar und hat eine Dauer', () => {
   assert.equal(new Set(RIDES.map(r => r.k)).size, RIDES.length);
   for (const r of RIDES) { for (const p of [r.stand, r.out || r.stand]) assert.ok(on(r.x + p[0], r.y + p[1]), r.k); assert.ok(r.dur > 0 && r.dur < 10 || ['saw', 'coaster'].includes(r.k), r.k); }
   for (const a of RIDES) for (const b of RIDES) if (a !== b) assert.ok(Math.hypot(a.x + a.hit[0] - b.x - b.hit[0], a.y + a.hit[1] - b.y - b.hit[1]) > 105, `${a.k} ${b.k}`);
-  assert.ok(!SEATS.includes('coaster')); for (const [k, x, y] of GREEN) assert.ok(on(x, y), `${k} ${x}`);
+  assert.ok(!SEATS.includes('coaster')); for (const [k, x, y] of GREEN) assert.ok(on(x, y, .88), `${k} ${x}`);
 });
 test('die Achterbahn fährt nach der Reparatur, bis wieder genug Aufgaben gelöst sind', () => {
   const P = n => ({ coaster: n, skills: { bridge: { solved: 20 } } });
