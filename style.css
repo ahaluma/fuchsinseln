@@ -34,6 +34,15 @@ button.danger { border-color: #b3263c; color: #b3263c; }
 select, textarea, input { width: 100%; min-height: 48px; padding: 10px 12px; }
 textarea, input { -webkit-user-select: text; user-select: text; }
 .row { margin-top: 10px; }
+.gate { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 18px; text-align: center; }
+header.slim { flex-wrap: nowrap; }
+.slim button { flex: none; }
+.gate p { margin: 0; }
+.ask { font-size: 22px; font-weight: 700; }
+.typed { min-width: 6ch; padding: 6px 12px; font-size: 30px; line-height: 1.3; font-weight: 700; border: 2px solid var(--ink); border-radius: 14px; background: #fff; }
+.gate .msg { min-height: 1.5em; color: #b3263c; font-weight: 700; }
+.pad { display: grid; grid-template-columns: repeat(6, minmax(40px, 60px)); gap: 8px; width: 100%; justify-content: center; }
+.pad button { height: 56px; padding: 0; justify-content: center; font-size: 24px; font-weight: 700; touch-action: manipulation; }
 .legal { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 30px; }
 .legal a { color: inherit; min-height: 48px; display: inline-flex; align-items: center; }
 :focus-visible { outline: 4px solid #3f8efc; outline-offset: 2px; }
