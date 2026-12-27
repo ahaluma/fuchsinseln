@@ -44,6 +44,7 @@ export class Puzzle extends Scene {
   paint(gx, gap, gy, solid = false) {
     const { W, H } = G, K = this.look, d = Math.min(2, devicePixelRatio || 1), cv = document.createElement('canvas'); cv.width = W * d; cv.height = H * d; const c = cv.getContext('2d'); c.scale(d, d);
     c.fillStyle = vgrad(c, H, ...K.sky); c.fillRect(0, 0, W, H); c.fillStyle = '#fff4b8'; c.beginPath(); c.arc(W * .82, H * .16, Math.min(W, H) * .075, 0, TAU); c.fill();
+    if (K.space) for (let i = 0; i < 70; i++) { c.globalAlpha = .4 + i % 4 * .15; c.fillStyle = '#fff'; c.beginPath(); c.arc(i * 137.5 % W, i * 83.7 % (gy * .9), 1 + i % 3 * .6, 0, TAU); c.fill(); } c.globalAlpha = 1;
     const hill = (col, a, b) => { c.fillStyle = col; c.beginPath(); c.moveTo(0, gy - a); c.bezierCurveTo(W * .2, gy - b, W * .35, gy - b, W * .5, gy - a * .6); c.bezierCurveTo(W * .65, gy + 20, W * .8, gy - b * 1.1, W, gy - a * 1.6); c.lineTo(W, H); c.lineTo(0, H); c.fill(); };
     hill(K.hills[0], H * .1, H * .24); hill(K.hills[1], H * .03, H * .12);
     if (solid) { const s = size(); c.fillStyle = K.cliff; c.fillRect(0, gy, W, H - gy); c.fillStyle = K.line; c.fillRect(0, gy + H * .09, W, 6); c.fillStyle = K.grass; c.fillRect(0, gy - 5, W, H * .035 + 6); spr(c, K.trees[0], W * .06, gy, 1.1 * s); return cv; }

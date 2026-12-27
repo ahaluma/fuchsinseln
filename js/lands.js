@@ -6,6 +6,7 @@
 /** Aussehen: Inseln und Pflanzen in der Welt, dazu die Kulisse beim Brückenbauen (`scene`). */
 export const LOOKS = {
   spiel: { scene: { sky: ['#7fd0f5', '#fff3cf'], hills: ['#c9ecb0', '#a5dc8b'], cliff: '#c79a6b', line: '#a97c50', grass: '#8fd67a', trees: ['tree', 'tree3', 'tree2', 'tree'] } },
+  weltraum: { scene: { sky: ['#141a3c', '#4a4c98'], hills: ['#7b81ab', '#9aa0c6'], cliff: '#7d83a8', line: '#5f658c', grass: '#d5d9ec', trees: ['rock', 'rock', 'rock', 'rock'], space: true } },
   wald: {
     wall: '#9b7049', rim: '#c79a6b',
     scene: { sky: ['#6fc8f2', '#fdf0cf'], hills: ['#9bd8c4', '#6cc3a4'], cliff: '#b98a5e', line: '#a0744b', grass: '#58b368', trees: ['pine', 'tree', 'tree2', 'pine'] },

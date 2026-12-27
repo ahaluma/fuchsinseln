@@ -34,6 +34,7 @@ Konzept, Lernstufen, Datenmodell, UI- und UX-Leitfaden und Technik stehen in [do
 | `js/gifts.js` | Reihenfolge der Geschenke, Wachsen, Seltenes und Kleidung |
 | `js/lux.js` | Schönere und seltene Gegenstände als Zeichnung |
 | `js/stars.js`, `js/sky.js` | Sterne, Sternbilder, Boote und Hausstufen, dazu der Nachthimmel |
+| `js/space.js` | Raketenflug und Raumstation |
 | `js/closet.js` | Kleiderschrank |
 | `js/book.js` | Freundebuch |
 | `js/lands.js` | Inseln, große Landschaften und Brückenketten als einstellbare Bausteine |

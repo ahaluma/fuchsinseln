@@ -51,6 +51,7 @@ Der ganze Spielstand liegt als ein JSON-Objekt in `localStorage` unter dem Schl�
 | `hearts` | `{ [Tier]: 1 bis 5 }` | Herzen im Freundebuch |
 | `met` | `{ [Tier]: Zahl }` | Summe aller gelösten Aufgaben beim letzten Besuch |
 | `wish` | `{ [Tier]: Zahl }` | Ab dieser Summe hat das Tier wieder einen Wunsch |
+| `space` | `{ seen, panel, tower }` | Raumstation: `seen` ist 1 nach dem ersten Besuch, `panel` und `tower` merken sich die Summe gelöster Aufgaben bei der letzten Reparatur |
 | `bag` | `{ [Sache]: 1 }` | Alle erhaltenen Geschenke, auch die aufgestellten. Jede Sache gibt es nur einmal |
 | `home` | Liste aus `{ k, x, y }` | Aufgestellte Sachen, jede höchstens einmal, Abstand zur Mitte der Heimatinsel |
 | `gifts` | Zahl | Wie oft ein Geschenk nach einer Aufgabe ausgesucht wurde, siehe `pick()` in `js/gifts.js` |
@@ -164,7 +165,7 @@ Eltern können alle drei Plätze übertragen. Der Code ist der Spielstand als JS
 | --- | --- |
 | `k` | Name des Tieres, Bild in `PETS` in `js/art.js` |
 | `at`, `x`, `y` | Insel und Abstand zu ihrer Mitte |
-| `place` | Ort in Navigation und Freundebuch |
+| `place` | Ort in Navigation und Freundebuch. Der Roboter hat `space` und keine Insel in `at` |
 | `by` | Art der Aufgabe bei einem Wunsch |
 | `gift` | Andenken für die erste Hilfe |
 | `always` | Hat immer einen Wunsch, gilt für die drei Tiere der Tierbucht |

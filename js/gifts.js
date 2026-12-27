@@ -22,7 +22,7 @@ export const GIFTS = [
   'ball', 'beanie', 'trampoline', 'train', 'medal', 'cake', 'swing', 'goggles', 'well', 'kite', 'wreath', 'mailbox', 'helmet', 'teddy', 'telescope', 'skates', 'glasses', 'bow', 'wool',
   'hive', 'umbrella', 'sandcastle', 'birdhouse', 'sled', 'hammock',
 ];
-/** Seltenes steckt im goldenen Paket. Es gibt nur diese eine besondere Art. */
+/** Seltenes steckt im goldenen Paket. Es gibt nur diese eine besondere Art. Die Rakete kommt immer zuerst, denn mit ihr geht es zur Raumstation. */
 export const RARE = ['dragon', 'carousel', 'unicorn', 'crown', 'rocket', 'dino', 'lighthouse', 'ufo'];
 /** Das nächste Geschenk, das noch fehlt, oder null, wenn das Kind schon alles hat. */
 export const nextGift = (bag, ok = () => true) => GIFTS.find(k => !bag[k] && ok(k)) || null;
@@ -41,7 +41,7 @@ export function growing(P, order = []) {
 }
 /** Sucht das Geschenk nach einer Aufgabe aus: selten, neu oder ein Schritt weiter für einen Gegenstand, den das Kind schon hat. */
 export function pick(P, order, rnd = Math.random) {
-  const { bag } = P, rare = RARE.filter(k => !bag[k]), gold = () => { P.since = 0; const key = rare[Math.floor(rnd() * rare.length)]; bag[key] = 1; return { key, rare: true }; };
+  const { bag } = P, rare = RARE.filter(k => !bag[k]), gold = () => { P.since = 0; const key = bag.rocket ? rare[Math.floor(rnd() * rare.length)] : 'rocket'; bag[key] = 1; return { key, rare: true }; };
   P.gifts++; P.since++; if (rare.length && (P.since >= RARE_AT || rnd() < RARE_CHANCE)) return gold();
   const neu = nextGift(bag), up = growing(P, order);
   if (up && (!neu || !P.grew && Object.keys(bag).length >= FIRST)) { P.grew = true; P.grown[up] = grown(P, up) + 1; return { key: up, grown: P.grown[up] }; }

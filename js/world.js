@@ -14,6 +14,7 @@ import { BASE, LANDS, LOOKS, REGIONS, RIVER, WALL, bridgeLand, region } from './
 import { WEAR, grown, quality } from './gifts.js';
 import { Closet } from './closet.js';
 import { Sky } from './sky.js';
+import { Flight, Space, canFly } from './space.js';
 import { boatOf, boatsWaiting, houseWaiting, stars, swapBoat, takeBoat } from './stars.js';
 import { save } from './store.js';
 
@@ -45,7 +46,7 @@ for (const b of BRIDGES) b.m = { x: (b.p.x + b.q.x) / 2, y: (b.p.y + b.q.y) / 2 
 /** Abstand eines Tipps von der Brücke. */
 const off = (b, x, y) => { const dx = b.q.x - b.p.x, dy = b.q.y - b.p.y, k = clamp(((x - b.p.x) * dx + (y - b.p.y) * dy) / (dx * dx + dy * dy), 0, 1); return Math.hypot(x - b.p.x - k * dx, y - b.p.y - k * dy); };
 const BEDS = [[-235, -120], [-10, -150], [225, -110], [-225, 90], [15, 60], [245, 95]].map(([x, y], n) => ({ id: 'd' + n, x: isle.garden.x + x, y: isle.garden.y + y }));
-const PALS = FRIENDS.map(f => ({ ...f, x: isle[f.at].x + f.x, y: isle[f.at].y + f.y, seed: f.x }));
+const PALS = FRIENDS.filter(f => f.at).map(f => ({ ...f, x: isle[f.at].x + f.x, y: isle[f.at].y + f.y, seed: f.x }));
 const GROUND = { garden: ['#a4db7d', '#8fcb68'], wood: ['#7ccf8c', '#66bd78'], snow: ['#eef6fb', '#d5e6f2'], desert: ['#f5cd80', '#e6b866'], jungle: ['#56b878', '#43a566'] };
 /** Geräte auf dem Spielplatz. */
 const PLAY = Object.fromEntries([['swing', -185, 10], ['slide', -30, -40], ['saw', 195, 50]].map(([k, x, y]) => [k, { k, x: isle.play.x + x, y: isle.play.y + y }]));
@@ -113,6 +114,7 @@ export class World extends Scene {
     const full = BEDS.every(b => P.beds[b.id]); for (const b of BEDS) s.push({ kind: 'bed', b, x: b.x, y: b.y + 70, cx: b.x, cy: b.y, r: 95, quiet: P.beds[b.id] && !full });
     for (const f of PALS) s.push({ kind: 'friend', b: f, x: f.x + 80, y: f.y + 45, cx: f.x, cy: f.y - 30, r: 80, quiet: !hasWish(P, f) });
     for (const q of Object.values(PLAY)) s.push({ kind: 'play', b: q, x: q.x + (q.k === 'slide' ? -75 : 0), y: q.y + 42, cx: q.x, cy: q.y - 50, r: 80, quiet: q.k !== 'saw' });
+    const fly = this.rocketSpot(); if (fly) s.push(fly);
     s.push({ kind: 'dock', b: DOCK, x: DOCK.x, y: DOCK.y, cx: DOCK.x + 45, cy: DOCK.y + 105, r: 95, quiet: !boatsWaiting(P) });
     for (const c of CHESTS) if (!P.chests[c.id]) s.push({ kind: 'chest', b: c, x: c.x + (c.float ? 70 : 60), y: c.y + 20, cx: c.x, cy: c.y - 20, r: 80 });
     return s;
@@ -137,10 +139,19 @@ export class World extends Scene {
       const cx = G.W / 2, cy = G.H / 2, dx = x - cx || .01, dy = y - cy || .01, k = Math.min(((dx > 0 ? R : L) - cx) / dx, ((dy > 0 ? B : T) - cy) / dy), X = cx + dx * k, Y = cy + dy * k;
       const t = Y <= T + 1 ? Math.max(0, X - x0) : X >= R - 1 ? a + Y - T : Y >= B - 1 ? b + R - X : Math.min(len, c + B - Y); out.push({ key, r, t: X < x0 && Y <= T + 1 && X - L < Y - T + 1 ? len : t, rx: x, ry: y, act: () => this.visit(id) });
     }
+    // Der Weltraum liegt immer oben. Steht die Rakete schon im Bild, genügt ein Tipp auf sie.
+    const fly = this.rocketSpot(), X = fly && this.sx(fly.cx), Y = fly && this.sy(fly.cy); if (canFly(this.P) && !(fly && X > 20 && X < G.W - 20 && Y > 40 && Y < G.H - 20)) out.push({ key: 'iSpace', r, t: a / 2, rx: x0 + a / 2, ry: -999, act: () => this.visitSpace() });
     // Mindestabstand, damit sich die Symbole nie überdecken.
     out.sort((p, q) => p.t - q.t); const gap = Math.min(r * 2.95, len / Math.max(1, out.length - 1)); out.forEach((o, i) => { if (i) o.t = Math.max(o.t, out[i - 1].t + gap); });
     for (let i = out.length - 1, top = len; i >= 0; i--, top -= gap) out[i].t = Math.min(out[i].t, top, out[i + 1] ? out[i + 1].t - gap : len);
     for (const o of out) [o.x, o.y] = at(o.t); return dock ? out.filter(o => Math.abs(o.x - dock[0]) > 110 * this.cam.z + r || Math.abs(o.y - dock[1]) > 90 * this.cam.z + r) : out;
+  }
+  /** Die aufgestellte Rakete als Ziel. Der Fuchs stellt sich auf der freien Seite daneben. */
+  rocketSpot() { const h = this.P.home.find(h => h.k === 'rocket'); if (!h || !canFly(this.P)) return null; const H = isle.home, x = H.x + h.x, y = H.y + h.y, d = [66, -66].find(d => inside(H, x + d, y + 14, .9)) || 0; return { kind: 'rocket', b: h, x: x + d, y: y + 14, cx: x, cy: y - 55, r: 62, quiet: !!this.P.space.seen }; }
+  /** Zur Raumstation: Liegt die Rakete noch in der Tasche, stellt sie sich zuerst auf der Heimatinsel auf. */
+  visitSpace() {
+    const P = this.P; if (!canFly(P)) return; if (!this.rocketSpot()) { this.look(isle.home.x, isle.home.y); const p = this.freeSpot(); P.home.push({ k: 'rocket', x: p.x, y: p.y, t: G.T }); save(); }
+    this.goSpot(this.rocketSpot());
   }
   visit(id) { const p = this.arrive(id); this.travel(p.x, p.y); }
 
@@ -181,6 +192,7 @@ export class World extends Scene {
     else if (s.kind === 'play') { if (s.b.k === 'saw') { const pal = this.pals.find(p => p.on === 'saw')?.k || today[0]; go(() => new Seesaw(() => go(back()), () => {}, pal), sx, sy); } else { this.ride = { k: s.b.k, t: 0 }; this.mood = 'joy'; sfx.hop(); } }
     else if (s.kind === 'chest') this.openChest(s.b);
     else if (s.kind === 'dock') this.useDock();
+    else if (s.kind === 'rocket') { this.keep(); const home = () => new World(this.back); go(() => new Flight(true, () => new Space(home, this.sign)), sx, sy); }
   }
   cross(b, far) { const [p, q] = far ? [b.qi, b.pi] : [b.pi, b.qi]; this.f.x = p.x; this.f.y = p.y; this.cam.x = p.x; this.cam.y = p.y; this.mood = 'joy'; this.wait(500).then(() => { this.travel(q.x, q.y, () => { burst(this.sx(this.f.x), this.sy(this.f.y) - 60, 20); sfx.win(); this.wait(900).then(() => { this.mood = 'smile'; }); }); }); }
 /** Beim Tierfreund: einen Wunsch erfüllen oder einfach Hallo sagen. */
@@ -190,7 +202,7 @@ export class World extends Scene {
     go(() => { const q = f.by === 'garden' ? new Garden(done, commit) : TASKS[f.by] ? new TASKS[f.by](done, commit, null, scene) : new Animals(done, commit, f.k); q.ground = GROUND[f.place]; if (first) q.giftKey = f.gift; return q; }, sx, sy);
   }
   hello(k, x, y) { this.joy[k] = 1.6; this.mood = 'joy'; sfx.pet(); burst(this.sx(x), this.sy(y) - 60, 9, { key: 'heart', s: .5, v: 150, g: -50 }); this.wait(1500).then(() => { this.mood = 'smile'; }); }
-  openBook() { this.keep(); const back = () => new World(this.back); go(() => new Book(back, f => { const w = back(), p = PALS.find(p => p.k === f.k); w.goSpot({ kind: 'friend', b: p, x: p.x + 80, y: p.y + 45 }); return w; }), G.left + 40, G.top + 100); }
+  openBook() { this.keep(); const back = () => new World(this.back); go(() => new Book(back, f => { const w = back(), p = PALS.find(p => p.k === f.k); if (!p) { w.visitSpace(); return w; } w.goSpot({ kind: 'friend', b: p, x: p.x + 80, y: p.y + 45 }); return w; }), G.left + 40, G.top + 100); }
   /** Zufällige Freunde kommen auf den Spielplatz: die ersten an die Geräte, die anderen laufen herum. */
   meet(list) { today = list || visitors(this.P); this.pals = today.map((k, i) => { const x = isle.play.x - 60 + i * 47, y = isle.play.y + 75 + i % 2 * 30; return { k, on: ['saw', 'swing', 'slide'][i], x, y, tx: x, ty: y, w: i, hop: 0 }; }); }
   async openChest(c) { if (this.P.chests[c.id]) return; this.P.chests[c.id] = true; this.mood = 'joy'; const key = await giveItem(c.gift); burst(this.sx(c.x), this.sy(c.y) - 30, 26); sfx.win(); await this.wait(500); await this.reveal(key); this.mood = 'smile'; }

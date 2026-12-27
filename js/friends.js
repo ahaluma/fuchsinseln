@@ -23,6 +23,8 @@ export const FRIENDS = [
   { k: 'monkey', at: 'jungle', place: 'jungle', x: -580, y: 50, by: 'drum', gift: 'jungle' },
   { k: 'parrot', at: 'jungle', place: 'jungle', x: 570, y: -60, by: 'wings', gift: 'hammock' },
   { k: 'camel', at: 'desert', place: 'desert', x: -440, y: -130, by: 'steps', gift: 'camel' },
+  // Wohnt auf der Raumstation in js/space.js, nicht auf einer Insel.
+  { k: 'robot', place: 'space', by: 'gate', gift: 'satellite' },
 ];
 export const HEARTS = 5;
 export const total = P => Object.values(P.skills).reduce((a, s) => a + s.solved, 0);
