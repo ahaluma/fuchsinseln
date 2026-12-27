@@ -172,8 +172,9 @@ const CELL = 30;
 export class Garden extends Puzzle {
   constructor(done, commit) {
     super('garden', done); this.commit = commit; const { w, h } = this.room(); this.task = this.fresh(garden, Math.random, { rows: Math.floor(h / CELL), cols: Math.floor(w / CELL) });
-    this.a = this.task.fixed; this.b = 0; this.shown = this.task.live; this.bloom = -1;
+    this.a = this.task.fixed; this.b = 0; this.shown = this.task.live; this.bloom = -1; this.open = -9;
   }
+  tick(dt) { super.tick(dt); if (G.wipe) this.open = G.T; }
   /** Platz für das Beet. */
   room() {
     const { W, H } = G, s = size(), land = W > H, side = land ? 150 * s : 0, foot = land ? 24 : 150 * s, head = Math.max(this.btnR() * 2 + 26, 50 * s) + G.top;
@@ -185,16 +186,21 @@ export class Garden extends Puzzle {
   }
   cell(x, y) { const L = this.layout(); return [clamp(Math.floor((y - L.oy) / L.c) + 1, 1, this.task.rows), clamp(Math.floor((x - L.ox) / L.c) + 1, 1, this.task.cols)]; }
   down(x, y) {
-    if (this.busy) return; const L = this.layout(), { rows, cols } = this.task;
+    // Ein ungeduldiger Tipp aus der Inselwelt soll nicht schon Samen legen, bevor das Kind den Sack gesehen hat.
+    if (this.busy || G.T - this.open < .5) return; const L = this.layout(), { rows, cols } = this.task;
     if (x < L.ox - L.c * .6 || y < L.oy - L.c * .6 || x > L.ox + cols * L.c + L.c * .7 || y > L.oy + rows * L.c + L.c * .7) return;
-    const h = this.handle(L); this.drag = { x, y, dot: Math.hypot(x - h.x, y - h.y) < 24 * L.s, a: this.a, b: this.b }; this.shown = this.task.live; this.mood = 'smile'; this.move(x, y);
+    const h = this.handle(L), dot = Math.hypot(x - h.x, y - h.y) < 24 * L.s;
+    // Solange die Samen einzeln ins Beet wandern, ändert ein Tipp auf gesäte Felder nichts. Kleiner wird das Beet nur mit dem Punkt.
+    if (!dot && this.task.live) { const [i, j] = this.cell(x, y); if (i <= this.a && j <= this.b) { sfx.leaf(); return; } }
+    this.drag = { x, y, dot, far: false, a: this.a, b: this.b }; this.shown = this.task.live; this.mood = 'smile'; this.move(x, y);
   }
   /** Der weiße Punkt zum Vergrößern des Beets. */
   handle({ ox, oy, c }) { const { a, b } = this, { fixed } = this.task; return a * b ? { x: ox + b * c + 5, y: oy + a * c + 5 } : { x: ox + c / 2, y: oy + (fixed ? a * c : c) / 2 }; }
   move(x, y) {
-    const d = this.drag; if (!d) return; if (Math.hypot(x - d.x, y - d.y) > 12) d.dot = false;
+    const d = this.drag; if (!d) return; const { c } = this.layout(), { rows, cols } = this.task; if (Math.hypot(x - d.x, y - d.y) > Math.max(14, c * .5)) d.far = true;
     // Ein Tipp auf den Punkt ist immer genau ein Schritt, egal welche Seite des Punktes der Finger trifft.
-    let [a, b] = d.dot ? [Math.min(this.task.rows, d.a * d.b ? d.a + 1 : 1), Math.min(this.task.cols, d.b + 1)] : this.cell(x, y); if (this.task.fixed) a = this.task.fixed;
+    // Beim Ziehen folgt die Ecke des Beets genau dem Weg des Fingers.
+    let [a, b] = !d.dot || d.far && !(d.a * d.b) ? this.cell(x, y) : d.far ? [clamp(d.a + Math.round((y - d.y) / c), 1, rows), clamp(d.b + Math.round((x - d.x) / c), 1, cols)] : [Math.min(rows, d.a * d.b ? d.a + 1 : 1), Math.min(cols, d.b + 1)]; if (this.task.fixed) a = this.task.fixed;
     if (a !== this.a || b !== this.b) { this.a = a; this.b = b; sfx.count(Math.min(Math.max(0, a + b - 2), 10)); }
   }
   async up() {
@@ -202,7 +208,7 @@ export class Garden extends Puzzle {
     if (this.task.live && this.a * this.b < this.task.n) return; // Es sind noch Samen im Sack, das Kind macht einfach weiter.
     this.busy = true;
     if (!this.task.live) { sfx.leaf(); await this.wait(650); }
-    if (gardenOk(this.task, this.a, this.b)) { this.bloom = G.T; this.mood = 'joy'; const n = this.a * this.b; for (let i = 0; i < Math.min(n, 24); i++) { sfx.count(i % 11); await this.wait(60); } sfx.win(); const L = this.layout(); burst(L.ox + this.b * L.c / 2, L.oy - 6, 12, { key: 'bflyA', s: .7, v: 200, g: -260, life: 1.6 }); await this.wait(1500); this.finish([this.a, this.b]); return; }
+    if (gardenOk(this.task, this.a, this.b)) { this.bloom = G.T; this.won = true; this.mood = 'joy'; const n = this.a * this.b; for (let i = 0; i < Math.min(n, 24); i++) { sfx.count(i % 11); await this.wait(60); } sfx.win(); const L = this.layout(); burst(L.ox + this.b * L.c / 2, L.oy - 6, 12, { key: 'bflyA', s: .7, v: 200, g: -260, life: 1.6 }); await this.wait(1500); this.finish([this.a, this.b]); return; }
     this.miss(); sfx.no(); await this.wait(this.task.live ? 900 : 1300); if (this.task.live) { this.a = d.a; this.b = d.b; sfx.leaf(); } this.mood = 'smile'; this.busy = false;
   }
   help() { return super.help() && (!this.shown || !gardenOk(this.task, this.a, this.b)); }
@@ -224,8 +230,9 @@ export class Garden extends Puzzle {
     if (fixed) for (const y of [oy - 8, oy + rows * c + 8]) for (let x = ox; x <= ox + cols * c; x += 26) spr(ctx, 'rock', x, y + 8, .36);
     if (this.level > 0) { const f = clamp(c * .6, 24, 38), chip = (t, x, y) => { rr(ctx, x - f * .72, y - f * .62, f * 1.44, f * 1.24, f * .5); ctx.fillStyle = '#fffaf0'; ctx.fill(); num(ctx, t, x, y, f); }; if (b) chip(b, ox + b * c / 2, oy - f * .95); if (a) chip(a, Math.max(f * .8 + 4, ox - f * 1.1), oy + a * c / 2); }
     const { x: hx, y: hy } = this.handle(L); if (this.bloom < 0) { ctx.beginPath(); ctx.arc(hx, hy, 19 * s + Math.sin(T * 4) * 2, 0, TAU); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = '#24405a'; ctx.stroke(); }
+    // Die Zahl auf dem Sack bleibt stehen: So viele Blumen werden es. Nur die Samen darüber werden weniger.
     const left = this.shown ? Math.max(0, n - area) : n, jump = less && !this.drag && this.busy ? Math.abs(Math.sin(T * 9)) * 12 : 0;
-    spr(ctx, 'sack', L.sx, L.sy - jump, 1.15 * s); num(ctx, left, L.sx, L.sy - jump - 36 * s, 42 * s);
+    spr(ctx, 'sack', L.sx, L.sy - jump, 1.15 * s); num(ctx, n, L.sx, L.sy - jump - 36 * s, 42 * s);
     if (n <= 16) for (let i = 0; i < left; i++) spr(ctx, 'seed', L.sx + ((i % 5) - 2) * 21 * s, L.sy - jump - (104 + Math.floor(i / 5) * 22) * s, .85 * s);
     drawFox(ctx, G.P.look, this.mood, L.fx, L.sy - (this.bloom > 0 ? Math.abs(Math.sin(T * 7)) * 18 : 0), .85 * s, { flip: -1, sy: 1 + Math.sin(T * 3) * .015 });
     if (this.bloom > 0) { const k = clamp((T - this.bloom - .3) * 3, 0, 1), f = 62 * s * (k + Math.sin(k * Math.PI) * .25), y = Math.min(oy + a * c + 52 * s, H - G.bottom - 44 * s); if (k) { rr(ctx, ox + b * c / 2 - f * 1.05, y - f * .64, f * 2.1, f * 1.28, f * .5); ctx.fillStyle = '#fffaf0'; ctx.fill(); num(ctx, n, ox + b * c / 2, y, f); } }
