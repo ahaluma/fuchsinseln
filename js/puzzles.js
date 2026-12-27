@@ -122,8 +122,9 @@ export class Bridge extends Puzzle {
       this.busy = true; r.over = true; this.miss(); sfx.boing(); await this.wait(1300);
       r.over = false; this.order.splice(this.order.indexOf(r), 1); this.mood = 'smile'; this.busy = false; return;
     }
-    await this.wait(180); sfx.rod(r.v / gap); burst(r.x + r.w / 2, this.L.gy + r.h, 6, { cols: ['#e8d2a8'], v: 90, life: .5 });
-    if (this.sum === gap && !this.busy) this.win();
+    // Passt die Brücke, zählt ab sofort kein weiterer Tipp, sonst bliebe der Fuchs bei zwei schnellen Tipps stehen.
+    const full = this.sum === gap; if (full) this.busy = true;
+    await this.wait(180); sfx.rod(r.v / gap); burst(r.x + r.w / 2, this.L.gy + r.h, 6, { cols: ['#e8d2a8'], v: 90, life: .5 }); if (full) this.win();
   }
   async walkTo(x, v = 260) { const a = this.fox.x, n = Math.max(1, Math.round(Math.abs(x - a) / (v * .016))); for (let i = 1; i <= n; i++) { this.fox.x = lerp(a, x, i / n); this.fox.hop = Math.abs(Math.sin(this.fox.x * .06)) * 14; if (i % 12 === 0) sfx.hop(); await this.wait(15); } this.fox.hop = 0; }
   async tryWalk() {

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { AGES, MAX, rounds, forAge, animals, bridge, garden, gardenOk, giveUp, newSkill, gate, drum, flipX, flipY, lift, magic, morph, olderLevel, sameTile, wings, oldBridge, record, startLevel, steps, subset, fillRows, stairs } from '../js/math.js';
+import { AGES, MAX, rounds, forAge, animals, bridge, garden, gardenOk, giveUp, newSkill, gate, drum, flipX, flipY, lift, magic, morph, olderLevel, sameTile, wings, oldBridge, record, startLevel, steps, subset, fillRows, stairs, deadEnd } from '../js/math.js';
 const each = (kind, f) => { for (let l = 0; l <= MAX[kind]; l++) for (let i = 0; i < 2000; i++) f(l); };
 
 test('jede Brücke ist lösbar und nie schon fertig', () => each('bridge', l => {
@@ -93,4 +93,8 @@ test('Treppe: jede Stufe ist gleich viel kürzer, die Blöcke gehen genau auf, d
     const plan = fillRows(need, t.choices); assert.ok(plan, j); plan.forEach((p, k) => assert.equal(p.reduce((a, i) => a + t.choices[i], 0), need[k], j)); if (split.includes(l)) assert.ok(!t.choices.includes(need[0]) && plan[0].length > 1, j);
   });
   assert.equal(fillRows([5], [2, 4]), null); assert.deepEqual(fillRows([5, 2], [2, 3, 5]).map(p => p.map(i => [2, 3, 5][i])), [[5], [2]]);
+});
+test('Treppe: kein angenommener Block führt in eine Sackgasse', () => {
+  assert.ok(deadEnd({ rows: [5, 4, 3, 2, 1], open: [0, 1], choices: [5, 4, 2, 1] })); assert.ok(!deadEnd({ rows: [5, 4, 3, 2, 1], open: [0, 1], choices: [5, 4, 3] }));
+  each('stairs', l => { const t = stairs(l); assert.ok(!deadEnd(t), JSON.stringify(t)); });
 });

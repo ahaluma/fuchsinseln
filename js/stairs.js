@@ -2,7 +2,7 @@
 import { num, rodColor, rr, spr } from './art.js';
 import { sfx } from './audio.js';
 import { G, burst, near, size } from './core.js';
-import { fillRows, stairs } from './math.js';
+import { blockFits, fillRows, stairs } from './math.js';
 import { Obstacle } from './obstacles.js';
 
 const TAU = Math.PI * 2, INK = '#24405a';
@@ -50,9 +50,9 @@ export class Stairs extends Obstacle {
   }
   off(q) { const l = this.order[q.row]; l.splice(l.indexOf(q), 1); q.row = null; sfx.leaf(); }
   async put(q, i) {
-    this.pick = null; this.busy = true; this.mood = 'smile'; q.row = i; this.order[i].push(q); await this.wait(200); sfx.rod(q.v / this.task.rows[0]); await this.wait(160); const rest = this.rest(i);
+    this.pick = null; this.busy = true; this.mood = 'smile'; const fits = blockFits(this.rest(i), q.v, this.free().filter(o => o !== q).map(o => o.v)); q.row = i; this.order[i].push(q); await this.wait(200); sfx.rod(q.v / this.task.rows[0]); await this.wait(160); const rest = this.rest(i);
     if (rest === 0) { burst(this.slot(i).x, this.slot(i).y + this.L.h / 2, 8, { cols: ['#fff', rodColor(q.v)], v: 140, life: .6 }); if (!this.open().length) return this.win(); }
-    else if (rest < 0 || !fillRows([rest], this.free().map(o => o.v))) { this.miss(); q.shake = 1; if (rest < 0) sfx.boing(); else sfx.no(); await this.wait(1300); this.off(q); await this.wait(350); this.mood = 'smile'; }
+    else if (!fits) { this.miss(); q.shake = 1; if (rest < 0) sfx.boing(); else sfx.no(); await this.wait(1300); this.off(q); await this.wait(350); this.mood = 'smile'; }
     this.busy = false;
   }
   async win() {

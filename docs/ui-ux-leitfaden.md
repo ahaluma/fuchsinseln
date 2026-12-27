@@ -111,6 +111,11 @@ Bei Stäben und Blöcken stimmt die Länge immer genau: Block 3 ist dreimal so l
 - Jede Landschaft hat eigene Farben, Pflanzen und eine eigene Kulisse bei den Aufgaben. Sie stehen in `LOOKS` in `js/lands.js`.
 - Alle Bilder sind im Code gezeichnet (`js/art.js`). Der Fußpunkt eines Bildes liegt unten in der Mitte.
 
+### Startbild
+
+- Name und Untertitel stehen oben zwischen den Knöpfen für Ton und Eltern. Sie folgen der Sprache und werden kleiner, wenn der Platz nicht reicht.
+- Unter dem Symbol auf dem Home-Bildschirm steht nur der Name, der Untertitel wäre dort zu lang.
+
 ### Schrift und Ziffern
 
 - Schriftfamilie: `ui-rounded`, dann „Arial Rounded MT Bold“, Nunito und die Systemschrift. Es wird keine Schrift geladen.
@@ -124,6 +129,7 @@ Bei Stäben und Blöcken stimmt die Länge immer genau: Block 3 ist dreimal so l
 - **Ein Finger:** Weitere Finger werden ignoriert, damit eine aufliegende Hand nicht stört.
 - **Loslassen neben dem Knopf** löst nichts aus.
 - **Während einer Bewegung** nimmt die Aufgabe keine Eingabe an. Solche Pausen bleiben kurz.
+- **Gelöst ist gelöst:** Sobald eine Lösung stimmt, zählt kein weiterer Tipp mehr. Sonst könnte ein schneller zweiter Tipp sie wieder zerstören.
 - **Sichere Ränder:** Knöpfe halten Abstand zu Kamera-Aussparung und Gestenleiste.
 - Zoomen, Textauswahl und das Kontextmenü sind im Spielfeld abgeschaltet.
 
@@ -137,7 +143,7 @@ Bei Stäben und Blöcken stimmt die Länge immer genau: Block 3 ist dreimal so l
 ## Elternbereich
 
 - Er öffnet sich, wenn man das Zahnrad etwa 2 Sekunden drückt. Ein kurzer Tipp zeigt mit einer Hand, dass man gedrückt halten muss.
-- Oben steht zugeklappt „So funktioniert das Spiel“ mit kurzen Hinweisen zu Sternen, Geschenken, Freunden, Raumstation, Unterwasserstation, Spielplatz, Hilfe, kaputten Wegen und Blumenfeld. Ändert sich eine dieser Regeln, ändert sich auch der Hinweis (`guideText` in `js/i18n.js`).
+- Oben steht zugeklappt „So funktioniert das Spiel“ mit kurzen Hinweisen zu Sternen, Geschenken, Schmücken und Kleidung, Freunden, Raumstation, Unterwasserstation, Spielplatz, Hilfe, kniffligen Aufgaben, übrigen Teilen, kaputten Wegen und Blumenfeld. Ändert sich eine dieser Regeln, ändert sich auch der Hinweis (`guideText` in `js/i18n.js`).
 - Danach kommen Profile mit Name und Alter, Stufen, Sprache, Ziffern, Ton, Sicherung, Anleitung zum Home-Bildschirm, Hinweis zu neuen Versionen, Löschen und ganz unten Links zur Seite des Spiels, zum Impressum und zum Datenschutz auf ahaluma.org.
 - Unter jeder Aufgabe steht, an welchen Orten sie vorkommt. Das liest `placesOf()` in `js/parents.js` aus der Spielwelt ab, es muss also nicht gepflegt werden.
 - Beim Hinweis zu neuen Versionen steht die Nummer der Version auf diesem Gerät.
@@ -159,6 +165,8 @@ Bei Stäben und Blöcken stimmt die Länge immer genau: Block 3 ist dreimal so l
 - [ ] Sie beginnt im Zahlenraum 5 und wächst in kleinen Schritten.
 - [ ] Man sieht, was nicht passt und möglichst um wie viel.
 - [ ] Sie geht nur mit Tippen und ohne Ton.
+- [ ] Jeder Schritt, den die Aufgabe annimmt, lässt sie lösbar, und es gibt keine zweite Antwort, die ebenso gut passt.
+- [ ] Ein schneller zweiter Tipp nach der Lösung stört nichts.
 - [ ] Die Hilfe zeigt zuerst nur die Bewegung und erst später den richtigen Handgriff.
 - [ ] Was das Kind sieht und was gezählt wird, stimmt in jedem Augenblick überein.
 - [ ] Alles passt bei 320 × 568, 390 × 844, 844 × 390 und 1024 × 768.

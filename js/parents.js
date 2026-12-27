@@ -1,4 +1,4 @@
-// Elternbereich. Der einzige Ort mit Text, erreichbar durch langes Drücken auf das Zahnrad.
+// Elternbereich. Der einzige Ort mit erklärendem Text, erreichbar durch langes Drücken auf das Zahnrad.
 import { SCARF } from './art.js';
 import { setSound } from './audio.js';
 import { G } from './core.js';

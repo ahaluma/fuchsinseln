@@ -1,4 +1,4 @@
-// Sprachen des Spiels. Im Spiel selbst gibt es nur Ziffern, alle Texte stehen im Elternbereich.
+// Sprachen des Spiels. Auf dem Startbild steht der Name des Spiels, sonst gibt es dort nur Ziffern. Alle anderen Texte stehen im Elternbereich.
 import { store } from './store.js';
 
 export const LANGS = { de: 'Deutsch', en: 'English', ne: 'नेपाली' };
@@ -22,11 +22,14 @@ const T = {
     guide: 'So funktioniert das Spiel', guideText: [
       ['Sterne und Geschenke', 'Jede gelöste Aufgabe bringt einen Stern, jeder fünfte Stern ein Geschenk. Geschenke sind mit Absicht selten. Besonders seltene Sachen stecken in goldenen Paketen.'],
       ['Haus und Boote', 'Mit genug Sternen wächst das Haus, und am Steg warten neue Boote. Sterne werden nie abgezogen.'],
-      ['Tierfreunde', 'Wer einem Tier hilft, gewinnt einen Freund und bekommt beim ersten Mal ein Andenken. Der Knopf mit dem Herz öffnet das Freundebuch. Ein Tipp auf ein Tier bringt den Fuchs zu ihm.'],
+      ['Schmücken und Anziehen', 'Mit der gelben Tasche stellt das Kind Geschenke auf der Heimatinsel auf. Kleidung liegt im Kleiderschrank, ein Tipp zieht sie an oder aus. Manche Geschenke verbessern eine Sache, die schon da ist: Beim 5. Mal wird sie schöner, beim 10. Mal prächtig.'],
+      ['Tierfreunde', 'Wer einem Tier hilft, gewinnt einen Freund und bekommt beim ersten Mal ein Andenken. Der Knopf mit dem Herz öffnet das Freundebuch. Ein Tipp auf ein Tier bringt den Fuchs zu ihm. Nach einiger Zeit haben Freunde wieder einen Wunsch.'],
       ['Raumstation', 'Mit der Rakete fliegt der Fuchs ins All. Fehlt sie noch, liegt sie im nächsten goldenen Paket.'],
       ['Unterwasserstation', 'Das gelbe U-Boot liegt im Meer westlich der Heimatinsel und fährt für jedes Kind. Unten wohnt ein Krake, und zwei Teile der Station brauchen ab und zu Hilfe.'],
-      ['Spielplatz', 'Hier geht es vor allem um Spaß. Die Achterbahn fährt nach einer Brückenaufgabe so oft das Kind möchte. Nach acht weiteren Aufgaben fehlt wieder ein Stück Schiene.'],
+      ['Spielplatz', 'Hier geht es vor allem um Spaß. Die Achterbahn fährt nach einer Brückenaufgabe so oft das Kind möchte. Nach acht weiteren Aufgaben fehlt wieder ein Stück Schiene. Während der Fahrt kann das Kind Ballons antippen und dabei bis 10 zählen.'],
       ['Hilfe', 'Wartet das Kind länger, zeigt eine Hand zuerst nur die Bewegung und später die Lösung. Mit gezeigter Lösung gibt es den Stern trotzdem, die Aufgabe zählt aber nicht für die nächste Stufe.'],
+      ['Knifflige Aufgaben', 'Auf manchen höheren Stufen verrät die Zaubermaschine ihre Regel nicht. Drei Beispiele zeigen, was sie mit den Zahlen macht. Auf der Waage liegt manchmal eine Geheimnis-Kiste, und das Kind findet heraus, wie schwer sie ist.'],
+      ['Übrige Teile', 'Jede Aufgabe ist lösbar. Oft liegen mehr Teile bereit, als man braucht. Bleibt etwas übrig, ist das richtig so.'],
       ['Kaputte Wege', 'Ab und zu geht ein gelöstes Hindernis wieder kaputt. Das ist keine Strafe, sondern eine neue Aufgabe.'],
       ['Blumenfeld', 'Die Zahl auf dem Sack sagt, wie viele Blumen es werden. Ein Tipp auf den weißen Punkt macht das Beet größer.'],
     ], places: { wood: 'Wald', garden: 'Blumengarten', bay: 'Tierbucht', snow: 'Schnee', desert: 'Wüste', jungle: 'Regenwald', play: 'Spielplatz', space: 'Raumstation', sea: 'Unterwasserstation' },
@@ -58,11 +61,14 @@ const T = {
     guide: 'How the game works', guideText: [
       ['Stars and gifts', 'Every solved puzzle brings a star, and every fifth star brings a gift. Gifts are rare on purpose. Especially rare things come in golden parcels.'],
       ['House and boats', 'With enough stars the house grows, and new boats wait at the jetty. Stars are never taken away.'],
-      ['Animal friends', 'Helping an animal wins a friend and, the first time, a souvenir. The button with the heart opens the friend book. A tap on an animal takes the fox there.'],
+      ['Decorating and dressing up', 'With the yellow bag the child places gifts on the home island. Clothes are in the wardrobe, and a tap puts them on or takes them off. Some gifts improve a thing the child already has: the 5th time it gets prettier, the 10th time it becomes splendid.'],
+      ['Animal friends', 'Helping an animal wins a friend and, the first time, a souvenir. The button with the heart opens the friend book. A tap on an animal takes the fox there. After a while friends have a new wish.'],
       ['Space station', 'With the rocket the fox flies into space. If it is still missing, it is in the next golden parcel.'],
       ['Underwater station', 'The yellow submarine floats in the sea west of the home island and is there for every child. An octopus lives below, and two parts of the station need help now and then.'],
-      ['Playground', 'This place is mostly for fun. After one bridge puzzle the roller coaster runs as often as the child likes. After eight more puzzles a piece of track is missing again.'],
+      ['Playground', 'This place is mostly for fun. After one bridge puzzle the roller coaster runs as often as the child likes. After eight more puzzles a piece of track is missing again. During the ride the child can tap balloons and count up to 10.'],
       ['Help', 'If the child waits for a while, a hand first shows only the movement and later the answer. After that the child still gets the star, but the puzzle does not count towards the next level.'],
+      ['Tricky puzzles', 'On some higher levels the magic machine keeps its rule secret. Three examples show what it does to the numbers. The scales sometimes hold a mystery box, and the child finds out how heavy it is.'],
+      ['Leftover pieces', 'Every puzzle can be solved. Often there are more pieces than needed. If something is left over, that is fine.'],
       ['Broken paths', 'Now and then a solved obstacle breaks again. This is not a punishment but a new puzzle.'],
       ['Flower field', 'The number on the sack says how many flowers there will be. A tap on the white dot makes the bed bigger.'],
     ], places: { wood: 'Forest', garden: 'Flower garden', bay: 'Animal bay', snow: 'Snow', desert: 'Desert', jungle: 'Rainforest', play: 'Playground', space: 'Space station', sea: 'Underwater station' },
@@ -94,11 +100,14 @@ const T = {
     guide: 'खेल कसरी चल्छ', guideText: [
       ['तारा र उपहार', 'हरेक हल गरेको खेलले एउटा तारा दिन्छ, हरेक पाँचौँ ताराले एउटा उपहार दिन्छ। उपहार जानाजानी कम राखिएको छ। दुर्लभ कुरा सुनौलो पोकामा आउँछन्।'],
       ['घर र डुङ्गा', 'धेरै तारा भएपछि घर ठूलो हुन्छ र घाटमा नयाँ डुङ्गा आउँछ। तारा कहिल्यै घट्दैन।'],
-      ['जनावर साथी', 'जनावरलाई मद्दत गर्दा साथी बन्छ र पहिलो पटक एउटा चिनो पाइन्छ। मुटु भएको बटनले साथीहरूको किताब खोल्छ। जनावरमा थिच्दा फ्याउरो त्यहाँ जान्छ।'],
+      ['सजाउने र लुगा लगाउने', 'पहेँलो झोलाबाट बच्चाले उपहारहरू घर भएको टापुमा राख्छ। लुगा दराजमा हुन्छ, एक पटक थिच्दा लगाइन्छ वा फुकालिन्छ। कुनै उपहारले पहिले नै भएको कुरालाई अझ राम्रो बनाउँछ: 5 पटक पाउँदा राम्रो र 10 पटक पाउँदा भव्य हुन्छ।'],
+      ['जनावर साथी', 'जनावरलाई मद्दत गर्दा साथी बन्छ र पहिलो पटक एउटा चिनो पाइन्छ। मुटु भएको बटनले साथीहरूको किताब खोल्छ। जनावरमा थिच्दा फ्याउरो त्यहाँ जान्छ। केही समयपछि साथीहरूको फेरि नयाँ इच्छा हुन्छ।'],
       ['अन्तरिक्ष स्टेसन', 'रकेट पाएपछि फ्याउरो अन्तरिक्षमा उड्छ। रकेट अझै छैन भने त्यो अर्को सुनौलो पोकामा हुन्छ।'],
       ['पानीमुनिको स्टेसन', 'पहेँलो पनडुब्बी घर भएको टापुको पश्चिमपट्टि समुद्रमा हुन्छ र हरेक बच्चाले चढ्न सक्छ। तल एउटा अक्टोपस बस्छ, र स्टेसनका दुई भागलाई बेलाबेला मद्दत चाहिन्छ।'],
-      ['खेलमैदान', 'यो ठाउँ मुख्य रूपमा रमाइलोका लागि हो। पुलको एउटा खेल हल गरेपछि रोलर कोस्टर जति पटक पनि चढ्न सकिन्छ। अरू आठ खेल हल गरेपछि ट्र्याकको एउटा टुक्रा फेरि हराउँछ।'],
+      ['खेलमैदान', 'यो ठाउँ मुख्य रूपमा रमाइलोका लागि हो। पुलको एउटा खेल हल गरेपछि रोलर कोस्टर जति पटक पनि चढ्न सकिन्छ। अरू आठ खेल हल गरेपछि ट्र्याकको एउटा टुक्रा फेरि हराउँछ। चढ्दा बच्चाले बेलुन थिचेर 10 सम्म गन्न सक्छ।'],
       ['मद्दत', 'बच्चा केही बेर रोकियो भने हातले पहिले चलाउने तरिका मात्र र पछि उत्तर देखाउँछ। त्यसपछि पनि तारा पाइन्छ, तर त्यो खेल अर्को तहका लागि गनिँदैन।'],
+      ['अलि गाह्रा खेल', 'माथिल्ला केही तहमा जादुई मेसिनले आफ्नो नियम भन्दैन। तीनवटा उदाहरणले त्यसले सङ्ख्यालाई के गर्छ भन्ने देखाउँछन्। तराजुमा कहिलेकाहीँ रहस्यमय बाकस हुन्छ, र त्यो कति गह्रौँ छ भन्ने बच्चाले पत्ता लगाउँछ।'],
+      ['बाँकी रहेका टुक्रा', 'हरेक खेल हल गर्न सकिन्छ। प्रायः चाहिनेभन्दा बढी टुक्रा हुन्छन्। केही बाँकी रह्यो भने पनि ठीकै हो।'],
       ['बिग्रिएको बाटो', 'कहिलेकाहीँ हल भइसकेको बाटो फेरि बिग्रन्छ। यो सजाय होइन, नयाँ खेल हो।'],
       ['फूलबारी', 'बोरामा लेखिएको सङ्ख्याले कति फूल फुल्छन् भन्ने बताउँछ। सेतो थोप्लोमा थिच्दा फूलबारी ठूलो हुन्छ।'],
     ], places: { wood: 'जङ्गल', garden: 'फूलबारी', bay: 'जनावरको खाडी', snow: 'हिउँ', desert: 'मरुभूमि', jungle: 'वर्षावन', play: 'खेलमैदान', space: 'अन्तरिक्ष स्टेसन', sea: 'पानीमुनिको स्टेसन' },
