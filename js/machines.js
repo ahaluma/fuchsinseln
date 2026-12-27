@@ -58,7 +58,8 @@ export class Magic extends Steps {
     if (!this.stones.some(q => q.out)) num(ctx, '?', M.out.x, M.y + M.h / 2, M.h * .5, '#6b4fb0');
   }
   hint() {
-    const { M } = this.L, i = this.task.missing[0], ready = this.stones.find(q => q.out && q.v === this.task.seq[i]), q = ready || this.stones.find(q => q.raw === this.task.raw); if (!q || q.at !== null) return null;
+    const { M } = this.L, i = this.task.missing[0], off = this.stones.filter(q => q.at === null && !q.out); if (!this.reveals()) { const q = this.demo(off); return q && [{ x: q.x, y: q.y }, M.in]; }
+    const ready = this.stones.find(q => q.out && q.v === this.task.seq[i]), q = ready || this.stones.find(q => q.raw === this.task.raw); if (!q || q.at !== null) return null;
     const p = this.pos(i); return [{ x: q.x, y: q.y }, ready ? { x: p.x, y: p.y + this.L.r } : M.in];
   }
 }
@@ -131,7 +132,8 @@ export class Lift extends Obstacle {
     this.drawTray(ctx, L); units.forEach((v, i) => { const p = L.at[i]; rr(ctx, p.x - 42 * s, p.y - 34 * s, 84 * s, 68 * s, 18 * s); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = INK; ctx.stroke(); this.fruit(ctx, v, p.x, p.y, s); });
     const k = this.knob(); if (k) spr(ctx, 'bOk', k.x, k.y, .8 * s * (this.stack.length && !this.busy ? 1 + Math.sin(T * 5) * .04 : 1), { alpha: this.stack.length ? 1 : .4 });
     this.drawFox(ctx); if (this.drag?.moved) this.fruit(ctx, this.drag.v, this.drag.x, this.drag.y, 1.1 * s);
-    if (this.help()) { const rest = this.task.need - this.fill, b = this.basket(), hit = p => this.guide(ctx, { x: p.x, y: p.y + 8 * s }, { x: p.x, y: p.y + 8 * s }); if (rest < 0) hit({ x: b.x, y: b.y - 40 * s }); else if (rest) { const i = units.findIndex(v => v <= rest); if (i >= 0) this.guide(ctx, L.at[i], { x: b.x, y: b.y - 50 * s }); else hit({ x: b.x, y: b.y - 40 * s }); } else if (k) hit(k); }
+    if (this.help() && !this.reveals()) { const q = this.demo([...units.map((_, i) => L.at[i]), ...(k ? [k] : [])], units.length > 1 || k ? null : L.at[0]), b = this.basket(); if (q) this.guide(ctx, { x: q.x, y: q.y }, q === k ? { x: k.x, y: k.y } : { x: b.x, y: b.y - 50 * s }); }
+    else if (this.help()) { const rest = this.task.need - this.fill, b = this.basket(), hit = p => this.guide(ctx, { x: p.x, y: p.y + 8 * s }, { x: p.x, y: p.y + 8 * s }); if (rest < 0) hit({ x: b.x, y: b.y - 40 * s }); else if (rest) { const i = units.findIndex(v => v <= rest); if (i >= 0) this.guide(ctx, L.at[i], { x: b.x, y: b.y - 50 * s }); else hit({ x: b.x, y: b.y - 40 * s }); } else if (k) hit(k); }
     else if (!this.won) spr(ctx, 'fly', this.fox.x + 44 * s, gy - (140 + Math.sin(T * 2.3) * 12) * s, .75 * s);
   }
 }

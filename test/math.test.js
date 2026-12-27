@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { AGES, MAX, forAge, animals, bridge, garden, gardenOk, giveUp, newSkill, gate, drum, flipX, flipY, lift, magic, morph, olderLevel, sameTile, wings, oldBridge, record, startLevel, steps, subset, fillRows, stairs } from '../js/math.js';
+import { AGES, MAX, rounds, forAge, animals, bridge, garden, gardenOk, giveUp, newSkill, gate, drum, flipX, flipY, lift, magic, morph, olderLevel, sameTile, wings, oldBridge, record, startLevel, steps, subset, fillRows, stairs } from '../js/math.js';
 const each = (kind, f) => { for (let l = 0; l <= MAX[kind]; l++) for (let i = 0; i < 2000; i++) f(l); };
 
 test('jede Brücke ist lösbar und nie schon fertig', () => each('bridge', l => {
@@ -15,9 +15,10 @@ test('jedes Beet ist lösbar und ab Stufe 1 nicht in einer Reihe', () => each('g
   assert.ok(n > 0, JSON.stringify(g));
   if (l > 0) assert.ok(g.n > g.cols || g.fixed, `${l} ${JSON.stringify(g)}`);
 }));
+test('auf kleinen Bildschirmen bleibt das Beet lösbar und klein genug', () => { for (const fit of [{ rows: 6, cols: 7 }, { rows: 3, cols: 12 }, { rows: 12, cols: 8 }]) for (let l = 3; l <= MAX.garden; l++) for (let i = 0; i < 1000; i++) { const g = garden(l, Math.random, fit); assert.ok(g.rows <= Math.max(6, fit.rows) && g.cols <= Math.max(6, fit.cols)); let ok = false; for (let a = 1; a <= g.rows; a++) for (let b = 1; b <= g.cols; b++) ok ||= gardenOk(g, a, b); assert.ok(ok, JSON.stringify(g)); } });
 test('Kirschen gehen auf, der Rest ist kleiner als die Zahl der Tiere', () => each('animals', l => {
   const a = animals(l); assert.equal(a.k * a.q + a.rest, a.n); assert.ok(a.rest < a.k);
-  if (a.portion) assert.equal(a.choices.filter(c => c * a.k <= a.n && a.n - c * a.k < a.k).length, 1);
+  if (a.portion) { assert.ok(a.choices.includes(1) && a.choices.length > 1); let q = a.q, n = 0; while (q) { q -= a.choices.findLast(v => v <= q); n++; } assert.equal(n, rounds(a.q)); assert.ok(n <= 5); }
 }));
 test('die Zahlenräume der Brücken wachsen langsam: 5, 10, 20, 100, 1000', () => {
   const top = [3, 5, 5, 5, 10, 10, 10, 20, 20, 50, 100, 100, 100, 1000, 1000]; assert.equal(top.length, MAX.bridge + 1);
@@ -42,9 +43,12 @@ test('neue Orte starten nach dem Können', () => {
   const k = { bridge: newSkill(), garden: newSkill(), animals: newSkill() };
   assert.equal(startLevel(k, 'garden'), 0); k.bridge = { l: 14, streak: 0, solved: 5, clean: 5 }; assert.equal(startLevel(k, 'garden'), 5); assert.equal(startLevel(k, 'garden', 5), 0);
 });
-test('das Alter setzt gültige Startstufen, die nie fallen, und behält Gelöstes', () => {
-  let last = { bridge: 0, garden: 0, animals: 0 }; const base = { bridge: { ...newSkill(), solved: 7 }, garden: newSkill(), animals: newSkill() };
-  for (const a of AGES) { const s = forAge(base, a); for (const k in s) { assert.ok(s[k].l >= last[k] && s[k].l <= MAX[k], `${a} ${k}`); last[k] = s[k].l; } assert.equal(s.bridge.solved, 7); }
+test('ein neues Alter ändert keine Stufe, die das Kind schon erreicht hat', () => {
+  const s = { bridge: { ...newSkill(), l: 9, streak: 2, solved: 30 }, garden: { ...newSkill(), l: 2, quit: 1 }, animals: newSkill() }, t = forAge(s, 6); assert.deepEqual(t.bridge, s.bridge); assert.deepEqual(t.garden, s.garden); assert.equal(t.animals.l, 1);
+});
+test('das Alter setzt gültige Startstufen, die nie fallen', () => {
+  let last = { bridge: 0, garden: 0, animals: 0 }; const base = { bridge: newSkill(), garden: newSkill(), animals: newSkill() };
+  for (const a of AGES) { const s = forAge(base, a); for (const k in s) { assert.ok(s[k].l >= last[k] && s[k].l <= MAX[k], `${a} ${k}`); last[k] = s[k].l; } }
   assert.equal(forAge(base, 5).garden.l, 0); assert.equal(startLevel(forAge(base, 9), 'garden'), forAge(base, 9).garden.l);
 });
 test('Hüpfsteine: jede Lücke hat genau einen passenden Stein, der Zahlenraum wächst langsam', () => {

@@ -29,13 +29,15 @@ Der Maßstab ist ein Kind, das noch nicht liest und das Gerät allein in der Han
 
 ### Hilfe durch Hand und Glühwürmchen
 
-Eine Hand und das Glühwürmchen machen den nächsten Handgriff vor. Sie erscheinen, wenn das Kind eine Weile nichts tut:
+Eine Hand und das Glühwürmchen zeigen zuerst nur, wie man ein Teil bewegt, und nehmen dafür reihum verschiedene Teile. Die Lösung zeigen sie bei der allerersten Aufgabe einer Art, nach zwei Fehlversuchen oder wenn das Kind weitere 20 Sekunden nichts tut. Die Hand erscheint, wenn das Kind eine Weile nichts tut:
 
 | Lage | Wartezeit |
 | --- | --- |
 | Erste Aufgabe dieser Art | 2,5 Sekunden |
 | Nach zwei Fehlversuchen | 4 Sekunden |
 | Sonst | Mindestens 8 Sekunden, auf hohen Stufen länger |
+
+Ist eine Brücke noch zu kurz, läuft der Fuchs nach kurzer Zeit bis zum Ende, schaut hinunter und kommt zurück. Das ist kein Fehlversuch.
 
 In der Welt fliegt das Glühwürmchen nach einer Pause in Richtung eines Ziels.
 
@@ -145,7 +147,7 @@ Bei Stäben und Blöcken stimmt die Länge immer genau: Block 3 ist dreimal so l
 - [ ] Sie beginnt im Zahlenraum 5 und wächst in kleinen Schritten.
 - [ ] Man sieht, was nicht passt und möglichst um wie viel.
 - [ ] Sie geht nur mit Tippen und ohne Ton.
-- [ ] Die Hilfe zeigt den richtigen nächsten Handgriff.
+- [ ] Die Hilfe zeigt zuerst nur die Bewegung und erst später den richtigen Handgriff.
 - [ ] Was das Kind sieht und was gezählt wird, stimmt in jedem Augenblick überein.
 - [ ] Alles passt bei 320 × 568, 390 × 844, 844 × 390 und 1024 × 768.
 - [ ] Ein Kind hat sie ohne Erklärung ausprobiert.

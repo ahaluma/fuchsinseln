@@ -36,7 +36,7 @@ export function openParents() {
       el('section', {}, el('h2', {}, L.backup), el('p', {}, L.backupText), code,
         el('div', { className: 'row' }, btn(L.make, async () => { code.value = btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(store)))); code.select(); try { await navigator.clipboard.writeText(code.value); msg.textContent = L.copied; } catch { msg.textContent = L.copy; } }),
           btn(L.load, () => { try { if (!apply(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(code.value.trim()), c => c.charCodeAt(0)))))) throw 0; save(); setSound(store.sound); applyLang(); draw(); document.querySelector('#parents .msg').textContent = t().loaded; } catch { msg.textContent = L.bad; } })), msg),
-      el('section', {}, el('h2', {}, L.offline), el('p', {}, L.offlineText)),
+      el('section', {}, el('h2', {}, L.offline), el('p', {}, L.offlineText), el('p', {}, L.iphoneText)),
       used ? el('section', {}, el('h2', {}, L.reset), btn(sure ? L.sure(label(slot)) : L.del(label(slot)), () => { if (!sure) { sure = true; draw(); return; } store.slots[slot] = fresh(slot); sure = false; save(); draw(); }, 'danger')) : ''));
   };
   const close = () => { box.hidden = true; G.scene.refresh?.(); };

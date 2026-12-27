@@ -48,22 +48,22 @@ export function bridge(level, r = Math.random) {
   return { gap, fixed, rods: shuffle(r, [...need, ...extra]), ticks: gap <= 20, label: level >= 3 };
 }
 
-/** Garten: `n` Samen, das Beet darf höchstens `rows` × `cols` groß sein. */
-export function garden(level, r = Math.random) {
-  const make = (rows, cols, live, a, b) => ({ rows, cols, live, n: a * b, fixed: 0 });
+/** Garten: `n` Samen, das Beet darf höchstens `rows` × `cols` groß sein. `fit` sagt, wie viele Felder in guter Größe auf den Bildschirm passen. */
+export function garden(level, r = Math.random, fit = { rows: 12, cols: 12 }) {
+  const make = (rows, cols, live, a, b) => ({ rows, cols, live, n: a * b, fixed: 0 }), most = (n, k) => Math.min(n, Math.max(6, fit[k])), R = most(12, 'rows'), C = most(12, 'cols');
   switch (level) {
     case 0: return make(1, 5, true, 1, int(r, 2, 4));
     case 1: return make(2, 5, true, 2, int(r, 3, 5));
     case 2: return make(4, 5, true, ...pick(r, [[2, 3], [2, 4], [2, 5], [3, 3], [3, 4], [4, 4], [3, 5]]));
-    case 3: { const a = int(r, 2, 6), b = int(r, a === 2 ? 5 : 3, 8); return make(6, 8, false, a, b); }
-    case 4: return make(10, 10, false, int(r, 3, 9), int(r, 4, 10));
-    case 5: { const a = int(r, 3, 9); return { ...make(a, 10, false, a, int(r, 3, 10)), fixed: a }; }
-    default: return make(12, 12, false, int(r, 4, 12), int(r, 6, 12));
+    case 3: { const a = int(r, 2, 6), b = int(r, a === 2 ? 5 : 3, Math.min(8, C)); return make(6, Math.min(8, C), false, a, b); }
+    case 4: return make(Math.min(10, R), Math.min(10, C), false, int(r, 3, Math.min(9, R)), int(r, 4, Math.min(10, C)));
+    case 5: { const a = int(r, 3, Math.min(9, R)); return { ...make(a, Math.min(10, C), false, a, int(r, 3, Math.min(10, C))), fixed: a }; }
+    default: return make(R, C, false, int(r, 4, R), int(r, 6, C));
   }
 }
 export const gardenOk = (g, a, b) => a * b === g.n && a <= g.rows && b <= g.cols && (!g.fixed || a === g.fixed);
 
-/** Tiere: `n` Kirschen gerecht an `k` Tiere. Ab Stufe 3 wählt das Kind die Portion. */
+/** Tiere: `n` Kirschen gerecht an `k` Tiere. Ab Stufe 3 verteilt das Kind Runde für Runde eine Handvoll an jedes Tier, `choices` sind die Größen. */
 export function animals(level, r = Math.random) {
   if (level <= 2) {
     const [k, q] = level === 0 ? [2, int(r, 1, 2)] : level === 1 ? pick(r, [[2, 3], [2, 4], [3, 1], [3, 2]]) : pick(r, [[3, 2], [3, 3], [3, 4], [4, 2], [4, 3]]);
@@ -72,11 +72,12 @@ export function animals(level, r = Math.random) {
   const k = level === 3 ? int(r, 2, 5) : int(r, 3, 9);
   const q = level === 3 ? int(r, 2, 5) : level < 6 ? int(r, 3, 10) : int(r, 11, 25);
   const rest = level >= 5 ? int(r, 1, k - 1) : 0;
-  const c = new Set([q]);
-  const step = level === 6 ? [1, -1, 10, -10, 2] : [1, -1, 2, -2, 3];
-  for (const d of shuffle(r, step)) if (c.size < 4 && q + d > 0) c.add(q + d);
-  return { k, n: k * q + rest, q, rest, portion: true, choices: [...c].sort((a, b) => a - b) };
+  return { k, n: k * q + rest, q, rest, portion: true, choices: HANDS.filter(v => v <= q) };
 }
+/** So viele Kirschen passen in eine Handvoll. */
+export const HANDS = [1, 2, 5, 10];
+/** So wenige Runden reichen, damit jedes Tier `q` Kirschen bekommt. */
+export const rounds = q => [...HANDS].reverse().reduce((n, v) => { const k = Math.floor(q / v); q -= k * v; return n + k; }, 0);
 
 /** Hüpfsteine: eine Zahlenreihe `seq` mit Lücken an den Stellen `missing`, dazu `choices` zum Einsetzen. */
 export function steps(level, r = Math.random) {
@@ -264,10 +265,10 @@ export const giveUp = skill => ({ ...skill, l: Math.max(0, skill.l - 1), streak:
 
 export const AGES = [4, 5, 6, 7, 8, 9, 10, 11, 12];
 const START = { bridge: [0, 0, 2, 6, 10, 12, 13, 14, 14], garden: [0, 0, 1, 2, 3, 4, 5, 6, 6], animals: [0, 0, 1, 2, 3, 4, 5, 6, 6], steps: [0, 0, 2, 4, 6, 8, 9, 10, 11], gate: [0, 0, 2, 4, 7, 9, 11, 13, 15], lift: [0, 0, 2, 4, 6, 8, 9, 10, 11], magic: [0, 0, 2, 3, 5, 9, 10, 12, 16], wings: [0, 0, 1, 3, 4, 5, 6, 8, 9], drum: [0, 0, 1, 3, 4, 6, 7, 8, 9], stairs: [0, 0, 2, 5, 6, 8, 9, 10, 11] };
-/** Setzt die Startstufen passend zum Alter. Was schon gelöst wurde, bleibt gezählt. */
+/** Setzt die Startstufen passend zum Alter, aber nur für Aufgaben, die das Kind noch nicht gespielt hat. Eine erreichte Stufe ändert sich dadurch nie. */
 export function forAge(skills, age) {
   const i = AGES.indexOf(age); if (i < 0) return skills;
-  return Object.fromEntries(Object.entries(skills).map(([k, s]) => [k, { ...s, l: START[k][i], streak: 0 }]));
+  return Object.fromEntries(Object.entries(skills).map(([k, s]) => [k, s.solved || s.quit ? s : { ...s, l: START[k][i], streak: 0 }]));
 }
 
 /** Stufen der Brücken aus alten Spielständen (0 bis 8) auf die feineren Stufen übertragen. Bis 6 Jahre beginnt es neu, weil es dort zu schnell schwer wurde. */

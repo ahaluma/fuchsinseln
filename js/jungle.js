@@ -60,7 +60,7 @@ export class Wings extends Obstacle {
     const rot = q => q.shake ? Math.sin(T * 40) * .14 : 0; for (const q of this.tiles) if (q.at !== null) this.tile(ctx, q.t, q.x, q.y, c, rot(q)); if (this.ride) this.drawFox(ctx); ctx.restore();
     this.drawTray(ctx, L); if (!this.ride) this.drawFox(ctx);
     for (const q of [...this.tiles].filter(q => q.at === null).sort((a, b) => (a === this.drag?.r) - (b === this.drag?.r))) { if (q === this.pick) { const e = L.cw * .56; rr(ctx, q.x - e, q.y - e, 2 * e, 2 * e, 14); ctx.fillStyle = '#ffe27a'; ctx.fill(); } this.tile(ctx, q.t, q.x, q.y, L.cw, rot(q)); }
-    if (this.help()) { const i = this.free()[0], q = this.tiles.find(q => q.at === null && sameTile(q.t, cells[i])); if (q) this.guide(ctx, { x: q.x, y: q.y }, this.cell(i)); } else if (!this.won) spr(ctx, 'fly', this.fox.x + 40 * s, gy - (130 + Math.sin(T * 2.3) * 12) * s, .75 * s);
+    if (this.help()) { const i = this.free()[0], off = this.tiles.filter(q => q.at === null), q = this.demo(off, off.find(q => sameTile(q.t, cells[i]))); if (q) this.guide(ctx, { x: q.x, y: q.y }, this.cell(i)); } else if (!this.won) spr(ctx, 'fly', this.fox.x + 40 * s, gy - (130 + Math.sin(T * 2.3) * 12) * s, .75 * s);
   }
 }
 
@@ -108,6 +108,6 @@ export class Drum extends Obstacle {
     if (cards) cards.forEach((v, i) => { const p = at[i], w = L.cardW, h = L.cardH; rr(ctx, p.x - w / 2, p.y - h / 2, w, h, 18); ctx.fillStyle = this.pickd === v ? '#ffe27a' : '#fff'; ctx.globalAlpha = this.busy && this.pickd !== v ? .5 : 1; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke(); num(ctx, v, p.x, p.y, Math.min(h * .55, w * .5)); ctx.globalAlpha = 1; });
     else { ctx.globalAlpha = this.busy ? .45 : 1; this.drumPic(ctx, at[0].x, at[0].y + 40 * s, 1.35 * s, this.own, '#ff7fa8'); ctx.globalAlpha = 1; spr(ctx, 'bOk', at[1].x, at[1].y, .95 * s, { alpha: this.count && !this.busy ? 1 : .4 }); }
     this.drawFox(ctx);
-    if (this.help()) { const q = cards ? at[cards.indexOf(this.n)] : this.count < this.n ? at[0] : at[1], p = !cards && this.count > this.n ? { x: dx, y: gy - 40 * s } : q; this.guide(ctx, p, p); } else if (!this.won) spr(ctx, 'fly', this.fox.x + 50 * s, gy - (140 + Math.sin(T * 2.3) * 12) * s, .75 * s);
+    if (this.help()) { const q = this.demo(cards ? cards.map((_, i) => at[i]) : [at[0], at[1]], cards ? at[cards.indexOf(this.n)] : this.count < this.n ? at[0] : at[1]), p = !cards && this.reveals() && this.count > this.n ? { x: dx, y: gy - 40 * s } : q; this.guide(ctx, p, p); } else if (!this.won) spr(ctx, 'fly', this.fox.x + 50 * s, gy - (140 + Math.sin(T * 2.3) * 12) * s, .75 * s);
   }
 }

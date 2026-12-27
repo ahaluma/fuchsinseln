@@ -66,7 +66,7 @@ export class Steps extends Obstacle {
     this.mood = 'joy'; await this.glide(L.gx + L.gap + 36 * L.s, L.gy, 340, 50 * L.s); this.open = true; burst(this.chestX(), L.gy - 40 * L.s, 26); sfx.win(); await this.wait(650); this.finish(true, this.giftKey);
   }
   /** Von wo nach wo die Hand zeigt. */
-  hint() { const i = this.free()[0], q = this.stones.find(o => o.at === null && o.v === this.task.seq[i]); if (!q) return null; const p = this.pos(i); return [{ x: q.x, y: q.y }, { x: p.x, y: p.y + this.L.r }]; }
+  hint() { const i = this.free()[0], off = this.stones.filter(o => o.at === null), q = this.demo(off, off.find(o => o.v === this.task.seq[i])); if (!q) return null; const p = this.pos(i); return [{ x: q.x, y: q.y }, { x: p.x, y: p.y + this.L.r }]; }
   chestX() { const { gx, gap, s } = this.L; return gx + gap + Math.min(gx * .62, 210 * s); }
   /** Ein Stein ragt als Säule aus der Tiefe, in der Auswahl ist er eine Platte. */
   stone(ctx, x, y, r, v, foot) {
@@ -132,7 +132,7 @@ export class Gate extends Obstacle {
     if (on || boxes || this.won) return; const q = this.seat(1, room - 1, room); rr(ctx, q.x + (room > 1 ? 4 : 0) - L.w * .4, q.y - L.h * .42, L.w * .8, L.h * .84, 9); ctx.setLineDash([7, 7]); ctx.lineWidth = 3.5; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.setLineDash([]);
   }
   /** Die Hand zieht das passende Gewicht auf die Waage, bei einer Kiste genau auf die Kiste. */
-  showHelp(ctx) { const q = this.items.find(o => !o.on && o.v === this.want), n = this.right().length; if (!q) return; const p = this.task.boxes ? this.seat(1, n - 1, n) : { x: this.pan(1).x, y: this.pan(1).y - 20 * this.L.s }; this.guide(ctx, { x: q.x, y: q.y }, p); }
+  showHelp(ctx) { const off = this.items.filter(o => !o.on), q = this.demo(off, off.find(o => o.v === this.want)), n = this.right().length; if (!q) return; const p = this.task.boxes ? this.seat(1, n - 1, n) : { x: this.pan(1).x, y: this.pan(1).y - 20 * this.L.s }; this.guide(ctx, { x: q.x, y: q.y }, p); }
   weight(ctx, x, y, v, fixed) {
     const { w, h } = this.L, a = w / 2, b = h / 2, t = String(v), pip = this.task.dots, fs = Math.min(h * .5, w * .64 / (t.length * .62)); ctx.lineWidth = 5; ctx.strokeStyle = '#24405a'; ctx.beginPath(); ctx.arc(x, y - b + 1, w * .13, Math.PI, TAU); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(x - a * .72, y - b + 3); ctx.lineTo(x + a * .72, y - b + 3); ctx.lineTo(x + a * .96, y + b); ctx.lineTo(x - a * .96, y + b); ctx.closePath(); ctx.lineJoin = 'round'; ctx.fillStyle = rodColor(v); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = fixed ? '#24405a' : 'rgba(36,64,90,.6)'; ctx.stroke();

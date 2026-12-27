@@ -64,8 +64,8 @@ export class Stairs extends Obstacle {
   /** Nächster richtiger Handgriff. Geht es mit den gelegten Blöcken nicht auf, zeigt die Hand, welcher wieder weg muss. */
   hint() {
     const free = this.free(), open = this.open(), plan = fillRows(open.map(i => this.rest(i)), free.map(q => q.v)), mid = q => ({ x: q.x + q.v * this.L.u / 2, y: q.y + this.L.h * .6 });
-    if (plan) { const q = free[plan[0][0]], p = this.slot(open[0]); return [mid(q), { x: p.x + p.w / 2, y: p.y + p.h * .6 }]; }
-    const q = this.blocks.find(q => q.row !== null); return q ? [mid(q), mid(q)] : null;
+    const show = this.demo(free, plan ? free[plan[0][0]] : null); if (show) { const q = show, p = this.slot(open[0]); return [mid(q), { x: p.x + p.w / 2, y: p.y + p.h * .6 }]; }
+    if (plan) return null; const q = this.blocks.find(q => q.row !== null); return q ? [mid(q), mid(q)] : null;
   }
   block(ctx, v, x, y, { fixed = false, rot = 0, glow = false } = {}) {
     const { u, h } = this.L, w = v * u, dot = v <= 20; ctx.save(); ctx.translate(x + w / 2, y + h / 2); if (rot) ctx.rotate(rot); ctx.translate(-w / 2, -h / 2);

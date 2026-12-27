@@ -2,7 +2,7 @@
 import { PETS, drawFox, num, rod, rr, spr } from './art.js';
 import { sfx } from './audio.js';
 import { G, Scene, burst, clamp, ease, giveItem, go, lerp, near, reward, size } from './core.js';
-import { MAX, animals, bridge, garden, gardenOk, giveUp, record, startLevel, subset } from './math.js';
+import { MAX, animals, bridge, garden, gardenOk, giveUp, record, rounds, startLevel, subset } from './math.js';
 import { LOOKS } from './lands.js';
 import { save } from './store.js';
 
@@ -18,10 +18,14 @@ export class Puzzle extends Scene {
   /** Abbruch: War die Aufgabe zu schwer, wird die nächste leichter. */
   leave() { if (this.misses >= 2) { G.P.skills[this.kind] = giveUp({ ...this.skill, l: this.level }); save(); } this.done(null); }
   tick(dt) { super.tick(dt); if (!this.won && !this.gift && this.help() && this.reveals()) this.shownFor += dt; }
-  /** Verrät die Hilfe gerade die Lösung? Dann zählt die Aufgabe nicht als selbst gelöst. */
-  reveals() { return true; }
+  /** Wie lange das Kind in Ruhe überlegen darf, bevor die Hand erscheint. */
+  patience() { return this.first ? 2.5 : this.misses >= 2 ? 4 : 8 + 4 * Math.max(0, this.level * (MAX[this.kind] > 6 ? 8 / MAX[this.kind] : 1) - 2); }
+  /** Verrät die Hand gerade die Lösung? Das tut sie bei der allerersten Aufgabe, nach zwei Fehlversuchen oder nach sehr langem Warten. Dann zählt die Aufgabe nicht als selbst gelöst. */
+  reveals() { return this.first || this.misses >= 2 || this.idle > this.patience() + 20; }
+  /** Was die Hand bewegt: die Lösung `right` oder, solange sie nur die Bewegung zeigt, reihum jedes Teil aus `list`. Ein einzelnes falsches Teil macht sie nie vor. */
+  demo(list, right) { return this.reveals() || list.length < 2 && list[0] === right ? right : list.length > 1 ? list[Math.floor(G.T / 2.2) % list.length] : null; }
   get helped() { return this.shownFor > 1; }
-  help() { return this.idle > (this.first ? 2.5 : this.misses >= 2 ? 4 : 8 + 4 * Math.max(0, this.level * (MAX[this.kind] > 6 ? 8 / MAX[this.kind] : 1) - 2)) && !this.busy && !this.drag; }
+  help() { return this.idle > this.patience() && !this.busy && !this.drag; }
   miss() { this.misses++; this.mood = 'oh'; }
   async finish(result, gift) {
     this.won = true;
@@ -80,8 +84,16 @@ export class Bridge extends Puzzle {
   update(dt) {
     this.L = this.layout(); const { gx, gy, u } = this.L, q = 1 - Math.exp(-dt * 14);
     for (const r of this.rods) { if (r === this.drag?.r && this.drag.moved) continue; const t = this.target(r); near(r, t.x, t.y, dt); r.w += (t.w - r.w) * q; r.h = t.h; r.rot = (r.rot || 0) + ((t.rot || 0) - (r.rot || 0)) * q; }
-    if (!this.busy) { this.fox.x = gx - 42 * this.L.s; this.fox.y = gy; }
+    if (!this.busy) { this.fox.x = gx - 42 * this.L.s; this.fox.y = gy; this.look_(dt); }
     for (const b of this.butter) { b.t += dt; b.x += Math.sin(b.t * 3 + b.k) * 50 * dt; b.y -= 26 * dt; }
+  }
+  /** Ist die Brücke noch zu kurz und das Kind wartet, läuft der Fuchs bis zum Ende, schaut hinunter und kommt zurück. Das ist kein Fehlversuch, und jede Berührung bricht es ab. */
+  look_(dt) {
+    const on = this.unseen && !this.drag && !this.won && this.idle > 3 && this.sum < this.task.gap && this.order.some(r => !r.fixed); this.lean = 0;
+    if (!on) { if (this.peek) { this.peek = 0; this.mood = 'smile'; } return; }
+    const way = this.sum * this.L.u + 30 * this.L.s, d = way / 260, t = this.peek = (this.peek || 0) + dt, k = clamp(t < d ? t / d : (2 * d + 1.4 - t) / d, 0, 1), end = t > d && t < d + 1.4;
+    this.fox.x += way * k; this.fox.hop = end ? 0 : Math.abs(Math.sin(this.fox.x * .06)) * 14; this.lean = end ? .2 * Math.sin(Math.min(1, (t - d) * 3) * Math.PI / 2) : 0; this.mood = end ? 'oh' : 'smile'; if (end && !this.gazed) { this.gazed = true; sfx.boing(); }
+    if (t > 2 * d + 1.4) { this.unseen = false; this.peek = 0; this.fox.hop = 0; this.mood = 'smile'; }
   }
   hit(x, y) { return [...this.rods].reverse().find(r => !r.fixed && x > r.x - 7 && x < r.x + r.w + 7 && y > r.y - 7 && y < r.y + r.h + 7); }
   down(x, y) {
@@ -93,10 +105,10 @@ export class Bridge extends Puzzle {
   up(x, y) {
     const d = this.drag; this.drag = null; if (!d || this.busy) return;
     const inn = this.order.includes(d.r), want = d.moved ? y < this.L.ty - 6 : !inn;
-    if (want && !inn) this.place(d.r); else if (!want && inn) { this.order.splice(this.order.indexOf(d.r), 1); sfx.leaf(); }
+    if (want && !inn) this.place(d.r); else if (!want && inn) { this.order.splice(this.order.indexOf(d.r), 1); this.unseen = true; this.gazed = false; sfx.leaf(); }
   }
   async place(r) {
-    const { gap } = this.task, before = this.sum; this.order.push(r); this.mood = 'smile';
+    const { gap } = this.task, before = this.sum; this.order.push(r); this.mood = 'smile'; this.unseen = true; this.gazed = false;
     if (before + r.v > gap) {
       this.busy = true; r.over = true; this.miss(); sfx.boing(); await this.wait(1300);
       r.over = false; this.order.splice(this.order.indexOf(r), 1); this.mood = 'smile'; this.busy = false; return;
@@ -107,7 +119,7 @@ export class Bridge extends Puzzle {
   async walkTo(x, v = 260) { const a = this.fox.x, n = Math.max(1, Math.round(Math.abs(x - a) / (v * .016))); for (let i = 1; i <= n; i++) { this.fox.x = lerp(a, x, i / n); this.fox.hop = Math.abs(Math.sin(this.fox.x * .06)) * 14; if (i % 12 === 0) sfx.hop(); await this.wait(15); } this.fox.hop = 0; }
   async tryWalk() {
     if (this.sum >= this.task.gap) return; this.busy = true; const { gx, u, s } = this.L;
-    await this.walkTo(gx + this.sum * u + 14 * s); this.miss(); await this.wait(220);
+    await this.walkTo(gx + this.sum * u + 14 * s); this.mood = 'oh'; await this.wait(220);
     const y0 = this.fox.y; this.sink = true; for (let i = 0; i <= 14; i++) { this.fox.y = lerp(y0, this.L.gy + G.H * .2 + 60 * s, (i / 14) ** 2); await this.wait(16); }
     sfx.splash(); burst(this.fox.x, this.L.gy + G.H * .2, 22, { cols: ['#fff', '#bfeaf5'], v: 300 }); await this.wait(900);
     this.sink = false; this.fox.x = gx - 42 * s; this.fox.y = this.L.gy; this.wet = G.T + .8; burst(this.fox.x, this.L.gy - 60 * s, 14, { cols: ['#bfeaf5'], v: 200, life: .6 }); sfx.leaf(); await this.wait(800); this.mood = 'smile'; this.busy = false;
@@ -128,8 +140,10 @@ export class Bridge extends Puzzle {
     spr(ctx, this.open ? 'chestOpen' : 'chest', this.chestX(), gy + 2, .95 * s); if (!this.open) for (let k = 0; k < 3; k++) { const a = T * 1.5 + k * 2.1; ctx.fillStyle = `rgba(255,240,150,${.5 + .5 * Math.sin(T * 4 + k * 2)})`; ctx.beginPath(); ctx.arc(this.chestX() + Math.cos(a) * 52 * s, gy - 40 * s + Math.sin(a) * 34 * s, 4 * s, 0, TAU); ctx.fill(); }
     const rest = n - this.sum, helpOn = this.misses >= 2;
     if (rest > 0) { { const w = Math.max(rest * u - 6, 4); rr(ctx, gx + (this.sum + rest / 2) * u - w / 2, gy, w, h - 4, h * .22); } ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fill(); ctx.setLineDash([12, 10]); ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.setLineDash([]); if (helpOn && rest * u > 26) num(ctx, rest, gx + (this.sum + rest / 2) * u, gy + h / 2, Math.min(h * .55, rest * u * .5), '#fff'); }
-    if (this.task.ticks || (helpOn && n % 10 === 0)) { const st = this.task.ticks ? 1 : n / 10, y = gy + h + 16; ctx.strokeStyle = '#24405a'; ctx.lineWidth = 2.5; for (let i = 0; i <= n; i += st) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(gx + i * u, y, i % (5 * st) ? 4 : 6, 0, TAU); ctx.fill(); ctx.stroke(); } }
-    if (this.task.label) { const y = gy + h + (this.task.ticks || helpOn ? 48 : 34), t = String(n); ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(gx + 6, y - 10); ctx.lineTo(gx + 6, y); ctx.lineTo(gx + gap - 6, y); ctx.lineTo(gx + gap - 6, y - 10); ctx.stroke(); const w = 26 + t.length * 18; rr(ctx, gx + gap / 2 - w / 2, y - 18, w, 38, 19); ctx.fillStyle = '#fff'; ctx.fill(); num(ctx, t, gx + gap / 2, y + 1, 28); }
+    // Verdeckt die Ablage den Platz unter der Lücke, etwa auf einem quer gehaltenen Handy, stehen Maß und Punkte darüber.
+    const marks = this.task.ticks || (helpOn && n % 10 === 0), up = gy + h + (this.task.label ? (marks ? 48 : 34) + 22 : 24) > L.ty, dir = up ? -1 : 1;
+    if (marks) { const st = this.task.ticks ? 1 : n / 10, y = up ? gy - 16 : gy + h + 16; ctx.strokeStyle = '#24405a'; ctx.lineWidth = 2.5; for (let i = 0; i <= n; i += st) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(gx + i * u, y, i % (5 * st) ? 4 : 6, 0, TAU); ctx.fill(); ctx.stroke(); } }
+    if (this.task.label) { const y = up ? gy - (marks ? 46 : 30) : gy + h + (marks ? 48 : 34), t = String(n); ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(gx + 6, y - 10 * dir); ctx.lineTo(gx + 6, y); ctx.lineTo(gx + gap - 6, y); ctx.lineTo(gx + gap - 6, y - 10 * dir); ctx.stroke(); const w = 26 + t.length * 18; rr(ctx, gx + gap / 2 - w / 2, y - 18, w, 38, 19); ctx.fillStyle = '#fff'; ctx.fill(); num(ctx, t, gx + gap / 2, y + 1, 28); }
     ctx.save(); ctx.shadowColor = 'rgba(11,53,80,.3)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 5; rr(ctx, L.tx, L.ty, L.tw, L.th, 30); ctx.fillStyle = 'rgba(255,250,240,.96)'; ctx.fill(); ctx.restore();
     for (const r of this.rods) if (!r.fixed && this.order.includes(r)) { const t = L.slots[r.slot]; rr(ctx, t.x, t.y, t.w, h, h * .24); ctx.setLineDash([8, 8]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(36,64,90,.2)'; ctx.stroke(); ctx.setLineDash([]); }
     for (const r of [...this.rods].sort((a, b) => (a === this.drag?.r) - (b === this.drag?.r))) { ctx.save(); ctx.translate(r.x, r.y + (r.over ? r.h * .2 : 0)); ctx.rotate(r.rot || 0); rod(ctx, r.v, 0, 0, r.w, r.h, { fixed: r.fixed }); ctx.restore(); }
@@ -137,23 +151,28 @@ export class Bridge extends Puzzle {
     for (const b of this.butter) spr(ctx, 'bflyA', b.x, b.y, s, { flip: .5 + .5 * Math.abs(Math.sin(b.t * 12)) });
     if (this.help()) {
       const free = this.rods.filter(r => !r.fixed && !this.order.includes(r)), pick = subset(free.map(r => r.v), rest), mid = r => ({ x: r.x + r.w / 2, y: r.y + r.h * .6 });
-      if (pick?.length) { const r = free[pick[0]]; this.guide(ctx, { ...mid(r), ghost: (x, y) => rod(ctx, r.v, x - r.w / 2, y - r.h * .6, r.w, r.h) }, { x: gx + (this.sum + r.v / 2) * u, y: gy + h * .6 }); }
-      else { const r = this.order.filter(o => !o.fixed).at(-1); if (r) this.guide(ctx, mid(r), { x: mid(r).x, y: L.ty + 30 }); }
+      const r = this.demo(free, pick?.length ? free[pick[0]] : null); if (r) { this.guide(ctx, { ...mid(r), ghost: (x, y) => rod(ctx, r.v, x - r.w / 2, y - r.h * .6, r.w, r.h) }, { x: gx + (this.sum + r.v / 2) * u, y: gy + h * .6 }); }
+      else if (!pick?.length) { const r = this.order.filter(o => !o.fixed).at(-1); if (r) this.guide(ctx, mid(r), { x: mid(r).x, y: L.ty + 30 }); }
     } else if (!this.won) spr(ctx, 'fly', this.fox.x + 62 * s, gy - (150 + Math.sin(T * 2.3) * 12) * s, .75 * s);
   }
-  drawFox(ctx) { const s = this.L.s, f = this.fox, shake = this.wet > G.T ? Math.sin(G.T * 50) * .12 : 0; drawFox(ctx, G.P.look, this.mood, f.x, f.y - f.hop, .92 * s, { rot: shake, sy: 1 + Math.sin(G.T * 3) * .015 }); }
+  drawFox(ctx) { const s = this.L.s, f = this.fox, shake = this.wet > G.T ? Math.sin(G.T * 50) * .12 : 0; drawFox(ctx, G.P.look, this.mood, f.x, f.y - f.hop, .92 * s, { rot: shake + (this.lean || 0), sy: 1 + Math.sin(G.T * 3) * .015 }); }
 }
 
 /* ---------- Garten ---------- */
+/** So groß soll ein Feld mindestens sein, damit ein Finger es gut trifft. */
+const CELL = 30;
 export class Garden extends Puzzle {
   constructor(done, commit) {
-    super('garden', done); this.commit = commit; this.task = garden(this.level);
+    super('garden', done); this.commit = commit; const { w, h } = this.room(); this.task = garden(this.level, Math.random, { rows: Math.floor(h / CELL), cols: Math.floor(w / CELL) });
     this.a = this.task.fixed; this.b = 0; this.shown = this.task.live; this.bloom = -1;
   }
+  /** Platz für das Beet. */
+  room() {
+    const { W, H } = G, s = size(), land = W > H, side = land ? 150 * s : 0, foot = land ? 24 : 150 * s, head = Math.max(this.btnR() * 2 + 26, 50 * s) + G.top;
+    return { land, foot, head, w: W - side * 2 - 80 * s - 20, h: H - head - foot - G.bottom - 14 };
+  }
   layout() {
-    const { W, H } = G, { rows, cols } = this.task, s = size(), land = W > H;
-    const side = land ? 150 * s : 0, foot = land ? 24 : 150 * s, head = Math.max(this.btnR() * 2 + 26, 50 * s) + G.top;
-    const c = Math.min((W - side * 2 - 80 * s - 20) / cols, (H - head - foot - G.bottom - 14) / rows, 92);
+    const { W, H } = G, { rows, cols } = this.task, s = size(), { land, foot, head, w, h } = this.room(), c = Math.min(w / cols, h / rows, 92);
     return { s, c, ox: (W - c * cols) / 2 + 24 * s, oy: head + (H - head - foot - G.bottom - 14 - c * rows) / 2, sx: land ? G.left + 76 * s : W * .24, sy: H - G.bottom - 20, fx: land ? W - G.right - 78 * s : W * .74 };
   }
   cell(x, y) { const L = this.layout(); return [clamp(Math.floor((y - L.oy) / L.c) + 1, 1, this.task.rows), clamp(Math.floor((x - L.ox) / L.c) + 1, 1, this.task.cols)]; }
@@ -178,7 +197,6 @@ export class Garden extends Puzzle {
     if (gardenOk(this.task, this.a, this.b)) { this.bloom = G.T; this.mood = 'joy'; const n = this.a * this.b; for (let i = 0; i < Math.min(n, 24); i++) { sfx.count(i % 11); await this.wait(60); } sfx.win(); const L = this.layout(); burst(L.ox + this.b * L.c / 2, L.oy - 6, 12, { key: 'bflyA', s: .7, v: 200, g: -260, life: 1.6 }); await this.wait(1500); this.finish([this.a, this.b]); return; }
     this.miss(); sfx.no(); await this.wait(this.task.live ? 900 : 1300); if (this.task.live) { this.a = d.a; this.b = d.b; sfx.leaf(); } this.mood = 'smile'; this.busy = false;
   }
-  reveals() { return this.first || this.misses >= 2; }
   help() { return super.help() && (!this.shown || !gardenOk(this.task, this.a, this.b)); }
   draw(ctx) {
     const { W, H, T } = G, L = this.layout(), { s, c, ox, oy } = L, { rows, cols, n, fixed } = this.task, { a, b } = this, area = a * b;
@@ -203,7 +221,7 @@ export class Garden extends Puzzle {
     if (n <= 16) for (let i = 0; i < left; i++) spr(ctx, 'seed', L.sx + ((i % 5) - 2) * 21 * s, L.sy - jump - (104 + Math.floor(i / 5) * 22) * s, .85 * s);
     drawFox(ctx, G.P.look, this.mood, L.fx, L.sy - (this.bloom > 0 ? Math.abs(Math.sin(T * 7)) * 18 : 0), .85 * s, { flip: -1, sy: 1 + Math.sin(T * 3) * .015 });
     if (this.bloom > 0) { const k = clamp((T - this.bloom - .3) * 3, 0, 1), f = 62 * s * (k + Math.sin(k * Math.PI) * .25), y = Math.min(oy + a * c + 52 * s, H - G.bottom - 44 * s); if (k) { rr(ctx, ox + b * c / 2 - f * 1.05, y - f * .64, f * 2.1, f * 1.28, f * .5); ctx.fillStyle = '#fffaf0'; ctx.fill(); num(ctx, n, ox + b * c / 2, y, f); } }
-    if (this.help()) { let best; for (let i = 1; i <= rows; i++) for (let j = 1; j <= cols; j++) if (gardenOk(this.task, i, j) && (!best || Math.abs(i - j) < Math.abs(best[0] - best[1]))) best = [i, j]; const show = this.first || this.misses >= 2 ? best : [Math.min(rows, a + 1), Math.min(cols, b + 1)]; this.guide(ctx, { x: hx, y: hy }, { x: ox + show[1] * c - c * .4, y: oy + show[0] * c - c * .4 }); }
+    if (this.help()) { let best; for (let i = 1; i <= rows; i++) for (let j = 1; j <= cols; j++) if (gardenOk(this.task, i, j) && (!best || Math.abs(i - j) < Math.abs(best[0] - best[1]))) best = [i, j]; const show = this.reveals() ? best : [Math.min(rows, a + 1), Math.min(cols, b + 1)]; this.guide(ctx, { x: hx, y: hy }, { x: ox + show[1] * c - c * .4, y: oy + show[0] * c - c * .4 }); }
     else if (!this.won) spr(ctx, 'fly', L.fx - 60 * s, L.sy - (120 + Math.sin(T * 2.3) * 10) * s, .75 * s);
   }
 }
@@ -213,7 +231,7 @@ export class Animals extends Puzzle {
   constructor(done, commit, guest) {
     super('animals', done); this.commit = commit; const t = this.task = animals(this.level); let o = PETS.indexOf(guest);
     this.pets = Array.from({ length: t.k }, (_, i) => ({ kind: PETS[(o + i) % PETS.length], got: 0, mood: 'smile', hop: 0 }));
-    this.left = t.n; this.fruit = t.portion ? [] : Array.from({ length: t.n }, (_, i) => ({ x: G.W / 2, y: G.H, at: null, i }));
+    this.left = t.n; this.turns = 0; this.fruit = t.portion ? [] : Array.from({ length: t.n }, (_, i) => ({ x: G.W / 2, y: G.H, at: null, i }));
   }
   layout() {
     const { W, H } = G, { k } = this.task, s = size(), land = W > H, per = land ? (k <= 5 ? k : Math.ceil(k / 2)) : k <= 3 ? k : k <= 4 ? 2 : 3, rows = Math.ceil(k / per);
@@ -227,7 +245,8 @@ export class Animals extends Puzzle {
   }
   update(dt) { const L = this.layout(); for (const f of this.fruit) if (f !== this.drag?.f) { const t = this.spot(f, L); near(f, t.x, t.y, dt, 11); } for (const p of this.pets) p.hop = Math.max(0, p.hop - dt); }
   cards() { const L = this.layout(), c = this.task.choices, w = clamp((L.land ? G.W - 300 * L.s : G.W - 32) / c.length - 10, 60, 120 * L.s), h = 84 * L.s, x0 = L.land ? G.W - G.right - 16 - c.length * (w + 10) : (G.W - c.length * (w + 10) + 10) / 2; return c.map((v, i) => ({ v, x: x0 + i * (w + 10), y: G.H - G.bottom - h - 12, w, h })); }
-  reveals() { return !this.task.portion || this.first || this.misses >= 2; }
+  /** Wer sehr viele kleine Runden verteilt, übt noch und steigt dafür nicht auf. */
+  get helped() { return super.helped || this.task.portion && this.turns > rounds(this.task.q) + 3; }
   petAt(x, y) { const L = this.layout(); let best = null, d = 120 * L.ps; this.pets.forEach((p, i) => { const q = L.seat(i), e = Math.hypot(x - q.x, y - q.y + 30 * L.ps); if (e < d) { d = e; best = i; } }); return best; }
   down(x, y) {
     if (this.busy) return; const L = this.layout();
@@ -248,12 +267,18 @@ export class Animals extends Puzzle {
     if (this.pets.every(p => p.got === most)) return this.win();
     this.pets.forEach(p => p.mood = p.got < most ? 'sad' : 'smile'); this.miss(); sfx.no(); await this.wait(500); this.busy = false;
   }
+  /** Eine Runde: Jedes Tier bekommt eine Handvoll mit `v` Kirschen, bis der Korb leer ist oder der Rest nicht mehr für alle reicht. */
   async serve(v) {
-    this.busy = true; this.calm(); this.pets.forEach(p => p.got = 0); this.left = this.task.n; this.pick = v;
-    for (const p of this.pets) { const q = Math.min(v, this.left); p.got = q; this.left -= q; p.hop = .3; p.mood = q < v ? 'sad' : 'smile'; q < v ? sfx.no() : sfx.count(this.pets.indexOf(p) + 1); await this.wait(200); }
-    await this.wait(350);
-    if (v === this.task.q) { if (this.left) { this.bird = true; sfx.pet(); await this.wait(900); } return this.win(); }
-    this.miss(); if (this.pets.every(p => p.got === v)) { this.more = true; sfx.no(); } await this.wait(1500); this.more = false; this.calm(); this.pets.forEach(p => p.got = 0); this.left = this.task.n; this.pick = null; this.busy = false;
+    const before = this.pets.map(p => p.got), had = this.left; this.busy = true; this.calm(); this.pick = v;
+    for (const [i, p] of this.pets.entries()) {
+      const q = Math.min(v, this.left); this.left -= q; if (q) { this.toss = { i, t: G.T }; await this.wait(110); }
+      p.got += q; p.hop = .3; if (q < v) { p.mood = 'sad'; sfx.no(); } else sfx.count(i + 1); await this.wait(70);
+    }
+    this.toss = null; this.pick = null; await this.wait(250);
+    // Reicht die Handvoll nicht für alle, kommt diese Runde zurück in den Korb.
+    if (v * this.task.k > had) { this.miss(); await this.wait(1200); this.calm(); this.pets.forEach((p, i) => p.got = before[i]); this.left = had; sfx.leaf(); this.busy = false; return; }
+    this.turns++; if (this.left >= this.task.k) { this.busy = false; return; }
+    if (this.left) { this.bird = true; sfx.pet(); await this.wait(900); } return this.win();
   }
   async win() { this.busy = true; this.mood = 'joy'; this.pets.forEach(p => p.mood = 'joy'); this.party = true; sfx.win(); burst(G.W / 2, G.H * .4, 16, { key: 'heart', s: .7, v: 320, g: 60, life: 1.5 }); await this.wait(1300); this.finish(true); }
   draw(ctx) {
@@ -266,8 +291,8 @@ export class Animals extends Puzzle {
       ctx.beginPath(); ctx.ellipse(q.x, q.y + 22 * ps, 68 * ps, 26 * ps, 0, 0, TAU); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = p.mood === 'sad' ? '#e8435a' : '#24405a'; ctx.stroke();
       if (t.portion && p.got) { const m = Math.min(p.got, 10); if (p.got <= 10) for (let c = 0; c < m; c++) spr(ctx, 'cherry', q.x + (c % 5 - (Math.min(m, 5) - 1) / 2) * 22 * ps, q.y + (m > 5 ? 12 : 20) * ps + Math.floor(c / 5) * 17 * ps, .62 * ps); else { spr(ctx, 'cherry', q.x - 34 * ps, q.y + 22 * ps, ps); num(ctx, p.got, q.x + 14 * ps, q.y + 22 * ps, 34 * ps); } }
     });
-    const shake = this.more ? Math.sin(T * 26) * .07 : 0; spr(ctx, 'basket', L.bx, L.by, 1.15 * s, { rot: shake });
-    if (t.portion) { for (let i = 0; i < Math.min(this.left, 12); i++) spr(ctx, 'cherry', L.bx + (i % 6 - 2.5) * 19 * s, L.by - (66 + Math.floor(i / 6) * 17) * s, .8 * s, { rot: shake }); }
+    spr(ctx, 'basket', L.bx, L.by, 1.15 * s);
+    if (t.portion) { for (let i = 0; i < Math.min(this.left, 12); i++) spr(ctx, 'cherry', L.bx + (i % 6 - 2.5) * 19 * s, L.by - (66 + Math.floor(i / 6) * 17) * s, .8 * s); if (this.toss) { const q = L.seat(this.toss.i), k = clamp((T - this.toss.t) / .11, 0, 1); spr(ctx, 'cherry', lerp(L.bx, q.x, k), lerp(L.by - 80 * s, q.y, k) - Math.sin(k * Math.PI) * 40 * s, 1.1 * s); } }
     for (const f of this.fruit) if (f.at === null && f !== this.drag?.f) spr(ctx, 'cherry', f.x, f.y, .95 * s);
     if (this.level > 0 || t.portion) { const f = 34 * s; rr(ctx, L.bx - f, L.by - 46 * s, f * 2, f * 1.25, f * .5); ctx.fillStyle = '#fffaf0'; ctx.fill(); num(ctx, this.left, L.bx, L.by - 25 * s, f); }
     for (const f of this.fruit) if (f.at !== null) spr(ctx, 'cherry', f.x, f.y, .95 * ps); if (this.drag) spr(ctx, 'cherry', this.drag.f.x, this.drag.f.y, 1.3 * s);
@@ -275,8 +300,8 @@ export class Animals extends Puzzle {
     const fx = t.portion ? (L.land ? L.bx + 120 * s : W * .72) : Math.max(60 * s, L.bx - 160 * s); drawFox(ctx, G.P.look, this.mood, fx, L.by, .72 * s, { sy: 1 + Math.sin(T * 3) * .015 });
     if (t.rest) spr(ctx, 'bird', L.bx + 78 * s, L.by - (this.bird ? Math.abs(Math.sin(T * 9)) * 16 : 0) * s, .8 * s, { flip: -1 });
     if (this.help()) {
-      if (t.portion) { const c = this.cards().find(c => c.v === (this.misses >= 2 || this.first ? t.q : t.choices[Math.floor(T / 2.2) % t.choices.length])); this.guide(ctx, { x: c.x + c.w / 2, y: c.y + c.h * .6 }, { x: c.x + c.w / 2, y: c.y + c.h * .6 }); }
-      else if (this.left) { const low = this.pets.reduce((m, p, i) => p.got < this.pets[m].got ? i : m, 0), q = L.seat(low); this.guide(ctx, { x: L.bx, y: L.by - 70 * s, ghost: (x, y) => spr(ctx, 'cherry', x, y - 10, s) }, { x: q.x, y: q.y }); }
+      if (t.portion) { const v = this.demo(t.choices, t.choices.findLast(v => v * t.k <= this.left)), c = this.cards().find(c => c.v === v); if (c) this.guide(ctx, { x: c.x + c.w / 2, y: c.y + c.h * .6 }, { x: c.x + c.w / 2, y: c.y + c.h * .6 }); }
+      else if (this.left) { const low = this.demo(this.pets.map((_, i) => i), this.pets.reduce((m, p, i) => p.got < this.pets[m].got ? i : m, 0)), q = L.seat(low); this.guide(ctx, { x: L.bx, y: L.by - 70 * s, ghost: (x, y) => spr(ctx, 'cherry', x, y - 10, s) }, { x: q.x, y: q.y }); }
       else { const hi = this.pets.reduce((m, p, i) => p.got > this.pets[m].got ? i : m, 0), lo = this.pets.reduce((m, p, i) => p.got < this.pets[m].got ? i : m, 0), f = this.fruit.find(f => f.at === hi), q = L.seat(lo); this.guide(ctx, { x: f.x, y: f.y, ghost: (x, y) => spr(ctx, 'cherry', x, y, ps) }, { x: q.x, y: q.y + 18 * ps }); }
     } else if (!this.won) spr(ctx, 'fly', fx + 56 * s, L.by - (112 + Math.sin(T * 2.3) * 10) * s, .7 * s);
   }

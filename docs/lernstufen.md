@@ -18,7 +18,7 @@ Ohne Altersangabe gelten 4 Aufgaben. Die Lösung gilt als gezeigt, wenn die Hilf
 
 ## Startstufen nach Alter
 
-Das Alter im Profil setzt die Startstufe für jede Aufgabe. Ändern Eltern das Alter, werden die Stufen neu gesetzt. Gelöstes und Geschenke bleiben erhalten. Eltern können jede Stufe auch einzeln wählen.
+Das Alter im Profil setzt die Startstufe für jede Aufgabe, die das Kind noch nicht gespielt hat. Ändern Eltern das Alter, bleiben erreichte Stufen gleich. Gelöstes und Geschenke bleiben erhalten. Eltern können jede Stufe auch einzeln wählen.
 
 Diese Zuordnung ist eine Einschätzung und kein geprüfter Lehrplan.
 
@@ -179,6 +179,8 @@ Die Wippe auf dem Spielplatz nutzt die Stufe der Waage.
 6. Teilen: eine Seite ist vorgegeben
 7. Rechtecke bis 144
 
+Auf kleinen Bildschirmen ist das Beet kleiner, damit jedes Feld gut zu treffen ist.
+
 ### Tiere (`animals`)
 
 1. An 2 Tiere verteilen
@@ -188,3 +190,5 @@ Die Wippe auf dem Spielplatz nutzt die Stufe der Waage.
 5. Teilen bis 90
 6. Teilen mit Rest
 7. Teilen großer Zahlen mit Rest
+
+Ab Stufe 4 verteilt das Kind Runde für Runde eine Handvoll mit 1, 2, 5 oder 10 Kirschen an jedes Tier. Braucht es dafür sehr viele kleine Runden, zählt die Aufgabe nicht für den Aufstieg.
