@@ -35,6 +35,8 @@ Konzept, Lernstufen, Datenmodell, UI- und UX-Leitfaden und Technik stehen in [do
 | `js/lux.js` | Schönere und seltene Gegenstände als Zeichnung |
 | `js/stars.js`, `js/sky.js` | Sterne, Sternbilder, Boote und Hausstufen, dazu der Nachthimmel |
 | `js/space.js` | Raketenflug und Raumstation |
+| `js/park.js` | Geräte auf dem Spielplatz |
+| `js/track.js`, `js/coaster.js` | Schienen und Fahrt der Achterbahn |
 | `js/closet.js` | Kleiderschrank |
 | `js/book.js` | Freundebuch |
 | `js/lands.js` | Inseln, große Landschaften und Brückenketten als einstellbare Bausteine |

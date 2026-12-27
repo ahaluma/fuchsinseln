@@ -10,6 +10,7 @@ flowchart LR
   main --> parents[parents.js<br>Elternbereich]
   world --> book[book.js<br>Freundebuch]
   world --> space[space.js<br>Flug und Raumstation]
+  world --> park[park.js, coaster.js<br>Spielplatz und Achterbahn]
   space --> tasks
   world --> tasks[Aufgaben<br>puzzles, obstacles,<br>machines, jungle,<br>stairs, shapes]
   world --> lands[lands.js<br>Inseln und Landschaften]
@@ -60,6 +61,7 @@ npm test    # Tests mit dem eingebauten Testlauf von Node
 | `test/forms.test.js` | Muster und Formen haben genau eine Lösung, Teile füllen das Loch genau |
 | `test/space.test.js` | Flug nur mit Rakete, Reparaturen der Station, Rakete im ersten goldenen Paket |
 | `test/lands.test.js` | Inseln überdecken sich nicht, jeder Bereich und jede Truhe ist erreichbar |
+| `test/park.test.js` | Geräte auf dem Spielplatz und Schienen der Achterbahn |
 | `test/friends.test.js` | Heimat, Andenken, Herzen und Besucher auf dem Spielplatz |
 | `test/practice.test.js` | Aufgaben wiederholen sich nicht gleich, gelernte Stufen kehren nach 2, 5 und 10 Tagen zurück |
 | `test/gifts.test.js` | Kein Geschenk kommt doppelt, Reihenfolge von Neuem, Wachsen und Seltenem, Kleidung |
@@ -97,6 +99,7 @@ Vor dem Zusammenführen:
 | Neue Landschaft | Insel in `BASE`, Eintrag in `REGIONS`, Aussehen in `LOOKS`, alles in `js/lands.js`. Dazu ein Ort in `PLACES` in `js/world.js`, ein Symbol in `js/art.js` und eine Seite in `PAGE` in `js/book.js` |
 | Neue Art von Aufgabe | Aufgabe mit `MAX` und `START` in `js/math.js`, Klasse nach dem Muster von `Obstacle`, Eintrag in `TASKS` und Zeichen in `js/world.js`, Anfangswert in `fresh()` in `js/store.js`, Texte in `js/i18n.js`, Test in `test/math.test.js` |
 | Neues Teil der Raumstation | `PARTS` und Zeichnung in `js/space.js`, Feld in `clean()` in `js/store.js` |
+| Neues Gerät auf dem Spielplatz | Eintrag in `RIDES` in `js/park.js` mit Platz, Dauer und Zeichnung |
 | Neuer Hinweis für Eltern | `guideText` in `js/i18n.js`, in allen drei Sprachen |
 | Neue Sprache | `LANGS` und Texte in `js/i18n.js`, die erlaubten Sprachen in `js/store.js` und ein eigenes Manifest |
 

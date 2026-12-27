@@ -13,7 +13,7 @@ const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.crea
 
 /** Wo jede Art von Aufgabe vorkommt, abgelesen aus der Spielwelt. */
 export function placesOf(kind) {
-  const all = [['wood', 'bridge'], ['garden', 'garden'], ['play', 'gate'], ...Object.values(PARTS).map(k => ['space', k]), ...REGIONS.flatMap(r => r.obstacles.map(o => [r.isle, o.by])), ...FRIENDS.map(f => [f.place, f.by])];
+  const all = [['wood', 'bridge'], ['garden', 'garden'], ['play', 'gate'], ['play', 'bridge'], ...Object.values(PARTS).map(k => ['space', k]), ...REGIONS.flatMap(r => r.obstacles.map(o => [r.isle, o.by])), ...FRIENDS.map(f => [f.place, f.by])];
   return ['wood', 'garden', 'bay', 'snow', 'desert', 'jungle', 'play', 'space'].filter(p => all.some(([a, k]) => a === p && k === kind));
 }
 /** Nummer der Version, die der Offline-Speicher gerade hält, oder null. */

@@ -6,6 +6,7 @@ import { MAX, animals, bridge, garden, gardenOk, giveUp, record, rounds, startLe
 import { LOOKS } from './lands.js';
 import { due, learn, newPractice, repeated, today, unlike } from './practice.js';
 import { save } from './store.js';
+import { wagon } from './track.js';
 
 const TAU = Math.PI * 2;
 const vgrad = (c, h, a, b) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, a); g.addColorStop(1, b); return g; };
@@ -145,7 +146,8 @@ export class Bridge extends Puzzle {
     if (this.sink) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, sea + 8); ctx.clip(); this.drawFox(ctx); ctx.restore(); }
     ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
     for (let k = 0; k < 2; k++) { ctx.beginPath(); for (let x = gx + 12; x < gx + gap - 12; x += 8) { const y = sea + 14 + k * 26 + Math.sin(x * .09 + T * 2 + k * 2) * 4; x === gx + 12 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.stroke(); }
-    spr(ctx, this.open ? 'chestOpen' : 'chest', this.chestX(), gy + 2, .95 * s); if (!this.open) for (let k = 0; k < 3; k++) { const a = T * 1.5 + k * 2.1; ctx.fillStyle = `rgba(255,240,150,${.5 + .5 * Math.sin(T * 4 + k * 2)})`; ctx.beginPath(); ctx.arc(this.chestX() + Math.cos(a) * 52 * s, gy - 40 * s + Math.sin(a) * 34 * s, 4 * s, 0, TAU); ctx.fill(); }
+    // Beim Reparieren der Achterbahn wartet statt der Kiste der Wagen, mit dem es gleich losgeht.
+    if (this.look.train) wagon(ctx, { x: this.chestX(), y: gy + 2, a: 0 }, 1.25 * s, '#ff6b5e', null, true); else spr(ctx, this.open ? 'chestOpen' : 'chest', this.chestX(), gy + 2, .95 * s); if (!this.open) for (let k = 0; k < 3; k++) { const a = T * 1.5 + k * 2.1; ctx.fillStyle = `rgba(255,240,150,${.5 + .5 * Math.sin(T * 4 + k * 2)})`; ctx.beginPath(); ctx.arc(this.chestX() + Math.cos(a) * 52 * s, gy - 40 * s + Math.sin(a) * 34 * s, 4 * s, 0, TAU); ctx.fill(); }
     const rest = n - this.sum, helpOn = this.misses >= 2;
     if (rest > 0) { { const w = Math.max(rest * u - 6, 4); rr(ctx, gx + (this.sum + rest / 2) * u - w / 2, gy, w, h - 4, h * .22); } ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fill(); ctx.setLineDash([12, 10]); ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.setLineDash([]); if (helpOn && rest * u > 26) num(ctx, rest, gx + (this.sum + rest / 2) * u, gy + h / 2, Math.min(h * .55, rest * u * .5), '#fff'); }
     // Verdeckt die Ablage den Platz unter der Lücke, etwa auf einem quer gehaltenen Handy, stehen Maß und Punkte darüber.

@@ -51,6 +51,7 @@ Der ganze Spielstand liegt als ein JSON-Objekt in `localStorage` unter dem Schl�
 | `hearts` | `{ [Tier]: 1 bis 5 }` | Herzen im Freundebuch |
 | `met` | `{ [Tier]: Zahl }` | Summe aller gelösten Aufgaben beim letzten Besuch |
 | `wish` | `{ [Tier]: Zahl }` | Ab dieser Summe hat das Tier wieder einen Wunsch |
+| `coaster` | Zahl oder `null` | Summe gelöster Aufgaben bei der letzten Reparatur der Achterbahn, `null` vor der ersten |
 | `space` | `{ seen, panel, tower }` | Raumstation: `seen` ist 1 nach dem ersten Besuch, `panel` und `tower` merken sich die Summe gelöster Aufgaben bei der letzten Reparatur |
 | `bag` | `{ [Sache]: 1 }` | Alle erhaltenen Geschenke, auch die aufgestellten. Jede Sache gibt es nur einmal |
 | `home` | Liste aus `{ k, x, y }` | Aufgestellte Sachen, jede höchstens einmal, Abstand zur Mitte der Heimatinsel |
@@ -62,7 +63,7 @@ Der ganze Spielstand liegt als ein JSON-Objekt in `localStorage` unter dem Schl�
 | `boat` | 0 bis 3 | Boot, mit dem der Fuchs fährt, Platz in `BOATS` in `js/stars.js` |
 | `house` | 0 bis 4 | Stufe des Hauses, die das Kind schon gesehen hat |
 | `pos` | `{ x, y }` oder `null` | Letzter Standort. `null` bedeutet vor dem Haus |
-| `map` | 4 | Fassung der Weltkarte |
+| `map` | 5 | Fassung der Weltkarte |
 | `steps` | 3 | Fassung der Stufen |
 | `guests` | Objekt | Altes Feld aus der ersten Version, wird nicht mehr benutzt |
 
@@ -104,7 +105,7 @@ Das Beispiel ist gekürzt. Fehlende Felder ergänzt das Spiel beim Laden.
 | Erkennung | Was passiert |
 | --- | --- |
 | Eine Aufgabe fehlt in `skills` | Sie beginnt auf der Stufe, die zum Alter passt, ohne Alter auf 0 |
-| `map` ist nicht 4 | `pos` und `broken` werden geleert, weil Inseln oder Felswände anders liegen |
+| `map` ist nicht 5 | `pos` und `broken` werden geleert, weil Inseln oder Felswände anders liegen |
 | `steps` ist weder 2 noch 3 | Die alte Brückenstufe wird umgerechnet. Bis 6 Jahre beginnt sie neu nach Alter |
 | `steps` ist nicht 3 | Die Stufen von Waage und Zaubermaschine werden auf die Zählung mit den neuen Stufen umgerechnet |
 
@@ -195,6 +196,14 @@ Neue Namen dürfen keinen dieser Namen wiederverwenden. Auch der Anfang `s` ist 
 | `PARTS` | Teile der Station und ihre Aufgabe: `panel` mit `shapes`, `tower` mit `stairs` |
 | `AGAIN` | Nach so vielen gelösten Aufgaben braucht ein Teil wieder Hilfe, derzeit 6 |
 | `canFly()` | Fliegen geht nur mit `rocket` in `bag` |
+
+### Spielplatz (`js/park.js`)
+
+| Name | Bedeutung |
+| --- | --- |
+| `RIDES` | Geräte mit Platz, Tippfläche, Dauer und Zeichnung |
+| `AGAIN` | Nach so vielen gelösten Aufgaben fehlt der Achterbahn wieder ein Stück Schiene, derzeit 8 |
+| `GREEN` | Bäume und Blumen auf der Insel |
 
 ## Datenschutz
 

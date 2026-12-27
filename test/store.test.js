@@ -11,7 +11,7 @@ test('alte Spielstände behalten Fortschritt, neue Aufgaben starten passend zum 
 });
 
 test('Waage und Zaubermaschine behalten in alten Spielständen ihre Aufgabe, die Umrechnung läuft nur einmal', () => {
-  const skills = { bridge: { l: 5 }, garden: { l: 1 }, animals: { l: 1 }, gate: { l: 11, solved: 3 }, magic: { l: 9, solved: 3 } }; apply({ slots: [{ age: 9, map: 4, steps: 2, skills }, { age: 9, map: 4, steps: 2, skills: { bridge: { l: 5 } } }, {}] });
+  const skills = { bridge: { l: 5 }, garden: { l: 1 }, animals: { l: 1 }, gate: { l: 11, solved: 3 }, magic: { l: 9, solved: 3 } }; apply({ slots: [{ age: 9, map: 5, steps: 2, skills }, { age: 9, map: 5, steps: 2, skills: { bridge: { l: 5 } } }, {}] });
   const at = i => ['bridge', 'gate', 'magic'].map(k => store.slots[i].skills[k].l), want = forAge(store.slots[1].skills, 9); assert.deepEqual(at(0), [5, 12, 13]); assert.deepEqual(at(1), [5, want.gate.l, want.magic.l]);
   apply(JSON.parse(JSON.stringify(store))); assert.deepEqual(at(0), [5, 12, 13]);
 });

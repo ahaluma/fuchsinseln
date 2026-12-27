@@ -16,5 +16,5 @@ test('alte Freunde bleiben im Freundebuch, Herzen wachsen durch Hilfe und Besuch
   apply(JSON.parse(JSON.stringify(store))); assert.equal(hearts(store.slots[0], 'bear'), HEARTS);
 });
 test('auf dem Spielplatz sind immer zwei bis fünf verschiedene Tiere, zuerst Freunde', () => {
-  for (let n = 0; n <= PETS.length; n++) for (let i = 0; i < 40; i++) { const P = slot({ friends: PETS.slice(0, n) }), v = visitors(P); assert.ok(v.length >= 2 && v.length <= 5); assert.equal(new Set(v).size, v.length); if (n >= 2) assert.ok(v.every(k => P.friends.includes(k))); }
+  for (let n = 0; n <= PETS.length; n++) for (let i = 0; i < 40; i++) { const P = slot({ friends: PETS.slice(0, n) }), v = visitors(P); assert.ok(v.length >= 2 && v.length <= 8); assert.equal(new Set(v).size, v.length); if (n >= 2) assert.ok(v.every(k => P.friends.includes(k))); }
 });

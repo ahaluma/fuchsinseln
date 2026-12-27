@@ -38,6 +38,6 @@ export function helped(P, k) { P.hearts[k] = Math.min(HEARTS, hearts(P, k) + 1);
 export function greeted(P, k) { if (!known(P, k) || (P.met[k] ?? -1) >= total(P)) return false; P.met[k] = total(P); const h = hearts(P, k); P.hearts[k] = Math.min(HEARTS, h + 1); return h < HEARTS; }
 /** Wer heute auf dem Spielplatz ist: zufällige Freunde, am Anfang auch noch unbekannte Tiere. */
 export function visitors(P, r = Math.random) {
-  const mix = a => a.map(k => [r(), k]).sort((a, b) => a[0] - b[0]).map(a => a[1]), mine = mix(P.friends.filter(k => PETS.includes(k))), n = Math.min(5, Math.max(2, Math.ceil(mine.length * .6)));
+  const mix = a => a.map(k => [r(), k]).sort((a, b) => a[0] - b[0]).map(a => a[1]), mine = mix(P.friends.filter(k => PETS.includes(k))), n = Math.min(8, Math.max(2, Math.ceil(mine.length * .6)));
   return [...mine.slice(0, n), ...mix(PETS.filter(k => !P.friends.includes(k))).slice(0, Math.max(0, 2 - mine.length))];
 }
