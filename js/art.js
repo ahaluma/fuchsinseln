@@ -2,7 +2,7 @@
 import { digits } from './i18n.js';
 import { RARE_ART, finer } from './lux.js';
 const INK = '#24405a', DARK = '#2b2233';
-export const ROD = { 1: '#fff3d6', 2: '#ff6b5e', 3: '#7ed957', 4: '#b06be0', 5: '#ffd23f', 6: '#1fa38a', 7: '#6a6ab0', 8: '#c07a4a', 9: '#3f8efc', 10: '#ff914d' };
+export const ROD = { 1: '#ff9ad0', 2: '#ff6b5e', 3: '#7ed957', 4: '#b06be0', 5: '#ffd23f', 6: '#1fa38a', 7: '#6a6ab0', 8: '#c07a4a', 9: '#3f8efc', 10: '#ff914d' };
 export const SCARF = ['#2a9df4', '#e8435a', '#35b36b', '#ffc21a', '#b06be0'];
 const g = (x, y, s, c, r = 0) => `<g transform="translate(${x},${y}) rotate(${r}) scale(${s})">${c}</g>`;
 const shade = (rx, ry = rx / 4) => `<ellipse cy="2" rx="${rx}" ry="${ry}" fill="#0b3550" opacity=".18"/>`;
@@ -259,7 +259,7 @@ export function rr(ctx, x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 
 export const rodColor = v => ROD[v <= 10 ? v : (Math.floor(v / 10) % 9) + 2];
 /** Stab der Länge v, gezeichnet ab der linken oberen Ecke. */
 export function rod(ctx, v, x, y, w, h, { units = v <= 10, label = true, fixed = false } = {}) {
-  rr(ctx, x + 1, y, w - 2, h, h * .24); ctx.fillStyle = rodColor(v); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = fixed ? INK : 'rgba(36,64,90,.6)'; ctx.stroke();
+  rr(ctx, x + 1, y, w - 2, h, h * .24); ctx.fillStyle = rodColor(v); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = fixed ? INK : 'rgba(36,64,90,.85)'; ctx.stroke();
   if (w > 24) { rr(ctx, x + 7, y + h * .09, w - 14, h * .15, 4); ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.fill(); }
   if (units && w / v > 9) { ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(36,64,90,.35)'; ctx.beginPath(); for (let i = 1; i < v; i++) { ctx.moveTo(x + w * i / v, y + h * .3); ctx.lineTo(x + w * i / v, y + h * .9); } ctx.stroke(); ctx.setLineDash([]); }
   if (!label) return;

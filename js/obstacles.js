@@ -70,7 +70,7 @@ export class Steps extends Obstacle {
   chestX() { const { gx, gap, s } = this.L; return gx + gap + Math.min(gx * .62, 210 * s); }
   /** Ein Stein ragt als Säule aus der Tiefe, in der Auswahl ist er eine Platte. */
   stone(ctx, x, y, r, v, foot) {
-    const K = this.look; rr(ctx, x - r, y - r * .3, 2 * r, foot, r * .35); ctx.fillStyle = K.line; ctx.fill(); rr(ctx, x - r, y - r * .3, 2 * r, Math.min(foot, r * 2.1), r * .35); ctx.fillStyle = '#fff1d6'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(36,64,90,.45)'; ctx.stroke();
+    const K = this.look; rr(ctx, x - r, y - r * .3, 2 * r, foot, r * .35); ctx.fillStyle = K.line; ctx.fill(); rr(ctx, x - r, y - r * .3, 2 * r, Math.min(foot, r * 2.1), r * .35); ctx.fillStyle = '#c3d0e4'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(36,64,90,.85)'; ctx.stroke();
     ctx.beginPath(); ctx.ellipse(x, y - r * .1, r * .86, r * .2, 0, 0, TAU); ctx.fillStyle = K.grass; ctx.fill(); this.face(ctx, v, x, y, r);
   }
   /** Was auf dem Stein steht: die Zahl, auf leichten Stufen mit Punkten. */
@@ -139,7 +139,7 @@ export class Gate extends Obstacle {
   showHelp(ctx) { const off = this.items.filter(o => !o.on), q = this.demo(off, off.find(o => o.v === this.want)), n = this.right().length; if (!q) return; const p = this.task.boxes ? this.seat(1, n - 1, n) : { x: this.pan(1).x, y: this.pan(1).y - 20 * this.L.s }; this.guide(ctx, { x: q.x, y: q.y }, p); }
   weight(ctx, x, y, v, fixed) {
     const { w, h } = this.L, a = w / 2, b = h / 2, t = String(v), pip = this.task.dots, fs = Math.min(h * .5, w * .64 / (t.length * .62)); ctx.lineWidth = 5; ctx.strokeStyle = '#24405a'; ctx.beginPath(); ctx.arc(x, y - b + 1, w * .13, Math.PI, TAU); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(x - a * .72, y - b + 3); ctx.lineTo(x + a * .72, y - b + 3); ctx.lineTo(x + a * .96, y + b); ctx.lineTo(x - a * .96, y + b); ctx.closePath(); ctx.lineJoin = 'round'; ctx.fillStyle = rodColor(v); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = fixed ? '#24405a' : 'rgba(36,64,90,.6)'; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x - a * .72, y - b + 3); ctx.lineTo(x + a * .72, y - b + 3); ctx.lineTo(x + a * .96, y + b); ctx.lineTo(x - a * .96, y + b); ctx.closePath(); ctx.lineJoin = 'round'; ctx.fillStyle = rodColor(v); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = fixed ? '#24405a' : 'rgba(36,64,90,.85)'; ctx.stroke();
     rr(ctx, x - a * .7, y - b * .68, a * 1.4, h * (pip ? .76 : .66), h * .2); ctx.fillStyle = 'rgba(255,255,255,.93)'; ctx.fill(); num(ctx, t, x, y - (pip ? b * .22 : 0), pip ? fs * .8 : fs); if (pip) dots(ctx, v, x, y + b * .52, w * .045);
   }
   draw(ctx) {

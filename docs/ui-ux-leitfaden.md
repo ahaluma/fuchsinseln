@@ -91,11 +91,11 @@ Das Spiel hat bewusst nur eine helle Farbwelt.
 
 ### Farben der Längen
 
-Jede Zahl von 1 bis 10 hat bei Stäben und Gewichten immer dieselbe Farbe. Sie steht nie allein, die Ziffer oder die Länge ist immer mit zu sehen.
+Jede Zahl von 1 bis 10 hat bei Stäben und Gewichten immer dieselbe Farbe. Sie steht nie allein, die Ziffer oder die Länge ist immer mit zu sehen. Jede Farbe muss sich deutlich vom hellen Auswahlfeld abheben, deshalb ist die 1 rosa und nicht weiß.
 
 | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- |
-| `#fff3d6` | `#ff6b5e` | `#7ed957` | `#b06be0` | `#ffd23f` |
+| `#ff9ad0` | `#ff6b5e` | `#7ed957` | `#b06be0` | `#ffd23f` |
 
 | 6 | 7 | 8 | 9 | 10 |
 | --- | --- | --- | --- | --- |

@@ -69,7 +69,7 @@ export class Stairs extends Obstacle {
   }
   block(ctx, v, x, y, { fixed = false, rot = 0, glow = false } = {}) {
     const { u, h } = this.L, w = v * u, dot = v <= 20; ctx.save(); ctx.translate(x + w / 2, y + h / 2); if (rot) ctx.rotate(rot); ctx.translate(-w / 2, -h / 2);
-    rr(ctx, 1, 1, w - 2, h - 2, Math.min(h * .2, w * .25)); ctx.fillStyle = rodColor(v); ctx.fill(); ctx.lineWidth = glow ? 5 : 3; ctx.strokeStyle = glow ? '#fff' : fixed ? INK : 'rgba(36,64,90,.65)'; ctx.stroke();
+    rr(ctx, 1, 1, w - 2, h - 2, Math.min(h * .2, w * .25)); ctx.fillStyle = rodColor(v); ctx.fill(); ctx.lineWidth = glow ? 5 : 3; ctx.strokeStyle = glow ? '#fff' : fixed ? INK : 'rgba(36,64,90,.85)'; ctx.stroke();
     // Ein Punkt für jede Eins: So sieht man, dass Block 3 genau dreimal so lang ist wie Block 1.
     const t = String(v), f = Math.min(h * (dot ? .5 : .56), (w - 6) / (t.length * .6)), cy = dot ? h * .37 : h * .5, pw = Math.min(w - 5, f * (.62 * t.length + .55)); rr(ctx, w / 2 - pw / 2, cy - f * .6, pw, f * 1.2, f * .45); ctx.fillStyle = 'rgba(255,255,255,.93)'; ctx.fill(); num(ctx, v, w / 2, cy, f);
     if (dot) { ctx.fillStyle = INK; const r = Math.min(h * .115, u * .28); for (let i = 0; i < v; i++) { ctx.beginPath(); ctx.arc((i + .5) * u, h * .8, r, 0, TAU); ctx.fill(); } }
