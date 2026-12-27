@@ -29,7 +29,8 @@ Konzept, Lernstufen, Datenmodell, UI- und UX-Leitfaden und Technik stehen in [do
 | `js/jungle.js` | Regenwald: Schmetterlingsbrücke (spiegeln) und Trommel (Schläge zählen, Gruppen) |
 | `js/stairs.js` | Treppe aus Blöcken, deren Länge genau zur Zahl passt |
 | `js/friends.js` | Tierfreunde: Heimat, Wunsch, Andenken, Herzen und die Besucher auf dem Spielplatz |
-| `js/gifts.js` | Reihenfolge der Geschenke, jedes gibt es nur einmal |
+| `js/gifts.js` | Reihenfolge der Geschenke, Wachsen, Seltenes und Kleidung |
+| `js/lux.js` | Schönere und seltene Gegenstände als Zeichnung |
 | `js/stars.js`, `js/sky.js` | Sterne, Sternbilder, Boote und Hausstufen, dazu der Nachthimmel |
 | `js/closet.js` | Kleiderschrank |
 | `js/book.js` | Freundebuch |

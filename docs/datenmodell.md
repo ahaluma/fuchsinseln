@@ -52,7 +52,10 @@ Der ganze Spielstand liegt als ein JSON-Objekt in `localStorage` unter dem Schl�
 | `wish` | `{ [Tier]: Zahl }` | Ab dieser Summe hat das Tier wieder einen Wunsch |
 | `bag` | `{ [Sache]: 1 }` | Alle erhaltenen Geschenke, auch die aufgestellten. Jede Sache gibt es nur einmal |
 | `home` | Liste aus `{ k, x, y }` | Aufgestellte Sachen, jede höchstens einmal, Abstand zur Mitte der Heimatinsel |
-| `gifts` | Zahl | Wie oft ein Geschenk aus der Reihe `GIFTS` vergeben wurde. Welches als Nächstes kommt, ergibt sich aus `bag` |
+| `gifts` | Zahl | Wie oft ein Geschenk nach einer Aufgabe ausgesucht wurde, siehe `pick()` in `js/gifts.js` |
+| `grown` | `{ [Sache]: 2 bis 10 }` | Wie oft ein Gegenstand verdient wurde. Fehlt der Eintrag, ist es einmal |
+| `grew` | `true` oder `false` | Ob zuletzt ein Gegenstand gewachsen ist. Danach kommt etwas Neues |
+| `since` | 0 bis 10 | Geschenke seit dem letzten goldenen Paket |
 | `boats` | 1 bis 4 | Wie viele Boote das Kind schon ausgepackt hat |
 | `boat` | 0 bis 3 | Boot, mit dem der Fuchs fährt, Platz in `BOATS` in `js/stars.js` |
 | `house` | 0 bis 4 | Stufe des Hauses, die das Kind schon gesehen hat |

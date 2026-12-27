@@ -1,7 +1,8 @@
 // Gemeinsames Gerüst: Bildschirm, Szenen, Knöpfe, Funken, Geschenke.
-import { drawFox, loadFox, rr, spr } from './art.js';
+import { drawFox, item, loadFox, loadItem, rr, spr } from './art.js';
 import { sfx } from './audio.js';
-import { WEAR, nextGift } from './gifts.js';
+import { FULL, NICE, WEAR, pick, quality } from './gifts.js';
+import { LUX } from './lux.js';
 import { TEN, constellation, stars } from './stars.js';
 import { save } from './store.js';
 
@@ -51,11 +52,12 @@ export class Scene {
     if (b) { if (Math.hypot(x - b.x, y - b.y) < b.r + 24) b.act(); return; }
     this.up?.(x, y);
   }
-  /** Zeigt das Geschenk groß, bis das Kind tippt oder kurze Zeit vergeht. Mit `n` Sternen erscheint darunter die Zehnerreihe, `sky` zeigt das volle Sternbild. */
-  reveal(key, n = 0) {
+  /** Zeigt das Geschenk groß, bis das Kind tippt oder kurze Zeit vergeht. Mit `n` Sternen erscheint darunter die Zehnerreihe, `sky` zeigt das volle Sternbild. Statt eines Namens geht auch das Ergebnis von `giveItem`. */
+  reveal(what, n = 0) {
     return new Promise(res => {
-      sfx.gift(); const g = this.gift = { key, n, t: 0, end: () => { if (this.gift === g) { this.gift = null; res(); } } };
-      this.wait(3200).then(g.end);
+      const got = typeof what === 'string' ? { key: what } : what, step = got.grown === NICE || got.grown === FULL;
+      sfx.gift(); const g = this.gift = { ...got, step, n, t: got.rare ? -1.3 : 0, end: () => { if (this.gift === g) { this.gift = null; res(); } } };
+      this.wait(got.rare || step ? 4600 : 3200).then(g.end);
     });
   }
   /** Zehnerfeld mit den Sternen des angefangenen Sternbilds, der neue fliegt hinein. */
@@ -67,31 +69,45 @@ export class Scene {
     }
     if (!g.ding && g.t > .95) { g.ding = true; sfx.count(have - 1); }
   }
+  /** Zehnerfeld eines Gegenstands: ein Kästchen für jedes Mal, das er verdient wurde. */
+  drawGrown(ctx, g, cx, y, s) {
+    const d = 40 * s; rr(ctx, cx - d * 2.75, y, d * 5.5, d * 2.4, d * .5); ctx.fillStyle = '#fffaf0'; ctx.fill();
+    for (let i = 0; i < FULL; i++) {
+      const x = cx + (i % 5 - 2) * d, Y = y + d * (.7 + Math.floor(i / 5)), q = i < g.grown - 1 ? 1 : i === g.grown - 1 ? ease(clamp((g.t - .5) * 2.2, 0, 1)) : 0; rr(ctx, x - d * .4, Y - d * .4, d * .8, d * .8, d * .2); ctx.fillStyle = '#efe6d6'; ctx.fill();
+      if (q) { const r = d * .4 * (1 + (1 - q) * 2); rr(ctx, x - r, Y - r - (1 - q) * 160 * s, r * 2, r * 2, r * .5); ctx.fillStyle = i < NICE ? '#ff914d' : '#3fae69'; ctx.fill(); }
+    }
+    if (!g.dong && g.t > .95) { g.dong = true; sfx.count(g.grown - 1); }
+  }
   drawGift(ctx, dt) {
     const g = this.gift; if (!g) return; g.t += dt;
     const { W, H } = G, cx = W / 2, cy = H / 2, k = clamp(g.t * 2.5, 0, 1), s = size();
-    ctx.fillStyle = `rgba(18,50,80,${.55 * k})`; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = `rgba(18,50,80,${.55 * clamp((g.t + (g.rare ? 1.3 : 0)) * 2.5, 0, 1)})`; ctx.fillRect(0, 0, W, H);
     ctx.save(); ctx.translate(cx, cy); ctx.rotate(g.t * .35); ctx.fillStyle = 'rgba(255,240,160,.22)';
     for (let i = 0; i < 10; i++) { ctx.rotate(Math.PI / 5); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-W * .12, -Math.max(W, H)); ctx.lineTo(W * .12, -Math.max(W, H)); ctx.fill(); } ctx.restore();
+    if (g.t < 0) { const j = 1.3 + g.t, q = clamp(j * 4, 0, 1); spr(ctx, 'giftGold', cx, cy + 90 * s, 2 * s * q * (1 + j * .12), { rot: Math.sin(j * 26) * .07 * j }); g.wrapped = true; return; }
+    if (g.wrapped) { g.wrapped = false; sfx.win(); burst(cx, cy, 34, { cols: ['#ffd23f', '#fff7d0', '#ff914d'], v: 420 }); }
+    if (g.step && !g.done && g.t > 1.3) { g.done = true; g.at = g.t; sfx.win(); burst(cx, cy, 30, { v: 380 }); }
     const pop = 1 + Math.sin(Math.min(g.t * 5, Math.PI)) * .25, wob = Math.sin(g.t * 3) * .05;
     if (g.key === 'sky') { constellation(ctx, g.n / TEN - 1, cx, cy, 2.6 * s * k * pop, TEN, { T: G.T }); return; }
-    if (g.n) this.drawTen(ctx, g, cx, cy + 118 * s, s);
+    if (g.grown) this.drawGrown(ctx, g, cx - (g.n ? 116 * s : 0), cy + 118 * s, s); if (g.n) this.drawTen(ctx, g, cx + (g.grown ? 116 * s : 0), cy + 118 * s, s);
     if (WEAR[g.key]) drawFox(ctx, G.P.look, 'joy', cx, cy + 90 * s, 1.5 * s * k * pop, { rot: wob });
-    else spr(ctx, g.key, cx, cy + 90 * s, 2 * s * k * pop, { rot: wob });
+    else {
+      // Beim 5. und 10. Mal wird der Gegenstand vor den Augen des Kindes schöner.
+      const q = g.grown ? quality(g.step && !g.done ? g.grown - 1 : g.grown) : 0, up = g.done ? 1 + Math.sin(Math.min((g.t - g.at) * 5, Math.PI)) * .18 : 1;
+      item(ctx, g.key, q, cx, cy + 90 * s, (q ? 1.35 : 2) * s * k * pop * up, { rot: q ? wob * .5 : wob });
+    }
   }
 }
 
 /** Nach einer gelösten Aufgabe: Geschenk mit dem neuen Stern, bei jedem zehnten danach das Sternbild. */
 export async function reward(scene, key) { const n = stars(G.P); await scene.reveal(key, n); if (n % TEN === 0) await scene.reveal('sky', n); }
 
-/** Gibt dem Kind einen Gegenstand, den es noch nicht hat. Hat es schon alles, gibt es einen Stern. */
+/** Gibt dem Kind ein Geschenk: `key` allein, mit `rare` aus dem goldenen Paket oder mit `grown`, wenn etwas Vorhandenes gewachsen ist. */
 export async function giveItem(key) {
-  const P = G.P;
-  if (!key || P.bag[key]) { key = nextGift(P.bag); P.gifts++; }
-  if (!key) { save(); return 'star'; }
-  P.bag[key] = 1;
-  if (WEAR[key]) { P.look[WEAR[key]] = key; await loadFox(P.look); }
-  save(); return key;
+  const P = G.P, got = key && !P.bag[key] ? { key } : pick(P, Object.keys(LUX)); if (key === got.key) P.bag[key] = 1;
+  if (WEAR[got.key]) { P.look[WEAR[got.key]] = got.key; await loadFox(P.look); }
+  if (got.grown) await loadItem(got.key, quality(got.grown));
+  save(); return got;
 }
 
 /** Wechselt die Szene mit einer runden Blende. */

@@ -2,10 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { has } from '../js/art.js';
 import { FRIENDS } from '../js/friends.js';
-import { CLOSET, GIFTS, SCARVES, WEAR, nextGift, slotOf, unique, wear } from '../js/gifts.js';
+import { CLOSET, GIFTS, RARE, SCARVES, WEAR, growing, nextGift, pick, slotOf, unique, wear } from '../js/gifts.js';
+import { LUX } from '../js/lux.js';
 import { apply, store } from '../js/store.js';
 test('jedes Geschenk hat ein Bild, keines steht zweimal in der Reihe, jedes Tier hat ein eigenes Andenken', () => {
-  assert.equal(new Set(GIFTS).size, GIFTS.length); for (const k of [...GIFTS, 'star']) assert.ok(has(k), k); for (const k of CLOSET) assert.ok(has(k), k); for (const k in WEAR) assert.ok(GIFTS.includes(k), k);
+  const all = [...GIFTS, ...RARE]; assert.equal(new Set(all).size, all.length); for (const k of [...all, 'star', 'giftGold']) assert.ok(has(k), k); for (const k of CLOSET) assert.ok(has(k), k); for (const k in WEAR) assert.ok(all.includes(k), k);
   assert.equal(new Set(FRIENDS.map(f => f.gift)).size, FRIENDS.length);
 });
 test('Geschenke wiederholen sich nie', () => { const bag = {}; for (let i = 0; i < GIFTS.length; i++) { const k = nextGift(bag); assert.ok(k && !bag[k]); bag[k] = 1; } assert.equal(nextGift(bag), null); });
@@ -24,4 +25,20 @@ test('der Fuchs trägt an jeder Stelle höchstens eine Sache, ein zweiter Tipp z
 test('alte Kleidung bleibt an, ungültige verschwindet', () => {
   apply({ slots: [{ look: { scarf: 3, hat: 'crown' } }, { look: { scarf: 9, hat: 'boots', eyes: 5, neck: null, feet: 'boots' } }, {}] });
   assert.deepEqual(store.slots[0].look, { scarf: 3, hat: 'crown', eyes: null, neck: 'scarf3', feet: null }); assert.deepEqual(store.slots[1].look, { scarf: 1, hat: null, eyes: null, neck: null, feet: 'boots' });
+});
+
+const order = Object.keys(LUX), next = (P, r) => pick(P, order, r);
+test('die ersten zehn Geschenke sind neu, dann wechseln sich Neues und Wachsen ab, immer nur ein Gegenstand wächst', () => {
+  apply({ slots: [{}, {}, {}] }); const P = store.slots[0], got = []; for (let i = 0; i < 400; i++) got.push(next(P, () => .5));
+  assert.ok(got.slice(0, 10).every(g => !g.grown)); const at = got.findIndex(g => g.grown === 10); assert.ok(at > 25 && at < 34, String(at)); assert.equal(got[at].key, 'slide');
+  let k = null, n = 1; for (const g of got.filter(g => g.grown)) { if (n === 10 || !k) { k = g.key; n = 1; } assert.equal(g.key, k); assert.equal(g.grown, ++n); }
+  const neu = got.filter(g => !g.grown && g.key !== 'star').map(g => g.key); assert.equal(new Set(neu).size, neu.length); assert.equal(neu.length, GIFTS.length + RARE.length); assert.ok(Object.values(P.bag).every(v => v === 1));
+});
+test('spätestens jedes zehnte Geschenk ist selten, bis alles Seltene da ist', () => {
+  for (const r of [() => .999, Math.random]) { apply({ slots: [{}, {}, {}] }); const P = store.slots[0]; let since = 0, n = 0; while (n < RARE.length) { const g = next(P, r); since++; assert.ok(since <= 10); if (g.rare) { assert.ok(RARE.includes(g.key)); since = 0; n++; } } for (let i = 0; i < 40; i++) assert.ok(!next(P, r).rare); }
+});
+test('ist alles da und prächtig, gibt es Sterne', () => { apply({ slots: [{}, {}, {}] }); const P = store.slots[0]; for (let i = 0; i < 900; i++) next(P, Math.random); assert.equal(growing(P, order), null); assert.deepEqual(next(P, Math.random), { key: 'star' }); });
+test('Qualität bleibt gespeichert, Ungültiges fällt weg, alte Spielstände beginnen bei eins', () => {
+  apply({ slots: [{ bag: { slide: 1, tent: 1, cap: 1 }, grown: { slide: 7, tent: 99, kite: 4 } }, { bag: { slide: 4 } }, {}] }); assert.deepEqual(store.slots[0].grown, { slide: 7, tent: 10 }); assert.deepEqual(store.slots[1].grown, {});
+  const once = JSON.stringify(store); apply(JSON.parse(once)); assert.equal(JSON.stringify(store), once);
 });

@@ -1,5 +1,6 @@
 // Alle Bilder sind kleine SVG-Bausteine. Sie werden einmal gerastert und danach nur noch kopiert.
 import { digits } from './i18n.js';
+import { RARE_ART, finer } from './lux.js';
 const INK = '#24405a', DARK = '#2b2233';
 export const ROD = { 1: '#fff3d6', 2: '#ff6b5e', 3: '#7ed957', 4: '#b06be0', 5: '#ffd23f', 6: '#1fa38a', 7: '#6a6ab0', 8: '#c07a4a', 9: '#3f8efc', 10: '#ff914d' };
 export const SCARF = ['#2a9df4', '#e8435a', '#35b36b', '#ffc21a', '#b06be0'];
@@ -194,10 +195,11 @@ const S = {
   iPlay: [100, 104, 50, 50, place('#ffe9a8', '#8fd67a', `<path d="M-24 26V-20M-10 26V-20M-24 10H-10M-24 -4H-10" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M-18 -23Q2 -20 10 4T32 23" stroke="#e8435a" stroke-width="11" fill="none" stroke-linecap="round"/>`)],
   iHome: [100, 104, 50, 50, btn('#86d17a', g(0, 24, .38, `<path d="M-56 0V-62H56V0Z" fill="#fff1d6"/><path d="M-72 -58L0 -124L72 -58Z" fill="#ff6b5e" stroke="#ff6b5e" stroke-width="10" stroke-linejoin="round"/><rect x="-15" y="-40" width="30" height="40" rx="13" fill="#a5673f"/>`)) + ring],
 };
+S.giftGold = [...S.gift.slice(0, 4), S.gift[4].replaceAll('#ffd23f', '#fff7d0').replace('#3f8efc', '#f0b429').replace('#5aa0ff', '#ffd23f')];
 // Wenn das Kind schon alles hat, gibt es statt eines Geschenks einen Stern.
 S.star = [170, 180, 85, 164, `<path d="M0 -128L17 -88L60 -84L27 -56L37 -14L0 -37L-37 -14L-27 -56L-60 -84L-17 -88Z" fill="#ffd23f" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>${eyes(12, -68, 5)}<path d="M-9 -52Q0 -43 9 -52" stroke="${DARK}" stroke-width="4" fill="none" stroke-linecap="round"/>`];
 HOUSE.forEach((c, i) => { S['house' + i] = c || S.house; });
-for (const [k, c] of Object.entries(DECO)) S[k] = [170, 180, 85, 164, c];
+for (const [k, c] of Object.entries({ ...DECO, ...RARE_ART })) S[k] = [170, 180, 85, 164, c];
 for (const [k, c] of Object.entries(HAT)) S[k] = k === 'cap' ? [126, 90, 45, 56, c] : [110, 90, 55, 66, c];
 for (const [k, [, , c]] of Object.entries(ACC)) S[k] = k === 'pearls' || k === 'medal' || k === 'bow' ? [110, 90, 55, 41, c] : /s$/.test(k) && ACC[k][1] ? [110, 90, 55, 45, c] : [70, 57, 24, 36, c];
 for (const p of PETS) for (const m of ['smile', 'joy', 'sad']) S[`${p}-${m}`] = [150, 170, 75, 158, pet(p, m)];
@@ -221,6 +223,9 @@ function raster(key, [w, h, ax, ay, body]) {
   pending.set(key, p); return p;
 }
 export const has = k => k in S;
+/** Zeichnet einen Gegenstand in seiner Qualität. Schönere Fassungen entstehen erst, wenn sie gebraucht werden. */
+export function item(ctx, k, q, x, y, s, o) { const key = q ? `${k}*${q}` : k; if (q && !cache.has(key)) { if (S[k]) raster(key, finer(k, S[k], q)); spr(ctx, k, x, y, s, o); } else spr(ctx, key, x, y, s, o); }
+export const loadItem = (k, q) => q && S[k] ? raster(`${k}*${q}`, finer(k, S[k], q)) : Promise.resolve();
 /** Umriss eines Tieres für das Freundebuch, solange das Kind es noch nicht kennt. */
 const shadow = (k, from = k + '-smile', col = 'rgba(36,64,90,.55)') => { const i = cache.get(from); if (!i) return; const c = document.createElement('canvas'); c.width = i.c.width; c.height = i.c.height; const x = c.getContext('2d'); x.drawImage(i.c, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height); cache.set(k + '-shadow', { ...i, c }); };
 export const loadArt = async () => { await Promise.all(Object.entries(S).map(([k, v]) => raster(k, v))); PETS.forEach(k => shadow(k)); for (const k of [...Object.keys(SHIP), 'house1', 'house2', 'house3', 'house4']) shadow(k, k, 'rgba(255,255,255,.75)'); for (const k of [...HATS, ...Object.keys(ACC)]) shadow(k, k, 'rgba(36,64,90,.2)'); };

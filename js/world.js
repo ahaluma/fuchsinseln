@@ -1,5 +1,5 @@
 // Die offene Welt: Inseln, Laufen, Segeln, Entdecken und Schmücken.
-import { drawFox, num, rod, rodColor, rr, spr } from './art.js';
+import { drawFox, item, loadItem, num, rod, rodColor, rr, spr } from './art.js';
 import { sfx } from './audio.js';
 import { G, Scene, burst, clamp, giveItem, go, near, size } from './core.js';
 import { Book } from './book.js';
@@ -10,7 +10,7 @@ import { Stairs } from './stairs.js';
 import { Lift, Magic } from './machines.js';
 import { Animals, Bridge, Garden } from './puzzles.js';
 import { BASE, LANDS, LOOKS, REGIONS, RIVER, WALL, bridgeLand, region } from './lands.js';
-import { WEAR } from './gifts.js';
+import { WEAR, grown, quality } from './gifts.js';
 import { Closet } from './closet.js';
 import { Sky } from './sky.js';
 import { boatOf, boatsWaiting, houseWaiting, stars, swapBoat, takeBoat } from './stars.js';
@@ -53,6 +53,8 @@ const CHESTS = [['i0', 10, 20], ['i1', -10, 25], ['i2', 20, 30], ['i3', 0, 20], 
 // Haus und Platz davor. Die Mitte der Heimatinsel bleibt frei für gesammelte Sachen, Bäume wachsen nur am Rand.
 const HOUSE = { x: isle.home.x, y: isle.home.y - 75 }, DOOR = { x: isle.home.x, y: isle.home.y + 85 };
 /** Steg am Südufer der Heimatinsel: Hier liegen neue Boote, und ein Tipp wechselt das Boot. */
+/** Größe der Gegenstände auf der Insel je Qualität. Die schöneren Zeichnungen sind selbst schon größer. */
+const FINE = [.95, .85, .8];
 const DOCK = { x: isle.home.x - 150, y: isle.home.y + 435 };
 /** Halbe Breite und Höhe des Hauses je Stufe. Dahinter wäre Aufgestelltes nicht zu sehen. */
 const ROOM = [[100, 150], [165, 160], [200, 185], [220, 270], [285, 330]];
@@ -66,7 +68,7 @@ const PLANTS = [];
 
 export class World extends Scene {
   constructor(back) {
-    super(); this.back = back; const P = this.P = G.P, p = P.pos || DOOR;
+    super(); for (const k in G.P.grown) loadItem(k, quality(grown(G.P, k))); this.back = back; const P = this.P = G.P, p = P.pos || DOOR;
     this.f = { x: p.x, y: p.y, face: 1, walk: 0 }; this.path = []; this.cam = { x: p.x, y: p.y, z: this.zoom() }; this.fly = { x: p.x + 60, y: p.y - 120 }; this.mood = 'smile'; this.dolphin = { t: 3, x: 0, y: 0 };
     this.pals = []; this.joy = {}; if (this.here() === 'play') this.meet(today); else today = null;
     this.clouds = Array.from({ length: 12 }, (_, i) => ({ x: i * 540 % WW, y: (i * 830 + 200) % WH, s: 1.2 + i % 3 * .4 }));
@@ -213,6 +215,8 @@ export class World extends Scene {
 
   /* Schmücken */
   items() { return Object.keys(this.P.bag).filter(k => !WEAR[k] && !this.P.home.some(h => h.k === k)); }
+  /** Qualität eines Gegenstands: 0 einfach, 1 schöner, 2 prächtig. */
+  fine(k) { return quality(grown(this.P, k)); }
   trayW() { return G.W < 600 ? 62 : 84; }
   per() { return Math.max(2, Math.floor((G.W - G.left - G.right - (G.W < 600 ? 136 : 150)) / this.trayW())); }
   pages() { return Math.max(1, Math.ceil(this.items().length / this.per())); }
@@ -239,7 +243,7 @@ export class World extends Scene {
     if (t) {
       this.drag = { k: t.k, isNew: true, sx: x, sy: y, x, y, moved: false }; sfx.pick(); return;
     }
-    const h = [...P.home].sort((a, b) => b.y - a.y).find(h => { const X = this.sx(isle.home.x + h.x), Y = this.sy(isle.home.y + h.y); return Math.abs(X - x) < 48 * this.cam.z + 10 && y < Y + 14 && y > Y - 96 * this.cam.z - 8; });
+    const h = [...P.home].sort((a, b) => b.y - a.y).find(h => { const X = this.sx(isle.home.x + h.x), Y = this.sy(isle.home.y + h.y); const big = 1 + this.fine(h.k) * .25; return Math.abs(X - x) < 48 * big * this.cam.z + 10 && y < Y + 14 && y > Y - 96 * big * this.cam.z - 8; });
     const go_ = y < G.H - G.bottom - 128 && this.arrows().find(a => Math.hypot(a.x - x, a.y - y) < 32); if (go_) { const z = this.cam.z; sfx.tap(); this.look(this.view.x + go_.dx * G.W * .5 / z, this.view.y + go_.dy * (G.H - 124) * .5 / z); return; }
     if (h) { this.drag = { h, k: h.k, sx: x, sy: y, x, y, moved: false }; sfx.pick(); }
     else if (y < G.H - G.bottom - 128) this.drag = { pan: { ...this.view }, sx: x, sy: y, x, y, moved: false };
@@ -318,7 +322,7 @@ export class World extends Scene {
     for (const p of PLANTS) if (vis(p.x, p.y)) put(p.y, () => { const q = T - p.t; spr(ctx, p.k, p.x, p.y, p.s, { rot: q < .7 ? Math.sin(q * 22) * .09 * (1 - q / .7) : 0, alpha: p.big && p.y > this.f.y && p.y < this.f.y + 125 && Math.abs(p.x - this.f.x) < 62 ? .4 : 1 }); });
     if (vis(HOUSE.x, HOUSE.y, 440)) put(HOUSE.y, () => { const g = this.grow, q = g ? g.t < .9 ? 1 + Math.sin(g.t * 30) * .03 * g.t - g.t * .1 : 1 + Math.sin(Math.min((g.t - .9) * 5, Math.PI)) * .14 : 1, f = this.f; spr(ctx, 'house' + P.house, HOUSE.x, HOUSE.y, 1.35 * q, { alpha: hidden(P.house, f.x - isle.home.x, f.y - isle.home.y) && f.y < HOUSE.y ? .45 : 1 }); });
     if (vis(DOCK.x, DOCK.y, 260)) this.drawDock(ctx);
-    for (const h of P.home) { if (this.drag?.h === h && this.drag.moved) continue; const x = isle.home.x + h.x, y = isle.home.y + h.y, q = T - (h.t ?? -9); if (vis(x, y, 200)) put(h.k === 'pond' ? y - 60 : y, () => spr(ctx, h.k, x, y, .95, { rot: q < .6 ? Math.sin(q * 24) * .12 : 0 })); }
+    for (const h of P.home) { if (this.drag?.h === h && this.drag.moved) continue; const x = isle.home.x + h.x, y = isle.home.y + h.y, q = T - (h.t ?? -9); if (vis(x, y, 200)) put(h.k === 'pond' ? y - 60 : y, () => item(ctx, h.k, this.fine(h.k), x, y, FINE[this.fine(h.k)], { rot: q < .6 ? Math.sin(q * 24) * .12 : 0 })); }
     for (const p of this.pals) if (!p.on && vis(p.x, p.y)) put(p.y, () => spr(ctx, `${p.k}-${p.hop ? 'joy' : 'smile'}`, p.x, p.y - Math.abs(Math.sin(p.w)) * 6 - Math.sin(p.hop / .5 * Math.PI) * 34, .56));
     if (vis(isle.play.x, isle.play.y, 380)) for (const q of Object.values(PLAY)) put(q.y, () => this.drawPlay(ctx, q));
     for (const p of PALS) if (vis(p.x, p.y, 200)) put(p.y + 10, () => this.drawFriend(ctx, p));
@@ -458,8 +462,8 @@ export class World extends Scene {
   drawTray(ctx) {
     for (const a of this.arrows()) { const k = Math.sin(G.T * 4) * 4; ctx.save(); ctx.translate(a.x + a.dx * k, a.y + a.dy * k); ctx.rotate(Math.atan2(a.dy, a.dx)); ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(-7, -15); ctx.lineTo(8, 0); ctx.lineTo(-7, 15); ctx.strokeStyle = 'rgba(36,64,90,.55)'; ctx.lineWidth = 13; ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 7; ctx.stroke(); ctx.restore(); }
     const { W, H } = G, y = H - G.bottom - 124; ctx.save(); ctx.shadowColor = 'rgba(11,53,80,.35)'; ctx.shadowBlur = 14; rr(ctx, 8 + G.left, y, W - 16 - G.left - G.right, 116, 30); ctx.fillStyle = 'rgba(255,250,240,.97)'; ctx.fill(); ctx.restore();
-    for (const t of this.tray()) spr(ctx, t.k, t.x, t.y + 36, t.k === 'balloon' ? .45 : t.k === 'rainbow' || t.k === 'pond' ? .48 : .6);
+    for (const t of this.tray()) item(ctx, t.k, this.fine(t.k), t.x, t.y + 36, this.fine(t.k) ? .3 : t.k === 'balloon' ? .45 : t.k === 'rainbow' || t.k === 'pond' ? .48 : .6);
     if (!this.items().length) spr(ctx, 'gift', W / 2, H - G.bottom - 36, .6, { alpha: .25 });
-    const d = this.drag; if (d?.moved && !d.pan) spr(ctx, d.k, d.x, d.y + 30, .95 * this.cam.z, { alpha: .85 });
+    const d = this.drag; if (d?.moved && !d.pan) item(ctx, d.k, this.fine(d.k), d.x, d.y + 30, FINE[this.fine(d.k)] * this.cam.z, { alpha: .85 });
   }
 }
