@@ -127,8 +127,9 @@ export const digitKind = () => store.digits || (lang() === 'ne' ? 'deva' : 'lati
 export const digits = v => digitKind() === 'deva' ? String(v).replace(/\d/g, d => '०१२३४५६७८९'[d]) : String(v);
 export const t = () => T[lang()];
 export const texts = T;
+/** Der Titel der Seite bleibt immer der aus index.html, weil Suchmaschinen ihn anzeigen. */
 export function applyLang() {
-  const l = lang(), { title, subtitle } = T[l]; document.documentElement.lang = l; document.title = `${title}: ${subtitle}`;
+  const l = lang(), { title, subtitle } = T[l]; document.documentElement.lang = l;
   document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute('content', title); document.querySelector('link[rel=manifest]')?.setAttribute('href', l === 'de' ? 'manifest.webmanifest' : `manifest.${l}.webmanifest`);
-  document.getElementById('game')?.setAttribute('aria-label', document.title);
+  document.getElementById('game')?.setAttribute('aria-label', `${title}: ${subtitle}`);
 }
