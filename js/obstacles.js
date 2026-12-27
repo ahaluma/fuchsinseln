@@ -10,6 +10,8 @@ const TAU = Math.PI * 2;
 /** Punkte zum Abzählen, in Fünferreihen. */
 export const dots = (ctx, v, x, y, r) => { ctx.fillStyle = '#24405a'; for (let i = 0; i < v; i++) { const row = Math.floor(i / 5), n = Math.min(5, v - row * 5); ctx.beginPath(); ctx.arc(x + (i % 5 - (n - 1) / 2) * r * 2.7, y + row * r * 2.8, r, 0, TAU); ctx.fill(); } };
 
+/** Aufsteigende Luftblasen für Aufgaben unter Wasser. */
+export function air(ctx, n = 14) { const { W, H, T } = G, s = size(); ctx.lineWidth = 2; for (let i = 0; i < n; i++) { const y = H * 1.05 - (T * (26 + i % 4 * 9) + i * 97) % (H * 1.1), x = (i * 137.5 + 40) % W + Math.sin(T * 1.6 + i) * 9; ctx.beginPath(); ctx.arc(x, y, (3 + i % 4 * 2.4) * s, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.stroke(); } }
 export class Obstacle extends Puzzle {
   constructor(kind, done, commit, gift, scene = LOOKS.wald.scene) { super(kind, done); this.commit = commit; this.giftKey = gift; this.look = scene; }
   tryWalk() {}
@@ -19,7 +21,7 @@ export class Obstacle extends Puzzle {
     return { th, ty, tx: (W - max) / 2, tw: max, at: Array.from({ length: n }, (_, i) => { const row = Math.floor(i / per), c = Math.min(per, n - row * per); return { x: W / 2 + (i % per - (c - 1) / 2) * (w + 14), y: ty + 14 + row * (h + 14) + h / 2 }; }) };
   }
   drawTray(ctx, L) { ctx.save(); ctx.shadowColor = 'rgba(11,53,80,.3)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 5; rr(ctx, L.tx, L.ty, L.tw, L.th, 30); ctx.fillStyle = 'rgba(255,250,240,.96)'; ctx.fill(); ctx.restore(); }
-  drawSky(ctx) { const { W, H, T } = G, s = size(); ctx.drawImage(this.bg, 0, 0, W, H); if (this.look.space) return; spr(ctx, 'cloud', (T * 9 + W * .2) % (W + 200) - 100, H * .16, s); spr(ctx, 'cloud', (T * 6 + W * .75) % (W + 200) - 100, H * .09, .7 * s); }
+  drawSky(ctx) { const { W, H, T } = G, s = size(); ctx.drawImage(this.bg, 0, 0, W, H); if (this.look.space) return; if (this.look.sea) return air(ctx); spr(ctx, 'cloud', (T * 9 + W * .2) % (W + 200) - 100, H * .16, s); spr(ctx, 'cloud', (T * 6 + W * .75) % (W + 200) - 100, H * .09, .7 * s); }
   drawFox(ctx) { const s = size(), f = this.fox, shake = this.wet > G.T ? Math.sin(G.T * 50) * .12 : 0; drawFox(ctx, G.P.look, this.mood, f.x, f.y - f.hop, .92 * s, { rot: shake, sy: 1 + Math.sin(G.T * 3) * .015 }); }
   async glide(x, y, ms, hop) { const a = this.fox.x, b = this.fox.y, n = Math.max(1, Math.round(ms / 16)); for (let i = 1; i <= n; i++) { this.fox.x = lerp(a, x, i / n); this.fox.y = lerp(b, y, i / n); this.fox.hop = Math.sin(i / n * Math.PI) * hop; await this.wait(16); } this.fox.hop = 0; }
   async walk(x) { const n = Math.max(1, Math.round(Math.abs(x - this.fox.x) / (34 * size()))), a = this.fox.x; for (let i = 1; i <= n; i++) { sfx.hop(); await this.glide(lerp(a, x, i / n), this.fox.y, 130, 12); } }

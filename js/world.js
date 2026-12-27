@@ -17,6 +17,7 @@ import { WEAR, grown, quality } from './gifts.js';
 import { Closet } from './closet.js';
 import { Sky } from './sky.js';
 import { Flight, Space, canFly } from './space.js';
+import { Dive, Sea, submarine } from './sea.js';
 import { boatOf, boatsWaiting, houseWaiting, stars, swapBoat, takeBoat } from './stars.js';
 import { save } from './store.js';
 
@@ -63,6 +64,8 @@ const HOUSE = { x: isle.home.x, y: isle.home.y - 75 }, DOOR = { x: isle.home.x, 
 /** Größe der Gegenstände auf der Insel je Qualität. Die schöneren Zeichnungen sind selbst schon größer. */
 const FINE = [.95, .85, .8];
 const DOCK = { x: isle.home.x - 150, y: isle.home.y + 435 };
+/** Das U-Boot zur Unterwasserstation liegt im Meer westlich der Heimatinsel. */
+const SUB = { x: 1400, y: 1950 };
 /** Halbe Breite und Höhe des Hauses je Stufe. Dahinter wäre Aufgestelltes nicht zu sehen. */
 const ROOM = [[100, 150], [165, 160], [200, 185], [220, 270], [285, 330]];
 const hidden = (n, x, y) => { const [w, h] = ROOM[n]; return Math.abs(x) < w && y > -75 - h && y < -45; };
@@ -118,7 +121,7 @@ export class World extends Scene {
     const full = BEDS.every(b => P.beds[b.id]); for (const b of BEDS) s.push({ kind: 'bed', b, x: b.x, y: b.y + 70, cx: b.x, cy: b.y, r: 95, quiet: P.beds[b.id] && !full });
     for (const f of PALS) s.push({ kind: 'friend', b: f, x: f.x + 80, y: f.y + 45, cx: f.x, cy: f.y - 30, r: 80, quiet: !hasWish(P, f) });
     for (const q of Object.values(PLAY)) s.push({ kind: 'play', b: q, x: q.x + q.stand[0], y: q.y + q.stand[1], cx: q.x + q.hit[0], cy: q.y + q.hit[1], r: q.hit[2], quiet: !(q.k === 'saw' || q.k === 'coaster' && !runs(P)) });
-    const fly = this.rocketSpot(); if (fly) s.push(fly);
+    const fly = this.rocketSpot(); if (fly) s.push(fly); s.push(this.subSpot());
     s.push({ kind: 'dock', b: DOCK, x: DOCK.x, y: DOCK.y, cx: DOCK.x + 45, cy: DOCK.y + 105, r: 95, quiet: !boatsWaiting(P) });
     for (const c of CHESTS) if (!P.chests[c.id]) s.push({ kind: 'chest', b: c, x: c.x + (c.float ? 70 : 60), y: c.y + 20, cx: c.x, cy: c.y - 20, r: 80 });
     return s;
@@ -138,13 +141,17 @@ export class World extends Scene {
     const more = this.btnR() * 2 + 14, tall = G.H > G.W, x0 = G.left + side + (tall ? 0 : more), y0 = G.top + side + more * (tall ? 2 : 1), a = R - x0, b = a + B - T, c = b + R - L, len = c + B - y0, at = t => t < a ? [x0 + t, T] : t < b ? [R, T + t - a] : t < c ? [R - t + b, B] : [L, B - t + c], out = [];
     // Steht der Fuchs am Steg, darf kein Symbol das Boot verdecken.
     const dock = Math.hypot(this.f.x - DOCK.x, this.f.y - DOCK.y) < 60 && [this.sx(DOCK.x + 100), this.sy(DOCK.y + 100)];
+    // Punkt am Rand in Richtung eines Ortes und seine Stelle auf der Linie.
+    const edge = (x, y) => { const cx = G.W / 2, cy = G.H / 2, dx = x - cx || .01, dy = y - cy || .01, k = Math.min(((dx > 0 ? R : L) - cx) / dx, ((dy > 0 ? B : T) - cy) / dy), X = cx + dx * k, Y = cy + dy * k; return [X, Y, Y <= T + 1 ? Math.max(0, X - x0) : X >= R - 1 ? a + Y - T : Y >= B - 1 ? b + R - X : Math.min(len, c + B - Y)]; };
     for (const [key, id] of PLACES) {
       if (id === here) continue; const p = this.arrive(id), x = this.sx(p.x), y = this.sy(p.y); if (x > 0 && x < G.W && y > 0 && y < G.H) continue;
-      const cx = G.W / 2, cy = G.H / 2, dx = x - cx || .01, dy = y - cy || .01, k = Math.min(((dx > 0 ? R : L) - cx) / dx, ((dy > 0 ? B : T) - cy) / dy), X = cx + dx * k, Y = cy + dy * k;
-      const t = Y <= T + 1 ? Math.max(0, X - x0) : X >= R - 1 ? a + Y - T : Y >= B - 1 ? b + R - X : Math.min(len, c + B - Y); out.push({ key, r, t: X < x0 && Y <= T + 1 && X - L < Y - T + 1 ? len : t, rx: x, ry: y, act: () => this.visit(id) });
+      const [X, Y, t] = edge(x, y); out.push({ key, r, t: X < x0 && Y <= T + 1 && X - L < Y - T + 1 ? len : t, rx: x, ry: y, act: () => this.visit(id) });
     }
     // Der Weltraum liegt immer oben. Steht die Rakete schon im Bild, genügt ein Tipp auf sie.
     const fly = this.rocketSpot(), X = fly && this.sx(fly.cx), Y = fly && this.sy(fly.cy); if (canFly(this.P) && !(fly && X > 20 && X < G.W - 20 && Y > 40 && Y < G.H - 20)) out.push({ key: 'iSpace', r, t: a / 2, rx: x0 + a / 2, ry: -999, act: () => this.visitSpace() });
+    const sx = this.sx(SUB.x), sy = this.sy(SUB.y); if (!(sx > 0 && sx < G.W && sy > 0 && sy < G.H)) {
+      const [X, Y, t] = edge(sx, sy); out.push({ key: 'iSea', r, t: X < x0 && Y <= T + 1 && X - L < Y - T + 1 ? len : t, rx: sx, ry: sy, act: () => this.goSpot(this.subSpot()) });
+    }
     // Mindestabstand, damit sich die Symbole nie überdecken.
     out.sort((p, q) => p.t - q.t); const gap = Math.min(r * 2.95, len / Math.max(1, out.length - 1)); out.forEach((o, i) => { if (i) o.t = Math.max(o.t, out[i - 1].t + gap); });
     for (let i = out.length - 1, top = len; i >= 0; i--, top -= gap) out[i].t = Math.min(out[i].t, top, out[i + 1] ? out[i + 1].t - gap : len);
@@ -152,6 +159,7 @@ export class World extends Scene {
   }
   /** Die aufgestellte Rakete als Ziel. Der Fuchs stellt sich auf der freien Seite daneben. */
   rocketSpot() { const h = this.P.home.find(h => h.k === 'rocket'); if (!h || !canFly(this.P)) return null; const H = isle.home, x = H.x + h.x, y = H.y + h.y, d = [66, -66].find(d => inside(H, x + d, y + 14, .9)) || 0; return { kind: 'rocket', b: h, x: x + d, y: y + 14, cx: x, cy: y - 55, r: 62, quiet: !!this.P.space.seen }; }
+  subSpot() { return { kind: 'sub', b: SUB, x: SUB.x + 118, y: SUB.y + 24, cx: SUB.x, cy: SUB.y - 10, r: 85, quiet: !!this.P.sea.seen }; }
   /** Zur Raumstation: Liegt die Rakete noch in der Tasche, stellt sie sich zuerst auf der Heimatinsel auf. */
   visitSpace() {
     const P = this.P; if (!canFly(P)) return; if (!this.rocketSpot()) { this.look(isle.home.x, isle.home.y); const p = this.freeSpot(); P.home.push({ k: 'rocket', x: p.x, y: p.y, t: G.T }); save(); }
@@ -199,6 +207,7 @@ export class World extends Scene {
     } else { this.ride = { k: s.b.k, t: 0 }; s.b.start?.(this.ride, G.T); this.mood = 'joy'; sfx.hop(); } }
     else if (s.kind === 'chest') this.openChest(s.b);
     else if (s.kind === 'dock') this.useDock();
+    else if (s.kind === 'sub') { this.keep(); const home = () => new World(this.back); go(() => new Dive(true, () => new Sea(home, this.sign)), sx, sy); }
     else if (s.kind === 'rocket') { this.keep(); const home = () => new World(this.back); go(() => new Flight(true, () => new Space(home, this.sign)), sx, sy); }
   }
   cross(b, far) { const [p, q] = far ? [b.qi, b.pi] : [b.pi, b.qi]; this.f.x = p.x; this.f.y = p.y; this.cam.x = p.x; this.cam.y = p.y; this.mood = 'joy'; this.wait(500).then(() => { this.travel(q.x, q.y, () => { burst(this.sx(this.f.x), this.sy(this.f.y) - 60, 20); sfx.win(); this.wait(900).then(() => { this.mood = 'smile'; }); }); }); }
@@ -209,7 +218,7 @@ export class World extends Scene {
     go(() => { const q = f.by === 'garden' ? new Garden(done, commit) : TASKS[f.by] ? new TASKS[f.by](done, commit, null, scene) : new Animals(done, commit, f.k); q.ground = GROUND[f.place]; if (first) q.giftKey = f.gift; return q; }, sx, sy);
   }
   hello(k, x, y) { this.joy[k] = 1.6; this.mood = 'joy'; sfx.pet(); burst(this.sx(x), this.sy(y) - 60, 9, { key: 'heart', s: .5, v: 150, g: -50 }); this.wait(1500).then(() => { this.mood = 'smile'; }); }
-  openBook() { this.keep(); const back = () => new World(this.back); go(() => new Book(back, f => { const w = back(), p = PALS.find(p => p.k === f.k); if (!p) { w.visitSpace(); return w; } w.goSpot({ kind: 'friend', b: p, x: p.x + 80, y: p.y + 45 }); return w; }), G.left + 40, G.top + 100); }
+  openBook() { this.keep(); const back = () => new World(this.back); go(() => new Book(back, f => { const w = back(), p = PALS.find(p => p.k === f.k); if (!p) { if (f.place === 'sea') w.goSpot(w.subSpot()); else w.visitSpace(); return w; } w.goSpot({ kind: 'friend', b: p, x: p.x + 80, y: p.y + 45 }); return w; }), G.left + 40, G.top + 100); }
   /** Zufällige Freunde kommen auf den Spielplatz: die ersten an die Geräte, die anderen laufen herum. */
   meet(list) { if (list && chairs) { today = list; } else { today = visitors(this.P); chairs = ['saw', ...SEATS.filter(k => k !== 'saw').map(k => [Math.random(), k]).sort((a, b) => a[0] - b[0]).map(a => a[1]).slice(0, Math.max(1, today.length - 2))]; } const seats = chairs; this.pals = today.map((k, i) => { const x = isle.play.x - 90 + i * 52, y = isle.play.y + 80 + i % 2 * 26; return { k, on: seats[i], x, y, tx: x, ty: y, w: i, hop: 0 }; }); }
   async openChest(c) { if (this.P.chests[c.id]) return; this.P.chests[c.id] = true; this.mood = 'joy'; const key = await giveItem(c.gift); burst(this.sx(c.x), this.sy(c.y) - 30, 26); sfx.win(); await this.wait(500); await this.reveal(key); this.mood = 'smile'; }
@@ -344,6 +353,7 @@ export class World extends Scene {
     for (const p of PLANTS) if (vis(p.x, p.y)) put(p.y, () => { const q = T - p.t; spr(ctx, p.k, p.x, p.y, p.s, { rot: q < .7 ? Math.sin(q * 22) * .09 * (1 - q / .7) : 0, alpha: p.big && p.y > this.f.y && p.y < this.f.y + 125 && Math.abs(p.x - this.f.x) < 62 ? .4 : 1 }); });
     if (vis(HOUSE.x, HOUSE.y, 440)) put(HOUSE.y, () => { const g = this.grow, q = g ? g.t < .9 ? 1 + Math.sin(g.t * 30) * .03 * g.t - g.t * .1 : 1 + Math.sin(Math.min((g.t - .9) * 5, Math.PI)) * .14 : 1, f = this.f; spr(ctx, 'house' + P.house, HOUSE.x, HOUSE.y, 1.35 * q, { alpha: hidden(P.house, f.x - isle.home.x, f.y - isle.home.y) && f.y < HOUSE.y ? .45 : 1 }); });
     if (vis(DOCK.x, DOCK.y, 260)) this.drawDock(ctx);
+    if (vis(SUB.x, SUB.y, 200)) { ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(SUB.x, SUB.y + 24, 96 + Math.sin(T * 2) * 4, 22, 0, 0, TAU); ctx.stroke(); submarine(ctx, SUB.x, SUB.y + Math.sin(T * 1.8) * 5, 1, false); }
     for (const h of P.home) { if (this.drag?.h === h && this.drag.moved) continue; const x = isle.home.x + h.x, y = isle.home.y + h.y, q = T - (h.t ?? -9); if (vis(x, y, 200)) put(h.k === 'pond' ? y - 60 : y, () => item(ctx, h.k, this.fine(h.k), x, y, FINE[this.fine(h.k)], { rot: q < .6 ? Math.sin(q * 24) * .12 : 0 })); }
     for (const p of this.pals) if (!p.on && vis(p.x, p.y)) put(p.y, () => spr(ctx, `${p.k}-${p.hop ? 'joy' : 'smile'}`, p.x, p.y - Math.abs(Math.sin(p.w)) * 6 - Math.sin(p.hop / .5 * Math.PI) * 34, .56));
     for (const q of Object.values(PLAY)) if (vis(q.x, q.y, 400)) put(q.y, () => this.drawPlay(ctx, q));

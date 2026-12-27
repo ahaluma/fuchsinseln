@@ -21,6 +21,7 @@ Der Maßstab ist ein Kind, das noch nicht liest und das Gerät allein in der Han
 | Schmücken | Heimatinsel mit Tasche unten | Haken oben rechts, Pfeile zum Blättern |
 | Kleiderschrank | Großer Fuchs im Spiegel, daneben alle Kleidung, noch nicht gefundene als Schatten | Ein Tipp zieht an, ein zweiter aus. Zurück oben links |
 | Freundebuch | Eine Karte pro Tier mit Herzen | Zurück oben links |
+| Unterwasserstation | Fuchs mit Taucherhelm, Kuppel, Krake, Fische | Zuhause oben links |
 | Raumstation | Fuchs mit Helm, Station, Erde mit den Inseln | Zuhause oben links |
 | Nachthimmel | Sternbilder, Zahl der Sterne, nächste Belohnung als Schatten | Zurück oben links, Pfeile unten. Ein Tipp zählt ein Sternbild von 1 bis 10 vor |
 | Geschenk | Großes Bild mit Strahlen, nach Aufgaben ein dunkles Zehnerfeld mit Sternen. Auf dem fünften und zehnten Platz liegt darin ein kleines Paket, dort gibt es das nächste Geschenk. Dazwischen erscheint nur das Zehnerfeld. Wächst ein Gegenstand, steht links daneben sein helles Zehnerfeld. Seltenes kommt zuerst als goldenes Paket | Tippen oder kurz warten schließt es |
@@ -59,7 +60,7 @@ Ein Zeichen behält überall dieselbe Bedeutung. Der Haken kommt nur dort vor, w
 
 ### Navigation
 
-- Symbole am Bildrand stehen für **Orte**, nie für Arten von Hindernissen. Es gibt sie für Zuhause, Wald, Garten, Schnee, Wüste, Regenwald, Tierbucht und Spielplatz. Das Symbol für den Weltraum erscheint erst, wenn das Kind die Rakete hat.
+- Symbole am Bildrand stehen für **Orte**, nie für Arten von Hindernissen. Es gibt sie für Zuhause, Wald, Garten, Schnee, Wüste, Regenwald, Tierbucht, Spielplatz und das U-Boot. Das Symbol für den Weltraum erscheint erst, wenn das Kind die Rakete hat.
 - Sie erscheinen in der Richtung des Ortes, sobald er nicht im Bild ist. Der Ort, an dem der Fuchs gerade ist, fehlt.
 - Ein Tipp genügt. In Wald, Schnee, Wüste und Regenwald hält der Fuchs vor dem nächsten offenen Hindernis.
 - Symbole dürfen sich nicht überdecken, auch nicht bei 320 × 568.
@@ -136,7 +137,7 @@ Bei Stäben und Blöcken stimmt die Länge immer genau: Block 3 ist dreimal so l
 ## Elternbereich
 
 - Er öffnet sich, wenn man das Zahnrad etwa 2 Sekunden drückt. Ein kurzer Tipp zeigt mit einer Hand, dass man gedrückt halten muss.
-- Oben steht zugeklappt „So funktioniert das Spiel“ mit kurzen Hinweisen zu Sternen, Geschenken, Freunden, Raumstation, Hilfe, kaputten Wegen und Blumenfeld. Ändert sich eine dieser Regeln, ändert sich auch der Hinweis (`guideText` in `js/i18n.js`).
+- Oben steht zugeklappt „So funktioniert das Spiel“ mit kurzen Hinweisen zu Sternen, Geschenken, Freunden, Raumstation, Unterwasserstation, Spielplatz, Hilfe, kaputten Wegen und Blumenfeld. Ändert sich eine dieser Regeln, ändert sich auch der Hinweis (`guideText` in `js/i18n.js`).
 - Danach kommen Profile mit Name und Alter, Stufen, Sprache, Ziffern, Ton, Sicherung, Anleitung zum Home-Bildschirm, Hinweis zu neuen Versionen und Löschen.
 - Unter jeder Aufgabe steht, an welchen Orten sie vorkommt. Das liest `placesOf()` in `js/parents.js` aus der Spielwelt ab, es muss also nicht gepflegt werden.
 - Beim Hinweis zu neuen Versionen steht die Nummer der Version auf diesem Gerät.

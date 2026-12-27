@@ -39,6 +39,7 @@ Fuchsinseln ist ein offenes Insel-Abenteuer, in dem Mathematik das Werkzeug zum 
 | Wüste | Brücken, Hüpfsteine mit Zahlen und mit Mustern, Loch im Weg, Felsentor und Treppe |
 | Regenwald | Schmetterling, Trommel, Brücke, Zaubermaschine, Felsentor und Treppe, am Ende ein Baumhaus |
 | Spielplatz | Achterbahn, Riesenrad, Karussell, Kletternetz, Rutsche, Trampolin, Schaukel, Wippe, Sandkasten, Federtier und Seilbahn, dazu zufällige Tierfreunde. Der Roboter bleibt auf der Raumstation |
+| Unterwasserstation | Mit dem U-Boot westlich der Heimatinsel: Schleuse mit Waage, Aufzug mit Zugbrücke, Krake mit Trommel |
 | Raumstation | Nur mit der Rakete: Sonnensegel mit Formen, Funkturm mit Treppe, Roboter mit Waage |
 
 Dazu kommen fünf kleine Inseln mit Truhen und schwimmende Fässer im Meer.
@@ -67,10 +68,11 @@ Die einzelnen Stufen stehen unter [Lernstufen](lernstufen.md).
 
 ## Was zum Weiterspielen einlädt
 
-- **Tierfreunde:** Dreizehn Tiere und der Roboter auf der Raumstation wohnen in ihrer Heimat und bleiben dort. Wer einem Tier hilft, gewinnt einen Freund und bekommt ein Andenken aus dessen Heimat.
+- **Tierfreunde:** Dreizehn Tiere, der Roboter auf der Raumstation und der Krake in der Unterwasserstation wohnen in ihrer Heimat und bleiben dort. Wer einem Tier hilft, gewinnt einen Freund und bekommt ein Andenken aus dessen Heimat.
 - **Freundebuch:** Es zeigt alle Tiere, unbekannte nur als Schatten. Ein Tipp auf ein Tier schickt den Fuchs auf den Weg dorthin. Besuche und erfüllte Wünsche füllen bis zu fünf Herzen.
 - **Spielplatz:** Eine große Insel mit elf Geräten, vor allem zum Spaß. Bei jedem Besuch sind zwei bis acht zufällige Tiere da, einige sitzen schon auf den Geräten. Sterne und Geschenke gibt es nur für Aufgaben, nicht für Fahrten.
 - **Achterbahn:** Zuerst fehlt ein Stück Schiene, das Kind legt es wie bei einer Brücke ein. Danach fährt es mit bis zu drei Tierfreunden, so oft es möchte. Unterwegs lassen sich zehn Ballons antippen. Aus jedem kommt seine Zahl in der Reihenfolge des Platzens, von 1 bis 10. Verpasste Ballons schaden nicht. Nach acht gelösten Aufgaben fehlt wieder ein Stück.
+- **Unterwasserstation:** Das U-Boot fährt für jedes Kind, ohne Bedingung. Beim Tauchen zieht das Boot an den Tiefen 1 bis 5 vorbei, beim Auftauchen rückwärts. Unten schwimmt der Fuchs, hilft an zwei Teilen und trifft den Kraken. Läuft alles, leuchtet die Kuppel, und ein Wal kommt vorbei. Fische und die Muschel lassen sich antippen, das bringt keine Belohnung. Nach sechs gelösten Aufgaben braucht ein Teil wieder Hilfe.
 - **Raumstation:** Wer die Rakete hat, fliegt von der Heimatinsel ins All, mit Countdown 3, 2, 1. Dort schwebt der Fuchs, repariert zwei Teile und trifft den Roboter. Es gibt keine neuen Aufgabenarten. Nach sechs gelösten Aufgaben braucht ein Teil wieder Hilfe.
 - **Sterne:** Jede gelöste Aufgabe bringt einen Stern, egal wie viele Versuche es waren. Zehn Sterne sind ein Sternbild am Nachthimmel. Sterne werden nie ausgegeben oder abgezogen.
 - **Boote:** Ab 30, 80 und 150 Sternen liegt ein Motorboot, ein Dampfer und ein Piratenschiff als Geschenk am Steg. Jedes fährt etwas schneller. Ein Tipp am Steg wechselt das Boot.

@@ -51,6 +51,7 @@ Der ganze Spielstand liegt als ein JSON-Objekt in `localStorage` unter dem Schl�
 | `hearts` | `{ [Tier]: 1 bis 5 }` | Herzen im Freundebuch |
 | `met` | `{ [Tier]: Zahl }` | Summe aller gelösten Aufgaben beim letzten Besuch |
 | `wish` | `{ [Tier]: Zahl }` | Ab dieser Summe hat das Tier wieder einen Wunsch |
+| `sea` | `{ seen, door, crane }` | Unterwasserstation, aufgebaut wie `space` |
 | `coaster` | Zahl oder `null` | Summe gelöster Aufgaben bei der letzten Reparatur der Achterbahn, `null` vor der ersten |
 | `space` | `{ seen, panel, tower }` | Raumstation: `seen` ist 1 nach dem ersten Besuch, `panel` und `tower` merken sich die Summe gelöster Aufgaben bei der letzten Reparatur |
 | `bag` | `{ [Sache]: 1 }` | Alle erhaltenen Geschenke, auch die aufgestellten. Jede Sache gibt es nur einmal |
@@ -166,7 +167,7 @@ Eltern können alle drei Plätze übertragen. Der Code ist der Spielstand als JS
 | --- | --- |
 | `k` | Name des Tieres, Bild in `PETS` in `js/art.js`. `FOLK` sind alle Tiere und der Roboter |
 | `at`, `x`, `y` | Insel und Abstand zu ihrer Mitte |
-| `place` | Ort in Navigation und Freundebuch. Der Roboter hat `space` und keine Insel in `at` |
+| `place` | Ort in Navigation und Freundebuch. Der Roboter hat `space`, der Krake `sea`, beide haben keine Insel in `at` |
 | `by` | Art der Aufgabe bei einem Wunsch |
 | `gift` | Andenken für die erste Hilfe |
 | `always` | Hat immer einen Wunsch, gilt für die drei Tiere der Tierbucht |
@@ -194,8 +195,14 @@ Neue Namen dürfen keinen dieser Namen wiederverwenden. Auch der Anfang `s` ist 
 | Name | Bedeutung |
 | --- | --- |
 | `PARTS` | Teile der Station und ihre Aufgabe: `panel` mit `shapes`, `tower` mit `stairs` |
-| `AGAIN` | Nach so vielen gelösten Aufgaben braucht ein Teil wieder Hilfe, derzeit 6 |
+| `AGAIN` | Nach so vielen gelösten Aufgaben braucht ein Teil wieder Hilfe, derzeit 6. Steht in `js/station.js` und gilt für beide Stationen |
 | `canFly()` | Fliegen geht nur mit `rocket` in `bag` |
+
+### Unterwasserstation (`js/sea.js`)
+
+| Name | Bedeutung |
+| --- | --- |
+| `PARTS` | Teile der Station und ihre Aufgabe: `door` mit `gate`, `crane` mit `lift` |
 
 ### Spielplatz (`js/park.js`)
 

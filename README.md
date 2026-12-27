@@ -34,7 +34,9 @@ Konzept, Lernstufen, Datenmodell, UI- und UX-Leitfaden und Technik stehen in [do
 | `js/gifts.js` | Reihenfolge der Geschenke, Wachsen, Seltenes und Kleidung |
 | `js/lux.js` | Schönere und seltene Gegenstände als Zeichnung |
 | `js/stars.js`, `js/sky.js` | Sterne, Sternbilder, Boote und Hausstufen, dazu der Nachthimmel |
+| `js/station.js` | Gemeinsame Grundlage der beiden Stationen |
 | `js/space.js` | Raketenflug und Raumstation |
+| `js/sea.js` | Tauchfahrt und Unterwasserstation |
 | `js/park.js` | Geräte auf dem Spielplatz |
 | `js/track.js`, `js/coaster.js` | Schienen und Fahrt der Achterbahn |
 | `js/closet.js` | Kleiderschrank |

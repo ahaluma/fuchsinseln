@@ -25,6 +25,8 @@ export const FRIENDS = [
   { k: 'camel', at: 'desert', place: 'desert', x: -440, y: -130, by: 'steps', gift: 'camel' },
   // Wohnt auf der Raumstation in js/space.js, nicht auf einer Insel.
   { k: 'robot', place: 'space', by: 'gate', gift: 'satellite' },
+  // Wohnt in der Unterwasserstation in js/sea.js.
+  { k: 'octopus', place: 'sea', by: 'drum', gift: 'pearl' },
 ];
 export const HEARTS = 5;
 export const total = P => Object.values(P.skills).reduce((a, s) => a + s.solved, 0);

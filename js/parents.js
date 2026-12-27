@@ -7,14 +7,15 @@ import { LANGS, applyLang, digitKind, digits, lang, t } from './i18n.js';
 import { REGIONS } from './lands.js';
 import { AGES, MAX, forAge } from './math.js';
 import { PARTS } from './space.js';
+import { PARTS as SEA } from './sea.js';
 import { apply, fresh, save, store, taken } from './store.js';
 
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 
 /** Wo jede Art von Aufgabe vorkommt, abgelesen aus der Spielwelt. */
 export function placesOf(kind) {
-  const all = [['wood', 'bridge'], ['garden', 'garden'], ['play', 'gate'], ['play', 'bridge'], ...Object.values(PARTS).map(k => ['space', k]), ...REGIONS.flatMap(r => r.obstacles.map(o => [r.isle, o.by])), ...FRIENDS.map(f => [f.place, f.by])];
-  return ['wood', 'garden', 'bay', 'snow', 'desert', 'jungle', 'play', 'space'].filter(p => all.some(([a, k]) => a === p && k === kind));
+  const all = [['wood', 'bridge'], ['garden', 'garden'], ['play', 'gate'], ['play', 'bridge'], ...Object.values(PARTS).map(k => ['space', k]), ...Object.values(SEA).map(k => ['sea', k]), ...REGIONS.flatMap(r => r.obstacles.map(o => [r.isle, o.by])), ...FRIENDS.map(f => [f.place, f.by])];
+  return ['wood', 'garden', 'bay', 'snow', 'desert', 'jungle', 'play', 'space', 'sea'].filter(p => all.some(([a, k]) => a === p && k === kind));
 }
 /** Nummer der Version, die der Offline-Speicher gerade hält, oder null. */
 async function version() { try { const n = (await caches.keys()).map(k => +k.match(/^fuchsinseln-(\d+)$/)?.[1]).filter(Boolean); return n.length ? Math.max(...n) : null; } catch { return null; } }
