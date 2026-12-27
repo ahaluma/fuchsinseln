@@ -4,7 +4,7 @@ import { store } from './store.js';
 export const LANGS = { de: 'Deutsch', en: 'English', ne: 'नेपाली' };
 const T = {
   de: {
-    title: 'Fuchsinseln', parents: 'Für Eltern', done: 'Fertig', language: 'Sprache', digits: 'Ziffern im Spiel',
+    title: 'Fuchsinseln', subtitle: 'Mathe entdecken', parents: 'Für Eltern', done: 'Fertig', language: 'Sprache', digits: 'Ziffern im Spiel',
     slots: ['Blauer Schal', 'Roter Schal', 'Grüner Schal'], profiles: 'Profile', add: 'Profil anlegen', fresh: 'Neues Profil', name: 'Name', age: 'Alter', noAge: 'Bitte wählen', years: n => `${n} Jahre`, ageText: 'Das Alter setzt die Startstufen für neue Aufgaben. Erreichte Stufen bleiben, wie sie sind. Name und Alter bleiben auf diesem Gerät.', used: 'Nach 4 Aufgaben ohne Fehlversuch (ab 8 Jahren nach 3) kommt die nächste Stufe. Wird es zu schwer, geht es eine Stufe zurück. Gelernte Stufen kommen nach 2, 5 und 10 Tagen kurz zurück, ohne die Stufe zu ändern. Hier kannst du die Stufe für jede Art von Aufgabe ändern.',
     where: { bridge: 'Brücken', steps: 'Hüpfsteine', gate: 'Waage', lift: 'Zugbrücke', magic: 'Zaubermaschine', wings: 'Schmetterling', drum: 'Trommel', stairs: 'Treppe', pattern: 'Muster', shapes: 'Formen', garden: 'Garten', animals: 'Tiere' }, solved: (n, c) => `${n} gelöst, davon ${c} ohne Fehlversuch`, none: 'Noch nicht gespielt',
     bridge: ['Längen bis 3 erkennen', 'Den passenden Stab bis 5 finden', 'Zwei Stäbe bis 5 zusammensetzen', 'Ergänzen bis 5', 'Den passenden Stab bis 10 finden', 'Zwei Stäbe bis 10 zusammensetzen', 'Ergänzen bis 10', 'Zehn und Einer bis 20', 'Ergänzen bis 20', 'Mit Zehnern bis 50', 'Mit Zehnern bis 100', 'Zehner und Einer bis 100', 'Ergänzen bis 100', 'Mit Fünfzigern bis 1000', 'Ergänzen bis 1000'],
@@ -39,7 +39,7 @@ const T = {
     reset: 'Neu anfangen', del: n => `Spielstand löschen: ${n}`, sure: n => `Wirklich löschen: ${n}`,
   },
   en: {
-    title: 'Fox Islands', parents: 'For parents', done: 'Done', language: 'Language', digits: 'Digits in the game',
+    title: 'Fox Islands', subtitle: 'Discover maths', parents: 'For parents', done: 'Done', language: 'Language', digits: 'Digits in the game',
     slots: ['Blue scarf', 'Red scarf', 'Green scarf'], profiles: 'Profiles', add: 'Add profile', fresh: 'New profile', name: 'Name', age: 'Age', noAge: 'Please choose', years: n => `${n} years`, ageText: 'The age sets the starting levels for new puzzles. Levels already reached stay as they are. Name and age stay on this device.', used: 'After 4 tasks without a mistake (3 from age 8) the next level comes. If it gets too hard, it goes back one level. Learned levels return briefly after 2, 5 and 10 days without changing the level. You can change the level for each kind of puzzle here.',
     where: { bridge: 'Bridges', steps: 'Stepping stones', gate: 'Scales', lift: 'Drawbridge', magic: 'Magic machine', wings: 'Butterfly', drum: 'Drum', stairs: 'Stairs', pattern: 'Patterns', shapes: 'Shapes', garden: 'Garden', animals: 'Animals' }, solved: (n, c) => `${n} solved, ${c} of them without a mistake`, none: 'Not played yet',
     bridge: ['Recognise lengths up to 3', 'Find the matching rod up to 5', 'Combine two rods up to 5', 'Make up to 5', 'Find the matching rod up to 10', 'Combine two rods up to 10', 'Make up to 10', 'Ten and ones up to 20', 'Make up to 20', 'Tens up to 50', 'Tens up to 100', 'Tens and ones up to 100', 'Make up to 100', 'Fifties up to 1000', 'Make up to 1000'],
@@ -74,7 +74,7 @@ const T = {
     reset: 'Start over', del: n => `Delete progress: ${n}`, sure: n => `Really delete: ${n}`,
   },
   ne: {
-    title: 'फ्याउरोका टापुहरू', parents: 'अभिभावकका लागि', done: 'भयो', language: 'भाषा', digits: 'खेलमा देखिने अङ्क',
+    title: 'फ्याउरोका टापुहरू', subtitle: 'गणित पत्ता लगाऔँ', parents: 'अभिभावकका लागि', done: 'भयो', language: 'भाषा', digits: 'खेलमा देखिने अङ्क',
     slots: ['नीलो गलबन्दी', 'रातो गलबन्दी', 'हरियो गलबन्दी'], profiles: 'प्रोफाइलहरू', add: 'प्रोफाइल बनाउने', fresh: 'नयाँ प्रोफाइल', name: 'नाम', age: 'उमेर', noAge: 'कृपया छान्नुहोस्', years: n => `${n} वर्ष`, ageText: 'उमेरअनुसार नयाँ खेलको सुरुको तह मिल्छ। पुगिसकेको तह बदलिँदैन। नाम र उमेर यही उपकरणमा रहन्छन्।', used: 'गल्ती नगरी ४ वटा (८ वर्षदेखि ३ वटा) हल गरेपछि अर्को तह आउँछ। गाह्रो भएमा एक तह तल झर्छ। सिकिसकेका तह २, ५ र १० दिनपछि छोटो अभ्यासका लागि फर्किन्छन्, तर अहिलेको तह बदलिँदैन। तपाईं यहाँ हरेक किसिमको खेलको तह बदल्न सक्नुहुन्छ।',
     where: { bridge: 'पुल', steps: 'फड्के ढुङ्गा', gate: 'तराजु', lift: 'उठ्ने पुल', magic: 'जादुई मेसिन', wings: 'पुतली', drum: 'ढोल', stairs: 'सिँढी', pattern: 'ढाँचा', shapes: 'आकार', garden: 'बगैँचा', animals: 'जनावर' }, solved: (n, c) => `${n} वटा हल भयो, तीमध्ये ${c} वटा गल्ती नगरी`, none: 'अहिलेसम्म खेलिएको छैन',
     bridge: ['३ सम्मको लम्बाइ चिन्ने', '५ सम्म मिल्ने डन्डी खोज्ने', 'दुई डन्डी जोडेर ५ सम्म बनाउने', '५ सम्म पुर्‍याउने', '१० सम्म मिल्ने डन्डी खोज्ने', 'दुई डन्डी जोडेर १० सम्म बनाउने', '१० सम्म पुर्‍याउने', 'दश र एकले २० सम्म', '२० सम्म पुर्‍याउने', 'दशका समूहले ५० सम्म', 'दशका समूहले १०० सम्म', 'दश र एकले १०० सम्म', '१०० सम्म पुर्‍याउने', 'पचासका समूहले १००० सम्म', '१००० सम्म पुर्‍याउने'],
@@ -116,7 +116,7 @@ export const digits = v => digitKind() === 'deva' ? String(v).replace(/\d/g, d =
 export const t = () => T[lang()];
 export const texts = T;
 export function applyLang() {
-  const l = lang(), title = T[l].title; document.documentElement.lang = l; document.title = title;
+  const l = lang(), { title, subtitle } = T[l]; document.documentElement.lang = l; document.title = `${title}: ${subtitle}`;
   document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute('content', title); document.querySelector('link[rel=manifest]')?.setAttribute('href', l === 'de' ? 'manifest.webmanifest' : `manifest.${l}.webmanifest`);
-  document.getElementById('game')?.setAttribute('aria-label', title);
+  document.getElementById('game')?.setAttribute('aria-label', document.title);
 }

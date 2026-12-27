@@ -15,7 +15,7 @@ Der Maßstab ist ein Kind, das noch nicht liest und das Gerät allein in der Han
 
 | Bildschirm | Inhalt | Wichtige Knöpfe |
 | --- | --- | --- |
-| Startbild | Drei Füchse auf Inseln, darunter die Namen | Ton oben links, Zahnrad oben rechts |
+| Startbild | Name des Spiels mit Untertitel, drei Füchse auf Inseln, darunter die Namen | Ton oben links, Zahnrad oben rechts |
 | Inselwelt | Fuchs, Orte, Tiere, Hindernisse | Zurück, Freundebuch und Sterne oben links, Orte am Rand, Tasche und Kleiderschrank unten rechts auf der Heimatinsel |
 | Aufgabe | Szene oben, Auswahl in einem hellen Feld unten | Haus oben links |
 | Schmücken | Heimatinsel mit Tasche unten | Haken oben rechts, Pfeile zum Blättern |
@@ -25,7 +25,7 @@ Der Maßstab ist ein Kind, das noch nicht liest und das Gerät allein in der Han
 | Raumstation | Fuchs mit Helm, Station, Erde mit den Inseln | Zuhause oben links |
 | Nachthimmel | Sternbilder, Zahl der Sterne, nächste Belohnung als Schatten | Zurück oben links, Pfeile unten. Ein Tipp zählt ein Sternbild von 1 bis 10 vor |
 | Geschenk | Großes Bild mit Strahlen, nach Aufgaben ein dunkles Zehnerfeld mit Sternen. Auf dem fünften und zehnten Platz liegt darin ein kleines Paket, dort gibt es das nächste Geschenk. Dazwischen erscheint nur das Zehnerfeld. Wächst ein Gegenstand, steht links daneben sein helles Zehnerfeld. Seltenes kommt zuerst als goldenes Paket | Tippen oder kurz warten schließt es |
-| Elternbereich | Einziger Ort mit Text | „Fertig“ oben rechts |
+| Elternbereich | Einziger Ort mit erklärendem Text | „Fertig“ oben rechts |
 
 ## Verstehen ohne Text
 

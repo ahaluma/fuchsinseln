@@ -1,7 +1,7 @@
 import { FONT, drawFox, loadArt, loadFox, rr, spr } from './art.js';
 import { pause, setSound, sfx, unlock } from './audio.js';
 import { G, Scene, clamp, drawParts, drawWipe, ease, go, size } from './core.js';
-import { applyLang } from './i18n.js';
+import { applyLang, t } from './i18n.js';
 import { openParents } from './parents.js';
 import { load, save, store } from './store.js';
 import { World } from './world.js';
@@ -21,12 +21,20 @@ class Title extends Scene {
   }
   up() { if (this.hold) this.tip = G.T; this.hold = 0; }
   update() { if (this.hold && G.T - this.hold > 1.6) { this.hold = 0; openParents(); } }
+  /** Name und Untertitel oben zwischen den beiden Knöpfen. */
+  sign() {
+    const g = this.gear(), L = t(), max = (g.x - g.r - 14 - G.W / 2) * 2, y = g.y;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#fffaf0';
+    const line = (s, f, y, col) => { ctx.font = `800 ${f}px ${FONT}`; const w = ctx.measureText(s).width; if (w > max) { f *= max / w; ctx.font = `800 ${f}px ${FONT}`; } ctx.lineWidth = f * .26; ctx.strokeText(s, G.W / 2, y); ctx.fillStyle = col; ctx.fillText(s, G.W / 2, y); return f; };
+    const big = line(L.title, Math.min(56 * size(), G.H * .1), y, '#d9541e'); line(L.subtitle, Math.max(big * .52, 15), y + big * 1.02, '#24405a');
+  }
   draw() {
     const { W, H, T } = G, gr = ctx.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#6fc8f2'); gr.addColorStop(.62, '#d8f0ea'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
     const s = size(), sea = H * .4; ctx.fillStyle = '#fff4b8'; ctx.beginPath(); ctx.arc(W * .72, H * .17, 46 * s, 0, TAU); ctx.fill(); ctx.fillStyle = '#3fb4c9'; ctx.fillRect(0, sea, W, H - sea);
     ctx.fillStyle = '#9bd8c4'; for (const [x, r] of [[.12, 90], [.9, 120], [.45, 70]]) { ctx.beginPath(); ctx.ellipse(W * x, sea, r * s, r * .55 * s, 0, Math.PI, 0); ctx.fill(); }
     ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = 5; ctx.lineCap = 'round'; for (let i = 0; i < 16; i++) { const x = (i * 173 + Math.sin(T + i) * 12) % W, y = sea + 24 + (i * 97) % (H - sea); ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 9, y - 9, x + 18, y); ctx.quadraticCurveTo(x + 27, y + 9, x + 36, y); ctx.stroke(); }
     spr(ctx, 'cloud', (T * 10 + W * .1) % (W + 240) - 120, H * .13, 1.2 * s); spr(ctx, 'cloud', (T * 7 + W * .6) % (W + 240) - 120, H * .24, .8 * s); spr(ctx, 'balloon', W * .3, H * .33 + Math.sin(T * .9) * 10, .8 * s); spr(ctx, 'boat', W * .86 - Math.sin(T * .15) * 40, sea + 34, .7 * s, { rot: Math.sin(T * 2) * .04 });
+    this.sign();
     this.seats().forEach((p, i) => { ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 22 * p.s, 84 * p.s, 31 * p.s, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#a0744b'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 14 * p.s, 71 * p.s, 26 * p.s, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#f6dfa8'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 4 * p.s, 71 * p.s, 26 * p.s, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#86d17a'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 1 * p.s, 60 * p.s, 20 * p.s, 0, 0, TAU); ctx.fill();
       const P = store.slots[i], k = (T + i * .5) % 3, hop = this.on === i ? Math.abs(Math.sin(T * 9)) * 22 : k < .45 ? Math.sin(k / .45 * Math.PI) * 20 : 0; drawFox(ctx, P.look, this.on === i ? 'joy' : 'smile', p.x, p.y - hop * p.s, p.s, { sy: 1 + Math.sin(T * 3 + i) * .015 }); P.friends.slice(0, 3).forEach((f, n) => spr(ctx, f + '-smile', p.x + (n - 1) * 44 * p.s, p.y + 16 * p.s, .27 * p.s)); });
     this.seats().forEach((p, i) => { const n = store.slots[i].name.trim(); if (!n) return; const f = 21 * p.s; ctx.font = `800 ${f}px ${FONT}`; const w = Math.min(ctx.measureText(n).width, 128 * p.s) + f * 1.2, y = p.y + 50 * p.s; rr(ctx, p.x - w / 2, y - f * .78, w, f * 1.56, f * .78); ctx.fillStyle = '#fffaf0'; ctx.fill(); ctx.fillStyle = '#24405a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(n, p.x, y + f * .06, 128 * p.s); });

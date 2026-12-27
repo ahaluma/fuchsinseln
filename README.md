@@ -1,4 +1,4 @@
-# Fuchsinseln
+# Fuchsinseln: Mathe entdecken
 
 Ein Mathe-Abenteuer für Kinder von etwa 5 bis 12 Jahren. Ein Fuchs erkundet eine offene Inselwelt. Das Kind baut Brücken, legt Blumenbeete an und verteilt Kirschen gerecht. Im Spiel gibt es keinen Text, keine Werbung, kein Konto und keine Uhr.
 
