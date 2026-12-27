@@ -1,6 +1,6 @@
 // Speichert das ganze Spiel beim ersten Besuch. Bei jeder Änderung an Dateien VERSION erhöhen.
 // Die Seite selbst liegt unter './', weil Cloudflare index.html dorthin umleitet.
-const VERSION = 'fuchsinseln-38';
+const VERSION = 'fuchsinseln-39';
 const FILES = ['./', 'style.css', 'manifest.webmanifest', 'manifest.en.webmanifest', 'manifest.ne.webmanifest', 'js/main.js', 'js/core.js', 'js/world.js', 'js/puzzles.js', 'js/lands.js', 'js/obstacles.js', 'js/machines.js', 'js/jungle.js', 'js/stairs.js', 'js/shapes.js', 'js/forms.js', 'js/space.js', 'js/station.js', 'js/sea.js', 'js/park.js', 'js/track.js', 'js/coaster.js', 'js/gifts.js', 'js/lux.js', 'js/friends.js', 'js/book.js', 'js/stars.js', 'js/sky.js', 'js/closet.js', 'js/parents.js', 'js/math.js', 'js/practice.js', 'js/i18n.js', 'js/art.js', 'js/audio.js', 'js/store.js', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('fuchsinseln-') && n !== VERSION).map(n => caches.delete(n)))).then(() => self.clients.claim())));
