@@ -1,6 +1,6 @@
 # Fuchsinseln: Mathe entdecken
 
-Ein Mathe-Abenteuer für Kinder von etwa 5 bis 12 Jahren. Ein Fuchs erkundet eine offene Inselwelt. Das Kind baut Brücken, legt Blumenbeete an und verteilt Kirschen gerecht. Im Spiel gibt es keinen Text, keine Werbung, kein Konto und keine Uhr.
+Ein Mathe-Abenteuer für Kinder von etwa 5 bis 12 Jahren. Ein Fuchs erkundet eine offene Inselwelt. Das Kind baut Brücken, legt Blumenbeete an und verteilt Kirschen gerecht. Im Spiel gibt es keinen erklärenden Text, keine Werbung, kein Konto und keine Uhr.
 
 Das Spiel läuft im Browser auf Android, iPhone und iPad. Nach dem ersten Laden braucht es kein Internet. Der Spielstand bleibt auf dem Gerät.
 
@@ -21,6 +21,9 @@ Konzept, Lernstufen, Datenmodell, UI- und UX-Leitfaden und Technik stehen in [do
 
 | Datei | Inhalt |
 | --- | --- |
+| `js/main.js` | Start, Startbild, Eingabe und Bildschleife |
+| `js/core.js` | Szenen, Knöpfe, Blende und der Ablauf nach einer gelösten Aufgabe |
+| `js/store.js` | Spielstand laden, prüfen und speichern |
 | `js/math.js` | Aufgaben, Stufen und Anpassung der Schwierigkeit |
 | `js/practice.js` | Aufgaben nicht gleich wiederholen, gelernte Stufen nach einigen Tagen zurückholen |
 | `js/puzzles.js` | Brücke, Garten, Tiere |
@@ -38,7 +41,7 @@ Konzept, Lernstufen, Datenmodell, UI- und UX-Leitfaden und Technik stehen in [do
 | `js/space.js` | Raketenflug und Raumstation |
 | `js/sea.js` | Tauchfahrt und Unterwasserstation |
 | `js/park.js` | Geräte auf dem Spielplatz |
-| `js/track.js`, `js/coaster.js` | Schienen und Fahrt der Achterbahn |
+| `js/track.js`, `js/coaster.js` | Schienen und Fahrt der Achterbahn mit den Ballons zum Zählen |
 | `js/closet.js` | Kleiderschrank |
 | `js/book.js` | Freundebuch |
 | `js/lands.js` | Inseln, große Landschaften und Brückenketten als einstellbare Bausteine |

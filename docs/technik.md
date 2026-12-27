@@ -37,6 +37,7 @@ Das Bild zeigt die wichtigsten Verbindungen, nicht jeden Import. Was in welcher 
 - **Szene:** Jeder Bildschirm ist eine Klasse, die von `Scene` in `js/core.js` erbt. `G.scene` ist die aktive Szene, `go()` wechselt sie mit einer runden Blende.
 - **Spielzeit:** `scene.wait(ms)` wartet in Spielzeit. Nach einem Szenenwechsel läuft wartender Code nicht weiter.
 - **Aufgabe:** Jede Aufgabe erbt von `Puzzle` in `js/puzzles.js`, Hindernisse von `Obstacle` in `js/obstacles.js`. `miss()` zählt einen Fehlversuch, `finish()` passt die Stufe an, speichert und zeigt das Geschenk.
+- **Eingabe sperren:** Mit `busy` nimmt eine Aufgabe keine Berührung an. Stimmt die Lösung, muss `busy` sofort gesetzt sein, noch vor dem ersten `wait()`.
 - **Reine Logik:** `js/math.js` und `js/forms.js` kennen weder Bild noch Ton. Der Zufall kommt als Parameter hinein, damit Tests ihn steuern können.
 - **Wege:** Die Welt ist ein Netz aus Bereichen, verbunden durch gelöste Hindernisse. `travel()` in `js/world.js` sucht den kürzesten Weg und hält vor dem ersten offenen Hindernis.
 - **Töne:** Alle Töne entstehen mit WebAudio. Sie starten erst nach der ersten Berührung, weil Browser das verlangen.
@@ -60,8 +61,8 @@ npm test    # Tests mit dem eingebauten Testlauf von Node
 
 | Test | Prüft |
 | --- | --- |
-| `test/math.test.js` | Jede Aufgabe ist lösbar, Zahlenräume wachsen langsam, Stufen steigen und fallen richtig |
-| `test/forms.test.js` | Muster und Formen haben genau eine Lösung, Teile füllen das Loch genau |
+| `test/math.test.js` | Jede Aufgabe ist lösbar, die Treppe hat keine Sackgasse, Zahlenräume wachsen langsam, Stufen steigen und fallen richtig |
+| `test/forms.test.js` | Muster und Formen haben genau eine Lösung, auch wenn man bei Mustern längere Regeln mitdenkt, Teile füllen das Loch genau |
 | `test/space.test.js` | Flug nur mit Rakete, Reparaturen der Station, Rakete im ersten goldenen Paket |
 | `test/lands.test.js` | Inseln überdecken sich nicht, jeder Bereich und jede Truhe ist erreichbar |
 | `test/park.test.js` | Geräte auf dem Spielplatz und Schienen der Achterbahn |

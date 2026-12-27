@@ -17,7 +17,8 @@ Fuchsinseln ist ein offenes Insel-Abenteuer, in dem Mathematik das Werkzeug zum 
 4. **Nichts geht verloren.** Geschenke, Freunde und Herzen bleiben. Eine kaputte Brücke ist eine neue Aufgabe und kein Verlust.
 5. **Die Welt ist offen.** Das Boot fährt von Anfang an zu jeder Insel. Nur innerhalb der Landschaften liegen Hindernisse im Weg.
 6. **Es wird langsam schwerer.** Jüngere Kinder beginnen im Zahlenraum 5, dann folgen 10, 20 und 100.
-7. **Keine Werbung, keine Käufe, kein Konto.** Alle Daten bleiben auf dem Gerät.
+7. **Jede Aufgabe ist lösbar.** Auch ein ungünstiger, aber angenommener Schritt führt nie in eine Sackgasse. Oft liegen mehr Teile bereit, als gebraucht werden.
+8. **Keine Werbung, keine Käufe, kein Konto.** Alle Daten bleiben auf dem Gerät.
 
 ## Ablauf eines Spiels
 
@@ -38,7 +39,7 @@ Fuchsinseln ist ein offenes Insel-Abenteuer, in dem Mathematik das Werkzeug zum 
 | Schneelandschaft | Zugbrücke, Zaubermaschine, Brücke, Hüpfsteine, Felsentor und Treppe, am Ende ein Iglu |
 | Wüste | Brücken, Hüpfsteine mit Zahlen und mit Mustern, Loch im Weg, Felsentor und Treppe |
 | Regenwald | Schmetterling, Trommel, Brücke, Zaubermaschine, Felsentor und Treppe, am Ende ein Baumhaus |
-| Spielplatz | Achterbahn, Riesenrad, Karussell, Kletternetz, Rutsche, Trampolin, Schaukel, Wippe, Sandkasten, Federtier und Seilbahn, dazu zufällige Tierfreunde. Der Roboter bleibt auf der Raumstation |
+| Spielplatz | Achterbahn, Riesenrad, Karussell, Kletternetz, Rutsche, Trampolin, Schaukel, Wippe, Sandkasten, Federtier und Seilbahn, dazu zufällige Tierfreunde. Roboter und Krake bleiben in ihren Stationen |
 | Unterwasserstation | Mit dem U-Boot westlich der Heimatinsel: Schleuse mit Waage, Aufzug mit Zugbrücke, Krake mit Trommel |
 | Raumstation | Nur mit der Rakete: Sonnensegel mit Formen, Funkturm mit Treppe, Roboter mit Waage |
 
