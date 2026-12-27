@@ -34,5 +34,7 @@ button.danger { border-color: #b3263c; color: #b3263c; }
 select, textarea, input { width: 100%; min-height: 48px; padding: 10px 12px; }
 textarea, input { -webkit-user-select: text; user-select: text; }
 .row { margin-top: 10px; }
+.legal { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 30px; }
+.legal a { color: inherit; min-height: 48px; display: inline-flex; align-items: center; }
 :focus-visible { outline: 4px solid #3f8efc; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { #wait i { animation: none; } }

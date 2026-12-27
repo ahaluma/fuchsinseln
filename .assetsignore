@@ -1,0 +1,13 @@
+# Files of the repository that are not part of the game
+.git
+.github
+.gitignore
+.nojekyll
+.assetsignore
+.wrangler
+node_modules
+README.md
+docs
+test
+package.json
+wrangler.jsonc

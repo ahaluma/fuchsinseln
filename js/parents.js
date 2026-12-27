@@ -10,6 +10,8 @@ import { PARTS } from './space.js';
 import { PARTS as SEA } from './sea.js';
 import { apply, fresh, save, store, taken } from './store.js';
 
+/** Seite des Spiels in der gewählten Sprache, Impressum und Datenschutz. Die beiden letzten gibt es einmal für alle Spiele, nur auf Deutsch. */
+const SITE = 'https://ahaluma.org/', links = () => [[(lang() === 'de' ? '' : lang() + '/') + 'fuchsinseln/', 'about'], ['impressum.html', 'imprint'], ['datenschutz.html', 'privacy']];
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 
 /** Wo jede Art von Aufgabe vorkommt, abgelesen aus der Spielwelt. */
@@ -52,7 +54,8 @@ export function openParents() {
           btn(L.load, () => { try { if (!apply(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(code.value.trim()), c => c.charCodeAt(0)))))) throw 0; save(); setSound(store.sound); applyLang(); draw(); document.querySelector('#parents .msg').textContent = t().loaded; } catch { msg.textContent = L.bad; } })), msg),
       el('section', {}, el('h2', {}, L.offline), el('p', {}, L.offlineText), el('p', {}, L.iphoneText)),
       el('section', {}, el('h2', {}, L.update), el('p', {}, L.updateText), ver),
-      used ? el('section', {}, el('h2', {}, L.reset), btn(sure ? L.sure(label(slot)) : L.del(label(slot)), () => { if (!sure) { sure = true; draw(); return; } store.slots[slot] = fresh(slot); sure = false; save(); draw(); }, 'danger')) : ''));
+      used ? el('section', {}, el('h2', {}, L.reset), btn(sure ? L.sure(label(slot)) : L.del(label(slot)), () => { if (!sure) { sure = true; draw(); return; } store.slots[slot] = fresh(slot); sure = false; save(); draw(); }, 'danger')) : '',
+      el('nav', { className: 'legal' }, ...links().map(([file, k]) => el('a', { href: SITE + file }, L[k])))));
   };
   const close = () => { box.hidden = true; G.scene.refresh?.(); };
   box.hidden = false; draw(); box.scrollTop = 0;
