@@ -11,7 +11,7 @@ const TAU = Math.PI * 2, INK = '#24405a', COLORS = ['#ff6b5e', '#3f8efc', '#ffd2
 /** Das Kind legt den zweiten Flügel spiegelverkehrt. Danach trägt der Schmetterling den Fuchs hinüber. */
 export class Wings extends Obstacle {
   constructor(...a) {
-    super('wings', ...a); this.task = wings(this.level); this.tiles = this.task.choices.map((t, slot) => ({ t, slot, at: null, shake: 0 })); this.fly = 0; this.flap = 0; this.pick = null; this.L = this.layout(); this.tiles.forEach(q => Object.assign(q, this.target(q)));
+    super('wings', ...a); this.task = this.fresh(wings); this.tiles = this.task.choices.map((t, slot) => ({ t, slot, at: null, shake: 0 })); this.fly = 0; this.flap = 0; this.pick = null; this.L = this.layout(); this.tiles.forEach(q => Object.assign(q, this.target(q)));
   }
   layout() {
     const { W, H } = G, s = size(), tall = H > W, { rows, cols, axis } = this.task, cw = clamp(Math.min(W, H) * .125, 46, 74), slots = this.slots(this.task.choices.length, cw, cw), gy = Math.round(slots.ty - (tall ? H * .07 : 12)), gx = Math.round(W * .17), gap = W - 2 * gx;
@@ -67,7 +67,7 @@ export class Wings extends Obstacle {
 /* ---------- Trommel ---------- */
 /** Der Papagei trommelt, das Kind trommelt genauso oft nach. Bei großen Gruppen wählt es die Zahl aller Schläge. */
 export class Drum extends Obstacle {
-  constructor(...a) { super('drum', ...a); this.task = drum(this.level); this.n = this.task.a * this.task.b; this.count = 0; this.hit = this.own = -9; this.heard = false; this.log = 0; this.show = 0; this.busy = true; this.L = this.layout(); }
+  constructor(...a) { super('drum', ...a); this.task = this.fresh(drum); this.n = this.task.a * this.task.b; this.count = 0; this.hit = this.own = -9; this.heard = false; this.log = 0; this.show = 0; this.busy = true; this.L = this.layout(); }
   layout() {
     const { W, H } = G, s = size(), tall = H > W, cards = this.task.cards, slots = cards ? this.slots(cards.length, clamp(W * .17, 56, 110), Math.max(60, 78 * s)) : this.slots(2, Math.max(104, 150 * s), Math.max(78, 116 * s)), gy = Math.round(Math.min(H * .46, slots.ty - H * .22)), gx = Math.round(W * (tall ? .27 : .3)), gap = Math.round(W * .3);
     const key = `${W}x${H}`; if (this.bgKey !== key) { this.bgKey = key; const look = this.look; this.look = { ...look, trees: [look.trees[0], '', '', ''] }; this.bg = this.paint(gx, gap, gy); this.look = look; }

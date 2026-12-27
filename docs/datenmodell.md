@@ -40,6 +40,7 @@ Der ganze Spielstand liegt als ein JSON-Objekt in `localStorage` unter dem Schl�
 | `played` | boolean | Wurde dieser Platz schon gespielt? |
 | `look` | `{ scarf, hat, eyes, neck, feet }` | Kleidung je Stelle oder `null`, geprüft in `cleanLook()`. `scarf` ist die Farbe des zuletzt getragenen Schals, 0 bis 4 |
 | `skills` | Objekt | Stand je Aufgabe, siehe unten |
+| `practice` | `{ [Aufgabe]: { recent, learned, run } }` | Für das Wiederholen, siehe `js/practice.js`. `recent`: Kennzeichen der letzten sechs Aufgaben. `learned`: je geschaffter Stufe `[Tag, Zahl der Wiederholungen]`. `run`: Aufgaben seit der letzten Wiederholung |
 | `bridges` | `{ [id]: Ergebnis }` | Gelöste Hindernisse aller Arten. Bei Brücken die Längen der Stäbe, zum Beispiel `[4, 3]`, sonst `true` |
 | `broken` | id oder `null` | Hindernis, das gerade repariert werden muss |
 | `lastBroken` | id oder `null` | Zuletzt kaputtes Hindernis, damit nicht zweimal dasselbe dran ist |

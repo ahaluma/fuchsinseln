@@ -22,6 +22,7 @@ Konzept, Lernstufen, Datenmodell, UI- und UX-Leitfaden und Technik stehen in [do
 | Datei | Inhalt |
 | --- | --- |
 | `js/math.js` | Aufgaben, Stufen und Anpassung der Schwierigkeit |
+| `js/practice.js` | Aufgaben nicht gleich wiederholen, gelernte Stufen nach einigen Tagen zurückholen |
 | `js/puzzles.js` | Brücke, Garten, Tiere |
 | `js/world.js` | Inselwelt, Wege, Schmücken |
 | `js/obstacles.js` | Hüpfsteine (Zahlenreihen) und Felsentor mit Waage, dazu die Wippe auf dem Spielplatz |

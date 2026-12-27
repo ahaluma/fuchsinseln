@@ -16,6 +16,14 @@ Hier und im Elternbereich beginnen die Stufen bei 1. Im Code und im Spielstand b
 
 Ohne Altersangabe gelten 4 Aufgaben. Die Lösung gilt als gezeigt, wenn die Hilfe länger als eine Sekunde den richtigen Handgriff vorgemacht hat.
 
+## Wiederholen mit Abstand
+
+Die Regeln stehen in `js/practice.js`.
+
+- **Nichts gleich noch einmal:** Die letzten sechs Aufgaben jeder Art kommen nicht wieder. Gibt es auf einer Stufe zu wenige verschiedene, kommt die, die am längsten her ist.
+- **Gelerntes kehrt zurück:** Hat ein Kind eine Stufe geschafft, kommt sie nach 2, 5 und 10 Tagen als einzelne Aufgabe wieder. Dazwischen liegen mindestens zwei gewöhnliche Aufgaben derselben Art.
+- **Die eigene Stufe bleibt:** Eine Wiederholung zählt als gelöste Aufgabe und bringt einen Stern, ändert aber die Stufe nicht. Misslingt sie, beginnen die Tage neu.
+
 ## Startstufen nach Alter
 
 Das Alter im Profil setzt die Startstufe für jede Aufgabe, die das Kind noch nicht gespielt hat. Ändern Eltern das Alter, bleiben erreichte Stufen gleich. Gelöstes und Geschenke bleiben erhalten. Eltern können jede Stufe auch einzeln wählen.

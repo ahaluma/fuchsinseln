@@ -67,7 +67,7 @@ export class Magic extends Steps {
 /* ---------- Zugbrücke ---------- */
 /** Ein Brett auf einer Kante: Jede Frucht im eigenen Korb hebt das andere Ende um einen Schritt. */
 export class Lift extends Obstacle {
-  constructor(...a) { super('lift', ...a); this.task = lift(this.level); this.stack = []; this.open = this.task.live; this.L = this.layout(); this.rise = this.goal(); this.still = 0; }
+  constructor(...a) { super('lift', ...a); this.task = this.fresh(lift); this.stack = []; this.open = this.task.live; this.L = this.layout(); this.rise = this.goal(); this.still = 0; }
   get fill() { return this.stack.reduce((a, v) => a + v, 0); }
   layout() {
     const { W, H } = G, s = size(), tall = H > W, n = this.task.units.length + (this.task.live ? 0 : 1), slots = this.slots(n, Math.max(70, 92 * s), Math.max(62, 76 * s)), gy = Math.round(Math.min(H * .46, slots.ty - H * .16)), LA = Math.min(W * .37, 340 * s), px = Math.round(W * (tall ? .43 : .42)), SA = Math.min(px * .5, 150 * s), u = Math.min(30 * s, H * .05);

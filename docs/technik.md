@@ -56,6 +56,7 @@ npm test    # Tests mit dem eingebauten Testlauf von Node
 | `test/math.test.js` | Jede Aufgabe ist lösbar, Zahlenräume wachsen langsam, Stufen steigen und fallen richtig |
 | `test/lands.test.js` | Inseln überdecken sich nicht, jeder Bereich und jede Truhe ist erreichbar |
 | `test/friends.test.js` | Heimat, Andenken, Herzen und Besucher auf dem Spielplatz |
+| `test/practice.test.js` | Aufgaben wiederholen sich nicht gleich, gelernte Stufen kehren nach 2, 5 und 10 Tagen zurück |
 | `test/gifts.test.js` | Kein Geschenk kommt doppelt, Reihenfolge von Neuem, Wachsen und Seltenem, Kleidung |
 | `test/stars.test.js` | Sternbilder haben zehn Sterne, Boote und Haus kommen zur richtigen Zeit |
 | `test/store.test.js` | Alte Spielstände behalten ihren Fortschritt |

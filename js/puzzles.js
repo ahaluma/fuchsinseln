@@ -4,6 +4,7 @@ import { sfx } from './audio.js';
 import { G, Scene, burst, clamp, earn, ease, go, lerp, near, reward, size } from './core.js';
 import { MAX, animals, bridge, garden, gardenOk, giveUp, record, rounds, startLevel, subset } from './math.js';
 import { LOOKS } from './lands.js';
+import { due, learn, newPractice, repeated, today, unlike } from './practice.js';
 import { save } from './store.js';
 
 const TAU = Math.PI * 2;
@@ -12,12 +13,16 @@ const vgrad = (c, h, a, b) => { const g = c.createLinearGradient(0, 0, 0, h); g.
 export class Puzzle extends Scene {
   constructor(kind, done) {
     super(); this.kind = kind; this.done = done; this.skill = G.P.skills[kind]; this.level = startLevel(G.P.skills, kind, G.P.age);
+    // Ab und zu kommt eine früher gelernte Stufe zurück. Die eigentliche Stufe des Kindes ändert sich dadurch nicht.
+    this.practice = G.P.practice[kind] ??= newPractice(); this.again = due(this.practice, this.level, today()); if (this.again !== null) this.level = this.again;
     this.first = this.skill.solved === 0; this.misses = 0; this.shownFor = 0; this.busy = false; this.mood = 'smile'; this.fox = { x: 0, y: 0, hop: 0 };
   }
   buttons() { return this.won ? [] : [this.corner('bHome', () => this.leave())]; }
   /** Abbruch: War die Aufgabe zu schwer, wird die nächste leichter. */
-  leave() { if (this.misses >= 2) { G.P.skills[this.kind] = giveUp({ ...this.skill, l: this.level }); save(); } this.done(null); }
+  leave() { if (this.misses >= 2 && this.again !== null) { repeated(this.practice, this.again, false, today()); save(); } else if (this.misses >= 2) { G.P.skills[this.kind] = giveUp({ ...this.skill, l: this.level }); save(); } this.done(null); }
   tick(dt) { super.tick(dt); if (!this.won && !this.gift && this.help() && this.reveals()) this.shownFor += dt; }
+  /** Erzeugt die Aufgabe mit einer Funktion aus math.js, möglichst keine der letzten. */
+  fresh(make, ...more) { return unlike(this.practice, () => make(this.level, ...more)); }
   /** Wie lange das Kind in Ruhe überlegen darf, bevor die Hand erscheint. */
   patience() { return this.first ? 2.5 : this.misses >= 2 ? 4 : 8 + 4 * Math.max(0, this.level * (MAX[this.kind] > 6 ? 8 / MAX[this.kind] : 1) - 2); }
   /** Verrät die Hand gerade die Lösung? Das tut sie bei der allerersten Aufgabe, nach zwei Fehlversuchen oder nach sehr langem Warten. Dann zählt die Aufgabe nicht als selbst gelöst. */
@@ -29,7 +34,9 @@ export class Puzzle extends Scene {
   miss() { this.misses++; this.mood = 'oh'; }
   async finish(result, gift) {
     this.won = true;
-    G.P.skills[this.kind] = record({ ...this.skill, l: this.level }, this.kind, this.misses, this.helped, G.P.age);
+    const now = record({ ...this.skill, l: this.level }, this.kind, this.misses, this.helped, G.P.age);
+    if (this.again !== null) { repeated(this.practice, this.again, this.misses < 2 && !this.helped, today()); G.P.skills[this.kind] = { ...now, l: this.skill.l, streak: this.skill.streak }; }
+    else { this.practice.run++; if (now.l > this.level) learn(this.practice, this.level, today()); G.P.skills[this.kind] = now; }
     const key = await earn(gift || this.giftKey); this.result = result; this.commit?.(result); save();
     await reward(this, key); this.done(result);
   }
@@ -59,7 +66,7 @@ export class Puzzle extends Scene {
 export class Bridge extends Puzzle {
   constructor(done, commit, gift, scene = LOOKS.wald.scene) {
     super('bridge', done); this.look = scene; this.commit = commit; this.giftKey = gift;
-    this.task = bridge(this.level); let i = 0;
+    this.task = this.fresh(bridge); let i = 0;
     this.rods = [...this.task.fixed.map(v => ({ v, fixed: true })), ...this.task.rods.map(v => ({ v, slot: i++ }))];
     this.order = this.rods.filter(r => r.fixed); this.walk = 0; this.L = this.layout(); this.rods.forEach(r => Object.assign(r, this.target(r))); this.butter = [];
   }
@@ -163,7 +170,7 @@ export class Bridge extends Puzzle {
 const CELL = 30;
 export class Garden extends Puzzle {
   constructor(done, commit) {
-    super('garden', done); this.commit = commit; const { w, h } = this.room(); this.task = garden(this.level, Math.random, { rows: Math.floor(h / CELL), cols: Math.floor(w / CELL) });
+    super('garden', done); this.commit = commit; const { w, h } = this.room(); this.task = this.fresh(garden, Math.random, { rows: Math.floor(h / CELL), cols: Math.floor(w / CELL) });
     this.a = this.task.fixed; this.b = 0; this.shown = this.task.live; this.bloom = -1;
   }
   /** Platz für das Beet. */
@@ -229,7 +236,7 @@ export class Garden extends Puzzle {
 /* ---------- Tiere ---------- */
 export class Animals extends Puzzle {
   constructor(done, commit, guest) {
-    super('animals', done); this.commit = commit; const t = this.task = animals(this.level); let o = PETS.indexOf(guest);
+    super('animals', done); this.commit = commit; const t = this.task = this.fresh(animals); let o = PETS.indexOf(guest);
     this.pets = Array.from({ length: t.k }, (_, i) => ({ kind: PETS[(o + i) % PETS.length], got: 0, mood: 'smile', hop: 0 }));
     this.left = t.n; this.turns = 0; this.fruit = t.portion ? [] : Array.from({ length: t.n }, (_, i) => ({ x: G.W / 2, y: G.H, at: null, i }));
   }

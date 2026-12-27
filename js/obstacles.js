@@ -30,7 +30,7 @@ export class Obstacle extends Puzzle {
 /* ---------- Hüpfsteine ---------- */
 export class Steps extends Obstacle {
   constructor(done, commit, gift, scene, kind = 'steps', make = steps) {
-    super(kind, done, commit, gift, scene); this.task = make(this.level); this.stones = this.task.choices.map((v, slot) => ({ v, slot, at: null })); this.down_ = -1; this.L = this.layout(); this.stones.forEach(r => Object.assign(r, this.target(r)));
+    super(kind, done, commit, gift, scene); this.task = this.fresh(make); this.stones = this.task.choices.map((v, slot) => ({ v, slot, at: null })); this.down_ = -1; this.L = this.layout(); this.stones.forEach(r => Object.assign(r, this.target(r)));
   }
   layout() {
     const { W, H } = G, s = size(), tall = H > W, n = this.task.seq.length, gap = Math.min(W * .66, 820), gx = (W - gap) / 2, gy = Math.round(H * (tall ? .44 : .46)), pitch = gap / n, r = Math.min(pitch * .43, 56 * s), cw = Math.max(54, Math.min(2 * r + 8, 84)), ch = clamp(H * .13, 52, 78);
@@ -88,7 +88,7 @@ export class Steps extends Obstacle {
 /* ---------- Felsentor mit Waage ---------- */
 export class Gate extends Obstacle {
   constructor(...a) {
-    super('gate', ...a); this.task = gate(this.level); this.total = this.task.left.reduce((x, v) => x + v, 0); this.items = this.task.choices.map((v, slot) => ({ v, slot, on: false })); this.lift = 0; this.tilt = this.aim(); this.L = this.layout(); this.items.forEach(r => Object.assign(r, this.target(r)));
+    super('gate', ...a); this.task = this.fresh(gate); this.total = this.task.left.reduce((x, v) => x + v, 0); this.items = this.task.choices.map((v, slot) => ({ v, slot, on: false })); this.lift = 0; this.tilt = this.aim(); this.L = this.layout(); this.items.forEach(r => Object.assign(r, this.target(r)));
   }
   /** Mit Geheimnis-Kisten ist die Waage von Anfang an gerade. Ein Gewicht nimmt den Platz jeder Kiste ein, und erst dann zeigt sich, ob es gleich schwer ist. */
   get sum() { const { fixed, boxes, need } = this.task, on = this.items.filter(r => r.on).map(r => r.v); return [...fixed, ...(boxes ? Array(boxes).fill(on.length ? on[0] : need) : on)].reduce((a, v) => a + v, 0); }

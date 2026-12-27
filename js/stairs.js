@@ -10,7 +10,7 @@ const TAU = Math.PI * 2, INK = '#24405a';
 /** Jede Stufe liegt an der Wand an. Ist ein Block zu kurz, fehlt vorn ein Stück, ist er zu lang, ragt er über die Stufe darunter. */
 export class Stairs extends Obstacle {
   constructor(...a) {
-    super('stairs', ...a); this.task = stairs(this.level); this.blocks = this.task.choices.map((v, slot) => ({ v, slot, row: null, shake: 0 })); this.order = this.task.rows.map(() => []); this.pick = null; this.lit = -1;
+    super('stairs', ...a); this.task = this.fresh(stairs); this.blocks = this.task.choices.map((v, slot) => ({ v, slot, row: null, shake: 0 })); this.order = this.task.rows.map(() => []); this.pick = null; this.lit = -1;
     this.L = this.layout(); this.blocks.forEach(q => Object.assign(q, this.target(q)));
   }
   layout() {
