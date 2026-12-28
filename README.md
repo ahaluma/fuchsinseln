@@ -49,7 +49,7 @@ Konzept, Lernstufen, Datenmodell, UI- und UX-Leitfaden und Technik stehen in [do
 | `js/lands.js` | Inseln, große Landschaften und Brückenketten als einstellbare Bausteine |
 | `js/i18n.js` | Deutsch, Englisch, Nepali und die Ziffern १ २ ३ |
 | `js/art.js`, `js/audio.js` | Bilder und Töne, alle im Code erzeugt |
-| `js/parents.js` | Elternbereich mit Profilen, Name und Alter (Eltern-Symbol auf dem Startbild antippen, Malaufgabe lösen) |
+| `js/parents.js` | Elternbereich mit Name und Alter je Kind, Lernstand und „Selbst spielen“ (Eltern-Symbol auf dem Startbild antippen, Malaufgabe lösen) |
 | `sw.js` | Offline-Speicher. Bei jeder Änderung `VERSION` erhöhen |
 
 ## Neuer Tierfreund

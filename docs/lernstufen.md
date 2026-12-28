@@ -26,7 +26,7 @@ Die Regeln stehen in `js/practice.js`.
 
 ## Startstufen nach Alter
 
-Das Alter im Profil setzt die Startstufe für jede Aufgabe, die das Kind noch nicht gespielt hat. Ändern Eltern das Alter, bleiben erreichte Stufen gleich. Gelöstes und Geschenke bleiben erhalten. Eltern können jede Stufe auch einzeln wählen.
+Das Alter im Profil setzt die Startstufe für jede Aufgabe, die das Kind noch nicht gespielt hat. Ändern Eltern das Alter, bleiben erreichte Stufen gleich. Gelöstes und Geschenke bleiben erhalten. Die Stufen selbst stellt niemand von Hand ein, der Elternbereich zeigt sie nur an.
 
 Diese Zuordnung ist eine Einschätzung und kein geprüfter Lehrplan.
 

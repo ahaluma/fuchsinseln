@@ -68,6 +68,10 @@ Der ganze Spielstand liegt als ein JSON-Objekt in `localStorage` unter dem Schl�
 | `steps` | 3 | Fassung der Stufen |
 | `guests` | Objekt | Altes Feld aus der ersten Version, wird nicht mehr benutzt |
 
+### Gast
+
+Spielen Eltern selbst, legt `guest()` in `js/store.js` einen Stand nach dem Alter im gewählten Profil an. Er steht nicht in `slots`, wird also nie gespeichert und ist nach dem Verlassen weg.
+
 ### Stand je Aufgabe (`skills[kind]`)
 
 `kind` ist `bridge`, `garden`, `animals`, `steps`, `gate`, `lift`, `magic`, `wings`, `drum`, `stairs`, `pattern` oder `shapes`.
@@ -78,7 +82,7 @@ Der ganze Spielstand liegt als ein JSON-Objekt in `localStorage` unter dem Schl�
 | `streak` | Aufgaben ohne Fehlversuch seit der letzten Stufe |
 | `solved` | Alle gelösten Aufgaben |
 | `clean` | Davon ohne Fehlversuch und ohne gezeigte Lösung |
-| `quit` | Abbrüche nach mindestens zwei Fehlversuchen. Auch eine Stufe, die Eltern von Hand wählen, setzt den Wert auf mindestens 1 |
+| `quit` | Abbrüche nach mindestens zwei Fehlversuchen. In alten Spielständen steht hier auch mindestens 1, wenn Eltern eine Stufe von Hand gewählt haben |
 
 ### Beispiel
 

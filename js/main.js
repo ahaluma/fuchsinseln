@@ -21,7 +21,7 @@ class Title extends Scene {
     G.P = store.slots[i]; G.P.played = true; this.on = i; sfx.win(); save(); const p = this.seats()[i]; go(() => new World(() => new Title()), p.x, p.y - 70 * p.s);
   }
   /** Erst beim Loslassen, damit derselbe Tipp nicht schon eine Taste der Frage trifft. */
-  up(x, y) { const open = this.press && this.onParents(x, y) && !G.wipe; this.press = false; if (open) openParents(); }
+  up(x, y) { const open = this.press && this.onParents(x, y) && !G.wipe; this.press = false; if (open) openParents(P => { G.P = P; loadFox(P.look); go(() => new World(() => new Title())); }); }
   /** Name und Untertitel oben zwischen den beiden Knöpfen. */
   sign() {
     const g = this.parents(), L = t(), max = (g.x - g.r - 14 - G.W / 2) * 2, y = g.y;

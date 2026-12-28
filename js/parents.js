@@ -5,10 +5,10 @@ import { G } from './core.js';
 import { FRIENDS } from './friends.js';
 import { LANGS, applyLang, digitKind, digits, lang, t } from './i18n.js';
 import { REGIONS } from './lands.js';
-import { AGES, MAX, forAge } from './math.js';
+import { AGES, forAge } from './math.js';
 import { PARTS } from './space.js';
 import { PARTS as SEA } from './sea.js';
-import { apply, fresh, save, store, taken } from './store.js';
+import { apply, fresh, guest, save, store, taken } from './store.js';
 
 /** Seite des Spiels in der gewählten Sprache, Impressum und Datenschutz. Die beiden letzten gibt es einmal für alle Spiele, nur auf Deutsch. */
 const SITE = 'https://ahaluma.org/', links = () => [[(lang() === 'de' ? '' : lang() + '/') + 'fuchsinseln/', 'about'], ['impressum.html', 'imprint'], ['datenschutz.html', 'privacy']];
@@ -22,8 +22,9 @@ export function placesOf(kind) {
 /** Nummer der Version, die der Offline-Speicher gerade hält, oder null. */
 async function version() { try { const n = (await caches.keys()).map(k => +k.match(/^fuchsinseln-(\d+)$/)?.[1]).filter(Boolean); return n.length ? Math.max(...n) : null; } catch { return null; } }
 
-/** Ein Tipp auf das Eltern-Symbol: erst die Malaufgabe, dann der Elternbereich. Die Frage kommt jedes Mal neu. */
-export function openParents() { const box = document.getElementById('parents'); box.hidden = false; box.scrollTop = 0; gate(box); }
+/** Ein Tipp auf das Eltern-Symbol: erst die Malaufgabe, dann der Elternbereich. Die Frage kommt jedes Mal neu. `play` startet das Spiel mit einem Gast. */
+let play;
+export function openParents(start) { play = start; const box = document.getElementById('parents'); box.hidden = false; box.scrollTop = 0; gate(box); }
 const leave = box => { box.hidden = true; G.scene.refresh?.(); };
 
 /** Malaufgabe wie in slides&ice, mit eigenen Zifferntasten, weil die Tastatur des Handys die Seite verdecken würde. Zifferntasten, Rücktaste und Enter gehen auch. */
@@ -49,7 +50,7 @@ function gate(box) {
 }
 
 function area(box) {
-  let slot = Math.max(0, store.slots.findIndex(taken)), sure = false, guide = false;
+  let slot = Math.max(0, store.slots.findIndex(taken)), sure = false, guide = false, state = false;
   const draw = () => {
     const P = store.slots[slot], used = taken(P), L = t(), label = i => store.slots[i].name.trim() || (taken(store.slots[i]) ? L.slots[i] : L.fresh);
     const add = store.slots.findIndex((s, i) => !taken(s) && i !== slot), tabs = el('div', { className: 'tabs' }, ...store.slots.flatMap((s, i) => {
@@ -58,12 +59,12 @@ function area(box) {
     }));
     const name = el('input', { id: 'name', type: 'text', maxLength: 14, autocomplete: 'off', value: P.name, oninput: e => { P.name = e.target.value; save(); document.querySelector(`#slot${slot} span`).textContent = label(slot); }, onchange: () => { P.name = P.name.trim(); save(); } });
     const age = el('select', { id: 'age', onchange: e => { P.age = +e.target.value || null; if (P.age) P.skills = forAge(P.skills, P.age); save(); draw(); document.getElementById('age').focus(); } }, el('option', { value: '', selected: !P.age }, L.noAge), ...AGES.map(n => el('option', { value: n, selected: n === P.age }, L.years(digits(n)))));
-    const form = el('div', {}, el('section', {}, el('label', { htmlFor: 'name' }, L.name), name), el('section', {}, el('label', { htmlFor: 'age' }, L.age), age, el('p', {}, L.ageText)));
+    const form = el('div', { className: 'form' }, el('div', {}, el('label', { htmlFor: 'name' }, L.name), name), el('div', {}, el('label', { htmlFor: 'age' }, L.age), age));
     const rows = Object.keys(L.where).map(k => {
-      const s = P.skills[k], pick = el('select', { id: 'level-' + k, onchange: e => { s.l = +e.target.value; s.streak = 0; s.quit ||= 1; save(); draw(); } }, ...L[k].slice(0, MAX[k] + 1).map((w, i) => el('option', { value: i, selected: i === s.l }, `${digits(i + 1)}. ${digits(w)}`)));
-      const n = s.solved ? L.solved(digits(s.solved), digits(s.clean)) : L.none;
-      return el('section', {}, el('label', { htmlFor: 'level-' + k }, L.where[k]), pick, el('p', {}, `${placesOf(k).map(p => L.places[p]).join(', ')} · ${n}`));
+      const s = P.skills[k], n = s.solved ? L.solved(digits(s.solved), digits(s.clean)) : L.none;
+      return [el('h3', {}, L.where[k]), el('p', {}, `${digits(s.l + 1)}. ${digits(L[k][s.l])}`), el('p', {}, `${placesOf(k).map(p => L.places[p]).join(', ')} · ${n}`)];
     });
+    const levels = el('details', { open: state, ontoggle: e => { state = e.target.open; } }, el('summary', {}, L.levels), el('p', {}, L.used), ...rows.flat());
     const code = el('textarea', { id: 'code', rows: 3, spellcheck: false, placeholder: L.paste }), msg = el('p', { className: 'msg', role: 'status' });
     code.setAttribute('aria-label', L.code);
     const help = el('details', { open: guide, ontoggle: e => { guide = e.target.open; } }, el('summary', {}, L.guide), ...L.guideText.flatMap(([h, p]) => [el('h3', {}, h), el('p', {}, digits(p))]));
@@ -72,7 +73,8 @@ function area(box) {
     const choice = (label, id, opts, now, set) => el('div', { className: 'tabs', role: 'group', ariaLabel: label }, el('span', {}, label), ...Object.entries(opts).map(([v, name]) => { const b = btn(name, () => { set(v); save(); applyLang(); draw(); }); b.id = `${id}-${v}`; b.lang = v in LANGS ? v : ''; b.setAttribute('aria-pressed', v === now); return b; }));
     box.replaceChildren(el('div', { className: 'sheet' },
       el('header', {}, el('h1', {}, L.parents), btn(L.done, close, 'main')), help,
-      el('h2', {}, L.profiles), tabs, form, el('p', {}, L.used), ...rows,
+      el('h2', {}, L.profiles), tabs, form, el('p', {}, L.ageText), used ? levels : '',
+      el('section', {}, el('h2', {}, L.try), el('p', {}, L.tryText), btn(`▶ ${L.try}`, () => { box.hidden = true; play(guest(P.age)); }, 'main')),
       choice(L.language, 'lang', LANGS, lang(), v => { store.lang = v; }), choice(L.digits, 'digits', { latin: '1 2 3', deva: '१ २ ३' }, digitKind(), v => { store.digits = v; }),
       el('section', {}, el('h2', {}, L.sound), btn(store.sound ? L.soundOff : L.soundOn, () => { store.sound = !store.sound; setSound(store.sound); save(); draw(); })),
       el('section', {}, el('h2', {}, L.backup), el('p', {}, L.backupText), code,
