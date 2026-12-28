@@ -15,7 +15,7 @@ Der Maßstab ist ein Kind, das noch nicht liest und das Gerät allein in der Han
 
 | Bildschirm | Inhalt | Wichtige Knöpfe |
 | --- | --- | --- |
-| Startbild | Name des Spiels mit Untertitel, drei Füchse auf Inseln, darunter die Namen | Ton oben links, Zahnrad oben rechts |
+| Startbild | Name des Spiels mit Untertitel, drei Füchse auf Inseln, darunter die Namen | Ton oben links, Eltern-Symbol (Groß und Klein, wie in Yantra) oben rechts |
 | Inselwelt | Fuchs, Orte, Tiere, Hindernisse | Zurück, Freundebuch und Sterne oben links, Orte am Rand, Tasche und Kleiderschrank unten rechts auf der Heimatinsel |
 | Aufgabe | Szene oben, Auswahl in einem hellen Feld unten | Haus oben links |
 | Schmücken | Heimatinsel mit Tasche unten | Haken oben rechts, Pfeile zum Blättern |
@@ -142,7 +142,7 @@ Bei Stäben und Blöcken stimmt die Länge immer genau: Block 3 ist dreimal so l
 
 ## Elternbereich
 
-- Ein Tipp auf das Zahnrad zeigt eine Malaufgabe mit Zahlen von 3 bis 9, wie in slides&ice. Erst die richtige Antwort öffnet den Bereich. Nach einer falschen kommt eine neue Aufgabe, „Zurück“ führt zum Startbild. Die Frage kommt bei jedem Öffnen.
+- Ein Tipp auf das Eltern-Symbol zeigt eine Malaufgabe mit Zahlen von 3 bis 9, wie in slides&ice. Erst die richtige Antwort öffnet den Bereich. Nach einer falschen kommt eine neue Aufgabe, „Zurück“ führt zum Startbild. Die Frage kommt bei jedem Öffnen.
 - Die Antwort tippt man auf eigenen Zifferntasten, weil die Tastatur des Handys die Seite verdecken würde.
 - Oben steht zugeklappt „So funktioniert das Spiel“ mit kurzen Hinweisen zu Sternen, Geschenken, Schmücken und Kleidung, Freunden, Raumstation, Unterwasserstation, Spielplatz, Hilfe, kniffligen Aufgaben, übrigen Teilen, kaputten Wegen und Blumenfeld. Ändert sich eine dieser Regeln, ändert sich auch der Hinweis (`guideText` in `js/i18n.js`).
 - Danach kommen Profile mit Name und Alter, Stufen, Sprache, Ziffern, Ton, Sicherung, Anleitung zum Home-Bildschirm, Hinweis zu neuen Versionen, Löschen und ganz unten Links zur Seite des Spiels, zum Impressum und zum Datenschutz auf ahaluma.org.

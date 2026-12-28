@@ -12,19 +12,19 @@ class Title extends Scene {
   constructor() { super(); this.refresh(); }
   refresh() { store.slots.forEach(s => loadFox(s.look)); }
   seats() { const { W, H } = G, tall = H > W * 1.15, s = tall ? Math.min(W / 330, H / 900) : Math.min(W / 760, H / 400); return [0, 1, 2].map(i => tall ? { x: W / 2 + (i === 0 ? 0 : i === 1 ? -88 : 88) * s, y: H * (i === 0 ? .5 : .76), s: 1.08 * s } : { x: W / 2 + (i - 1) * 215 * s, y: H * .74, s: 1.3 * s }); }
-  gear() { return this.corner('bGear', () => {}, true); }
-  onGear(x, y) { const g = this.gear(); return Math.hypot(x - g.x, y - g.y) < g.r + 8; }
+  parents() { return this.corner('bParents', () => {}, true); }
+  onParents(x, y) { const g = this.parents(); return Math.hypot(x - g.x, y - g.y) < g.r + 8; }
   buttons() { return [{ ...this.corner(store.sound ? 'bSound' : 'bMute', () => { store.sound = !store.sound; setSound(store.sound); save(); }) }]; }
   down(x, y) {
-    if (this.press = this.onGear(x, y)) return;
+    if (this.press = this.onParents(x, y)) return;
     const i = this.seats().findIndex(p => Math.abs(x - p.x) < 80 * p.s && y < p.y + 40 * p.s && y > p.y - 160 * p.s); if (i < 0 || G.wipe) return;
     G.P = store.slots[i]; G.P.played = true; this.on = i; sfx.win(); save(); const p = this.seats()[i]; go(() => new World(() => new Title()), p.x, p.y - 70 * p.s);
   }
   /** Erst beim Loslassen, damit derselbe Tipp nicht schon eine Taste der Frage trifft. */
-  up(x, y) { const open = this.press && this.onGear(x, y) && !G.wipe; this.press = false; if (open) openParents(); }
+  up(x, y) { const open = this.press && this.onParents(x, y) && !G.wipe; this.press = false; if (open) openParents(); }
   /** Name und Untertitel oben zwischen den beiden Knöpfen. */
   sign() {
-    const g = this.gear(), L = t(), max = (g.x - g.r - 14 - G.W / 2) * 2, y = g.y;
+    const g = this.parents(), L = t(), max = (g.x - g.r - 14 - G.W / 2) * 2, y = g.y;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#fffaf0';
     const line = (s, f, y, col) => { ctx.font = `800 ${f}px ${FONT}`; const w = ctx.measureText(s).width; if (w > max) { f *= max / w; ctx.font = `800 ${f}px ${FONT}`; } ctx.lineWidth = f * .26; ctx.strokeText(s, G.W / 2, y); ctx.fillStyle = col; ctx.fillText(s, G.W / 2, y); return f; };
     const big = line(L.title, Math.min(56 * size(), G.H * .1), y, '#d9541e'); line(L.subtitle, Math.max(big * .52, 15), y + big * 1.02, '#24405a');
@@ -40,7 +40,7 @@ class Title extends Scene {
       const P = store.slots[i], k = (T + i * .5) % 3, hop = this.on === i ? Math.abs(Math.sin(T * 9)) * 22 : k < .45 ? Math.sin(k / .45 * Math.PI) * 20 : 0; drawFox(ctx, P.look, this.on === i ? 'joy' : 'smile', p.x, p.y - hop * p.s, p.s, { sy: 1 + Math.sin(T * 3 + i) * .015 }); P.friends.slice(0, 3).forEach((f, n) => spr(ctx, f + '-smile', p.x + (n - 1) * 44 * p.s, p.y + 16 * p.s, .27 * p.s)); });
     this.seats().forEach((p, i) => { const n = store.slots[i].name.trim(); if (!n) return; const f = 21 * p.s; ctx.font = `800 ${f}px ${FONT}`; const w = Math.min(ctx.measureText(n).width, 128 * p.s) + f * 1.2, y = p.y + 50 * p.s; rr(ctx, p.x - w / 2, y - f * .78, w, f * 1.56, f * .78); ctx.fillStyle = '#fffaf0'; ctx.fill(); ctx.fillStyle = '#24405a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(n, p.x, y + f * .06, 128 * p.s); });
     if (this.idle > 3) { const p = this.seats()[Math.floor(T / 2) % 3]; spr(ctx, 'hand', p.x + 12 * p.s, p.y - 40 * p.s + Math.abs(Math.sin(T * 3.1)) * 14, p.s * .8); }
-    const g = this.gear(); spr(ctx, 'bGear', g.x, g.y, g.r / 45, { alpha: .85 });
+    const g = this.parents(); spr(ctx, 'bParents', g.x, g.y, g.r / 45, { alpha: .85 });
   }
 }
 

@@ -187,7 +187,7 @@ const S = {
   bStar: [100, 104, 50, 50, btn('#33457f', `<path d="M0 -36L11 -13L36 -10L18 8L23 33L0 21L-23 33L-18 8L-36 -10L-11 -13Z" fill="#ffd23f" stroke="#ffb300" stroke-width="3" stroke-linejoin="round"/>`)],
   bDress: [100, 104, 50, 50, btn('#c99cff', `<path d="M-11 -20Q0 -12 11 -20L29 -9L21 6L14 2V24H-14V2L-21 6L-29 -9Z" fill="#fff" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`)],
   bNext: [100, 104, 50, 50, btn('#fffaf0', `<path d="M-8 -20L14 0L-8 20" ${line}/>`)],
-  bGear: [100, 104, 50, 50, btn('#fffaf0', `<circle r="11" ${line}/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M0 -17V-24" ${line} transform="rotate(${a})"/>`).join('')}`)],
+  bParents: [100, 104, 50, 50, btn('#fffaf0', `<g transform="scale(2.3) translate(-11.6 -12)" fill="none" stroke="${INK}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="6" r="3.500"/><circle cx="17.500" cy="10" r="2.500"/><path d="M2 21v-4q0-5 6-5 4 0 5.500 3M13.500 21v-2q0-4 4-4t4 4v2"/></g>`)],
   bSound: [100, 104, 50, 50, btn('#fffaf0', `<path d="M-20 -7H-10L3 -19V19L-10 7H-20Z" fill="${INK}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M12 -9Q18 0 12 9M20 -17Q31 0 20 17" ${line}/>`)],
   bMute: [100, 104, 50, 50, btn('#e4e4e4', `<path d="M-20 -7H-10L3 -19V19L-10 7H-20Z" fill="${INK}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M13 -8L27 8M27 -8L13 8" ${line}/>`)],
   // Orte in der Navigation: jedes Symbol ist eine kleine Landschaft.

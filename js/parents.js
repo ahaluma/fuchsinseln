@@ -1,4 +1,4 @@
-// Elternbereich. Der einzige Ort mit erklärendem Text, erreichbar durch einen Tipp auf das Zahnrad und eine Malaufgabe.
+// Elternbereich. Der einzige Ort mit erklärendem Text, erreichbar durch einen Tipp auf das Eltern-Symbol und eine Malaufgabe.
 import { SCARF } from './art.js';
 import { setSound } from './audio.js';
 import { G } from './core.js';
@@ -22,7 +22,7 @@ export function placesOf(kind) {
 /** Nummer der Version, die der Offline-Speicher gerade hält, oder null. */
 async function version() { try { const n = (await caches.keys()).map(k => +k.match(/^fuchsinseln-(\d+)$/)?.[1]).filter(Boolean); return n.length ? Math.max(...n) : null; } catch { return null; } }
 
-/** Ein Tipp auf das Zahnrad: erst die Malaufgabe, dann der Elternbereich. Die Frage kommt jedes Mal neu. */
+/** Ein Tipp auf das Eltern-Symbol: erst die Malaufgabe, dann der Elternbereich. Die Frage kommt jedes Mal neu. */
 export function openParents() { const box = document.getElementById('parents'); box.hidden = false; box.scrollTop = 0; gate(box); }
 const leave = box => { box.hidden = true; G.scene.refresh?.(); };
 
