@@ -445,8 +445,8 @@ export class World extends Scene {
     post(0); post(len); ctx.restore();
   }
   drawBed(ctx, b, v) {
-    const [rows, cols] = v || [3, 4], c = Math.min(170 / cols, 120 / rows, 34), w = cols * c, h = rows * c, x = b.x - w / 2, y = b.y - h / 2; rr(ctx, x - 9, y - 9, w + 18, h + 18, 14); ctx.fillStyle = v ? '#8a5a3b' : '#9c6a47'; ctx.fill();
-    for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) if (v) spr(ctx, 'fl' + i % 5, x + (j + .5) * c, y + (i + .92) * c, c / 44, { rot: Math.sin(G.T * 2 + j) * .06 }); else { rr(ctx, x + j * c + 3, y + i * c + 3, c - 6, c - 6, 6); ctx.fillStyle = '#7a4e33'; ctx.fill(); }
+    const [rows, cols, n = rows * cols] = v || [3, 4], c = Math.min(170 / cols, 120 / rows, 34), w = cols * c, h = rows * c, x = b.x - w / 2, y = b.y - h / 2; rr(ctx, x - 9, y - 9, w + 18, h + 18, 14); ctx.fillStyle = v ? '#8a5a3b' : '#9c6a47'; ctx.fill();
+    for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) if (v && i * cols + j < n) spr(ctx, 'fl' + (v[2] ? 0 : i % 5), x + (j + .5) * c, y + (i + .92) * c, c / 44, { rot: Math.sin(G.T * 2 + j) * .06 }); else { rr(ctx, x + j * c + 3, y + i * c + 3, c - 6, c - 6, 6); ctx.fillStyle = '#7a4e33'; ctx.fill(); }
   }
   drawFriend(ctx, p) {
     const T = G.T, joy = this.joy[p.k] || 0, hop = joy ? Math.abs(Math.sin(joy * 8)) * 22 : 0, wish = hasWish(this.P, p);

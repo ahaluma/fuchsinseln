@@ -3,7 +3,7 @@ export const int = (r, a, b) => a + Math.floor(r() * (b - a + 1));
 export const pick = (r, a) => a[Math.floor(r() * a.length)];
 export const shuffle = (r, a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = int(r, 0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-export const MAX = { bridge: 14, garden: 6, animals: 6, steps: 11, gate: 15, lift: 11, magic: 16, wings: 9, drum: 9, stairs: 11, pattern: 7, shapes: 7 };
+export const MAX = { bridge: 14, garden: 11, animals: 6, steps: 11, gate: 15, lift: 11, magic: 16, wings: 9, drum: 9, stairs: 11, pattern: 7, shapes: 7 };
 
 /** Findet Stäbe, deren Summe genau `goal` ergibt, oder null. */
 export function subset(rods, goal) {
@@ -51,17 +51,26 @@ export function bridge(level, r = Math.random) {
 /** Garten: `n` Samen, das Beet darf höchstens `rows` × `cols` groß sein. `fit` sagt, wie viele Felder in guter Größe auf den Bildschirm passen. */
 export function garden(level, r = Math.random, fit = { rows: 12, cols: 12 }) {
   const make = (rows, cols, live, a, b) => ({ rows, cols, live, n: a * b, fixed: 0 }), most = (n, k) => Math.min(n, Math.max(6, fit[k])), R = most(12, 'rows'), C = most(12, 'cols');
+  // Zählbeete: Blume für Blume in Reihen zu fünf, die letzte Reihe darf kürzer sein.
+  const count = (rows, n) => ({ rows, cols: 5, live: true, n, fixed: 0, count: true });
   switch (level) {
-    case 0: return make(1, 5, true, 1, int(r, 2, 4));
-    case 1: return make(2, 5, true, 2, int(r, 3, 5));
-    case 2: return make(4, 5, true, ...pick(r, [[2, 3], [2, 4], [2, 5], [3, 3], [3, 4], [4, 4], [3, 5]]));
-    case 3: { const a = int(r, 2, 6), b = int(r, a === 2 ? 5 : 3, Math.min(8, C)); return make(6, Math.min(8, C), false, a, b); }
-    case 4: return make(Math.min(10, R), Math.min(10, C), false, int(r, 3, Math.min(9, R)), int(r, 4, Math.min(10, C)));
-    case 5: { const a = int(r, 3, Math.min(9, R)); return { ...make(a, Math.min(10, C), false, a, int(r, 3, Math.min(10, C))), fixed: a }; }
+    case 0: return count(1, int(r, 1, 3));
+    case 1: return count(1, int(r, 2, 5));
+    case 2: return count(2, int(r, 4, 10));
+    case 3: return count(4, int(r, 11, 20));
+    case 4: return { ...make(2, 5, true, 2, int(r, 1, 5)), fixed: 2 };
+    case 5: return make(3, 5, true, ...pick(r, [[2, 3], [2, 4], [2, 5], [3, 3], [3, 4]]));
+    case 6: return make(4, 5, true, ...pick(r, [[2, 4], [2, 5], [3, 3], [3, 4], [3, 5], [4, 4]]));
+    case 7: return make(5, 6, false, ...pick(r, [[2, 4], [3, 3], [2, 5], [3, 4], [3, 5], [4, 4], [4, 5], [5, 5]]));
+    case 8: { const a = int(r, 2, 6), b = int(r, a === 2 ? 5 : 3, Math.min(8, C)); return make(6, Math.min(8, C), false, a, b); }
+    case 9: return make(Math.min(10, R), Math.min(10, C), false, int(r, 3, Math.min(9, R)), int(r, 4, Math.min(10, C)));
+    case 10: { const a = int(r, 3, Math.min(9, R)); return { ...make(a, Math.min(10, C), false, a, int(r, 3, Math.min(10, C))), fixed: a }; }
     default: return make(R, C, false, int(r, 4, R), int(r, 6, C));
   }
 }
-export const gardenOk = (g, a, b) => a * b === g.n && a <= g.rows && b <= g.cols && (!g.fixed || a === g.fixed);
+/** So viele Felder hat ein Beet bis Reihe `a` und Spalte `b`. Im Zählbeet ist das die Stelle der letzten Blume, sonst die Ecke eines Rechtecks. */
+export const gardenArea = (g, a, b) => !(a * b) ? 0 : g.count ? (a - 1) * g.cols + b : a * b;
+export const gardenOk = (g, a, b) => gardenArea(g, a, b) === g.n && a <= g.rows && b <= g.cols && (!g.fixed || a === g.fixed);
 
 /** Tiere: `n` Kirschen gerecht an `k` Tiere. Ab Stufe 3 verteilt das Kind Runde für Runde eine Handvoll an jedes Tier, `choices` sind die Größen. */
 export function animals(level, r = Math.random) {
@@ -174,6 +183,8 @@ export function magic(level, r = Math.random) {
   }
 }
 /** Stufen von Waage und Zaubermaschine aus älteren Spielständen auf die heutigen übertragen, in denen neue Stufen dazwischenliegen. */
+/** Der Garten beginnt seit Fassung 4 mit viel mehr Zählen. Wer bei gleichen Reihen war, übt vorher noch einmal Mengen oder Doppeltes. */
+export const olderGarden = l => [0, 2, 4, 8, 9, 10, 11][l] ?? 0;
 export const olderLevel = { gate: l => l < 9 ? l : l < 12 ? l + 1 : 15, magic: l => l < 7 ? l : l < 9 ? l + 1 : l < 11 ? l + 4 : 16 };
 
 /** Kachel im Schmetterling: c = Farbe, k = 0 voll oder 1 bis 4 für die gefüllte Ecke oben links, oben rechts, unten rechts, unten links. */
@@ -277,7 +288,7 @@ export function record(skill, kind, misses, helped = false, age = null) {
 export const giveUp = skill => ({ ...skill, l: Math.max(0, skill.l - 1), streak: 0, quit: (skill.quit || 0) + 1 });
 
 export const AGES = [4, 5, 6, 7, 8, 9, 10, 11, 12];
-const START = { bridge: [0, 0, 2, 6, 10, 12, 13, 14, 14], garden: [0, 0, 1, 2, 3, 4, 5, 6, 6], animals: [0, 0, 1, 2, 3, 4, 5, 6, 6], steps: [0, 0, 2, 4, 6, 8, 9, 10, 11], gate: [0, 0, 2, 4, 7, 9, 11, 13, 15], lift: [0, 0, 2, 4, 6, 8, 9, 10, 11], magic: [0, 0, 2, 3, 5, 9, 10, 12, 16], wings: [0, 0, 1, 3, 4, 5, 6, 8, 9], drum: [0, 0, 1, 3, 4, 6, 7, 8, 9], stairs: [0, 0, 2, 5, 6, 8, 9, 10, 11], pattern: [0, 0, 1, 3, 4, 5, 6, 7, 7], shapes: [0, 0, 1, 2, 4, 5, 6, 7, 7] };
+const START = { bridge: [0, 0, 2, 6, 10, 12, 13, 14, 14], garden: [0, 0, 2, 4, 7, 8, 10, 11, 11], animals: [0, 0, 1, 2, 3, 4, 5, 6, 6], steps: [0, 0, 2, 4, 6, 8, 9, 10, 11], gate: [0, 0, 2, 4, 7, 9, 11, 13, 15], lift: [0, 0, 2, 4, 6, 8, 9, 10, 11], magic: [0, 0, 2, 3, 5, 9, 10, 12, 16], wings: [0, 0, 1, 3, 4, 5, 6, 8, 9], drum: [0, 0, 1, 3, 4, 6, 7, 8, 9], stairs: [0, 0, 2, 5, 6, 8, 9, 10, 11], pattern: [0, 0, 1, 3, 4, 5, 6, 7, 7], shapes: [0, 0, 1, 2, 4, 5, 6, 7, 7] };
 /** Setzt die Startstufen passend zum Alter, aber nur für Aufgaben, die das Kind noch nicht gespielt hat. Eine erreichte Stufe ändert sich dadurch nie. */
 export function forAge(skills, age) {
   const i = AGES.indexOf(age); if (i < 0) return skills;

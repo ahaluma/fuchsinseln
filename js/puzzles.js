@@ -2,7 +2,7 @@
 import { PETS, drawFox, num, rod, rr, spr } from './art.js';
 import { sfx } from './audio.js';
 import { G, Scene, burst, clamp, earn, ease, go, lerp, near, reward, size } from './core.js';
-import { MAX, animals, bridge, garden, gardenOk, giveUp, record, rounds, startLevel, subset } from './math.js';
+import { MAX, animals, bridge, garden, gardenArea, gardenOk, giveUp, record, rounds, startLevel, subset } from './math.js';
 import { LOOKS } from './lands.js';
 import { due, learn, newPractice, repeated, today, unlike } from './practice.js';
 import { save } from './store.js';
@@ -194,52 +194,60 @@ export class Garden extends Puzzle {
     if (x < L.ox - L.c * .6 || y < L.oy - L.c * .6 || x > L.ox + cols * L.c + L.c * .7 || y > L.oy + rows * L.c + L.c * .7) return;
     const h = this.handle(L), dot = Math.hypot(x - h.x, y - h.y) < 24 * L.s;
     // Solange die Samen einzeln ins Beet wandern, ändert ein Tipp auf gesäte Felder nichts. Kleiner wird das Beet nur mit dem Punkt.
-    if (!dot && this.task.live) { const [i, j] = this.cell(x, y); if (i <= this.a && j <= this.b) { sfx.leaf(); return; } }
+    if (!dot && this.task.live) { const [i, j] = this.cell(x, y); if (this.has(i - 1, j - 1)) { sfx.leaf(); return; } }
     this.drag = { x, y, dot, far: false, a: this.a, b: this.b }; this.shown = this.task.live; this.mood = 'smile'; this.move(x, y);
   }
-  /** Der weiße Punkt zum Vergrößern des Beets. */
-  handle({ ox, oy, c }) { const { a, b } = this, { fixed } = this.task; return a * b ? { x: ox + b * c + 5, y: oy + a * c + 5 } : { x: ox + c / 2, y: oy + (fixed ? a * c : c) / 2 }; }
+  /** Zahl der Felder im Beet. */
+  get area() { return gardenArea(this.task, this.a, this.b); }
+  /** Der weiße Punkt zum Vergrößern des Beets. Im Zählbeet liegt er auf dem nächsten freien Feld. */
+  handle({ ox, oy, c }) { const { a, b } = this, { fixed, count, rows, cols } = this.task, k = this.area; if (count && k < rows * cols) return { x: ox + (k % cols + .5) * c, y: oy + (Math.floor(k / cols) + .5) * c }; return a * b ? { x: ox + b * c + 5, y: oy + a * c + 5 } : { x: ox + c / 2, y: oy + (fixed ? a * c : c) / 2 }; }
+  /** Gehört das Feld zum Beet? Gezählt wird ab 0. */
+  has(i, j) { return this.task.count ? i * this.task.cols + j < this.area : i < this.a && j < this.b; }
   move(x, y) {
-    const d = this.drag; if (!d) return; const { c } = this.layout(), { rows, cols } = this.task; if (Math.hypot(x - d.x, y - d.y) > Math.max(14, c * .5)) d.far = true;
+    const d = this.drag; if (!d) return; const { c } = this.layout(), { rows, cols, count } = this.task; if (Math.hypot(x - d.x, y - d.y) > Math.max(14, c * .5)) d.far = true;
     // Ein Tipp auf den Punkt ist immer genau ein Schritt, egal welche Seite des Punktes der Finger trifft.
     // Beim Ziehen folgt die Ecke des Beets genau dem Weg des Fingers.
     let [a, b] = !d.dot || d.far && !(d.a * d.b) ? this.cell(x, y) : d.far ? [clamp(d.a + Math.round((y - d.y) / c), 1, rows), clamp(d.b + Math.round((x - d.x) / c), 1, cols)] : [Math.min(rows, d.a * d.b ? d.a + 1 : 1), Math.min(cols, d.b + 1)]; if (this.task.fixed) a = this.task.fixed;
-    if (a !== this.a || b !== this.b) { this.a = a; this.b = b; sfx.count(Math.min(Math.max(0, a + b - 2), 10)); }
+    if (count) { const k = Math.min(rows * cols - 1, gardenArea(this.task, d.a, d.b)); [a, b] = d.dot && !d.far ? [Math.floor(k / cols) + 1, k % cols + 1] : this.cell(x, y); }
+    if (a !== this.a || b !== this.b) { this.a = a; this.b = b; sfx.count(Math.min(Math.max(0, count ? (this.area - 1) % 10 : a + b - 2), 10)); }
   }
   async up() {
     const d = this.drag; if (!d) return; this.drag = null; this.shown = true; this.since = G.T;
-    if (this.task.live && this.a * this.b < this.task.n) return; // Es sind noch Samen im Sack, das Kind macht einfach weiter.
+    if (this.task.live && this.area < this.task.n) return; // Es sind noch Samen im Sack, das Kind macht einfach weiter.
     this.busy = true;
     if (!this.task.live) { sfx.leaf(); await this.wait(650); }
-    if (gardenOk(this.task, this.a, this.b)) { this.bloom = G.T; this.won = true; this.mood = 'joy'; const n = this.a * this.b; for (let i = 0; i < Math.min(n, 24); i++) { sfx.count(i % 11); await this.wait(60); } sfx.win(); const L = this.layout(); burst(L.ox + this.b * L.c / 2, L.oy - 6, 12, { key: 'bflyA', s: .7, v: 200, g: -260, life: 1.6 }); await this.wait(1500); this.finish([this.a, this.b]); return; }
+    if (gardenOk(this.task, this.a, this.b)) { this.bloom = G.T; this.won = true; this.mood = 'joy'; const n = this.area; for (let i = 0; i < Math.min(n, 24); i++) { sfx.count(i % 11); await this.wait(60); } sfx.win(); const L = this.layout(); burst(L.ox + (this.task.count && this.a > 1 ? this.task.cols : this.b) * L.c / 2, L.oy - 6, 12, { key: 'bflyA', s: .7, v: 200, g: -260, life: 1.6 }); await this.wait(1500); this.finish(this.task.count && this.a > 1 ? [this.a, this.task.cols, n] : [this.a, this.b]); return; }
     this.miss(); sfx.no(); await this.wait(this.task.live ? 900 : 1300); if (this.task.live) { this.a = d.a; this.b = d.b; sfx.leaf(); } this.mood = 'smile'; this.busy = false;
   }
   help() { return super.help() && (!this.shown || !gardenOk(this.task, this.a, this.b)); }
   draw(ctx) {
-    const { W, H, T } = G, L = this.layout(), { s, c, ox, oy } = L, { rows, cols, n, fixed } = this.task, { a, b } = this, area = a * b;
+    const { W, H, T } = G, L = this.layout(), { s, c, ox, oy } = L, { rows, cols, n, fixed, count, live } = this.task, { a, b, area } = this, wide = count && a > 1 ? cols : b;
+    // Umriss des Beets. Ist im Zählbeet die letzte Reihe kürzer, hat er eine Stufe.
+    const edge = () => { if (wide === b) { rr(ctx, ox - 7, oy - 7, b * c + 14, a * c + 14, 14); return; } const l = ox - 7, t = oy - 7, r = ox + cols * c + 7, m = oy + (a - 1) * c + 7, q = ox + b * c + 7, u = oy + a * c + 7; ctx.beginPath(); ctx.moveTo((l + r) / 2, t); for (const [x1, y1, x2, y2] of [[r, t, r, m], [r, m, q, m], [q, m, q, u], [q, u, l, u], [l, u, l, t], [l, t, r, t]]) ctx.arcTo(x1, y1, x2, y2, x1 === q && y1 === m ? 4 : 12); ctx.closePath(); };
     ctx.fillStyle = '#8fd07a'; ctx.fillRect(0, 0, W, H); ctx.strokeStyle = '#7cc068'; ctx.lineWidth = 4; ctx.lineCap = 'round';
     for (let i = 0; i < 46; i++) { const x = (i * 197) % W, y = (i * 311) % H; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 4, y - 11, x + 8, y); ctx.stroke(); }
     ctx.fillStyle = 'rgba(110,70,40,.2)'; for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) { rr(ctx, ox + j * c + 2, oy + i * c + 2, c - 4, c - 4, c * .18); ctx.fill(); }
-    if (area) { rr(ctx, ox - 7, oy - 7, b * c + 14, a * c + 14, 14); ctx.fillStyle = '#8a5a3b'; ctx.fill(); }
+    if (area) { edge(); ctx.fillStyle = '#8a5a3b'; ctx.fill(); }
     const over = this.shown && area > n && !this.drag, less = this.shown && area < n;
-    for (let i = 0; i < a; i++) for (let j = 0; j < b; j++) {
-      const k = i * b + j, x = ox + j * c, y = oy + i * c; rr(ctx, x + 3, y + 3, c - 6, c - 6, c * .17); ctx.fillStyle = this.shown && k >= n ? '#4a2c1a' : '#6e4329'; ctx.fill();
+    for (let i = 0; i < a; i++) for (let j = 0; j < wide; j++) {
+      if (!this.has(i, j)) continue; const k = i * wide + j, x = ox + j * c, y = oy + i * c; rr(ctx, x + 3, y + 3, c - 6, c - 6, c * .17); ctx.fillStyle = this.shown && k >= n ? '#4a2c1a' : '#6e4329'; ctx.fill();
       if (this.shown && k >= n) { if (over) { const q = Math.sin(T * 5 + k) * .12; num(ctx, '○', x + c / 2, y + c / 2, c * (.5 + q), '#ffb3a8'); } continue; }
       const grow = this.bloom > 0 ? clamp((T - this.bloom) * 4 - (i + j) * .3, 0, 1) : 0;
-      if (grow > 0) spr(ctx, 'fl' + i % 5, x + c / 2, y + c * .92, c / 46 * (grow + Math.sin(grow * Math.PI) * .3));
-      else if (this.shown && (this.task.live || (T - this.since) * area * 2 > k)) spr(ctx, 'seed', x + c / 2, y + c / 2, c / 40);
+      if (grow > 0) spr(ctx, 'fl' + (count ? 0 : i % 5), x + c / 2, y + c * .92, c / 46 * (grow + Math.sin(grow * Math.PI) * .3));
+      else if (count && k === area - 1) num(ctx, area, x + c / 2, y + c / 2, c * .56, '#fffaf0'); // Die letzte Blume trägt die Zahl, bis zu der gezählt wurde.
+      else if (this.shown && (live || (T - this.since) * area * 2 > k)) spr(ctx, 'seed', x + c / 2, y + c / 2, c / 40);
     }
-    if (this.bloom < 0 && area) { rr(ctx, ox - 7, oy - 7, b * c + 14, a * c + 14, 14); ctx.setLineDash([12, 9]); ctx.lineWidth = 5; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.setLineDash([]); }
+    if (this.bloom < 0 && area) { edge(); ctx.setLineDash([12, 9]); ctx.lineWidth = 5; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.setLineDash([]); }
     if (fixed) for (const y of [oy - 8, oy + rows * c + 8]) for (let x = ox; x <= ox + cols * c; x += 26) spr(ctx, 'rock', x, y + 8, .36);
-    if (this.level > 0) { const f = clamp(c * .6, 24, 38), chip = (t, x, y) => { rr(ctx, x - f * .72, y - f * .62, f * 1.44, f * 1.24, f * .5); ctx.fillStyle = '#fffaf0'; ctx.fill(); num(ctx, t, x, y, f); }; if (b) chip(b, ox + b * c / 2, oy - f * .95); if (a) chip(a, Math.max(f * .8 + 4, ox - f * 1.1), oy + a * c / 2); }
+    if (!live) { const f = clamp(c * .6, 24, 38), chip = (t, x, y) => { rr(ctx, x - f * .72, y - f * .62, f * 1.44, f * 1.24, f * .5); ctx.fillStyle = '#fffaf0'; ctx.fill(); num(ctx, t, x, y, f); }; if (b) chip(b, ox + b * c / 2, oy - f * .95); if (a) chip(a, Math.max(f * .8 + 4, ox - f * 1.1), oy + a * c / 2); }
     const { x: hx, y: hy } = this.handle(L); if (this.bloom < 0) { ctx.beginPath(); ctx.arc(hx, hy, 19 * s + Math.sin(T * 4) * 2, 0, TAU); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = '#24405a'; ctx.stroke(); }
     // Die Zahl auf dem Sack bleibt stehen: So viele Blumen werden es. Nur die Samen darüber werden weniger.
     const left = this.shown ? Math.max(0, n - area) : n, jump = less && !this.drag && this.busy ? Math.abs(Math.sin(T * 9)) * 12 : 0;
     spr(ctx, 'sack', L.sx, L.sy - jump, 1.15 * s); num(ctx, n, L.sx, L.sy - jump - 36 * s, 42 * s);
-    if (n <= 16) for (let i = 0; i < left; i++) spr(ctx, 'seed', L.sx + ((i % 5) - 2) * 21 * s, L.sy - jump - (104 + Math.floor(i / 5) * 22) * s, .85 * s);
+    if (n <= 20) for (let i = 0; i < left; i++) spr(ctx, 'seed', L.sx + ((i % 5) - 2) * 21 * s, L.sy - jump - (104 + Math.floor(i / 5) * 22) * s, .85 * s);
     drawFox(ctx, G.P.look, this.mood, L.fx, L.sy - (this.bloom > 0 ? Math.abs(Math.sin(T * 7)) * 18 : 0), .85 * s, { flip: -1, sy: 1 + Math.sin(T * 3) * .015 });
-    if (this.bloom > 0) { const k = clamp((T - this.bloom - .3) * 3, 0, 1), f = 62 * s * (k + Math.sin(k * Math.PI) * .25), y = Math.min(oy + a * c + 52 * s, H - G.bottom - 44 * s); if (k) { rr(ctx, ox + b * c / 2 - f * 1.05, y - f * .64, f * 2.1, f * 1.28, f * .5); ctx.fillStyle = '#fffaf0'; ctx.fill(); num(ctx, n, ox + b * c / 2, y, f); } }
-    if (this.help()) { let best; for (let i = 1; i <= rows; i++) for (let j = 1; j <= cols; j++) if (gardenOk(this.task, i, j) && (!best || Math.abs(i - j) < Math.abs(best[0] - best[1]))) best = [i, j]; const show = this.reveals() ? best : [Math.min(rows, a + 1), Math.min(cols, b + 1)]; this.guide(ctx, { x: hx, y: hy }, { x: ox + show[1] * c - c * .4, y: oy + show[0] * c - c * .4 }); }
+    if (this.bloom > 0) { const k = clamp((T - this.bloom - .3) * 3, 0, 1), f = 62 * s * (k + Math.sin(k * Math.PI) * .25), y = Math.min(oy + a * c + 52 * s, H - G.bottom - 44 * s); if (k) { rr(ctx, ox + wide * c / 2 - f * 1.05, y - f * .64, f * 2.1, f * 1.28, f * .5); ctx.fillStyle = '#fffaf0'; ctx.fill(); num(ctx, n, ox + wide * c / 2, y, f); } }
+    if (this.help()) { let best; for (let i = 1; i <= rows; i++) for (let j = 1; j <= cols; j++) if (gardenOk(this.task, i, j) && (!best || Math.abs(i - j) < Math.abs(best[0] - best[1]))) best = [i, j]; const show = this.reveals() ? best : count ? (k => [Math.floor(k / cols) + 1, k % cols + 1])(Math.min(area + 1, rows * cols - 1)) : [Math.min(rows, a + 1), Math.min(cols, b + 1)]; this.guide(ctx, { x: hx, y: hy }, { x: ox + show[1] * c - c * .4, y: oy + show[0] * c - c * .4 }); }
     else if (!this.won) spr(ctx, 'fly', L.fx - 60 * s, L.sy - (120 + Math.sin(T * 2.3) * 10) * s, .75 * s);
   }
 }

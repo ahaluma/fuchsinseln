@@ -42,7 +42,7 @@ Diese Zuordnung ist eine Einschätzung und kein geprüfter Lehrplan.
 | Treppe | 1 | 1 | 3 | 6 | 7 | 9 | 10 | 11 | 12 |
 | Muster | 1 | 1 | 2 | 4 | 5 | 6 | 7 | 8 | 8 |
 | Formen | 1 | 1 | 2 | 3 | 5 | 6 | 7 | 8 | 8 |
-| Garten | 1 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 7 |
+| Garten | 1 | 1 | 3 | 5 | 8 | 9 | 11 | 12 | 12 |
 | Tiere | 1 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 7 |
 
 Ohne Altersangabe beginnt eine neue Aufgabe etwas leichter als das, was das Kind bei anderen Aufgaben schon kann.
@@ -209,13 +209,20 @@ Loch und Steine haben denselben Maßstab. Auf Stufe 4 dreht sich der richtige St
 
 ### Garten (`garden`)
 
-1. Mengen bis 4 legen
-2. Zwei gleiche Reihen
-3. Gleiche Reihen bis 16
-4. Kleines Einmaleins bis 48
-5. Einmaleins bis 90
-6. Teilen: eine Seite ist vorgegeben
-7. Rechtecke bis 144
+1. Bis 3 zählen
+2. Bis 5 zählen
+3. Bis 10 zählen, erst fünf, dann weiter
+4. Bis 20 zählen in Fünferreihen
+5. Verdoppeln bis 10: zwei gleiche Reihen
+6. Gleiche Reihen bis 12
+7. Gleiche Reihen bis 16
+8. Einmaleins bis 25
+9. Einmaleins bis 48
+10. Einmaleins bis 90
+11. Teilen: eine Seite ist vorgegeben
+12. Rechtecke bis 144
+
+Die ersten vier Stufen sind reines Zählen: Blume für Blume in Reihen zu fünf, die letzte Reihe darf kürzer sein. So ist 7 einfach 5 und 2. Rechtecke kommen erst ab Stufe 5, die Zahlen für Reihen und Spalten erst mit dem Einmaleins ab Stufe 8.
 
 Auf kleinen Bildschirmen ist das Beet kleiner, damit jedes Feld gut zu treffen ist.
 

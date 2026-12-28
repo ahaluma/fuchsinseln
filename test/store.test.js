@@ -20,3 +20,10 @@ test('Eltern spielen als Gast mit Stufen passend zum Alter und ohne Platz im Spi
   assert.deepEqual(P.skills, forAge(fresh(0).skills, 8)); P.bag.tent = 1; P.skills.bridge.solved = 9; P.name = 'x';
   assert.equal(JSON.stringify(store), before); assert.equal(guest(null).skills.bridge.l, 0); assert.equal(guest(8).skills.bridge.solved, 0);
 });
+test('der Garten wird einmal auf die neuen Stufen umgerechnet, Blumen und Sterne bleiben', () => {
+  const at = (l, more = {}) => ({ age: 6, map: 5, steps: 3, skills: { garden: { l, streak: 2, solved: 7, clean: 5 } }, beds: { d0: [2, 4] }, practice: { garden: { recent: [], learned: { 0: [50, 1], 1: [60, 0] }, run: 1 } }, ...more });
+  const level = () => store.slots.map(s => s.skills.garden.l); apply({ slots: [at(1), at(2), at(3)] }); assert.deepEqual(level(), [2, 4, 8]);
+  const s = store.slots[0]; assert.equal(s.skills.garden.solved, 7); assert.deepEqual(s.beds, { d0: [2, 4] }); assert.deepEqual(Object.keys(s.practice.garden.learned), ['0', '2']);
+  const once = JSON.stringify(store); apply(JSON.parse(once)); assert.equal(JSON.stringify(store), once);
+  apply({ slots: [at(1, { skills: { garden: { l: 1 } } }), at(3, { age: 8, skills: { garden: { l: 3 } } }), at(1, { age: null, skills: { garden: { l: 0, solved: 1 } } })] }); assert.deepEqual(level(), [2, 7, 0]);
+});

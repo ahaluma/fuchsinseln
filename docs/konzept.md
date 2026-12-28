@@ -52,7 +52,7 @@ Schnee, Wüste und Regenwald sind je **eine große, zusammenhängende Insel**. S
 | Aufgabe | Was das Kind tut | Was es übt |
 | --- | --- | --- |
 | Brücke | Stäbe legen, bis die Lücke genau gefüllt ist | Längen, Zerlegen, Ergänzen |
-| Garten | Ein Beet aufziehen, in das alle Samen genau passen | Mengen, gleiche Reihen, Einmaleins |
+| Garten | Zuerst Blumen zählen und pflanzen, später ein Beet aufziehen, in das alle Samen genau passen | Zählen, Verdoppeln, gleiche Reihen, Einmaleins |
 | Tiere | Kirschen gerecht verteilen | Teilen, später mit Rest |
 | Hüpfsteine | Den fehlenden Stein einer Zahlenreihe legen | Zählen, Schritte vor und zurück |
 | Felsentor mit Waage | Beide Seiten gleich schwer machen | Gleichheit, Plus, fehlende Zahl. Auf hohen Stufen stehen ein oder zwei Geheimnis-Kisten auf der geraden Waage, und das Kind findet ihr Gewicht |

@@ -45,7 +45,7 @@ Der ganze Spielstand liegt als ein JSON-Objekt in `localStorage` unter dem Schl�
 | `broken` | id oder `null` | Hindernis, das gerade repariert werden muss |
 | `lastBroken` | id oder `null` | Zuletzt kaputtes Hindernis, damit nicht zweimal dasselbe dran ist |
 | `brokeAt` | Zahl | Summe aller gelösten Aufgaben, als zuletzt etwas kaputtging |
-| `beds` | `{ d0 … d5: [Reihen, Spalten] }` | Angelegte Beete im Blumengarten |
+| `beds` | `{ d0 … d5: [Reihen, Spalten, Zahl] }` | Angelegte Beete im Blumengarten. Die Zahl der Blumen steht nur dabei, wenn die letzte Reihe kürzer sein kann |
 | `chests` | `{ [id]: true }` | Geöffnete Truhen und Fässer |
 | `friends` | Liste von Tiernamen | Tiere, die schon Freunde sind |
 | `hearts` | `{ [Tier]: 1 bis 5 }` | Herzen im Freundebuch |
@@ -65,7 +65,7 @@ Der ganze Spielstand liegt als ein JSON-Objekt in `localStorage` unter dem Schl�
 | `house` | 0 bis 4 | Stufe des Hauses, die das Kind schon gesehen hat |
 | `pos` | `{ x, y }` oder `null` | Letzter Standort. `null` bedeutet vor dem Haus |
 | `map` | 5 | Fassung der Weltkarte |
-| `steps` | 3 | Fassung der Stufen |
+| `steps` | 4 | Fassung der Stufen |
 | `guests` | Objekt | Altes Feld aus der ersten Version, wird nicht mehr benutzt |
 
 ### Gast
@@ -111,8 +111,9 @@ Das Beispiel ist gekürzt. Fehlende Felder ergänzt das Spiel beim Laden.
 | --- | --- |
 | Eine Aufgabe fehlt in `skills` | Sie beginnt auf der Stufe, die zum Alter passt, ohne Alter auf 0 |
 | `map` ist nicht 5 | `pos` und `broken` werden geleert, weil Inseln oder Felswände anders liegen |
-| `steps` ist weder 2 noch 3 | Die alte Brückenstufe wird umgerechnet. Bis 6 Jahre beginnt sie neu nach Alter |
-| `steps` ist nicht 3 | Die Stufen von Waage und Zaubermaschine werden auf die Zählung mit den neuen Stufen umgerechnet |
+| `steps` ist nicht 2, 3 oder 4 | Die alte Brückenstufe wird umgerechnet. Bis 6 Jahre beginnt sie neu nach Alter |
+| `steps` ist nicht 3 oder 4 | Die Stufen von Waage und Zaubermaschine werden auf die Zählung mit den neuen Stufen umgerechnet |
+| `steps` ist nicht 4 | Die Stufe des Gartens wird mit `olderGarden()` umgerechnet. Wer bei gleichen Reihen war, beginnt etwas früher. Ein noch nicht gespielter Garten beginnt nach Alter |
 
 **Regeln für Änderungen**
 
