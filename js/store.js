@@ -27,6 +27,8 @@ function clean(raw, i) {
   return f;
 }
 export function apply(raw) { if (!isObj(raw) || !Array.isArray(raw.slots)) return false; store.sound = raw.sound !== false; store.lang = ['de', 'en', 'ne'].includes(raw.lang) ? raw.lang : null; store.digits = ['latin', 'deva'].includes(raw.digits) ? raw.digits : null; store.slots = [0, 1, 2].map(i => clean(raw.slots[i], i)); return true; }
+/** Ein Gast, wenn Eltern selbst spielen. Er steht in keinem Platz und wird deshalb nie gespeichert. */
+export const guest = age => { const P = fresh(0); return { ...P, age, skills: forAge(P.skills, age), played: true }; };
 /** Ein Platz ist belegt, sobald jemand gespielt oder ein Profil angelegt hat. */
 export const taken = s => s.played || !!s.name || s.age !== null || Object.values(s.skills).some(k => k.l > 0);
 export function load() { try { apply(JSON.parse(localStorage.getItem(KEY))); } catch { /* ohne Speicher spielt es sich trotzdem */ } }

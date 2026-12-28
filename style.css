@@ -22,6 +22,9 @@ h3 { margin: 12px 0 2px; font-size: 17px; }
 details p { margin: 0; }
 p { margin: 6px 0; }
 .tabs { margin: 18px 0 8px; }
+/* Name und Alter nebeneinander, damit das Profil auf einen Blick passt. */
+.form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form label { font-size: 19px; font-weight: 700; }
 .sheet > h2 { margin-top: 24px; }
 .sheet > h2 + .tabs { margin-top: 8px; }
 .tabs > span { flex-basis: 100%; font-size: 19px; font-weight: 700; }
