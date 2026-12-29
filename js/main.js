@@ -1,4 +1,4 @@
-import { FONT, drawFox, loadArt, loadFox, rr, spr } from './art.js';
+import { FONT, drawFox, loadArt, loadFox, loadTitle, rr, spr } from './art.js';
 import { pause, setSound, sfx, unlock } from './audio.js';
 import { G, Scene, drawParts, drawWipe, go, size } from './core.js';
 import { applyLang, t } from './i18n.js';
@@ -7,6 +7,10 @@ import { load, save, store } from './store.js';
 import { World } from './world.js';
 
 const cv = document.getElementById('game'), ctx = cv.getContext('2d'), TAU = Math.PI * 2;
+
+/** Alle übrigen Bilder. Sie entstehen, während das Startbild schon zu sehen ist, und die Inselwelt wartet auf sie. */
+let art;
+const play = (x, y) => art.then(() => go(() => new World(() => new Title()), x, y));
 
 class Title extends Scene {
   constructor() { super(); this.refresh(); }
@@ -17,11 +21,11 @@ class Title extends Scene {
   buttons() { return [{ ...this.corner(store.sound ? 'bSound' : 'bMute', () => { store.sound = !store.sound; setSound(store.sound); save(); }) }]; }
   down(x, y) {
     if (this.press = this.onParents(x, y)) return;
-    const i = this.seats().findIndex(p => Math.abs(x - p.x) < 80 * p.s && y < p.y + 40 * p.s && y > p.y - 160 * p.s); if (i < 0 || G.wipe) return;
-    G.P = store.slots[i]; G.P.played = true; this.on = i; sfx.win(); save(); const p = this.seats()[i]; go(() => new World(() => new Title()), p.x, p.y - 70 * p.s);
+    const i = this.seats().findIndex(p => Math.abs(x - p.x) < 80 * p.s && y < p.y + 40 * p.s && y > p.y - 160 * p.s); if (i < 0 || G.wipe || this.on !== undefined) return;
+    G.P = store.slots[i]; G.P.played = true; this.on = i; sfx.win(); save(); const p = this.seats()[i]; play(p.x, p.y - 70 * p.s);
   }
   /** Erst beim Loslassen, damit derselbe Tipp nicht schon eine Taste der Frage trifft. */
-  up(x, y) { const open = this.press && this.onParents(x, y) && !G.wipe; this.press = false; if (open) openParents(P => { G.P = P; loadFox(P.look); go(() => new World(() => new Title())); }); }
+  up(x, y) { const open = this.press && this.onParents(x, y) && !G.wipe; this.press = false; if (open) openParents(P => { G.P = P; loadFox(P.look); play(); }); }
   /** Name und Untertitel oben zwischen den beiden Knöpfen. */
   sign() {
     const g = this.parents(), L = t(), max = (g.x - g.r - 14 - G.W / 2) * 2, y = g.y;
@@ -67,8 +71,9 @@ addEventListener('resize', resize); addEventListener('orientationchange', () => 
 document.addEventListener('visibilitychange', () => { pause(document.hidden); if (document.hidden) { if (G.scene?.keep) G.scene.keep(); else save(); } });
 
 load(); applyLang(); setSound(store.sound); resize();
-await Promise.all([loadArt(), ...store.slots.map(s => loadFox(s.look))]);
+await Promise.all([loadTitle(store.slots.flatMap(s => s.friends.slice(0, 3).map(f => f + '-smile'))), ...store.slots.map(s => loadFox(s.look))]);
 G.scene = new Title(); document.getElementById('wait').remove(); requestAnimationFrame(loop);
+art = new Promise(done => setTimeout(done, 50)).then(loadArt);
 if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
 if ('serviceWorker' in navigator && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => {});
 globalThis.fuchs = { G, store, step: (s, dt = 1 / 60, show) => { run = false; for (let t = 0; t < s; t += dt) frame(dt, show); }, live: () => { run = true; } };
