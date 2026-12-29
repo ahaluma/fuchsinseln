@@ -34,6 +34,7 @@ Das Bild zeigt die wichtigsten Verbindungen, nicht jeden Import. Was in welcher 
 ## Grundbausteine
 
 - **Zeichnen:** Alles im Spiel wird auf eine Zeichenfläche (Canvas 2D) gemalt. Bilder stehen als SVG im Code und werden beim Start einmal in Pixel umgerechnet. Nur der Elternbereich besteht aus HTML.
+- **Schneller Start:** `index.html` nennt alle Dateien aus `js/` als `modulepreload`, damit der Browser sie gleichzeitig holt. Vor dem Startbild entstehen nur dessen Bilder (`loadTitle()` in `js/art.js`), alle anderen danach. Die Inselwelt öffnet sich erst, wenn sie fertig sind.
 - **Szene:** Jeder Bildschirm ist eine Klasse, die von `Scene` in `js/core.js` erbt. `G.scene` ist die aktive Szene, `go()` wechselt sie mit einer runden Blende.
 - **Spielzeit:** `scene.wait(ms)` wartet in Spielzeit. Nach einem Szenenwechsel läuft wartender Code nicht weiter.
 - **Aufgabe:** Jede Aufgabe erbt von `Puzzle` in `js/puzzles.js`, Hindernisse von `Obstacle` in `js/obstacles.js`. `miss()` zählt einen Fehlversuch, `finish()` passt die Stufe an, speichert und zeigt das Geschenk.
@@ -47,7 +48,7 @@ Das Bild zeigt die wichtigsten Verbindungen, nicht jeden Import. Was in welcher 
 `sw.js` speichert beim ersten Besuch alle Dateien aus der Liste `FILES`. Danach kommen sie zuerst aus dem Speicher des Geräts.
 
 - Bei jeder Änderung an ausgelieferten Dateien muss `VERSION` in `sw.js` steigen. Sonst sehen Geräte die neue Version nie.
-- Neue Dateien müssen in `FILES` stehen, sonst fehlen sie ohne Internet.
+- Neue Dateien müssen in `FILES` stehen, sonst fehlen sie ohne Internet. Neue Dateien in `js/` brauchen außerdem eine Zeile `modulepreload` in `index.html`.
 - Ein Gerät holt eine neue Version beim Öffnen im Hintergrund und zeigt sie erst beim nächsten Start.
 - Der Offline-Betrieb braucht `https://` oder `localhost`.
 - Safari kann Daten von Webseiten nach [7 Tagen ohne Nutzung](https://developer.mozilla.org/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria) löschen. Auf dem iPhone und iPad gehört das Spiel deshalb auf den Home-Bildschirm.
@@ -72,6 +73,7 @@ npm test    # Tests mit dem eingebauten Testlauf von Node
 | `test/gifts.test.js` | Kein Geschenk kommt doppelt, Reihenfolge von Neuem, Wachsen und Seltenem, Kleidung |
 | `test/stars.test.js` | Sternbilder haben zehn Sterne, Boote und Haus kommen zur richtigen Zeit |
 | `test/store.test.js` | Alte Spielstände behalten ihren Fortschritt |
+| `test/page.test.js` | Alle Dateien aus `js/` stehen in `index.html` und in `sw.js` |
 | `test/i18n.test.js` | Alle Sprachen haben dieselben Texte, jede Stufe einen Namen und jede Aufgabe einen Ort |
 
 Für Tests im Browser gibt es `fuchs` in der Konsole: `fuchs.step(2)` spielt zwei Sekunden vor und hält an, `fuchs.live()` lässt weiterlaufen, `fuchs.store` ist der Spielstand.

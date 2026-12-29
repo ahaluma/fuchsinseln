@@ -241,6 +241,8 @@ export function item(ctx, k, q, x, y, s, o) { const key = q ? `${k}*${q}` : k; i
 export const loadItem = (k, q) => q && S[k] ? raster(`${k}*${q}`, finer(k, S[k], q)) : Promise.resolve();
 /** Umriss eines Tieres für das Freundebuch, solange das Kind es noch nicht kennt. */
 const shadow = (k, from = k + '-smile', col = 'rgba(36,64,90,.55)') => { const i = cache.get(from); if (!i) return; const c = document.createElement('canvas'); c.width = i.c.width; c.height = i.c.height; const x = c.getContext('2d'); x.drawImage(i.c, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height); cache.set(k + '-shadow', { ...i, c }); };
+/** Nur die Bilder des Startbilds und weitere aus `more`, damit das Spiel schnell erscheint. Den Rest holt loadArt(). */
+export const loadTitle = more => Promise.all(['cloud', 'balloon', 'boat', 'hand', 'bParents', 'bSound', 'bMute', ...more].filter(has).map(k => raster(k, S[k])));
 export const loadArt = async () => { await Promise.all(Object.entries(S).map(([k, v]) => raster(k, v))); FOLK.forEach(k => shadow(k)); shadow('rocket', 'rocket'); for (const k of [...Object.keys(SHIP), 'house1', 'house2', 'house3', 'house4']) shadow(k, k, 'rgba(255,255,255,.75)'); for (const k of [...HATS, ...Object.keys(ACC)]) shadow(k, k, 'rgba(36,64,90,.2)'); };
 const FACES = ['smile', 'joy', 'oh'], foxKey = (m, look) => `fox-${m}-${look.scarf}-${look.hat}-${look.eyes}-${look.neck}-${look.feet}`, worn = [], shown = {};
 /** Zeichnet den Fuchs mit seiner Kleidung vor. Nur die letzten acht Kombinationen bleiben im Speicher. */
