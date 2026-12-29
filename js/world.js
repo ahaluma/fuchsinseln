@@ -1,4 +1,5 @@
 // Die offene Welt: Inseln, Laufen, Segeln, Entdecken und Schmücken.
+import { kindAt } from './math.js';
 import { drawFox, item, loadItem, num, rod, rodColor, rr, spr } from './art.js';
 import { sfx } from './audio.js';
 import { G, Scene, burst, clamp, giveItem, go, near, size } from './core.js';
@@ -198,7 +199,7 @@ export class World extends Scene {
 
   enter(s) {
     const P = this.P, sx = this.sx(this.f.x), sy = this.sy(this.f.y) - 40, back = after => () => { const w = new World(this.back); after?.(w); return w; };
-    if (s.kind === 'bridge') { const Play = TASKS[s.b.by], far = this.comp(this.f.x, this.f.y) === s.b.cb; go(() => new Play(r => go(back(w => { if (r) { w.cross(s.b, far); } })), r => { P.bridges[s.b.id] = r; if (P.broken === s.b.id) P.broken = null; }, s.b.reward && !P.bridges[s.b.id] ? s.b.reward : null, s.b.scene), sx, sy); }
+    if (s.kind === 'bridge') { const Play = TASKS[kindAt(P, s.b)], far = this.comp(this.f.x, this.f.y) === s.b.cb; go(() => new Play(r => go(back(w => { if (r) { w.cross(s.b, far); } })), r => { P.bridges[s.b.id] = r; if (P.broken === s.b.id) P.broken = null; }, s.b.reward && !P.bridges[s.b.id] ? s.b.reward : null, s.b.scene), sx, sy); }
     else if (s.kind === 'bed') go(() => new Garden(() => go(back()), r => { P.beds[s.b.id] = r; }), sx, sy);
     else if (s.kind === 'friend') this.meetFriend(s.b, back, sx, sy);
     else if (s.kind === 'play') { if (s.b.k === 'saw') { const pal = this.pals.find(p => p.on === 'saw')?.k || today[0]; go(() => new Seesaw(() => go(back()), () => {}, pal), sx, sy); } else if (s.b.k === 'coaster') {
@@ -215,7 +216,7 @@ export class World extends Scene {
   meetFriend(f, back, sx, sy) {
     const P = this.P, first = !known(P, f.k); if (!hasWish(P, f)) { this.hello(f.k, f.x, f.y); if (greeted(P, f.k)) { this.stick = { k: f.k, t: 0, x: f.x, y: f.y }; } save(); return; }
     const done = r => go(back(w => { if (r) { w.hello(f.k, f.x, f.y); w.stick = { k: f.k, t: 0, x: f.x, y: f.y }; } })), commit = () => helped(P, f.k), scene = LOOKS[{ wood: 'wald', snow: 'schnee', desert: 'wueste', jungle: 'regenwald' }[f.place] || 'wald'].scene;
-    go(() => { const q = f.by === 'garden' ? new Garden(done, commit) : TASKS[f.by] ? new TASKS[f.by](done, commit, null, scene) : new Animals(done, commit, f.k); q.ground = GROUND[f.place]; if (first) q.giftKey = f.gift; return q; }, sx, sy);
+    go(() => { const q = f.by === 'garden' ? new Garden(done, commit) : TASKS[f.by] ? new TASKS[kindAt(P, f)](done, commit, null, scene) : new Animals(done, commit, f.k); q.ground = GROUND[f.place]; if (first) q.giftKey = f.gift; return q; }, sx, sy);
   }
   hello(k, x, y) { this.joy[k] = 1.6; this.mood = 'joy'; sfx.pet(); burst(this.sx(x), this.sy(y) - 60, 9, { key: 'heart', s: .5, v: 150, g: -50 }); this.wait(1500).then(() => { this.mood = 'smile'; }); }
   openBook() { this.keep(); const back = () => new World(this.back); go(() => new Book(back, f => { const w = back(), p = PALS.find(p => p.k === f.k); if (!p) { if (f.place === 'sea') w.goSpot(w.subSpot()); else w.visitSpace(); return w; } w.goSpot({ kind: 'friend', b: p, x: p.x + 80, y: p.y + 45 }); return w; }), G.left + 40, G.top + 100); }
@@ -388,7 +389,7 @@ export class World extends Scene {
     const done = this.built(b) || this.snap?.b === b && !this.snap.hit, near = this.reach(b); for (let k = 0; k < 3; k++) { const q = (k + .5) / 3, x = b.p.x + (b.q.x - b.p.x) * q, y = b.p.y + (b.q.y - b.p.y) * q + (k % 2 ? 9 : -3); ctx.beginPath(); ctx.ellipse(x, y, 20, 15, 0, 0, TAU);
       if (k === 1 && !done) { if (!near) continue; ctx.fillStyle = `rgba(255,255,255,${.25 + .16 * Math.sin(G.T * 4)})`; ctx.fill(); ctx.setLineDash([7, 6]); ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.stroke(); ctx.setLineDash([]); continue; }
       ctx.save(); ctx.translate(0, 9); ctx.fillStyle = 'rgba(40,20,10,.45)'; ctx.fill(); ctx.restore(); ctx.beginPath(); ctx.ellipse(x, y, 20, 15, 0, 0, TAU); ctx.fillStyle = '#fff1d6'; ctx.fill(); ctx.strokeStyle = 'rgba(36,64,90,.45)'; ctx.lineWidth = 3; ctx.stroke(); }
-    if (b.by === 'magic') { const x = b.p.x - Math.sign(b.q.x - b.p.x) * 14, y = b.p.y - 34; rr(ctx, x - 23, y - 46, 46, 44, 12); ctx.fillStyle = '#8d6fd1'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#24405a'; ctx.stroke(); ctx.beginPath(); ctx.arc(x, y - 24, 12, 0, TAU); ctx.fillStyle = '#ffe27a'; ctx.fill(); ctx.save(); ctx.translate(x, y - 24); ctx.rotate(G.T); ctx.fillStyle = '#fff'; ctx.beginPath(); for (let k = 0; k < 8; k++) { const q = k % 2 ? 3 : 9; ctx.lineTo(Math.cos(k * TAU / 8) * q, Math.sin(k * TAU / 8) * q); } ctx.fill(); ctx.restore(); }
+    if (kindAt(this.P, b) === 'magic') { const x = b.p.x - Math.sign(b.q.x - b.p.x) * 14, y = b.p.y - 34; rr(ctx, x - 23, y - 46, 46, 44, 12); ctx.fillStyle = '#8d6fd1'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#24405a'; ctx.stroke(); ctx.beginPath(); ctx.arc(x, y - 24, 12, 0, TAU); ctx.fillStyle = '#ffe27a'; ctx.fill(); ctx.save(); ctx.translate(x, y - 24); ctx.rotate(G.T); ctx.fillStyle = '#fff'; ctx.beginPath(); for (let k = 0; k < 8; k++) { const q = k % 2 ? 3 : 9; ctx.lineTo(Math.cos(k * TAU / 8) * q, Math.sin(k * TAU / 8) * q); } ctx.fill(); ctx.restore(); }
   }
   /** Zugbrücke: offen liegt sie flach, sonst steht das Brett schräg in der Luft. */
   drawLift(ctx, b) {
@@ -453,7 +454,7 @@ export class World extends Scene {
     if (p.at === 'bay') { ctx.save(); ctx.translate(p.x, p.y); ctx.scale(1, .55); rr(ctx, -80, -46, 160, 110, 16); ctx.fillStyle = '#ff9a9a'; ctx.fill(); ctx.fillStyle = '#fff'; for (let i = 0; i < 4; i++) ctx.fillRect(-64 + i * 38, -46, 14, 110); ctx.restore(); }
     spr(ctx, `${p.k}-${joy ? 'joy' : 'smile'}`, p.x, p.y + 4 - hop, .8, { sy: 1 + Math.sin(T * 3 + p.seed) * .02 }); if (known(this.P, p.k)) spr(ctx, 'heart', p.x - 52, p.y - 78, .6);
     if (!wish || joy || this.deco) return; const y = p.y - 112 + Math.sin(T * 2.5) * 5, x = p.x + 66; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(x, y, p.by === 'animals' ? 36 : 44, 30, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.arc(p.x + 40, p.y - 78, 7, 0, TAU); ctx.fill();
-    if (p.by === 'animals') spr(ctx, 'cherry', x, y + 5, 1); else if (p.by === 'garden') spr(ctx, 'sack', x, y + 24, .52); else { ctx.save(); ctx.translate(x - 48 * .66, y - 10); ctx.scale(.66, .66); this.sign(ctx, p.by); ctx.restore(); }
+    if (p.by === 'animals') spr(ctx, 'cherry', x, y + 5, 1); else if (p.by === 'garden') spr(ctx, 'sack', x, y + 24, .52); else { ctx.save(); ctx.translate(x - 48 * .66, y - 10); ctx.scale(.66, .66); this.sign(ctx, kindAt(this.P, p)); ctx.restore(); }
   }
   /** Spielgeräte mit den Tieren und dem Fuchs, der gerade mitspielt. */
   drawPlay(ctx, q) {
@@ -486,7 +487,7 @@ export class World extends Scene {
   drawMark(ctx, s) {
     const T = G.T, x = s.cx ?? s.x, y = s.cy ?? s.y, bob = Math.sin(T * 3) * 7; if (s.kind === 'friend') return;
     if (s.kind === 'play') { ctx.save(); ctx.translate(x - 48, y - (s.b.k === 'saw' ? 92 : 60) + bob); rr(ctx, -12, -14, 120, 56, 20); ctx.fillStyle = '#fffaf0'; ctx.fill(); ctx.beginPath(); ctx.moveTo(38, 40); ctx.lineTo(58, 40); ctx.lineTo(48, 56); ctx.fill(); this.sign(ctx, s.b.k === 'saw' ? 'gate' : 'bridge'); ctx.restore(); return; }
-    if (s.kind === 'bridge') { const k = (T * .8) % 1; ctx.strokeStyle = `rgba(255,255,255,${1 - k})`; ctx.lineWidth = 7; ctx.beginPath(); ctx.ellipse(x, y, 28 + k * 42, 16 + k * 24, 0, 0, TAU); ctx.stroke(); ctx.save(); ctx.translate(x - 48, y - 104 + bob); rr(ctx, -12, -14, 120, 56, 20); ctx.fillStyle = '#fffaf0'; ctx.fill(); ctx.beginPath(); ctx.moveTo(38, 40); ctx.lineTo(58, 40); ctx.lineTo(48, 56); ctx.fill(); this.sign(ctx, s.b.by); ctx.restore(); }
+    if (s.kind === 'bridge') { const k = (T * .8) % 1; ctx.strokeStyle = `rgba(255,255,255,${1 - k})`; ctx.lineWidth = 7; ctx.beginPath(); ctx.ellipse(x, y, 28 + k * 42, 16 + k * 24, 0, 0, TAU); ctx.stroke(); ctx.save(); ctx.translate(x - 48, y - 104 + bob); rr(ctx, -12, -14, 120, 56, 20); ctx.fillStyle = '#fffaf0'; ctx.fill(); ctx.beginPath(); ctx.moveTo(38, 40); ctx.lineTo(58, 40); ctx.lineTo(48, 56); ctx.fill(); this.sign(ctx, kindAt(this.P, s.b)); ctx.restore(); }
     else if (s.kind === 'bed') spr(ctx, 'sack', x, y - 8 + bob, .78);
     else for (let i = 0; i < 3; i++) { const a = T * 1.6 + i * 2.1; ctx.fillStyle = `rgba(255,244,160,${.5 + .5 * Math.sin(T * 5 + i * 2)})`; ctx.beginPath(); ctx.arc(x + Math.cos(a) * 56, y - 14 + Math.sin(a) * 38, 6, 0, TAU); ctx.fill(); }
   }

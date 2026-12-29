@@ -67,6 +67,11 @@ Ein Zeichen behält überall dieselbe Bedeutung. Der Haken kommt nur dort vor, w
 - Ein Tipp auf ein Hindernis führt immer genau dorthin.
 - Offene und gelöste Hindernisse müssen sich auf den ersten Blick unterscheiden.
 
+### Zugbrücke
+
+- Der Steg am anderen Ufer ist aus demselben Holz wie das Brett. So sieht das Kind, dass er die Brücke verlängert.
+- Das Ende des Bretts und der Anfang des Stegs tragen dieselbe rosa Marke. Treffen sie sich, werden beide grün. Kein Korb verdeckt die Marken.
+
 ### Beet im Garten
 
 - Die Zahl auf dem Sack bleibt die ganze Zeit gleich: So viele Blumen werden es. Nur die Samen über dem Sack werden weniger.

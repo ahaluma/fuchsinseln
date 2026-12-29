@@ -6,6 +6,7 @@ import { PETS } from './art.js';
  * at     Insel, auf der es wohnt, x und y als Abstand zur Inselmitte
  * place  Ort in der Navigation und im Freundebuch
  * by     Art der Aufgabe, wenn das Tier einen Wunsch hat: animals, garden oder ein Hindernis wie steps, gate, lift, magic, wings und drum
+ * soon   Aufgabe, solange die Zaubermaschine für das Kind noch zu schwer ist
  * gift   Andenken aus der Heimat für die erste Hilfe, nie ein Tier
  * always Hat immer einen Wunsch, damit das Teilen in der Tierbucht jederzeit geübt werden kann
  */
@@ -18,7 +19,7 @@ export const FRIENDS = [
   { k: 'bear', at: 'wood', place: 'wood', x: 95, y: 20, by: 'animals', gift: 'pine' },
   { k: 'owl', at: 'p-b8', place: 'wood', x: 30, y: 0, by: 'pattern', gift: 'birdhouse' },
   { k: 'penguin', at: 'snow', place: 'snow', x: -585, y: 60, by: 'lift', gift: 'snowpine' },
-  { k: 'seal', at: 'snow', place: 'snow', x: 560, y: -40, by: 'magic', gift: 'sled' },
+  { k: 'seal', at: 'snow', place: 'snow', x: 560, y: -40, by: 'magic', soon: 'steps', gift: 'sled' },
   { k: 'turtle', at: 'desert', place: 'desert', x: 470, y: 60, by: 'animals', gift: 'cactus' },
   { k: 'monkey', at: 'jungle', place: 'jungle', x: -580, y: 50, by: 'drum', gift: 'jungle' },
   { k: 'parrot', at: 'jungle', place: 'jungle', x: 570, y: -60, by: 'wings', gift: 'hammock' },

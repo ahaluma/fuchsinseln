@@ -110,6 +110,13 @@ export class Lift extends Obstacle {
     if (v === 1) { spr(ctx, 'cherry', x, y + 6 * k, 1.35 * k); return; }
     spr(ctx, v === 10 ? 'sack' : 'chest', x, y + (v === 10 ? 38 : 32) * k, (v === 10 ? .78 : .8) * k); const f = 26 * k; rr(ctx, x - f * 1.05, y - f * .5, f * 2.1, f * 1.15, f * .4); ctx.fillStyle = '#fffaf0'; ctx.fill(); num(ctx, v, x, y + f * .08, f);
   }
+  /** Holz für das Brett und für den Steg am anderen Ufer. */
+  plank(ctx, x, w, y) {
+    const { s } = this.L; rr(ctx, x, y - 4 * s, w, 13 * s, 5 * s); ctx.fillStyle = '#b9784c'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#6b4226'; ctx.stroke();
+    ctx.beginPath(); for (let k = x + 22 * s; k < x + w - 8 * s; k += 22 * s) { ctx.moveTo(k, y - 3 * s); ctx.lineTo(k, y + 8 * s); } ctx.stroke();
+  }
+  /** Marke am Ende des Bretts und am Anfang des Stegs: Hier müssen sich die beiden berühren. */
+  mark(ctx, x, y, meet) { const { s } = this.L; rr(ctx, x, y - 10 * s, 17 * s, 25 * s, 5 * s); ctx.fillStyle = meet ? '#7ed957' : '#ff5fa2'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke(); }
   load(ctx, p, n) {
     const s = this.L.s, k = .8 * s; spr(ctx, 'basket', p.x, p.y, k, { rot: 0 }); if (n && n <= 10) for (let i = 0; i < n; i++) { const row = Math.floor(i / 5), m = Math.min(5, n - row * 5); spr(ctx, 'cherry', p.x + (i % 5 - (m - 1) / 2) * 17 * s, p.y - (56 + row * 17) * s, .72 * s); }
     else if (n) for (let i = 0; i < 5; i++) spr(ctx, 'cherry', p.x + (i - 2) * 17 * s, p.y - 56 * s, .72 * s);
@@ -122,11 +129,15 @@ export class Lift extends Obstacle {
     // Anderes Ufer
     ctx.fillStyle = K.cliff; ctx.beginPath(); ctx.moveTo(W, top); ctx.lineTo(fx, top); ctx.lineTo(fx + 10 * s, (top + sea) / 2); ctx.lineTo(fx + 2 * s, sea + 4); ctx.lineTo(W, sea + 4); ctx.fill(); ctx.fillStyle = K.line; ctx.fillRect(fx + 9 * s, (top + sea) / 2, W, 5); rr(ctx, fx, top - 5, W, 20 * s, 9 * s); ctx.fillStyle = K.grass; ctx.fill();
     ctx.setLineDash([10, 9]); ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.moveTo(px + 20 * s, gy); ctx.lineTo(W, gy); ctx.stroke(); ctx.setLineDash([]);
-    if (pip) for (let i = 0; i < Math.abs(diff); i++) { const y = diff > 0 ? gy - (i + 1) * u : gy + i * u, x = fx + 12 * s; rr(ctx, x, y + 2, 40 * s, u - 4, 7 * s); if (diff > 0) { ctx.fillStyle = '#fff1d6'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke(); } else { ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.fill(); ctx.setLineDash([6, 5]); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke(); ctx.setLineDash([]); } ctx.beginPath(); ctx.arc(x + 20 * s, y + u / 2, u * .17, 0, TAU); ctx.fillStyle = INK; ctx.fill(); }
+    // Steg am anderen Ufer: dasselbe Holz wie das Brett, und beide Enden tragen dieselbe Marke. Treffen sie sich, werden sie grün.
+    const goal = this.up_(diff), cx = px + Math.sqrt(LA * LA - goal * goal), meet = this.open && this.fill === this.task.need && Math.abs(this.rise - goal) < 3 * s;
+    this.plank(ctx, cx, W + 20 - cx, top);
+    if (pip) for (let i = 0; i < Math.abs(diff); i++) { const y = diff > 0 ? gy - (i + 1) * u : gy + i * u, x = fx + 26 * s; rr(ctx, x, y + 2, 40 * s, u - 4, 7 * s); if (diff > 0) { ctx.fillStyle = '#fff1d6'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke(); } else { ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.fill(); ctx.setLineDash([6, 5]); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke(); ctx.setLineDash([]); } ctx.beginPath(); ctx.arc(x + 20 * s, y + u / 2, u * .17, 0, TAU); ctx.fillStyle = INK; ctx.fill(); }
     else { const t = (diff > 0 ? '+' : '−') + Math.abs(diff), f = 32 * s, w = Math.min(W - fx - 8, f * (.75 + t.length * .6)), x = fx + (W - fx) / 2, y = top - 62 * s; ctx.fillStyle = '#7a4e33'; ctx.fillRect(x - 4 * s, y, 8 * s, 62 * s); rr(ctx, x - w / 2, y - f * .7, w, f * 1.4, f * .35); ctx.fillStyle = diff > 0 ? '#ffe27a' : '#bfe3ff'; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = INK; ctx.stroke(); num(ctx, t, x, y, Math.min(f, w / (t.length * .66))); }
     // Brett mit beiden Körben
-    const a = this.end(0).a; ctx.save(); ctx.translate(px, gy); ctx.rotate(-a); rr(ctx, -SA, -4 * s, SA + LA, 13 * s, 5 * s); ctx.fillStyle = '#b9784c'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#6b4226'; ctx.stroke(); ctx.beginPath(); for (let x = -SA + 22 * s; x < LA - 8 * s; x += 22 * s) { ctx.moveTo(x, -3 * s); ctx.lineTo(x, 8 * s); } ctx.stroke(); ctx.restore();
-    this.load(ctx, this.end(LA * .78), far); this.load(ctx, this.basket(), this.fill);
+    const a = this.end(0).a; ctx.save(); ctx.translate(px, gy); ctx.rotate(-a); this.plank(ctx, -SA, SA + LA, 0); ctx.restore();
+    this.load(ctx, this.end(LA * .62), far); this.load(ctx, this.basket(), this.fill);
+    this.mark(ctx, cx, top, meet); ctx.save(); ctx.translate(px, gy); ctx.rotate(-a); this.mark(ctx, LA - 17 * s, 0, meet); ctx.restore();
     // Gelenk mit rotem Stift
     ctx.beginPath(); ctx.arc(px, gy + 3 * s, 11 * s, 0, TAU); ctx.fillStyle = '#ffd23f'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke(); if (!this.open) { ctx.strokeStyle = '#e8435a'; ctx.lineWidth = 9 * s; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(px, gy - 14 * s); ctx.lineTo(px, gy + 26 * s); ctx.stroke(); ctx.beginPath(); ctx.arc(px, gy + 34 * s, 9 * s, 0, TAU); ctx.lineWidth = 6 * s; ctx.stroke(); }
     this.drawTray(ctx, L); units.forEach((v, i) => { const p = L.at[i]; rr(ctx, p.x - 42 * s, p.y - 34 * s, 84 * s, 68 * s, 18 * s); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = INK; ctx.stroke(); this.fruit(ctx, v, p.x, p.y, s); });

@@ -289,6 +289,10 @@ export const giveUp = skill => ({ ...skill, l: Math.max(0, skill.l - 1), streak:
 
 export const AGES = [4, 5, 6, 7, 8, 9, 10, 11, 12];
 const START = { bridge: [0, 0, 2, 6, 10, 12, 13, 14, 14], garden: [0, 0, 2, 4, 7, 8, 10, 11, 11], animals: [0, 0, 1, 2, 3, 4, 5, 6, 6], steps: [0, 0, 2, 4, 6, 8, 9, 10, 11], gate: [0, 0, 2, 4, 7, 9, 11, 13, 15], lift: [0, 0, 2, 4, 6, 8, 9, 10, 11], magic: [0, 0, 2, 3, 5, 9, 10, 12, 16], wings: [0, 0, 1, 3, 4, 5, 6, 8, 9], drum: [0, 0, 1, 3, 4, 6, 7, 8, 9], stairs: [0, 0, 2, 5, 6, 8, 9, 10, 11], pattern: [0, 0, 1, 3, 4, 5, 6, 7, 7], shapes: [0, 0, 1, 2, 4, 5, 6, 7, 7] };
+/** Ab hier kommt die Zaubermaschine: Das Kind ist mindestens 6 oder zählt schon sicher bis 10 vor und zurück. Wer dort bereits weiter ist, behält sie. */
+export const machineReady = ({ age, skills }) => age >= 6 || skills.steps.l >= 4 || skills.magic.l >= 2;
+/** Welche Aufgabe an einem Ort gestellt wird. `soon` steht dort, solange die Zaubermaschine noch zu schwer ist. */
+export const kindAt = (P, o) => o.by === 'magic' && o.soon && !machineReady(P) ? o.soon : o.by;
 /** Setzt die Startstufen passend zum Alter, aber nur für Aufgaben, die das Kind noch nicht gespielt hat. Eine erreichte Stufe ändert sich dadurch nie. */
 export function forAge(skills, age) {
   const i = AGES.indexOf(age); if (i < 0) return skills;

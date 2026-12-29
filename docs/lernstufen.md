@@ -120,6 +120,8 @@ Die Wippe auf dem Spielplatz nutzt die Stufe der Waage.
 
 ### Zaubermaschine (`magic`)
 
+Sie kommt erst, wenn das Kind mindestens 6 ist oder bei den Hüpfsteinen Stufe 5 erreicht hat, also sicher bis 10 vor und zurück zählt (`machineReady()` in `js/math.js`). Vorher steht an ihren Orten ein Muster oder eine Zahlenreihe.
+
 1. Plus 1 bis 5
 2. Minus 1 bis 5
 3. Plus und minus 1 bis 10

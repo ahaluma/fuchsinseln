@@ -81,10 +81,10 @@ export const REGIONS = [
     obstacles: [{ id: 'w0', by: 'bridge', river: 0, y: -190 }, { id: 'w1', by: 'steps', river: 0, y: 190 }, { id: 'w2', by: 'shapes', in: 1, x: 0 }, { id: 'w3', by: 'bridge', river: 1, y: 205 }, { id: 'w4', by: 'pattern', river: 1, y: -170 }, { id: 'w5', by: 'gate', in: 2, x: 430 }, { id: 'w6', by: 'stairs', in: 2, x: 610 }],
     chests: [{ id: 'w-c0', x: 20, y: 290 }] },
   { id: 'n', isle: 'snow', look: 'schnee', landing: 'west', rivers: [{ x: -400, lean: -.08 }, { x: 10, lean: .1 }, { x: 410, lean: -.06 }], walls: [{ in: 1, y: 15 }, { in: 2, y: 5 }],
-    obstacles: [{ id: 'n0', by: 'lift', river: 0, y: -150 }, { id: 'n1', by: 'magic', river: 0, y: 170 }, { id: 'n2', by: 'bridge', river: 1, y: -215 }, { id: 'n3', by: 'lift', river: 1, y: 215 }, { id: 'n4', by: 'gate', in: 2, x: 215 }, { id: 'n5', by: 'magic', river: 2, y: -165 }, { id: 'n6', by: 'steps', river: 2, y: 180 }, { id: 'n7', by: 'stairs', in: 1, x: -195 }],
+    obstacles: [{ id: 'n0', by: 'lift', river: 0, y: -150 }, { id: 'n1', by: 'magic', soon: 'pattern', river: 0, y: 170 }, { id: 'n2', by: 'bridge', river: 1, y: -215 }, { id: 'n3', by: 'lift', river: 1, y: 215 }, { id: 'n4', by: 'gate', in: 2, x: 215 }, { id: 'n5', by: 'magic', soon: 'steps', river: 2, y: -165 }, { id: 'n6', by: 'steps', river: 2, y: 180 }, { id: 'n7', by: 'stairs', in: 1, x: -195 }],
     chests: [{ id: 'n-c1', x: 600, y: 150, gift: 'igloo' }] },
   { id: 'r', isle: 'jungle', look: 'regenwald', landing: 'west', rivers: [{ x: -390, lean: .1 }, { x: 30, lean: -.1 }, { x: 420, lean: .05 }], walls: [{ in: 1, y: -5 }, { in: 2, y: 10 }],
-    obstacles: [{ id: 'r0', by: 'wings', river: 0, y: -165 }, { id: 'r1', by: 'drum', river: 0, y: 160 }, { id: 'r2', by: 'gate', in: 1, x: -180 }, { id: 'r3', by: 'bridge', river: 1, y: -200 }, { id: 'r4', by: 'wings', river: 1, y: 195 }, { id: 'r5', by: 'drum', river: 2, y: -170 }, { id: 'r6', by: 'magic', river: 2, y: 165 }, { id: 'r7', by: 'stairs', in: 2, x: 225 }],
+    obstacles: [{ id: 'r0', by: 'wings', river: 0, y: -165 }, { id: 'r1', by: 'drum', river: 0, y: 160 }, { id: 'r2', by: 'gate', in: 1, x: -180 }, { id: 'r3', by: 'bridge', river: 1, y: -200 }, { id: 'r4', by: 'wings', river: 1, y: 195 }, { id: 'r5', by: 'drum', river: 2, y: -170 }, { id: 'r6', by: 'magic', soon: 'pattern', river: 2, y: 165 }, { id: 'r7', by: 'stairs', in: 2, x: 225 }],
     chests: [{ id: 'r-c1', x: 610, y: 120, gift: 'treehouse' }] },
 ];
 export const RIVER = 62, WALL = 46;
@@ -99,7 +99,7 @@ export function region(cfg, isle) {
   const gap = (x, y, more = 0) => { const u = s * (x - isle.x), v = y - isle.y, c = col(u, v); return cfg.rivers.some(r => Math.abs(u - line(r, v)) < RIVER + more) || cfg.walls.some(w => w.in === c && Math.abs(v - w.y) < WALL + more); };
   const links = cfg.obstacles.map(o => {
     const river = cfg.rivers[o.river], wall = cfg.walls.find(w => w.in === o.in), u = river ? line(river, o.y) : o.x, v = river ? o.y : wall.y, e = d => river ? at(u + d, v) : at(u, v - d), h = river ? RIVER : WALL;
-    const l = { id: o.id, by: o.by, region: cfg.isle, scene: look.scene, p: e(-h), q: e(h), pi: e(-h - 52), qi: e(h + 52) }; return { ...l, ca: zone(l.pi.x, l.pi.y), cb: zone(l.qi.x, l.qi.y) };
+    const l = { id: o.id, by: o.by, soon: o.soon, region: cfg.isle, scene: look.scene, p: e(-h), q: e(h), pi: e(-h - 52), qi: e(h + 52) }; return { ...l, ca: zone(l.pi.x, l.pi.y), cb: zone(l.qi.x, l.qi.y) };
   });
   return { cfg, isle, look, s, zone, gap, links, line, chests: cfg.chests.map(c => ({ ...c, ...at(c.x, c.y) })) };
 }

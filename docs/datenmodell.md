@@ -155,7 +155,7 @@ Eltern können alle drei Plätze übertragen. Der Code ist der Spielstand als JS
 
 `x` zählt vom Anleger ins Landesinnere, alle Maße gehen von der Inselmitte aus.
 
-`by` ist die Art der Aufgabe: `bridge`, `steps`, `gate`, `lift`, `magic`, `wings`, `drum`, `stairs`, `pattern` oder `shapes`. `gate`, `stairs` und `shapes` stehen an einer Wand, die anderen in einem Einschnitt.
+`by` ist die Art der Aufgabe: `bridge`, `steps`, `gate`, `lift`, `magic`, `wings`, `drum`, `stairs`, `pattern` oder `shapes`. `gate`, `stairs` und `shapes` stehen an einer Wand, die anderen in einem Einschnitt. Bei `magic` nennt `soon` die Aufgabe, die dort steht, solange die Zaubermaschine für das Kind noch zu schwer ist.
 
 ### Brückenketten (`LANDS` in `js/lands.js`)
 
@@ -174,7 +174,7 @@ Eltern können alle drei Plätze übertragen. Der Code ist der Spielstand als JS
 | `k` | Name des Tieres, Bild in `PETS` in `js/art.js`. `FOLK` sind alle Tiere und der Roboter |
 | `at`, `x`, `y` | Insel und Abstand zu ihrer Mitte |
 | `place` | Ort in Navigation und Freundebuch. Der Roboter hat `space`, der Krake `sea`, beide haben keine Insel in `at` |
-| `by` | Art der Aufgabe bei einem Wunsch |
+| `by` | Art der Aufgabe bei einem Wunsch, bei `magic` mit `soon` wie bei den Hindernissen |
 | `gift` | Andenken für die erste Hilfe |
 | `always` | Hat immer einen Wunsch, gilt für die drei Tiere der Tierbucht |
 

@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BASE, LANDS, LOOKS, REGIONS, bridgeLand, region } from '../js/lands.js';
+import { FRIENDS } from '../js/friends.js';
+import { kindAt } from '../js/math.js';
 const built = LANDS.map(l => ({ l, ...bridgeLand(l, BASE.find(i => i.id === l.start)) })), all = [...BASE, ...built.flatMap(b => b.isles)], byId = Object.fromEntries(all.map(i => [i.id, i]));
 // Rand einer Insel in Richtung der anderen, mit derselben Welle wie in world.js
 const wob = (i, a) => 1 + .055 * Math.sin(3 * a + i.x) + .035 * Math.sin(5 * a + i.y);
@@ -29,4 +31,9 @@ test('große Landschaften: Hindernisse verbinden zwei Bereiche, alles ist erreic
     for (const k of g.chests) { assert.ok(on(k) && !g.gap(k.x, k.y, 20) && seen.has(g.zone(k.x, k.y)), k.id); }
     for (const l of g.links) assert.ok(seen.has(l.ca) && seen.has(l.cb), l.id);
   }
+});
+test('die Zaubermaschine kommt erst ab 6 oder wenn das Kind sicher bis 10 zählt', () => {
+  const kid = (age, steps = 0, magic = 0) => ({ age, skills: { steps: { l: steps }, magic: { l: magic } } }), spots = [...REGIONS.flatMap(r => r.obstacles), ...FRIENDS].filter(o => o.by === 'magic');
+  assert.ok(spots.length > 3); for (const o of spots) { assert.ok(['steps', 'pattern'].includes(o.soon), o.id || o.k); for (const P of [kid(5), kid(4), kid(null), kid(5, 3, 1)]) assert.equal(kindAt(P, o), o.soon); for (const P of [kid(6), kid(9), kid(5, 4), kid(5, 0, 2)]) assert.equal(kindAt(P, o), 'magic'); }
+  assert.equal(kindAt(kid(5), { by: 'lift' }), 'lift'); const l = REGIONS.map(r => region(r, BASE.find(i => i.id === r.isle))).flatMap(r => r.links).filter(l => l.by === 'magic'); assert.ok(l.length && l.every(l => l.soon));
 });
