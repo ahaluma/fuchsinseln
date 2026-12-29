@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { has } from '../js/art.js';
+import { PETS, has } from '../js/art.js';
 import { FRIENDS } from '../js/friends.js';
-import { CLOSET, GIFTS, RARE, SCARVES, WEAR, giftDue, growing, nextGift, pick, slotOf, unique, wear } from '../js/gifts.js';
+import { CLOSET, GIFTS, NO_PETS, RARE, SCARVES, WEAR, giftDue, growing, nextGift, pick, slotOf, unique, wear } from '../js/gifts.js';
+import { LANDS, REGIONS } from '../js/lands.js';
 import { LUX } from '../js/lux.js';
 import { apply, store } from '../js/store.js';
 test('jedes Geschenk hat ein Bild, keines steht zweimal in der Reihe, jedes Tier hat ein eigenes Andenken', () => {
@@ -42,5 +43,14 @@ test('spätestens jedes fünfte Geschenk ist selten, bis alles Seltene da ist', 
 test('ist alles da und prächtig, gibt es Sterne', () => { apply({ slots: [{}, {}, {}] }); const P = store.slots[0]; for (let i = 0; i < 900; i++) next(P, Math.random); assert.equal(growing(P, order), null); assert.deepEqual(next(P, Math.random), { key: 'star' }); });
 test('Qualität bleibt gespeichert, Ungültiges fällt weg, alte Spielstände beginnen bei eins', () => {
   apply({ slots: [{ bag: { slide: 1, tent: 1, cap: 1 }, grown: { slide: 7, tent: 99, kite: 4 } }, { bag: { slide: 4 } }, {}] }); assert.deepEqual(store.slots[0].grown, { slide: 7, tent: 10 }); assert.deepEqual(store.slots[1].grown, {});
+  const once = JSON.stringify(store); apply(JSON.parse(once)); assert.equal(JSON.stringify(store), once);
+});
+test('kein Tier ist ein Geschenk, auch nicht als Andenken oder in einer Truhe', () => {
+  const all = [...GIFTS, ...RARE, ...FRIENDS.map(f => f.gift), ...JSON.stringify([LANDS, REGIONS]).match(/"(?:gift|reward)":"\w+"/g).map(m => m.split('"')[3])];
+  for (const k of [...PETS, ...FRIENDS.map(f => f.k), ...Object.keys(NO_PETS)]) assert.ok(!all.includes(k), k); for (const k of all) assert.ok(has(k), k);
+});
+test('Tiere in alten Spielständen werden an derselben Stelle ersetzt', () => {
+  apply({ slots: [{ bag: { camel: 1, unicorn: 1, slide: 1 }, home: [{ k: 'camel', x: 5, y: 6 }, { k: 'slide', x: 90, y: 0 }], grown: { unicorn: 7 }, friends: ['camel'] }, {}, {}] }); const P = store.slots[0];
+  assert.deepEqual(Object.keys(P.bag).sort(), ['crystal', 'lamp', 'slide']); assert.deepEqual(P.home[0], { k: 'lamp', x: 5, y: 6 }); assert.deepEqual(P.grown, { crystal: 7 }); assert.deepEqual(P.friends, ['camel']);
   const once = JSON.stringify(store); apply(JSON.parse(once)); assert.equal(JSON.stringify(store), once);
 });

@@ -69,7 +69,7 @@ Die einzelnen Stufen stehen unter [Lernstufen](lernstufen.md).
 
 ## Was zum Weiterspielen einlädt
 
-- **Tierfreunde:** Dreizehn Tiere, der Roboter auf der Raumstation und der Krake in der Unterwasserstation wohnen in ihrer Heimat und bleiben dort. Wer einem Tier hilft, gewinnt einen Freund und bekommt ein Andenken aus dessen Heimat.
+- **Tierfreunde:** Dreizehn Tiere, der Roboter auf der Raumstation und der Krake in der Unterwasserstation wohnen in ihrer Heimat und bleiben dort. Wer einem Tier hilft, gewinnt einen Freund und bekommt ein Andenken aus dessen Heimat. Tiere sind nie ein Geschenk, sie können nur Freunde werden.
 - **Freundebuch:** Es zeigt alle Tiere, unbekannte nur als Schatten. Ein Tipp auf ein Tier schickt den Fuchs auf den Weg dorthin. Besuche und erfüllte Wünsche füllen bis zu fünf Herzen.
 - **Spielplatz:** Eine große Insel mit elf Geräten, vor allem zum Spaß. Bei jedem Besuch sind zwei bis acht zufällige Tiere da, einige sitzen schon auf den Geräten. Sterne und Geschenke gibt es nur für Aufgaben, nicht für Fahrten.
 - **Achterbahn:** Zuerst fehlt ein Stück Schiene, das Kind legt es wie bei einer Brücke ein. Danach fährt es mit bis zu drei Tierfreunden, so oft es möchte. Unterwegs lassen sich zehn Ballons antippen. Aus jedem kommt seine Zahl in der Reihenfolge des Platzens, von 1 bis 10. Verpasste Ballons schaden nicht. Nach acht gelösten Aufgaben fehlt wieder ein Stück.
@@ -80,7 +80,7 @@ Die einzelnen Stufen stehen unter [Lernstufen](lernstufen.md).
 - **Haus:** Mit 2, 5, 10 und 20 Sternbildern wächst das Haus von selbst bis zum Schloss. Aufgestelltes, das dahinter verschwinden würde, rückt zur Seite.
 - **Geschenke:** Geschenke sind selten, damit sie etwas Besonderes bleiben. Jede Aufgabe bringt einen Stern, erst jeder fünfte Stern ein Geschenk. Dazu kommen das Andenken jedes neuen Tierfreundes, das Geschenk für die letzte Waldbrücke und fünf Truhen und Fässer in der ganzen Welt. Jeden Gegenstand gibt es genau einmal. Die ersten fünf Geschenke sind neu. Danach wechseln sich ein neuer Gegenstand und ein Schritt für einen vorhandenen ab. Ist alles gesammelt und prächtig, gibt es Sterne.
 - **Schönere Gegenstände:** Verdient das Kind einen Gegenstand noch einmal, füllt sich ein Feld in seinem Zehnerfeld. Beim 5. Mal wird er schöner, beim 10. Mal prächtig. Das Spiel lässt immer nur einen Gegenstand wachsen, das Kind muss nichts auswählen. Kleidung wächst nicht.
-- **Seltenes:** Acht Sachen, zum Beispiel Drache, Einhorn und Karussell, stecken in einem goldenen Paket. Spätestens jedes fünfte Geschenk ist so ein Paket, bis das Kind alle acht hat. Im ersten liegt immer die Rakete, wenn sie noch fehlt.
+- **Seltenes:** Acht Sachen, zum Beispiel Vulkan, Kristalle und Karussell, stecken in einem goldenen Paket. Spätestens jedes fünfte Geschenk ist so ein Paket, bis das Kind alle acht hat. Im ersten liegt immer die Rakete, wenn sie noch fehlt.
 - **Schmücken:** Geschenke lassen sich auf der Heimatinsel frei aufstellen. Dabei gibt es keine Aufgabe.
 - **Kleiderschrank:** Siebzehn Geschenke sind Kleidung für Kopf, Augen, Hals und Füße, dazu kommen fünf Schals von Anfang an. An jeder Stelle trägt der Fuchs höchstens eine Sache. Alle Kinder bekommen dieselbe Auswahl, das Profil fragt nicht nach dem Geschlecht.
 - **Üben mit Abstand:** Dieselbe Aufgabe kommt nicht gleich wieder, und gelernte Stufen kehren nach 2, 5 und 10 Tagen kurz zurück. Mehr dazu unter [Lernstufen](lernstufen.md).

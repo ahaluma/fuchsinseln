@@ -7,7 +7,7 @@ import { apply, store } from '../js/store.js';
 const slot = o => { apply({ slots: [o, {}, {}] }); return store.slots[0]; };
 test('zur Raumstation geht es nur mit der Rakete', () => { assert.ok(!canFly(slot({}))); assert.ok(canFly(slot({ bag: { rocket: 1 } }))); });
 test('das erste goldene Paket enthält immer die Rakete, wenn sie noch fehlt', () => {
-  for (const bag of [{}, { dragon: 1, ufo: 1 }]) for (let i = 0; i < 20; i++) { const P = slot({ bag: { ...bag } }); let g; do g = pick(P, [], Math.random); while (!g.rare); assert.equal(g.key, 'rocket'); }
+  for (const bag of [{}, { volcano: 1, ufo: 1 }]) for (let i = 0; i < 20; i++) { const P = slot({ bag: { ...bag } }); let g; do g = pick(P, [], Math.random); while (!g.rare); assert.equal(g.key, 'rocket'); }
   const P = slot({ bag: { rocket: 1 } }); let g; do g = pick(P, [], Math.random); while (!g.rare); assert.ok(RARE.includes(g.key) && g.key !== 'rocket');
 });
 test('ein repariertes Teil läuft, bis das Kind genug andere Aufgaben gelöst hat', () => {

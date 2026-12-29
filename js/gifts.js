@@ -23,7 +23,14 @@ export const GIFTS = [
   'hive', 'umbrella', 'sandcastle', 'birdhouse', 'sled', 'hammock',
 ];
 /** Seltenes steckt im goldenen Paket. Es gibt nur diese eine besondere Art. Die Rakete kommt immer zuerst, denn mit ihr geht es zur Raumstation. */
-export const RARE = ['dragon', 'carousel', 'unicorn', 'crown', 'rocket', 'dino', 'lighthouse', 'ufo'];
+export const RARE = ['gumball', 'carousel', 'crystal', 'crown', 'rocket', 'volcano', 'lighthouse', 'ufo'];
+/** Tiere sind Freunde und keine Geschenke. Früher gab es diese vier, in alten Spielständen steht jetzt an ihrer Stelle etwas anderes. */
+export const NO_PETS = { camel: 'lamp', dragon: 'gumball', unicorn: 'crystal', dino: 'volcano' };
+export function noPets(P) {
+  for (const [pet, k] of Object.entries(NO_PETS)) {
+    if (P.bag[pet]) P.bag[k] = P.bag[pet]; delete P.bag[pet]; if (P.grown[pet]) P.grown[k] = P.grown[pet]; delete P.grown[pet]; for (const h of P.home) if (h.k === pet) h.k = k;
+  }
+}
 /** Das nächste Geschenk, das noch fehlt, oder null, wenn das Kind schon alles hat. */
 export const nextGift = (bag, ok = () => true) => GIFTS.find(k => !bag[k] && ok(k)) || null;
 

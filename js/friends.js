@@ -6,7 +6,7 @@ import { PETS } from './art.js';
  * at     Insel, auf der es wohnt, x und y als Abstand zur Inselmitte
  * place  Ort in der Navigation und im Freundebuch
  * by     Art der Aufgabe, wenn das Tier einen Wunsch hat: animals, garden oder ein Hindernis wie steps, gate, lift, magic, wings und drum
- * gift   Andenken aus der Heimat für die erste Hilfe
+ * gift   Andenken aus der Heimat für die erste Hilfe, nie ein Tier
  * always Hat immer einen Wunsch, damit das Teilen in der Tierbucht jederzeit geübt werden kann
  */
 export const FRIENDS = [
@@ -22,7 +22,7 @@ export const FRIENDS = [
   { k: 'turtle', at: 'desert', place: 'desert', x: 470, y: 60, by: 'animals', gift: 'cactus' },
   { k: 'monkey', at: 'jungle', place: 'jungle', x: -580, y: 50, by: 'drum', gift: 'jungle' },
   { k: 'parrot', at: 'jungle', place: 'jungle', x: 570, y: -60, by: 'wings', gift: 'hammock' },
-  { k: 'camel', at: 'desert', place: 'desert', x: -440, y: -130, by: 'steps', gift: 'camel' },
+  { k: 'camel', at: 'desert', place: 'desert', x: -440, y: -130, by: 'steps', gift: 'lamp' },
   // Wohnt auf der Raumstation in js/space.js, nicht auf einer Insel.
   { k: 'robot', place: 'space', by: 'gate', gift: 'satellite' },
   // Wohnt in der Unterwasserstation in js/sea.js.

@@ -114,6 +114,7 @@ Das Beispiel ist gekürzt. Fehlende Felder ergänzt das Spiel beim Laden.
 | `steps` ist nicht 2, 3 oder 4 | Die alte Brückenstufe wird umgerechnet. Bis 6 Jahre beginnt sie neu nach Alter |
 | `steps` ist nicht 3 oder 4 | Die Stufen von Waage und Zaubermaschine werden auf die Zählung mit den neuen Stufen umgerechnet |
 | `steps` ist nicht 4 | Die Stufe des Gartens wird mit `olderGarden()` umgerechnet. Wer bei gleichen Reihen war, beginnt etwas früher. Ein noch nicht gespielter Garten beginnt nach Alter |
+| Kamel, Drache, Einhorn oder Dino in `bag`, `home` oder `grown` | `noPets()` setzt Wunderlampe, Kaugummiautomat, Kristalle oder Vulkan an dieselbe Stelle, denn Tiere sind keine Geschenke |
 
 **Regeln für Änderungen**
 
