@@ -45,6 +45,7 @@ Konzept, Lernstufen, Datenmodell, UI- und UX-Leitfaden und Technik stehen in [do
 | `js/station.js` | Gemeinsame Grundlage der beiden Stationen |
 | `js/space.js` | Raketenflug und Raumstation |
 | `js/mars.js` | Flug zum Mars und Mars |
+| `js/castle.js`, `js/castleart.js` | Steinschloss: Räume und Zeichnungen |
 | `js/atlas.js` | Landkarte mit allen Orten |
 | `js/far.js` | Zeichnungen der fernen Länder |
 | `js/sea.js` | Tauchfahrt und Unterwasserstation |

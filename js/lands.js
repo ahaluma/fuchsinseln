@@ -47,6 +47,7 @@ export const LOOKS = {
     river: { bank: '#7f93a0', water: '#58c4cf' }, rock: ['#b3bfc6', '#8797a3'],
     scene: { sky: ['#6fb0ee', '#eaf5ff'], hills: ['#c4d5ea', '#92aece'], cliff: '#8d9aa3', line: '#72808a', grass: '#7cc070', trees: ['rhodo', 'pine', 'rhodo', 'pine'], drummer: 'redpanda' },
   },
+  schloss: { scene: { sky: ['#8fc4e8', '#f6ead0'], hills: ['#a9cba6', '#84b487'], cliff: '#a89d8d', line: '#857d73', grass: '#7fc877', trees: ['pine', 'tree2', 'pine', 'tree2'] } },
   mars: { scene: { sky: ['#5a2f5c', '#f2a874'], hills: ['#c9694a', '#b4573f'], cliff: '#a94f30', line: '#8f3f28', grass: '#d9754c', trees: ['redrock', 'redrock', 'redrock', 'redrock'], space: true, drummer: 'alien' } },
 };
 
@@ -66,6 +67,7 @@ export const BASE = [
   I('savanna', 6950, 3330, 780, 460, '#e6bd55', { n: 22, trees: LOOKS.savanne.trees, small: LOOKS.savanne.small, rim: LOOKS.savanne.rim, wall: LOOKS.savanne.wall }),
   I('garden', 3880, 1240, 500, 350, '#a4db7d', { trees: ['tree', 'tree2'], n: 7 }), I('bay', 950, 2780, 480, 330, '#f3e2a0', { trees: ['palm'], n: 8 }),
   I('i0', 330, 1620, 150, 110, '#f3e2a0', { trees: ['palm'], n: 2 }), I('i1', 2250, 3180, 160, 115, '#a4db7d', { trees: ['tree3'], n: 3 }), I('i2', 3750, 2850, 210, 150, '#8cc9a1', { trees: ['pine', 'palm'], n: 5 }), I('i3', 4550, 2150, 150, 115, '#f3e2a0', { trees: ['palm'], n: 3 }), I('i4', 4300, 380, 160, 115, '#c9b8ea', { trees: ['tree3'], n: 3 }),
+  I('castle', 2430, 985, 300, 195, '#7fc877', { trees: ['pine', 'tree2'], n: 6, small: ['fern', 'fl0', 'fl3', 'rock'], rim: '#b5ada0', wall: '#857d73' }),
 ];
 
 /**

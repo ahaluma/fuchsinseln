@@ -11,6 +11,7 @@ flowchart LR
   world --> book[book.js<br>Freundebuch]
   world --> space[space.js<br>Flug und Raumstation]
   space --> mars[mars.js<br>Mars]
+  world --> castle[castle.js<br>Im Steinschloss]
   world --> atlas[atlas.js<br>Landkarte]
   world --> park[park.js, coaster.js<br>Spielplatz und Achterbahn]
   world --> sea[sea.js<br>Tauchfahrt und Unterwasserstation]

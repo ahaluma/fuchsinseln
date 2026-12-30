@@ -4,7 +4,7 @@ import { sfx } from './audio.js';
 import { FRIENDS, HEARTS, hasWish, hearts, known } from './friends.js';
 import { G, Scene, go } from './core.js';
 
-const PAGE = { bay: ['iAnimals', '#bfe8f5', '#f3e2a0'], garden: ['iGarden', '#bfe8f5', '#a4db7d'], wood: ['iWood', '#cdeedd', '#5fbb74'], snow: ['iSnow', '#a9cbef', '#f4fafd'], jungle: ['iJungle', '#bdeedd', '#3da866'], desert: ['iDesert', '#ffe3b0', '#efbd6b'], dino: ['iDino', '#bfe8d8', '#6fb866'], aussie: ['iAussie', '#ffd9a0', '#e58f58'], savanna: ['iSavanna', '#ffcf8a', '#e6bd55'], nepal: ['iNepal', '#a9d4f5', '#82c974'], mars: ['iMars', '#6b3a62', '#d9754c'], space: ['iSpace', '#3d4a94', '#b9bfdf'], sea: ['iSea', '#4fb3d4', '#f0d9a0'] };
+const PAGE = { bay: ['iAnimals', '#bfe8f5', '#f3e2a0'], garden: ['iGarden', '#bfe8f5', '#a4db7d'], wood: ['iWood', '#cdeedd', '#5fbb74'], snow: ['iSnow', '#a9cbef', '#f4fafd'], jungle: ['iJungle', '#bdeedd', '#3da866'], desert: ['iDesert', '#ffe3b0', '#efbd6b'], dino: ['iDino', '#bfe8d8', '#6fb866'], aussie: ['iAussie', '#ffd9a0', '#e58f58'], savanna: ['iSavanna', '#ffcf8a', '#e6bd55'], nepal: ['iNepal', '#a9d4f5', '#82c974'], mars: ['iMars', '#6b3a62', '#d9754c'], castle: ['iCastle', '#a9d8f2', '#7fc877'], space: ['iSpace', '#3d4a94', '#b9bfdf'], sea: ['iSea', '#4fb3d4', '#f0d9a0'] };
 export class Book extends Scene {
   /** `visit` bekommt das angetippte Tier. */
   constructor(back, visit) { super(); this.back = back; this.visit = visit; }

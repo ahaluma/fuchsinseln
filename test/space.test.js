@@ -20,3 +20,4 @@ test('der Roboter bleibt auf der Station', () => { for (let i = 0; i < 100; i++)
 test('auch der Mars merkt sich seine Teile, und der Marsfreund bleibt dort', () => {
   assert.deepEqual(slot({ mars: { rover: 4, dome: -1, dish: 2, foo: 1 } }).mars, { rover: 4, dish: 2 }); for (let i = 0; i < 100; i++) assert.ok(!visitors(slot({ friends: ['alien', 'bear'] })).includes('alien'));
 });
+test('auch das Steinschloss merkt sich seine Teile', () => { assert.deepEqual(slot({ castle: { spring: 4, lamp: -1, chime: 2, foo: 1 } }).castle, { spring: 4, chime: 2 }); assert.deepEqual(slot({}).castle, {}); });

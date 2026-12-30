@@ -15,6 +15,7 @@ import { WEAR, grown, quality } from './gifts.js';
 import { Closet } from './closet.js';
 import { Sky } from './sky.js';
 import { Atlas } from './atlas.js';
+import { Castle } from './castle.js';
 import { Mars, MarsFlight } from './mars.js';
 import { Flight, Space } from './space.js';
 import { Dive, Sea, submarine } from './sea.js';
@@ -28,7 +29,7 @@ const TAU = Math.PI * 2, WW = 8700, WH = 4400;
 const rng = s => () => ((s = Math.imul(s ^ s >>> 15, 2246822519) + 0x6d2b79f5 | 0) >>> 0) / 4294967296;
 export const ISLES = [...BASE];
 /** Orte der Navigation und zu welchem Ort jede Insel gehört. */
-const PLACES = [['iHome', 'home'], ['iWood', 'wood'], ['iGarden', 'garden'], ['iSnow', 'snow'], ['iDesert', 'desert'], ['iJungle', 'jungle'], ['iAnimals', 'bay'], ['iPlay', 'play'], ['iNepal', 'nepal'], ['iDino', 'dino'], ['iAussie', 'aussie'], ['iSavanna', 'savanna']];
+const PLACES = [['iHome', 'home'], ['iCastle', 'castle'], ['iWood', 'wood'], ['iGarden', 'garden'], ['iSnow', 'snow'], ['iDesert', 'desert'], ['iJungle', 'jungle'], ['iAnimals', 'bay'], ['iPlay', 'play'], ['iNepal', 'nepal'], ['iDino', 'dino'], ['iAussie', 'aussie'], ['iSavanna', 'savanna']];
 /** Ziele der Rakete und alle Orte auf der Landkarte. */
 const SKY = [['iSpace', 'space'], ['iMars', 'mars']], MAP = [...PLACES, ['iSea', 'sea'], ...SKY];
 /** So viele Orte stehen höchstens am Bildrand, die nächsten zuerst. Alle anderen zeigt die Landkarte. */
@@ -74,12 +75,14 @@ const HOUSE = { x: isle.home.x, y: isle.home.y - 75 }, DOOR = { x: isle.home.x, 
 const FINE = [.95, .85, .8];
 const DOCK = { x: isle.home.x - 150, y: isle.home.y + 435 };
 /** Das U-Boot zur Unterwasserstation liegt im Meer westlich der Heimatinsel. */
+/** Das Steinschloss auf seiner Felseninsel. */
+const KEEP = { x: isle.castle.x, y: isle.castle.y + 35 };
 const SUB = { x: 1400, y: 1950 };
 /** Halbe Breite und Höhe des Hauses je Stufe. Dahinter wäre Aufgestelltes nicht zu sehen. */
 const ROOM = [[100, 150], [165, 160], [200, 185], [220, 270], [285, 330]];
 const hidden = (n, x, y) => { const [w, h] = ROOM[n]; return Math.abs(x) < w && y > -75 - h && y < -45; };
 const PLANTS = [];
-{ const r = rng(77), taken = [...BEDS.map(b => [b.x, b.y, 125]), ...PALS.flatMap(b => [[b.x, b.y, 105], [b.x + 80, b.y + 45, 45]]), ...Object.values(PLAY).flatMap(b => b.clear.map(([x, y, d]) => [b.x + x, b.y + y, d])), ...CHESTS.map(b => [b.x, b.y, 65]), ...BRIDGES.flatMap(b => [[b.pi.x, b.pi.y + 30, 100], [b.qi.x, b.qi.y, 60], [(b.p.x + b.q.x) / 2, (b.p.y + b.q.y) / 2, 70]]), ...ISLES.flatMap(i => (i.region?.marks || []).map(m => [m.x, m.y, m.r])), [HOUSE.x, HOUSE.y - 15, 150], [DOOR.x, DOOR.y - 35, 110], [DOCK.x, DOCK.y, 90]];
+{ const r = rng(77), taken = [...BEDS.map(b => [b.x, b.y, 125]), ...PALS.flatMap(b => [[b.x, b.y, 105], [b.x + 80, b.y + 45, 45]]), ...Object.values(PLAY).flatMap(b => b.clear.map(([x, y, d]) => [b.x + x, b.y + y, d])), ...CHESTS.map(b => [b.x, b.y, 65]), ...BRIDGES.flatMap(b => [[b.pi.x, b.pi.y + 30, 100], [b.qi.x, b.qi.y, 60], [(b.p.x + b.q.x) / 2, (b.p.y + b.q.y) / 2, 70]]), ...ISLES.flatMap(i => (i.region?.marks || []).map(m => [m.x, m.y, m.r])), [KEEP.x, KEEP.y - 70, 205], [KEEP.x, KEEP.y + 60, 90], [HOUSE.x, HOUSE.y - 15, 150], [DOOR.x, DOOR.y - 35, 110], [DOCK.x, DOCK.y, 90]];
   for (const i of ISLES) for (const [kinds, n, gap] of [[i.trees, i.n, 58], [i.small || ['fl0', 'fl1', 'fl2', 'fl4', 'rock'], i.id === 'bay' ? 4 : Math.ceil(i.n * 1.1), 30]]) for (let k = 0, t = 0; k < n && t < 300; t++) {
     const a = r() * TAU, q = i.id === 'home' ? .66 + r() * .2 : Math.sqrt(r()) * .8, x = i.x + Math.cos(a) * i.rx * q, y = i.y + Math.sin(a) * i.ry * q;
     if (i.region?.gap(x, y, 34)) continue;
@@ -143,7 +146,7 @@ export class World extends Scene {
     for (const f of PALS) s.push({ kind: 'friend', b: f, x: f.x + 80, y: f.y + 45, cx: f.x, cy: f.y - 30, r: 80, quiet: !hasWish(P, f) });
     for (const q of Object.values(PLAY)) s.push({ kind: 'play', b: q, x: q.x + q.stand[0], y: q.y + q.stand[1], cx: q.x + q.hit[0], cy: q.y + q.hit[1], r: q.hit[2], quiet: !(q.k === 'saw' || q.k === 'coaster' && !runs(P)) });
     for (const p of this.pals) if (this.asking(p)) s.push({ kind: 'ask', b: p, x: p.x + 74, y: p.y + 16, cx: p.x, cy: p.y - 30, r: 60 });
-    const fly = this.rocketSpot(); if (fly) s.push(fly); s.push(this.subSpot());
+    const fly = this.rocketSpot(); if (fly) s.push(fly); s.push(this.subSpot()); s.push({ kind: 'castle', b: KEEP, x: KEEP.x, y: KEEP.y + 92, cx: KEEP.x, cy: KEEP.y - 150, r: 190, quiet: !!P.castle.seen });
     s.push({ kind: 'dock', b: DOCK, x: DOCK.x, y: DOCK.y, cx: DOCK.x + 45, cy: DOCK.y + 105, r: 95, quiet: !boatsWaiting(P) });
     for (const c of CHESTS) if (!P.chests[c.id]) s.push({ kind: 'chest', b: c, x: c.x + (c.float ? 70 : 60), y: c.y + 20, cx: c.x, cy: c.y - 20, r: 80 });
     return s;
@@ -155,7 +158,7 @@ export class World extends Scene {
   here() { return HOME_OF[isleAt(this.f.x, this.f.y)?.id]; }
   /** Wohin ein Symbol führt: in Brücken- und Hindernislandschaften vor die nächste offene Stelle. */
   arrive(id) {
-    const i = isle[id]; if (id === 'home') return DOOR; if (id === 'garden') return { x: i.x, y: i.y + 215 }; if (id === 'bay') return { x: i.x, y: i.y + 210 }; if (id === 'play') return { x: i.x + 40, y: i.y + 100 };
+    const i = isle[id]; if (id === 'home') return DOOR; if (id === 'castle') return { x: KEEP.x, y: KEEP.y + 92 }; if (id === 'garden') return { x: i.x, y: i.y + 215 }; if (id === 'bay') return { x: i.x, y: i.y + 210 }; if (id === 'play') return { x: i.x + 40, y: i.y + 100 };
     const b = BRIDGES.find(b => b.place === id && !this.built(b) && this.reach(b)); return b ? this.spotOf(b) : i.region ? i.region.links[0].pi : i;
   }
   /** Navigation: Symbole für Orte, die gerade nicht zu sehen sind, am Bildrand in ihrer Richtung. */
@@ -192,7 +195,7 @@ export class World extends Scene {
   }
   /** Start zur Raumstation oder zum Mars. */
   trip(to) { const home = () => new World(this.back), [Trip, Goal] = to === 'mars' ? [MarsFlight, Mars] : [Flight, Space]; return new Trip(true, () => new Goal(home, this.sign)); }
-  visit(id) { if (id === 'sea') return this.goSpot(this.subSpot()); if (id === 'space' || id === 'mars') return this.visitSpace(id); const p = this.arrive(id); this.travel(p.x, p.y); }
+  visit(id) { if (id === 'castle') return this.goSpot(this.spots().find(s => s.kind === 'castle')); if (id === 'sea') return this.goSpot(this.subSpot()); if (id === 'space' || id === 'mars') return this.visitSpace(id); const p = this.arrive(id); this.travel(p.x, p.y); }
 
   /* Wege */
   comp(x, y) { const i = isleAt(x, y); return i?.region ? i.region.zone(x, y) : i?.high ? i.id : 'low'; }
@@ -235,6 +238,7 @@ export class World extends Scene {
     } else { this.ride = { k: s.b.k, t: 0 }; s.b.start?.(this.ride, G.T); this.mood = 'joy'; sfx.hop(); } }
     else if (s.kind === 'chest') this.openChest(s.b);
     else if (s.kind === 'dock') this.useDock();
+    else if (s.kind === 'castle') { this.keep(); const home = () => new World(this.back); go(() => new Castle(home, this.sign), sx, sy); }
     else if (s.kind === 'sub') { this.keep(); const home = () => new World(this.back); go(() => new Dive(true, () => new Sea(home, this.sign)), sx, sy); }
     else if (s.kind === 'rocket') { this.keep(); go(() => s.to ? this.trip(s.to) : new Atlas(() => new World(this.back), SKY, null, to => this.trip(to)), sx, sy); }
   }
@@ -343,7 +347,8 @@ export class World extends Scene {
     if (!this.gift && !G.wipe && !this.deco && !this.ride && !this.grow) this.step((sea ? boatOf(this.P).v * (Math.hypot(this.path[0]?.x - f.x, this.path[0]?.y - f.y) > 1400 ? 1.8 : 1) : 340) * dt); this.sail(dt); this.growHouse(dt);
     if (this.mark) this.mark.t += dt;
     this.wear(dt);
-    const c = this.cam, tz = this.zoom(), tx = this.deco ? this.view.x : f.x, ty = this.deco ? this.view.y + 62 / tz - 35 : f.y - 40, dr = this.drag;
+    const c = this.cam, tz = this.zoom(), tx = this.deco ? this.view.x : f.x, ty = this.deco ? this.view.y + 62 / tz - 35 : f.y - (this.here() === 'castle' ? clamp(KEEP.y - f.y + 650 - G.H / 2 / tz, 40, 240) : 40), // Vor dem Schloss blickt die Kamera nach oben, damit alle Türme zu sehen sind.
+      dr = this.drag;
     // Am Bildrand wandert die Ansicht mit, wenn das Kind dort etwas festhält.
     if (this.deco && dr?.moved && !dr.pan) { const e = 48, m = G.H - G.bottom - 128, v = 420 * dt / c.z, X = dr.x < e ? -1 : dr.x > G.W - e ? 1 : 0, Y = dr.y < e ? -1 : dr.y > m - e && dr.y < m ? 1 : 0; if (X || Y) this.look(this.view.x + X * v, this.view.y + Y * v); } else if (this.deco && !dr) this.look(this.view.x, this.view.y);
     near(c, tx, ty, dt, 5); c.z += (tz - c.z) * (1 - Math.exp(-dt * 5));
@@ -387,6 +392,7 @@ export class World extends Scene {
     for (const p of this.pals) if (!p.on && vis(p.x, p.y)) put(p.y, () => { spr(ctx, `${p.k}-${p.hop || this.joy[p.k] ? 'joy' : 'smile'}`, p.x, p.y - Math.abs(Math.sin(p.w)) * 6 - Math.sin(p.hop / .5 * Math.PI) * 34, .56); if (this.asking(p) && !this.joy[p.k]) this.wish(ctx, p, p.x + 48, p.y - 96 + Math.sin(T * 2.5 + p.x) * 5, p.x + 26, p.y - 66); });
     for (const q of Object.values(PLAY)) if (vis(q.x, q.y, 400)) put(q.y, () => this.drawPlay(ctx, q));
     for (const p of PALS) if (vis(p.x, p.y, 200)) put(p.y + 10, () => this.drawFriend(ctx, p));
+    if (vis(KEEP.x, KEEP.y, 420)) put(KEEP.y, () => spr(ctx, 'castle0', KEEP.x, KEEP.y, 1, { alpha: this.f.y < KEEP.y && this.f.y > KEEP.y - 330 && Math.abs(this.f.x - KEEP.x) < 170 ? .5 : 1 }));
     for (const q of CHESTS) if (vis(q.x, q.y) && !(q.float && P.chests[q.id])) put(q.y, () => q.float ? spr(ctx, 'barrel', q.x, q.y + Math.sin(T * 2 + q.x) * 5, 1, { rot: Math.sin(T * 1.4 + q.y) * .12 }) : spr(ctx, P.chests[q.id] ? 'chestOpen' : 'chest', q.x, q.y, .85));
     const f = this.f, go_ = this.path.length > 0; if (!this.ride) put(f.y + .5, () => {
       if (this.sea) { const b = boatOf(P); drawBoat(ctx, b, f.x, f.y + (b.fly ? Math.sin(T * 2) * 4 * this.up : 0), 1.15, { T, up: ease(this.up), f: f.face, rot: Math.sin(T * 2.4) * (b.fly ? .03 : .05), look: P.look, mood: this.mood }); }

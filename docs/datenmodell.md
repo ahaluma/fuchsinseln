@@ -60,6 +60,7 @@ Der ganze Spielstand liegt als ein JSON-Objekt in `localStorage` unter dem Schl�
 | `coaster` | Zahl oder `null` | Summe gelöster Aufgaben bei der letzten Reparatur der Achterbahn, `null` vor der ersten |
 | `space` | `{ seen, panel, tower }` | Raumstation: `seen` ist 1 nach dem ersten Besuch, `panel` und `tower` merken sich die Summe gelöster Aufgaben bei der letzten Reparatur |
 | `mars` | `{ seen, rover, dome, dish }` | Mars, gleich aufgebaut wie `space` |
+| `castle` | `{ seen, spring, lamp, chime }` | Steinschloss, gleich aufgebaut wie `space` |
 | `pad` | wahr oder falsch | Wahr, sobald die Rakete einmal auf der Heimatinsel aufgestellt wurde. `bag.rocket` hat jedes Kind von Anfang an |
 | `bag` | `{ [Sache]: 1 }` | Alle erhaltenen Geschenke, auch die aufgestellten. Jede Sache gibt es nur einmal |
 | `home` | Liste aus `{ k, x, y }` | Aufgestellte Sachen, jede höchstens einmal, Abstand zur Mitte der Heimatinsel |
