@@ -1,6 +1,7 @@
 // Alle Bilder sind kleine SVG-Bausteine. Sie werden einmal gerastert und danach nur noch kopiert.
 import { digits } from './i18n.js';
 import { castleArt } from './castleart.js';
+import { wildArt } from './wildart.js';
 import { FAR_PETS, farArt } from './far.js';
 import { FLEET } from './fleet.js';
 import { RARE_ART, finer } from './lux.js';
@@ -209,7 +210,7 @@ const S = {
   iSea: [100, 104, 50, 50, btn('#1c7fb0', g(0, 4, .44, `<path d="M-74 -8L-92 -26V18Z" fill="#ff914d"/><path d="M-14 -44V-70H14V-44Z" fill="#ffb300"/><path d="M4 -70V-86H20" stroke="#fff" stroke-width="9" fill="none"/><rect x="-76" y="-46" width="156" height="78" rx="39" fill="#ffd23f"/><circle cx="34" cy="-10" r="22" fill="#bfeaf5" stroke="${INK}" stroke-width="7"/><circle cx="-22" cy="-10" r="13" fill="#bfeaf5" stroke="${INK}" stroke-width="7"/>`)) + ring],
   iHome: [100, 104, 50, 50, btn('#86d17a', g(0, 24, .38, `<path d="M-56 0V-62H56V0Z" fill="#fff1d6"/><path d="M-72 -58L0 -124L72 -58Z" fill="#ff6b5e" stroke="#ff6b5e" stroke-width="10" stroke-linejoin="round"/><rect x="-15" y="-40" width="30" height="40" rx="13" fill="#a5673f"/>`)) + ring],
 };
-Object.assign(S, farArt({ shade, eyes, mouth, place, g }), castleArt(place));
+Object.assign(S, farArt({ shade, eyes, mouth, place, g }), castleArt(place), wildArt(shade));
 S.giftGold = [...S.gift.slice(0, 4), S.gift[4].replaceAll('#ffd23f', '#fff7d0').replace('#3f8efc', '#f0b429').replace('#5aa0ff', '#ffd23f')];
 // Wenn das Kind schon alles hat, gibt es statt eines Geschenks einen Stern.
 S.star = [170, 180, 85, 164, `<path d="M0 -128L17 -88L60 -84L27 -56L37 -14L0 -37L-37 -14L-27 -56L-60 -84L-17 -88Z" fill="#ffd23f" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>${eyes(12, -68, 5)}<path d="M-9 -52Q0 -43 9 -52" stroke="${DARK}" stroke-width="4" fill="none" stroke-linecap="round"/>`];

@@ -117,6 +117,7 @@ Vor dem Zusammenführen:
 | Eigene Prachtfassung | Zeichnung in `LUX` in `js/lux.js`. Ohne Eintrag steht der Gegenstand auf einer goldenen Bühne mit Lichterkette |
 | Neues seltenes Geschenk | Name in `RARE` in `js/gifts.js`, Zeichnung in `RARE_ART` in `js/lux.js` |
 | Neues Geschenk | Zeichnung in `DECO` und Platz in der Reihe `GIFTS` in `js/gifts.js`. Die Zeichnungen stehen in `js/art.js` |
+| Neue wilde Tiere | Zeichnung in `WILD` in `js/wildart.js`, Herde in `HERDS` in `js/wild.js` |
 | Neue Landschaft | Insel in `BASE`, Eintrag in `REGIONS`, Aussehen in `LOOKS`, alles in `js/lands.js`. Dazu ein Ort in `PLACES` in `js/world.js`, ein Symbol in `js/art.js` und eine Seite in `PAGE` in `js/book.js` |
 | Neue Art von Aufgabe | Aufgabe mit `MAX` und `START` in `js/math.js`, Klasse nach dem Muster von `Obstacle`, Eintrag in `TASKS` in `js/tasks.js`, Aussehen in `DRAW` und Zeichen in `sign()` in `js/world.js`, Anfangswert in `fresh()` in `js/store.js`, Texte in `js/i18n.js`, Test in `test/math.test.js` |
 | Neues Teil einer Station | `PARTS` und Zeichnung in `js/space.js` oder `js/sea.js`, Feld in `clean()` in `js/store.js` |

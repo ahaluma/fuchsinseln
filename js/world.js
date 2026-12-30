@@ -15,6 +15,7 @@ import { WEAR, grown, quality } from './gifts.js';
 import { Closet } from './closet.js';
 import { Sky } from './sky.js';
 import { Atlas } from './atlas.js';
+import { CLIMB, HERDS, drawWild, herd, petWild, roam } from './wild.js';
 import { Castle } from './castle.js';
 import { Mars, MarsFlight } from './mars.js';
 import { Flight, Space } from './space.js';
@@ -90,6 +91,10 @@ const PLANTS = [];
   for (const i of ISLES) for (const m of i.region?.marks || []) PLANTS.push({ k: m.k, x: m.x, y: m.y, s: 1, t: -9, wide: m.r });
   for (const [k, x, y] of GREEN) PLANTS.push({ k, x: isle.play.x + x, y: isle.play.y + y, s: 1, t: -9, big: k.startsWith('tree') }); }
 
+/** Freie Tiere je Insel. Sie bleiben, wo sie sind, solange das Spiel läuft. Über Schluchten und Felswände laufen sie nicht. */
+const HERDS_AT = {}, wildAt = id => HERDS_AT[id] ||= herd(id, isle[id], ...room(id)), room = id => { const i = isle[id], g = i.region, near = g.links.flatMap(l => [l.pi, l.qi, l.m]), pals = PALS.filter(p => p.at === id); return [(x, y) => inside(i, x, y, .8) && !g.gap(x, y, 30) && near.every(p => Math.hypot(p.x - x, p.y - y) > 62) && pals.every(p => Math.hypot(p.x - x, p.y - y) > 95) && g.marks.every(m => Math.hypot(m.x - x, m.y - y) > m.r * .7), (x, y) => g.zone(x, y)]; };
+/** Bäume, in denen Koalas sitzen: die nächsten am Strand zuerst, damit sie gleich zu sehen sind. */
+const KOALAS = Object.entries(CLIMB).flatMap(([id, n]) => { const got = []; for (const p of PLANTS.filter(p => p.k === 'gum' && inside(isle[id], p.x, p.y)).sort((a, b) => a.x - b.x)) if (got.length < n && got.every(q => Math.hypot(q.x - p.x, q.y - p.y) > 90)) got.push(p); return got; });
 export class World extends Scene {
   constructor(back) {
     super(); for (const k in G.P.grown) loadItem(k, quality(grown(G.P, k))); this.back = back; const P = this.P = G.P, p = P.pos || DOOR;
@@ -333,6 +338,8 @@ export class World extends Scene {
     if (Math.hypot(this.f.x - X, this.f.y - 60 - Y) < 45 && !this.path.length) { this.hopT = G.T; sfx.hop(); return; }
     const s = this.spots().filter(s => Math.hypot((s.cx ?? s.x) - X, (s.cy ?? s.y) - Y) < s.r).sort((a, b) => Math.hypot((a.cx ?? a.x) - X, (a.cy ?? a.y) - Y) - Math.hypot((b.cx ?? b.x) - X, (b.cy ?? b.y) - Y))[0];
     if (s) { sfx.tap(); if (s.quiet && s.kind === 'bed') { this.travel(s.x, s.y); burst(x, y, 6, { key: 'bflyA', s: .5, v: 120, g: -80 }); } else this.goSpot(s); return; }
+    const ko = KOALAS.find(p => Math.hypot(p.x - X, p.y - 62 * p.s - Y) < 34); if (ko) { ko.t = G.T; ko.wake = G.T; sfx.pet(); burst(x, y - 20, 5, { key: 'heart', s: .45, v: 130, g: -40 }); return; }
+    for (const id in HERDS) if (inside(isle[id], X, Y, 1.1) && petWild(wildAt(id), X, Y, x, y)) return;
     const t = PLANTS.find(p => Math.abs(p.x - X) < (p.big ? 40 : 20) && Y < p.y + 8 && Y > p.y - (p.big ? 115 : 40) * p.s); if (t) { t.t = G.T; sfx.leaf(); burst(x, y, 7, { cols: t.k === 'tree3' ? ['#f0a23c', '#e8733c'] : ['#5fbf6d', '#3fa564', '#ff8fb1'], v: 120, life: .9 }); }
     const here = isle[this.comp(this.f.x, this.f.y)], i = isleAt(X, Y) || ISLES.find(i => i.high && inside(i, X, Y - i.drop));
     // In einem Bereich einer großen Landschaft führt ein Tipp in Schlucht, Fels oder Meer bis an die letzte freie Stelle in dieser Richtung.
@@ -358,6 +365,7 @@ export class World extends Scene {
     if (this.deco && dr?.moved && !dr.pan) { const e = 48, m = G.H - G.bottom - 128, v = 420 * dt / c.z, X = dr.x < e ? -1 : dr.x > G.W - e ? 1 : 0, Y = dr.y < e ? -1 : dr.y > m - e && dr.y < m ? 1 : 0; if (X || Y) this.look(this.view.x + X * v, this.view.y + Y * v); } else if (this.deco && !dr) this.look(this.view.x, this.view.y);
     near(c, tx, ty, dt, 5); c.z += (tz - c.z) * (1 - Math.exp(-dt * 5));
     moved(this.P, this.here()); if (this.here() === 'play') { if (!this.pals.length) this.meet(); } else if (this.pals.length && !sea) { this.pals = []; today = null; }
+    for (const id in HERDS) { const i = isle[id]; if (Math.abs(i.x - this.cam.x) < i.rx + 1000 && Math.abs(i.y - this.cam.y) < i.ry + 900) roam(wildAt(id), dt, ...(this.rooms ||= {})[id] ||= room(id)); }
     for (const p of this.pals) { p.hop = Math.max(0, p.hop - dt); if (p.on || this.asking(p)) continue; const d = Math.hypot(p.tx - p.x, p.ty - p.y); if (d > 4) { p.x += (p.tx - p.x) / d * 60 * dt; p.y += (p.ty - p.y) / d * 60 * dt; p.w += dt * 9; } else if (Math.random() < dt * .4) { p.tx = isle.play.x + (Math.random() - .5) * 640; p.ty = isle.play.y + 72 + Math.random() * 44; } }
     for (const k in this.joy) this.joy[k] = Math.max(0, this.joy[k] - dt); if (this.stick && (this.stick.t += dt) > 1.5) { if (this.stick.t > 1.9) this.stick = null; }
     if (this.ride) { const R = this.ride, q = PLAY[R.k]; q.tick?.(R); if ((R.t += dt) > q.dur) { this.ride = null; f.x = q.x + q.out[0]; f.y = q.y + q.out[1]; burst(this.sx(f.x), this.sy(f.y) - 60, 8, { key: 'heart', s: .5, v: 150, g: -40 }); sfx.win(); this.wait(900).then(() => { this.mood = 'smile'; }); } }
@@ -395,6 +403,8 @@ export class World extends Scene {
     if (vis(SUB.x, SUB.y, 200)) { ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(SUB.x, SUB.y + 24, 96 + Math.sin(T * 2) * 4, 22, 0, 0, TAU); ctx.stroke(); submarine(ctx, SUB.x, SUB.y + Math.sin(T * 1.8) * 5, 1, false); }
     for (const h of P.home) { if (this.drag?.h === h && this.drag.moved) continue; const x = isle.home.x + h.x, y = isle.home.y + h.y, q = T - (h.t ?? -9); if (vis(x, y, 200)) put(h.k === 'pond' ? y - 60 : y, () => item(ctx, h.k, this.fine(h.k), x, y, FINE[this.fine(h.k)], { rot: q >= 0 && q < .6 ? Math.sin(q * 24) * .12 : 0 })); }
     for (const p of this.pals) if (!p.on && vis(p.x, p.y)) put(p.y, () => { spr(ctx, `${p.k}-${p.hop || this.joy[p.k] ? 'joy' : 'smile'}`, p.x, p.y - Math.abs(Math.sin(p.w)) * 6 - Math.sin(p.hop / .5 * Math.PI) * 34, .56); if (this.asking(p) && !this.joy[p.k]) this.wish(ctx, p, p.x + 48, p.y - 96 + Math.sin(T * 2.5 + p.x) * 5, p.x + 26, p.y - 66); });
+    for (const id in HERDS) if (vis(isle[id].x, isle[id].y, 900)) for (const a of wildAt(id)) if (vis(a.x, a.y, 200)) put(a.y, () => drawWild(ctx, spr, a));
+    for (const p of KOALAS) if (vis(p.x, p.y)) { const q = T - (p.wake ?? -99); put(p.y + 1, () => spr(ctx, q < 6 || Math.sin(T * .4 + p.x) > .1 ? 'w-tree1' : 'w-tree0', p.x + 2, p.y - 24 * p.s - (q < .5 ? Math.sin(q * 6.28) * 10 : 0), .6, { rot: Math.sin(T * 1.1 + p.x) * .03 })); }
     for (const q of Object.values(PLAY)) if (vis(q.x, q.y, 400)) put(q.y, () => this.drawPlay(ctx, q));
     for (const p of PALS) if (vis(p.x, p.y, 200)) put(p.y + 10, () => this.drawFriend(ctx, p));
     if (vis(KEEP.x, KEEP.y, 420)) put(KEEP.y, () => spr(ctx, 'castle0', KEEP.x, KEEP.y, 1, { alpha: this.f.y < KEEP.y && this.f.y > KEEP.y - 330 && Math.abs(this.f.x - KEEP.x) < 170 ? .5 : 1 }));

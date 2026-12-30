@@ -45,8 +45,8 @@ Kein Ort hat feste Aufgaben. Die Tabelle nennt, was dort zu Hause ist. Welche Au
 | Unterwasserstation | Mit dem U-Boot westlich der Heimatinsel: Schleuse mit Waage, Aufzug mit Zugbrücke, Krake mit Trommel |
 | Steinschloss | Kleine Felseninsel nördlich der Heimatinsel. Innen drei Räume mit Quelle, Kristallleuchter und Klangsteinen als Aufgaben, dazu Thron, Rüstungen und Schatztruhe zum Spielen |
 | Dinosaurierinsel | Lavaflüsse und Vulkan, Dino und Triceratops |
-| Australien | Rote Erde und roter Felsen, Känguru und Koala |
-| Savanne | Affenbrotbaum und goldenes Gras, Löwe und Elefant |
+| Australien | Rote Erde und roter Felsen, Känguru und Koala. Frei: Kängurus, Koalas am Boden und in den Bäumen |
+| Savanne | Affenbrotbaum und goldenes Gras, Löwe und Elefant. Frei: Löwen, Zebras, Giraffen, Nashörner und ein Elefant |
 | Berge in Nepal | Schneeberge, Stupa und Gebetsfahnen, Yak und Roter Panda |
 | Mars | Marsauto, Gewächshaus und Antenne, dazu der Marsfreund |
 | Raumstation | Sonnensegel mit Formen, Funkturm mit Treppe, Roboter mit Waage |
