@@ -42,6 +42,11 @@ Der ganze Spielstand liegt als ein JSON-Objekt in `localStorage` unter dem Schl�
 | `skills` | Objekt | Stand je Aufgabe, siehe unten |
 | `practice` | `{ [Aufgabe]: { recent, learned, run } }` | Für das Wiederholen, siehe `js/practice.js`. `recent`: Kennzeichen der letzten sechs Aufgaben. `learned`: je geschaffter Stufe `[Tag, Zahl der Wiederholungen]`. `run`: Aufgaben seit der letzten Wiederholung |
 | `bridges` | `{ [id]: Ergebnis }` | Gelöste Hindernisse aller Arten. Bei Brücken die Längen der Stäbe, zum Beispiel `[4, 3]`, sonst `true` |
+| `made` | `{ [id]: Art }` | Mit welcher Aufgabe ein Hindernis gelöst wurde, davon hängt sein Aussehen ab. Fehlt der Eintrag, gilt `by` |
+| `jobs` | `{ [id]: { k, at, n } }` | Aufgaben, die gerade warten: Art, Ort und Summe gelöster Aufgaben bei der Auswahl, siehe `js/next.js` |
+| `at` | Ort oder `null` | Wo das Kind zuletzt war. Beim Wechsel wird neu ausgewählt |
+| `trail` | Liste, höchstens 24 | Arten der zuletzt gelösten Aufgaben |
+| `asked` | `{ ask0, ask1 }` | Summe gelöster Aufgaben, als ein Tier auf dem Spielplatz zuletzt Hilfe bekam |
 | `broken` | id oder `null` | Hindernis, das gerade repariert werden muss |
 | `lastBroken` | id oder `null` | Zuletzt kaputtes Hindernis, damit nicht zweimal dasselbe dran ist |
 | `brokeAt` | Zahl | Summe aller gelösten Aufgaben, als zuletzt etwas kaputtging |
@@ -155,7 +160,7 @@ Eltern können alle drei Plätze übertragen. Der Code ist der Spielstand als JS
 
 `x` zählt vom Anleger ins Landesinnere, alle Maße gehen von der Inselmitte aus.
 
-`by` ist die Art der Aufgabe: `bridge`, `steps`, `gate`, `lift`, `magic`, `wings`, `drum`, `stairs`, `pattern` oder `shapes`. `gate`, `stairs` und `shapes` stehen an einer Wand, die anderen in einem Einschnitt. Bei `magic` nennt `soon` die Aufgabe, die dort steht, solange die Zaubermaschine für das Kind noch zu schwer ist.
+`by` ist die Art der Aufgabe, die dort zu Hause ist. Welche wirklich wartet, wählt `kindAt()` in `js/next.js`. Möglich sind `bridge`, `steps`, `gate`, `lift`, `magic`, `wings`, `drum`, `stairs`, `pattern` oder `shapes`. `gate`, `stairs` und `shapes` stehen an einer Wand, die anderen in einem Einschnitt. Eine andere Aufgabe übernimmt ihr eigenes Aussehen nur, wenn sie zur selben Gruppe gehört. In der Waldkette bleibt es immer eine Brücke.
 
 ### Brückenketten (`LANDS` in `js/lands.js`)
 
@@ -174,7 +179,7 @@ Eltern können alle drei Plätze übertragen. Der Code ist der Spielstand als JS
 | `k` | Name des Tieres, Bild in `PETS` in `js/art.js`. `FOLK` sind alle Tiere und der Roboter |
 | `at`, `x`, `y` | Insel und Abstand zu ihrer Mitte |
 | `place` | Ort in Navigation und Freundebuch. Der Roboter hat `space`, der Krake `sea`, beide haben keine Insel in `at` |
-| `by` | Art der Aufgabe bei einem Wunsch, bei `magic` mit `soon` wie bei den Hindernissen |
+| `by` | Art der Aufgabe, die bei diesem Tier zu Hause ist |
 | `gift` | Andenken für die erste Hilfe |
 | `always` | Hat immer einen Wunsch, gilt für die drei Tiere der Tierbucht |
 

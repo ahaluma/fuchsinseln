@@ -6,7 +6,7 @@ import { air } from './obstacles.js';
 import { Station, running } from './station.js';
 
 const TAU = Math.PI * 2, INK = '#24405a', FISH = ['#ff914d', '#ffd23f', '#ff7fa8', '#7ed957', '#b06be0'];
-/** Teile der Station und die Aufgabe, mit der das Kind sie repariert. */
+/** Teile der Station und die Aufgabe, die dort zu Hause ist. Welche gerade wartet, entscheidet js/next.js. */
 export const PARTS = { door: 'gate', crane: 'lift' };
 /** Läuft das Teil gerade? */
 export const works = (P, k) => running(P, P.sea, k);
@@ -54,7 +54,7 @@ export class Dive extends Scene {
 export class Sea extends Station {
   constructor(home, sign, from) {
     super({
-      mem: 'sea', pal: 'octopus', parts: PARTS, ship: 'sub', Trip: Dive, look: 'meer', left: ['octopus', 'crane'], high: { door: 168, crane: 196 },
+      mem: 'sea', pal: 'octopus', parts: PARTS, ship: 'sub', Trip: Dive, left: ['octopus', 'crane'], high: { door: 168, crane: 196 },
       tall: { sub: [.22, .89], octopus: [.76, .9], door: [.26, .56], crane: [.77, .59], hub: [.5, .73] },
       wide: { sub: [.13, .9], door: [.32, .62], hub: [.5, .8], octopus: [.67, .93], crane: [.86, .8] },
     }, home, sign, from);

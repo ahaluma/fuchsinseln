@@ -30,22 +30,34 @@ Fuchsinseln ist ein offenes Insel-Abenteuer, in dem Mathematik das Werkzeug zum 
 
 ## Orte
 
+Kein Ort hat feste Aufgaben. Die Tabelle nennt, was dort zu Hause ist. Welche Aufgabe wirklich wartet, entscheidet der Lernstand, siehe [Aufgaben wandern](#aufgaben-wandern).
+
 | Ort | Was es dort gibt |
 | --- | --- |
 | Heimatinsel | Haus und viel freie Fläche für gesammelte Sachen |
 | Wald | Brückenkette über kleine hohe Inseln, am Ende ein Heißluftballon |
 | Blumengarten | Sechs Beete |
-| Tierbucht | Drei Tiere, die immer Kirschen teilen möchten |
+| Tierbucht | Drei Tiere, die immer einen Wunsch haben, zu Hause ist dort das Teilen von Kirschen |
 | Schneelandschaft | Zugbrücke, Zaubermaschine, Brücke, Hüpfsteine, Felsentor und Treppe, am Ende ein Iglu |
 | Wüste | Brücken, Hüpfsteine mit Zahlen und mit Mustern, Loch im Weg, Felsentor und Treppe |
 | Regenwald | Schmetterling, Trommel, Brücke, Zaubermaschine, Felsentor und Treppe, am Ende ein Baumhaus |
-| Spielplatz | Achterbahn, Riesenrad, Karussell, Kletternetz, Rutsche, Trampolin, Schaukel, Wippe, Sandkasten, Federtier und Seilbahn, dazu zufällige Tierfreunde. Roboter und Krake bleiben in ihren Stationen |
+| Spielplatz | Achterbahn, Riesenrad, Karussell, Kletternetz, Rutsche, Trampolin, Schaukel, Wippe, Sandkasten, Federtier und Seilbahn, dazu zufällige Tierfreunde, zwei davon bitten um Hilfe. Roboter und Krake bleiben in ihren Stationen |
 | Unterwasserstation | Mit dem U-Boot westlich der Heimatinsel: Schleuse mit Waage, Aufzug mit Zugbrücke, Krake mit Trommel |
 | Raumstation | Nur mit der Rakete: Sonnensegel mit Formen, Funkturm mit Treppe, Roboter mit Waage |
 
 Dazu kommen fünf kleine Inseln mit Truhen und schwimmende Fässer im Meer.
 
 Schnee, Wüste und Regenwald sind je **eine große, zusammenhängende Insel**. Schluchten, Flüsse und Felswände teilen sie in Bereiche. Brücken sind dort nur eine Art, weiterzukommen, und keine eigene Landschaft.
+
+## Aufgaben wandern
+
+Kinder haben Lieblingsinseln und bleiben gern dort. Damit sie trotzdem alles üben, kommen die Aufgaben zu ihnen. Jeder Ort fragt beim Betreten: Was ist für dieses Kind als Nächstes dran?
+
+- **Was zählt:** Eine Aufgabe kommt eher, wenn das Kind in ihr weiter zurückliegt als in den anderen, wenn sie lange nicht dran war oder wenn eine gelernte Stufe wiederholt werden soll.
+- **Charakter der Orte:** Was an einem Ort zu Hause ist, hat dort einen kleinen Vorsprung.
+- **Verlässliche Zeichen:** Die Sprechblase zeigt immer die Aufgabe, die wirklich kommt. Sie wechselt erst, wenn das Kind sie gelöst oder den Ort verlassen hat. Nebeneinander stehen möglichst verschiedene Zeichen.
+- **Nie ausgespielt:** Ist an einem Ort alles gelöst, geht dort nach etwa zwölf ruhigen Sekunden etwas kaputt.
+- **Ausnahmen:** Säen und Teilen stehen nie an einem Hindernis, sondern bei Tieren, Beeten und Stationen. Die Wippe bleibt eine Waage, und die allererste Aufgabe ist immer eine Brücke. Auf der Heimatinsel gibt es außer der Brücke zum Nachbarn keine Aufgaben.
 
 ## Aufgaben
 
@@ -71,10 +83,10 @@ Die einzelnen Stufen stehen unter [Lernstufen](lernstufen.md).
 
 - **Tierfreunde:** Dreizehn Tiere, der Roboter auf der Raumstation und der Krake in der Unterwasserstation wohnen in ihrer Heimat und bleiben dort. Wer einem Tier hilft, gewinnt einen Freund und bekommt ein Andenken aus dessen Heimat. Tiere sind nie ein Geschenk, sie können nur Freunde werden.
 - **Freundebuch:** Es zeigt alle Tiere, unbekannte nur als Schatten. Ein Tipp auf ein Tier schickt den Fuchs auf den Weg dorthin. Besuche und erfüllte Wünsche füllen bis zu fünf Herzen.
-- **Spielplatz:** Eine große Insel mit elf Geräten, vor allem zum Spaß. Bei jedem Besuch sind zwei bis acht zufällige Tiere da, einige sitzen schon auf den Geräten. Sterne und Geschenke gibt es nur für Aufgaben, nicht für Fahrten.
-- **Achterbahn:** Zuerst fehlt ein Stück Schiene, das Kind legt es wie bei einer Brücke ein. Danach fährt es mit bis zu drei Tierfreunden, so oft es möchte. Unterwegs lassen sich zehn Ballons antippen. Aus jedem kommt seine Zahl in der Reihenfolge des Platzens, von 1 bis 10. Verpasste Ballons schaden nicht. Nach acht gelösten Aufgaben fehlt wieder ein Stück.
+- **Spielplatz:** Eine große Insel mit elf Geräten, vor allem zum Spaß. Bei jedem Besuch sind drei bis acht zufällige Tiere da, einige sitzen schon auf den Geräten. Zwei stehen auf der Wiese und haben abwechselnd einen Wunsch. Sterne und Geschenke gibt es nur für Aufgaben, nicht für Fahrten.
+- **Achterbahn:** Zuerst fehlt ein Stück Schiene, dafür löst das Kind eine Aufgabe. Danach fährt es mit bis zu drei Tierfreunden, so oft es möchte. Unterwegs lassen sich zehn Ballons antippen. Aus jedem kommt seine Zahl in der Reihenfolge des Platzens, von 1 bis 10. Verpasste Ballons schaden nicht. Nach acht gelösten Aufgaben fehlt wieder ein Stück.
 - **Unterwasserstation:** Das U-Boot fährt für jedes Kind, ohne Bedingung. Beim Tauchen zieht das Boot an den Tiefen 1 bis 5 vorbei, beim Auftauchen rückwärts. Unten schwimmt der Fuchs, hilft an zwei Teilen und trifft den Kraken. Läuft alles, leuchtet die Kuppel, und ein Wal kommt vorbei. Fische und die Muschel lassen sich antippen, das bringt keine Belohnung. Nach sechs gelösten Aufgaben braucht ein Teil wieder Hilfe.
-- **Raumstation:** Wer die Rakete hat, fliegt von der Heimatinsel ins All, mit Countdown 3, 2, 1. Dort schwebt der Fuchs, repariert zwei Teile und trifft den Roboter. Es gibt keine neuen Aufgabenarten. Nach sechs gelösten Aufgaben braucht ein Teil wieder Hilfe.
+- **Raumstation:** Wer die Rakete hat, fliegt von der Heimatinsel ins All, mit Countdown 3, 2, 1. Dort schwebt der Fuchs, repariert zwei Teile und trifft den Roboter. Es gibt keine neuen Aufgabenarten. Nach sechs gelösten Aufgaben braucht ein Teil wieder Hilfe, und auch dann, wenn dort eine Weile nichts mehr zu tun ist. Das gilt für beide Stationen.
 - **Sterne:** Jede gelöste Aufgabe bringt einen Stern, egal wie viele Versuche es waren. Zehn Sterne sind ein Sternbild am Nachthimmel. Sterne werden nie ausgegeben oder abgezogen.
 - **Boote:** Ab 30, 80 und 150 Sternen liegt ein Motorboot, ein Dampfer und ein Piratenschiff als Geschenk am Steg. Jedes fährt etwas schneller. Ein Tipp am Steg wechselt das Boot.
 - **Haus:** Mit 2, 5, 10 und 20 Sternbildern wächst das Haus von selbst bis zum Schloss. Aufgestelltes, das dahinter verschwinden würde, rückt zur Seite.

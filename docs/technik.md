@@ -15,9 +15,13 @@ flowchart LR
   space --> station[station.js<br>Schweben, Reparieren, Freund]
   sea --> station
   station --> tasks
-  world --> tasks[Aufgaben<br>puzzles, obstacles,<br>machines, jungle,<br>stairs, shapes]
+  world --> tasks[tasks.js mit<br>puzzles, obstacles,<br>machines, jungle,<br>stairs, shapes]
   world --> lands[lands.js<br>Inseln und Landschaften]
   world --> friends[friends.js<br>Tierfreunde]
+  world --> next[next.js<br>Was ist als Nächstes dran?]
+  station --> next
+  next --> math
+  next --> practice
   tasks --> math[math.js, forms.js<br>Aufgaben und Stufen]
   tasks --> practice[practice.js<br>Wiederholen]
   tasks --> core[core.js<br>Szenen, Knöpfe, Geschenke]
@@ -111,7 +115,7 @@ Vor dem Zusammenführen:
 | Neues seltenes Geschenk | Name in `RARE` in `js/gifts.js`, Zeichnung in `RARE_ART` in `js/lux.js` |
 | Neues Geschenk | Zeichnung in `DECO` und Platz in der Reihe `GIFTS` in `js/gifts.js`. Die Zeichnungen stehen in `js/art.js` |
 | Neue Landschaft | Insel in `BASE`, Eintrag in `REGIONS`, Aussehen in `LOOKS`, alles in `js/lands.js`. Dazu ein Ort in `PLACES` in `js/world.js`, ein Symbol in `js/art.js` und eine Seite in `PAGE` in `js/book.js` |
-| Neue Art von Aufgabe | Aufgabe mit `MAX` und `START` in `js/math.js`, Klasse nach dem Muster von `Obstacle`, Eintrag in `TASKS` und Zeichen in `js/world.js`, Anfangswert in `fresh()` in `js/store.js`, Texte in `js/i18n.js`, Test in `test/math.test.js` |
+| Neue Art von Aufgabe | Aufgabe mit `MAX` und `START` in `js/math.js`, Klasse nach dem Muster von `Obstacle`, Eintrag in `TASKS` in `js/tasks.js`, Aussehen in `DRAW` und Zeichen in `sign()` in `js/world.js`, Anfangswert in `fresh()` in `js/store.js`, Texte in `js/i18n.js`, Test in `test/math.test.js` |
 | Neues Teil einer Station | `PARTS` und Zeichnung in `js/space.js` oder `js/sea.js`, Feld in `clean()` in `js/store.js` |
 | Neues Gerät auf dem Spielplatz | Eintrag in `RIDES` in `js/park.js` mit Platz, Dauer und Zeichnung |
 | Neuer Hinweis für Eltern | `guideText` in `js/i18n.js`, in allen drei Sprachen |

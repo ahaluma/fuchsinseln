@@ -4,6 +4,7 @@ import { sfx } from './audio.js';
 import { G, Scene, burst, clamp, earn, ease, go, lerp, near, reward, size } from './core.js';
 import { MAX, animals, bridge, garden, gardenArea, gardenOk, giveUp, record, rounds, startLevel, subset } from './math.js';
 import { LOOKS } from './lands.js';
+import { trail } from './next.js';
 import { due, learn, newPractice, repeated, today, unlike } from './practice.js';
 import { save } from './store.js';
 import { wagon } from './track.js';
@@ -38,7 +39,7 @@ export class Puzzle extends Scene {
     const now = record({ ...this.skill, l: this.level }, this.kind, this.misses, this.helped, G.P.age);
     if (this.again !== null) { repeated(this.practice, this.again, this.misses < 2 && !this.helped, today()); G.P.skills[this.kind] = { ...now, l: this.skill.l, streak: this.skill.streak }; }
     else { this.practice.run++; if (now.l > this.level) learn(this.practice, this.level, today()); G.P.skills[this.kind] = now; }
-    const key = await earn(gift || this.giftKey); this.result = result; this.commit?.(result); save();
+    trail(G.P, this.kind); const key = await earn(gift || this.giftKey); this.result = result; this.commit?.(result); save();
     await reward(this, key); this.done(result);
   }
   /** Kulisse mit Schlucht zwischen gx und gx + gap, mit `solid` als durchgehender Boden. */

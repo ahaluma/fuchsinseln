@@ -2,23 +2,14 @@
 import { SCARF } from './art.js';
 import { setSound } from './audio.js';
 import { G } from './core.js';
-import { FRIENDS } from './friends.js';
 import { LANGS, applyLang, digitKind, digits, lang, t } from './i18n.js';
-import { REGIONS } from './lands.js';
 import { AGES, forAge } from './math.js';
-import { PARTS } from './space.js';
-import { PARTS as SEA } from './sea.js';
 import { apply, fresh, guest, save, store, taken } from './store.js';
 
 /** Seite des Spiels in der gewählten Sprache, Impressum und Datenschutz. Die beiden letzten gibt es einmal für alle Spiele, nur auf Deutsch. */
 const SITE = 'https://ahaluma.org/', links = () => [[(lang() === 'de' ? '' : lang() + '/') + 'fuchsinseln/', 'about'], ['impressum.html', 'imprint'], ['datenschutz.html', 'privacy']];
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 
-/** Wo jede Art von Aufgabe vorkommt, abgelesen aus der Spielwelt. */
-export function placesOf(kind) {
-  const all = [['wood', 'bridge'], ['garden', 'garden'], ['play', 'gate'], ['play', 'bridge'], ...Object.values(PARTS).map(k => ['space', k]), ...Object.values(SEA).map(k => ['sea', k]), ...REGIONS.flatMap(r => r.obstacles.map(o => [r.isle, o.by])), ...FRIENDS.map(f => [f.place, f.by])];
-  return ['wood', 'garden', 'bay', 'snow', 'desert', 'jungle', 'play', 'space', 'sea'].filter(p => all.some(([a, k]) => a === p && k === kind));
-}
 /** Nummer der Version, die der Offline-Speicher gerade hält, oder null. */
 async function version() { try { const n = (await caches.keys()).map(k => +k.match(/^fuchsinseln-(\d+)$/)?.[1]).filter(Boolean); return n.length ? Math.max(...n) : null; } catch { return null; } }
 
@@ -58,11 +49,11 @@ function area(box) {
       const b = el('button', { type: 'button', id: 'slot' + i, onclick: () => { slot = i; sure = false; draw(); } }, el('i'), el('span', {}, i === slot || taken(s) ? label(i) : `+ ${L.add}`)); b.firstChild.style.background = SCARF[s.look.scarf]; b.setAttribute('aria-pressed', i === slot); return [b];
     }));
     const name = el('input', { id: 'name', type: 'text', maxLength: 14, autocomplete: 'off', value: P.name, oninput: e => { P.name = e.target.value; save(); document.querySelector(`#slot${slot} span`).textContent = label(slot); }, onchange: () => { P.name = P.name.trim(); save(); } });
-    const age = el('select', { id: 'age', onchange: e => { P.age = +e.target.value || null; if (P.age) P.skills = forAge(P.skills, P.age); save(); draw(); document.getElementById('age').focus(); } }, el('option', { value: '', selected: !P.age }, L.noAge), ...AGES.map(n => el('option', { value: n, selected: n === P.age }, L.years(digits(n)))));
+    const age = el('select', { id: 'age', onchange: e => { P.age = +e.target.value || null; if (P.age) P.skills = forAge(P.skills, P.age); P.jobs = {}; save(); draw(); document.getElementById('age').focus(); } }, el('option', { value: '', selected: !P.age }, L.noAge), ...AGES.map(n => el('option', { value: n, selected: n === P.age }, L.years(digits(n)))));
     const form = el('div', { className: 'form' }, el('div', {}, el('label', { htmlFor: 'name' }, L.name), name), el('div', {}, el('label', { htmlFor: 'age' }, L.age), age));
     const rows = Object.keys(L.where).map(k => {
       const s = P.skills[k], n = s.solved ? L.solved(digits(s.solved), digits(s.clean)) : L.none;
-      return [el('h3', {}, L.where[k]), el('p', {}, `${digits(s.l + 1)}. ${digits(L[k][s.l])}`), el('p', {}, `${placesOf(k).map(p => L.places[p]).join(', ')} · ${n}`)];
+      return [el('h3', {}, L.where[k]), el('p', {}, `${digits(s.l + 1)}. ${digits(L[k][s.l])}`), el('p', {}, n)];
     });
     const levels = el('details', { open: state, ontoggle: e => { state = e.target.open; } }, el('summary', {}, L.levels), el('p', {}, L.used), ...rows.flat());
     const code = el('textarea', { id: 'code', rows: 3, spellcheck: false, placeholder: L.paste }), msg = el('p', { className: 'msg', role: 'status' });

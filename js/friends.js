@@ -5,10 +5,9 @@ import { PETS } from './art.js';
  * k      Tier aus art.js
  * at     Insel, auf der es wohnt, x und y als Abstand zur Inselmitte
  * place  Ort in der Navigation und im Freundebuch
- * by     Art der Aufgabe, wenn das Tier einen Wunsch hat: animals, garden oder ein Hindernis wie steps, gate, lift, magic, wings und drum
- * soon   Aufgabe, solange die Zaubermaschine für das Kind noch zu schwer ist
+ * by     Art der Aufgabe, die hier zu Hause ist. Sie hat nur einen kleinen Vorsprung, die Auswahl trifft js/next.js nach dem Lernstand
  * gift   Andenken aus der Heimat für die erste Hilfe, nie ein Tier
- * always Hat immer einen Wunsch, damit das Teilen in der Tierbucht jederzeit geübt werden kann
+ * always Hat immer einen Wunsch, damit es in der Tierbucht jederzeit etwas zu tun gibt
  */
 export const FRIENDS = [
   { k: 'cat', at: 'bay', place: 'bay', x: -230, y: -40, by: 'animals', gift: 'palm', always: true },
@@ -19,7 +18,7 @@ export const FRIENDS = [
   { k: 'bear', at: 'wood', place: 'wood', x: 95, y: 20, by: 'animals', gift: 'pine' },
   { k: 'owl', at: 'p-b8', place: 'wood', x: 30, y: 0, by: 'pattern', gift: 'birdhouse' },
   { k: 'penguin', at: 'snow', place: 'snow', x: -585, y: 60, by: 'lift', gift: 'snowpine' },
-  { k: 'seal', at: 'snow', place: 'snow', x: 560, y: -40, by: 'magic', soon: 'steps', gift: 'sled' },
+  { k: 'seal', at: 'snow', place: 'snow', x: 560, y: -40, by: 'magic', gift: 'sled' },
   { k: 'turtle', at: 'desert', place: 'desert', x: 470, y: 60, by: 'animals', gift: 'cactus' },
   { k: 'monkey', at: 'jungle', place: 'jungle', x: -580, y: 50, by: 'drum', gift: 'jungle' },
   { k: 'parrot', at: 'jungle', place: 'jungle', x: 570, y: -60, by: 'wings', gift: 'hammock' },
@@ -41,6 +40,8 @@ export function helped(P, k) { P.hearts[k] = Math.min(HEARTS, hearts(P, k) + 1);
 export function greeted(P, k) { if (!known(P, k) || (P.met[k] ?? -1) >= total(P)) return false; P.met[k] = total(P); const h = hearts(P, k); P.hearts[k] = Math.min(HEARTS, h + 1); return h < HEARTS; }
 /** Wer heute auf dem Spielplatz ist: zufällige Freunde, am Anfang auch noch unbekannte Tiere. */
 export function visitors(P, r = Math.random) {
-  const mix = a => a.map(k => [r(), k]).sort((a, b) => a[0] - b[0]).map(a => a[1]), mine = mix(P.friends.filter(k => PETS.includes(k))), n = Math.min(8, Math.max(2, Math.ceil(mine.length * .6)));
-  return [...mine.slice(0, n), ...mix(PETS.filter(k => !P.friends.includes(k))).slice(0, Math.max(0, 2 - mine.length))];
+  const mix = a => a.map(k => [r(), k]).sort((a, b) => a[0] - b[0]).map(a => a[1]), mine = mix(P.friends.filter(k => PETS.includes(k))), n = Math.min(8, Math.max(3, Math.ceil(mine.length * .6)));
+  return [...mine.slice(0, n), ...mix(PETS.filter(k => !P.friends.includes(k))).slice(0, Math.max(0, 3 - mine.length))];
 }
+/** Freunde ohne Gerät auf dem Spielplatz bitten auch dort um Hilfe. Es gibt zwei solche Plätze, nach jeder anderen Aufgabe ist einer wieder frei. */
+export const asks = (P, slot) => P.asked[slot] === undefined || total(P) > P.asked[slot];

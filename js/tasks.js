@@ -1,0 +1,20 @@
+// Alle Arten von Aufgaben an einer Stelle, damit jeder Ort jede davon stellen kann.
+import { PETS } from './art.js';
+import { Drum, Wings } from './jungle.js';
+import { LOOKS } from './lands.js';
+import { Lift, Magic } from './machines.js';
+import { Gate, Steps } from './obstacles.js';
+import { Animals, Bridge, Garden } from './puzzles.js';
+import { Patterns, Shapes } from './shapes.js';
+import { Stairs } from './stairs.js';
+
+const TASKS = { bridge: Bridge, steps: Steps, gate: Gate, lift: Lift, magic: Magic, wings: Wings, drum: Drum, stairs: Stairs, pattern: Patterns, shapes: Shapes };
+/** Kulisse je Ort. */
+const LOOK = { wood: 'wald', snow: 'schnee', desert: 'wueste', jungle: 'regenwald', play: 'spiel', space: 'weltraum', sea: 'meer' };
+/** Boden beim Säen und Teilen je Ort. */
+const GROUND = { garden: ['#a4db7d', '#8fcb68'], wood: ['#7ccf8c', '#66bd78'], snow: ['#eef6fb', '#d5e6f2'], desert: ['#f5cd80', '#e6b866'], jungle: ['#56b878', '#43a566'], play: ['#f3e2a0', '#e3cf85'], space: ['#c9cfe8', '#b3bbdb'], sea: ['#f0d9a0', '#e0c484'] };
+/** Startet eine Aufgabe der Art `kind` an einem Ort. `pal` ist das Tier, das beim Teilen vorne sitzt, `gift` ein festes Geschenk. */
+export function play(kind, place, done, commit, { gift = null, pal } = {}) {
+  const q = kind === 'garden' ? new Garden(done, commit) : kind === 'animals' ? new Animals(done, commit, PETS.includes(pal) ? pal : PETS[0]) : new TASKS[kind](done, commit, gift, LOOKS[LOOK[place] || 'wald'].scene);
+  if (GROUND[place]) q.ground = GROUND[place]; if (gift) q.giftKey = gift; return q;
+}

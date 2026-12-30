@@ -1,9 +1,10 @@
 import { AGES, forAge, newSkill, olderGarden, olderLevel, oldBridge } from './math.js';
 import { cleanLook, noPets, unique } from './gifts.js';
+import { cleanNext } from './next.js';
 import { cleanPractice } from './practice.js';
 // Spielstand: drei Plätze, nur auf diesem Gerät.
 const KEY = 'fuchsinseln.v1';
-export const fresh = i => ({ name: '', age: null, look: cleanLook({}, i), skills: { bridge: newSkill(), garden: newSkill(), animals: newSkill(), steps: newSkill(), gate: newSkill(), lift: newSkill(), magic: newSkill(), wings: newSkill(), drum: newSkill(), stairs: newSkill(), pattern: newSkill(), shapes: newSkill() }, practice: {}, bridges: {}, broken: null, lastBroken: null, brokeAt: 0, beds: {}, chests: {}, guests: {}, friends: [], hearts: {}, met: {}, wish: {}, space: {}, sea: {}, coaster: null, bag: {}, home: [], gifts: 0, grown: {}, grew: false, since: 0, boats: 1, boat: 0, house: 0, pos: null, map: 5, steps: 4, played: false });
+export const fresh = i => ({ name: '', age: null, look: cleanLook({}, i), skills: { bridge: newSkill(), garden: newSkill(), animals: newSkill(), steps: newSkill(), gate: newSkill(), lift: newSkill(), magic: newSkill(), wings: newSkill(), drum: newSkill(), stairs: newSkill(), pattern: newSkill(), shapes: newSkill() }, practice: {}, jobs: {}, trail: [], at: null, asked: {}, bridges: {}, made: {}, broken: null, lastBroken: null, brokeAt: 0, beds: {}, chests: {}, guests: {}, friends: [], hearts: {}, met: {}, wish: {}, space: {}, sea: {}, coaster: null, bag: {}, home: [], gifts: 0, grown: {}, grew: false, since: 0, boats: 1, boat: 0, house: 0, pos: null, map: 5, steps: 4, played: false });
 export const store = { sound: true, lang: null, digits: null, slots: [fresh(0), fresh(1), fresh(2)] };
 const isObj = o => o && typeof o === 'object' && !Array.isArray(o);
 function clean(raw, i) {
@@ -27,7 +28,7 @@ function clean(raw, i) {
   for (const k in f.grown) { f.grown[k] = whole(f.grown[k], 1, 10); if (!f.bag[k] || f.grown[k] < 2) delete f.grown[k]; } f.since = whole(f.since, 0, 10); f.grew = !!f.grew;
   for (const [at, parts] of [['space', ['seen', 'panel', 'tower']], ['sea', ['seen', 'door', 'crane']]]) f[at] = Object.fromEntries(parts.filter(k => Number.isInteger(f[at][k]) && f[at][k] >= 0).map(k => [k, f[at][k]]));
   if (!Number.isInteger(f.coaster) || f.coaster < 0) f.coaster = null;
-  f.look = cleanLook(f.look, i); f.practice = Object.fromEntries(Object.keys(f.skills).map(k => [k, cleanPractice(f.practice[k])]));
+  cleanNext(f); f.look = cleanLook(f.look, i); f.practice = Object.fromEntries(Object.keys(f.skills).map(k => [k, cleanPractice(f.practice[k])]));
   return f;
 }
 export function apply(raw) { if (!isObj(raw) || !Array.isArray(raw.slots)) return false; store.sound = raw.sound !== false; store.lang = ['de', 'en', 'ne'].includes(raw.lang) ? raw.lang : null; store.digits = ['latin', 'deva'].includes(raw.digits) ? raw.digits : null; store.slots = [0, 1, 2].map(i => clean(raw.slots[i], i)); return true; }

@@ -7,7 +7,7 @@ import { AGAIN, Station, running } from './station.js';
 
 export { AGAIN };
 const TAU = Math.PI * 2, INK = '#24405a';
-/** Teile der Station und die Aufgabe, mit der das Kind sie repariert. */
+/** Teile der Station und die Aufgabe, die dort zu Hause ist. Welche gerade wartet, entscheidet js/next.js. */
 export const PARTS = { panel: 'shapes', tower: 'stairs' };
 /** Fliegen kann nur, wer die Rakete geschenkt bekommen hat. */
 export const canFly = P => !!P.bag.rocket;
@@ -52,7 +52,7 @@ export class Flight extends Scene {
 export class Space extends Station {
   constructor(home, sign, from) {
     super({
-      mem: 'space', pal: 'robot', parts: PARTS, ship: 'rocket', Trip: Flight, look: 'weltraum', left: ['robot', 'tower'], high: { panel: 176, tower: 188 },
+      mem: 'space', pal: 'robot', parts: PARTS, ship: 'rocket', Trip: Flight, left: ['robot', 'tower'], high: { panel: 176, tower: 188 },
       tall: { rocket: [.2, .88], robot: [.76, .88], panel: [.27, .52], tower: [.76, .55], hub: [.5, .71] },
       wide: { rocket: [.12, .86], panel: [.33, .54], hub: [.5, .74], robot: [.66, .9], tower: [.85, .74] },
     }, home, sign, from); this.comet = { t: 2 };
