@@ -10,3 +10,8 @@ test('kein Zustand trägt den Namen einer Eingabe- oder Szenenfunktion', () => {
     for (const n of names) assert.ok(!new RegExp(`this\\.${n} ?=[^=>]`).test(s), `${f}: this.${n}`);
   }
 });
+
+test('aufgestellte Gegenstände stehen still', () => {
+  const s = readFileSync(new URL('../js/world.js', import.meta.url), 'utf8'), line = s.split('\n').find(l => l.includes('for (const h of P.home)') && l.includes('item(ctx'));
+  assert.ok(line); assert.ok(!/rot|G\.T|Math\.sin|\bT\b/.test(line)); assert.ok(!/\bh\.t\b/.test(s));
+});

@@ -75,5 +75,13 @@ await Promise.all([loadTitle(store.slots.flatMap(s => s.friends.slice(0, 3).map(
 G.scene = new Title(); document.getElementById('wait').remove(); requestAnimationFrame(loop);
 art = new Promise(done => setTimeout(done, 50)).then(loadArt);
 if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
-if ('serviceWorker' in navigator && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => {});
+/** Neue Fassung: Auf dem Startbild lädt das Spiel sofort neu, sonst beim nächsten Startbild oder Zurückkehren. So spielt niemand tagelang mit einem alten Stand. */
+if ('serviceWorker' in navigator && window.top === window) {
+  const sw = navigator.serviceWorker, known = !!sw.controller; let fresh = false, reg;
+  const calm = () => document.getElementById('parents').hidden && !G.wipe, renew = () => { if (fresh && calm()) { fresh = false; save(); location.reload(); } };
+  sw.addEventListener('controllerchange', () => { fresh = known; });
+  setInterval(() => { if (G.scene instanceof Title && G.scene.on === undefined && !G.scene.press) renew(); }, 700);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) return; renew(); reg?.update().catch(() => {}); });
+  sw.register('sw.js').then(r => { reg = r; }).catch(() => {});
+}
 globalThis.fuchs = { G, store, step: (s, dt = 1 / 60, show) => { run = false; for (let t = 0; t < s; t += dt) frame(dt, show); }, live: () => { run = true; } };

@@ -54,6 +54,7 @@ Das Bild zeigt die wichtigsten Verbindungen, nicht jeden Import. Was in welcher 
 
 `sw.js` speichert beim ersten Besuch alle Dateien aus der Liste `FILES`. Danach kommen sie zuerst aus dem Speicher des Geräts.
 
+- Ist eine neue Fassung geladen, startet das Spiel auf dem Startbild oder beim Zurückkehren von selbst neu (`js/main.js`). Mitten im Spiel oder im Elternbereich geschieht das nicht.
 - Bei jeder Änderung an ausgelieferten Dateien muss `VERSION` in `sw.js` steigen. Sonst sehen Geräte die neue Version nie.
 - Neue Dateien müssen in `FILES` stehen, sonst fehlen sie ohne Internet. Neue Dateien in `js/` brauchen außerdem eine Zeile `modulepreload` in `index.html`.
 - Ein Gerät holt eine neue Version beim Öffnen im Hintergrund und zeigt sie erst beim nächsten Start.

@@ -199,7 +199,7 @@ export class World extends Scene {
   subSpot() { return { kind: 'sub', b: SUB, x: SUB.x + 118, y: SUB.y + 24, cx: SUB.x, cy: SUB.y - 10, r: 85, quiet: !!this.P.sea.seen }; }
   /** Zur Rakete und auf Wunsch gleich weiter zu `to`, also 'space' oder 'mars'. Liegt sie noch in der Tasche, stellt sie sich zuerst auf der Heimatinsel auf. */
   visitSpace(to) {
-    const P = this.P; if (!this.rocketSpot()) { this.look(isle.home.x, isle.home.y); const p = this.freeSpot(); P.home.push({ k: 'rocket', x: p.x, y: p.y, t: G.T }); save(); }
+    const P = this.P; if (!this.rocketSpot()) { this.look(isle.home.x, isle.home.y); const p = this.freeSpot(); P.home.push({ k: 'rocket', x: p.x, y: p.y }); save(); }
     this.goSpot({ ...this.rocketSpot(), to });
   }
   /** Start zur Raumstation oder zum Mars. */
@@ -278,7 +278,7 @@ export class World extends Scene {
     if ((this.still = (this.still || 0) + dt) > .7) { this.still = 0; this.grow = { t: 0 }; this.mood = 'joy'; sfx.drum(); }
   }
   /** Aufgestelltes, das hinter dem größeren Haus verschwinden würde, rückt an den nächsten freien Platz. */
-  makeRoom() { for (const h of this.P.home) if (hidden(this.P.house, h.x, h.y)) { Object.assign(h, this.beside(h)); h.t = G.T; } }
+  makeRoom() { for (const h of this.P.home) if (hidden(this.P.house, h.x, h.y)) Object.assign(h, this.beside(h)); }
   beside(h, gap = 75) {
     const H = isle.home, solid = [...this.P.home.filter(o => o !== h).map(o => [o.x, o.y]), ...PLANTS.filter(p => p.big && inside(H, p.x, p.y)).map(p => [p.x - H.x, p.y - H.y]), [0, 60]];
     for (const d of [gap, 45, 0]) for (let r = 0; r < 900; r += 18) for (let k = 0; k < 24; k++) { const x = Math.round(h.x + Math.cos(k / 24 * TAU) * r), y = Math.round(h.y + Math.sin(k / 24 * TAU) * r * .75); if (inside(H, H.x + x, H.y + y, .8) && !hidden(this.P.house, x, y) && !solid.some(([a, b]) => Math.hypot(a - x, (b - y) * 1.2) < d)) return { x, y }; }
@@ -323,7 +323,7 @@ export class World extends Scene {
   decoUp(x, y) {
     const d = this.drag, P = this.P; this.drag = null; if (!d || d.pan) return; const drop = y < G.H - G.bottom - 128, X = this.wx(x), Y = this.wy(y) + 30 / this.cam.z, H = isle.home;
     if (d.isNew) { let p = { x: X - H.x, y: Y - H.y }; if (!d.moved) { p = this.freeSpot(); if (Math.abs(H.x + p.x - this.view.x) > G.W / 2 / this.cam.z - 50 || Math.abs(H.y + p.y - this.view.y) > (G.H - 124) / 2 / this.cam.z - 60) this.look(H.x + p.x, H.y + p.y); p = { x: p.x, y: p.y }; } else if (!drop) return; if (!inside(H, H.x + p.x, H.y + p.y, .86)) { sfx.no(); return; } if (hidden(P.house, p.x, p.y)) p = this.beside(p, 0); P.home.push({ k: d.k, x: Math.round(p.x), y: Math.round(p.y) }); sfx.rod(.5); burst(this.sx(H.x + p.x), this.sy(H.y + p.y) - 20, 10, { v: 140, life: .6 }); this.page = Math.min(this.page, this.pages() - 1); }
-    else if (d.moved) { if (!drop) { P.home.splice(P.home.indexOf(d.h), 1); sfx.leaf(); } else if (inside(H, X, Y, .86)) { d.h.x = Math.round(X - H.x); d.h.y = Math.round(Y - H.y); if (hidden(P.house, d.h.x, d.h.y)) Object.assign(d.h, this.beside(d.h, 0)); sfx.rod(.6); } else sfx.no(); } else { d.h.t = G.T; sfx.pet(); }
+    else if (d.moved) { if (!drop) { P.home.splice(P.home.indexOf(d.h), 1); sfx.leaf(); } else if (inside(H, X, Y, .86)) { d.h.x = Math.round(X - H.x); d.h.y = Math.round(Y - H.y); if (hidden(P.house, d.h.x, d.h.y)) Object.assign(d.h, this.beside(d.h, 0)); sfx.rod(.6); } else sfx.no(); } else { sfx.pet(); burst(x, y - 20, 5, { key: 'heart', s: .45, v: 130, g: -40 }); }
     save();
   }
 
@@ -401,7 +401,8 @@ export class World extends Scene {
     if (vis(HOUSE.x, HOUSE.y, 440)) put(HOUSE.y, () => { const g = this.grow, q = g ? g.t < .9 ? 1 + Math.sin(g.t * 30) * .03 * g.t - g.t * .1 : 1 + Math.sin(Math.min((g.t - .9) * 5, Math.PI)) * .14 : 1, f = this.f; spr(ctx, 'house' + P.house, HOUSE.x, HOUSE.y, 1.35 * q, { alpha: hidden(P.house, f.x - isle.home.x, f.y - isle.home.y) && f.y < HOUSE.y ? .45 : 1 }); });
     if (vis(DOCK.x, DOCK.y, 260)) this.drawDock(ctx);
     if (vis(SUB.x, SUB.y, 200)) { ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(SUB.x, SUB.y + 24, 96 + Math.sin(T * 2) * 4, 22, 0, 0, TAU); ctx.stroke(); submarine(ctx, SUB.x, SUB.y + Math.sin(T * 1.8) * 5, 1, false); }
-    for (const h of P.home) { if (this.drag?.h === h && this.drag.moved) continue; const x = isle.home.x + h.x, y = isle.home.y + h.y, q = T - (h.t ?? -9); if (vis(x, y, 200)) put(h.k === 'pond' ? y - 60 : y, () => item(ctx, h.k, this.fine(h.k), x, y, FINE[this.fine(h.k)], { rot: q >= 0 && q < .6 ? Math.sin(q * 24) * .12 : 0 })); }
+    // Aufgestelltes steht immer still. Ein Wackeln beim Antippen hatte sich früher im Spielstand festgesetzt.
+    for (const h of P.home) { if (this.drag?.h === h && this.drag.moved) continue; const x = isle.home.x + h.x, y = isle.home.y + h.y; if (vis(x, y, 200)) put(h.k === 'pond' ? y - 60 : y, () => item(ctx, h.k, this.fine(h.k), x, y, FINE[this.fine(h.k)])); }
     for (const p of this.pals) if (!p.on && vis(p.x, p.y)) put(p.y, () => { spr(ctx, `${p.k}-${p.hop || this.joy[p.k] ? 'joy' : 'smile'}`, p.x, p.y - Math.abs(Math.sin(p.w)) * 6 - Math.sin(p.hop / .5 * Math.PI) * 34, .56); if (this.asking(p) && !this.joy[p.k]) this.wish(ctx, p, p.x + 48, p.y - 96 + Math.sin(T * 2.5 + p.x) * 5, p.x + 26, p.y - 66); });
     for (const id in HERDS) if (vis(isle[id].x, isle[id].y, 900)) for (const a of wildAt(id)) if (vis(a.x, a.y, 200)) put(a.y, () => drawWild(ctx, spr, a));
     for (const p of KOALAS) if (vis(p.x, p.y)) { const q = T - (p.wake ?? -99); put(p.y + 1, () => spr(ctx, q < 6 || Math.sin(T * .4 + p.x) > .1 ? 'w-tree1' : 'w-tree0', p.x + 2, p.y - 24 * p.s - (q < .5 ? Math.sin(q * 6.28) * 10 : 0), .6, { rot: Math.sin(T * 1.1 + p.x) * .03 })); }
