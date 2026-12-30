@@ -23,6 +23,8 @@ Der Maßstab ist ein Kind, das noch nicht liest und das Gerät allein in der Han
 | Freundebuch | Eine Karte pro Tier mit Herzen | Zurück oben links |
 | Unterwasserstation | Fuchs mit Taucherhelm, Kuppel, Krake, Fische | Zuhause oben links |
 | Raumstation | Fuchs mit Helm, Station, Erde mit den Inseln | Zuhause oben links |
+| Mars | Fuchs mit Helm, Marsauto, Gewächshaus, Antenne, Marsfreund | Zuhause oben links |
+| Landkarte | Alle Orte als große Symbole, der Fuchs steht am jetzigen Ort. Als Raketenwahl nur Raumstation und Mars | Zurück oben links |
 | Hafen | Alle Fahrzeuge auf einen Blick, noch fehlende als Schatten, beim nächsten die Zahl der Sterne | Ein Tipp wählt aus und führt zurück auf die Insel. Zurück oben links |
 | Nachthimmel | Sternbilder, Zahl der Sterne, nächste Belohnung als Schatten | Zurück oben links, Pfeile unten. Ein Tipp zählt ein Sternbild von 1 bis 10 vor |
 | Geschenk | Großes Bild mit Strahlen, nach Aufgaben ein dunkles Zehnerfeld mit Sternen. Auf dem fünften und zehnten Platz liegt darin ein kleines Paket, dort gibt es das nächste Geschenk. Dazwischen erscheint nur das Zehnerfeld. Wächst ein Gegenstand, steht links daneben sein helles Zehnerfeld. Seltenes kommt zuerst als goldenes Paket | Tippen oder kurz warten schließt es |
@@ -61,7 +63,7 @@ Ein Zeichen behält überall dieselbe Bedeutung. Der Haken kommt nur dort vor, w
 
 ### Navigation
 
-- Symbole am Bildrand stehen für **Orte**, nie für Arten von Hindernissen. Es gibt sie für Zuhause, Wald, Garten, Schnee, Wüste, Regenwald, Tierbucht, Spielplatz und das U-Boot. Das Symbol für den Weltraum erscheint erst, wenn das Kind die Rakete hat.
+- Symbole am Bildrand stehen für **Orte**, nie für Arten von Hindernissen. Es stehen höchstens die sieben nächsten Orte dort, Zuhause immer. Alle 15 Orte zeigt die Landkarte hinter dem grünen Knopf (`js/atlas.js`). Zur Rakete führt ein Symbol nur auf der Heimatinsel.
 - Sie erscheinen in der Richtung des Ortes, sobald er nicht im Bild ist. Der Ort, an dem der Fuchs gerade ist, fehlt.
 - Ein Tipp genügt. In Wald, Schnee, Wüste und Regenwald hält der Fuchs vor dem nächsten offenen Hindernis.
 - Symbole dürfen sich nicht überdecken, auch nicht bei 320 × 568.
@@ -151,7 +153,7 @@ Bei Stäben und Blöcken stimmt die Länge immer genau: Block 3 ist dreimal so l
 
 - Ein Tipp auf das Eltern-Symbol zeigt eine Malaufgabe mit Zahlen von 3 bis 9, wie in slides&ice. Erst die richtige Antwort öffnet den Bereich. Nach einer falschen kommt eine neue Aufgabe, „Zurück“ führt zum Startbild. Die Frage kommt bei jedem Öffnen.
 - Die Antwort tippt man auf eigenen Zifferntasten, weil die Tastatur des Handys die Seite verdecken würde.
-- Oben steht zugeklappt „So funktioniert das Spiel“ mit kurzen Hinweisen zu wandernden Aufgaben, Sternen, Geschenken, Schmücken und Kleidung, Freunden, Raumstation, Unterwasserstation, Spielplatz, Hilfe, kniffligen Aufgaben, übrigen Teilen, kaputten Wegen und Blumenfeld. Ändert sich eine dieser Regeln, ändert sich auch der Hinweis (`guideText` in `js/i18n.js`).
+- Oben steht zugeklappt „So funktioniert das Spiel“ mit kurzen Hinweisen zu wandernden Aufgaben, Sternen, Geschenken, Schmücken und Kleidung, Freunden, Landkarte, fernen Ländern, Raumstation und Mars, Unterwasserstation, Spielplatz, Hilfe, kniffligen Aufgaben, übrigen Teilen, kaputten Wegen und Blumenfeld. Ändert sich eine dieser Regeln, ändert sich auch der Hinweis (`guideText` in `js/i18n.js`).
 - Im Profil gibt es nur zwei Eingaben: Name und Alter. Darunter steht zugeklappt der Lernstand, nur zum Ansehen und erst, wenn der Platz belegt ist.
 - „Selbst spielen“ startet das Spiel für Eltern als Gast, wie in slides&ice. Nichts davon wird gespeichert. Zurück geht es zum Startbild, damit der Elternbereich nicht offen steht, wenn danach ein Kind das Gerät nimmt.
 - Danach kommen Sprache, Ziffern, Ton, Sicherung, Anleitung zum Home-Bildschirm, Hinweis zu neuen Versionen, Löschen und ganz unten Links zur Seite des Spiels, zum Impressum und zum Datenschutz auf ahaluma.org.

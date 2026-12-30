@@ -4,7 +4,7 @@ import { cleanNext } from './next.js';
 import { cleanPractice } from './practice.js';
 // Spielstand: drei Plätze, nur auf diesem Gerät.
 const KEY = 'fuchsinseln.v1';
-export const fresh = i => ({ name: '', age: null, look: cleanLook({}, i), skills: { bridge: newSkill(), garden: newSkill(), animals: newSkill(), steps: newSkill(), gate: newSkill(), lift: newSkill(), magic: newSkill(), wings: newSkill(), drum: newSkill(), stairs: newSkill(), pattern: newSkill(), shapes: newSkill() }, practice: {}, jobs: {}, trail: [], at: null, asked: {}, bridges: {}, made: {}, broken: null, lastBroken: null, brokeAt: 0, beds: {}, chests: {}, guests: {}, friends: [], hearts: {}, met: {}, wish: {}, space: {}, sea: {}, coaster: null, bag: {}, home: [], gifts: 0, grown: {}, grew: false, since: 0, boats: 1, boat: 0, house: 0, pos: null, map: 5, steps: 4, played: false });
+export const fresh = i => ({ name: '', age: null, look: cleanLook({}, i), skills: { bridge: newSkill(), garden: newSkill(), animals: newSkill(), steps: newSkill(), gate: newSkill(), lift: newSkill(), magic: newSkill(), wings: newSkill(), drum: newSkill(), stairs: newSkill(), pattern: newSkill(), shapes: newSkill() }, practice: {}, jobs: {}, trail: [], at: null, asked: {}, bridges: {}, made: {}, broken: null, lastBroken: null, brokeAt: 0, beds: {}, chests: {}, guests: {}, friends: [], hearts: {}, met: {}, wish: {}, space: {}, sea: {}, mars: {}, coaster: null, bag: { rocket: 1 }, pad: false, home: [], gifts: 0, grown: {}, grew: false, since: 0, boats: 1, boat: 0, house: 0, pos: null, map: 5, steps: 4, played: false });
 export const store = { sound: true, lang: null, digits: null, slots: [fresh(0), fresh(1), fresh(2)] };
 const isObj = o => o && typeof o === 'object' && !Array.isArray(o);
 function clean(raw, i) {
@@ -23,10 +23,11 @@ function clean(raw, i) {
     if (isObj(p?.learned)) p.learned = Object.fromEntries(Object.entries(p.learned).map(([l, v]) => [olderGarden(l), v]));
   }
   f.steps = 4;
+  f.bag.rocket ||= 1; f.pad = f.pad === true; // Die Rakete gehört wie das erste Boot von Anfang an dazu.
   f.home = f.home.filter(h => isObj(h) && typeof h.k === 'string' && Number.isFinite(h.x) && Number.isFinite(h.y)).map(({ k, x, y }) => ({ k, x, y })); noPets(f); unique(f); // `t`, der Moment des letzten Antippens, gilt nur bis zum Neustart.
   const whole = (v, a, b) => Number.isInteger(v) ? Math.max(a, Math.min(b, v)) : a; f.boats = whole(f.boats, 1, 16); f.boat = whole(f.boat, 0, f.boats - 1); f.house = whole(f.house, 0, 4);
   for (const k in f.grown) { f.grown[k] = whole(f.grown[k], 1, 10); if (!f.bag[k] || f.grown[k] < 2) delete f.grown[k]; } f.since = whole(f.since, 0, 10); f.grew = !!f.grew;
-  for (const [at, parts] of [['space', ['seen', 'panel', 'tower']], ['sea', ['seen', 'door', 'crane']]]) f[at] = Object.fromEntries(parts.filter(k => Number.isInteger(f[at][k]) && f[at][k] >= 0).map(k => [k, f[at][k]]));
+  for (const [at, parts] of [['space', ['seen', 'panel', 'tower']], ['sea', ['seen', 'door', 'crane']], ['mars', ['seen', 'rover', 'dome', 'dish']]]) f[at] = Object.fromEntries(parts.filter(k => Number.isInteger(f[at][k]) && f[at][k] >= 0).map(k => [k, f[at][k]]));
   if (!Number.isInteger(f.coaster) || f.coaster < 0) f.coaster = null;
   cleanNext(f); f.look = cleanLook(f.look, i); f.practice = Object.fromEntries(Object.keys(f.skills).map(k => [k, cleanPractice(f.practice[k])]));
   return f;

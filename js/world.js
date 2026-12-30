@@ -14,7 +14,9 @@ import { BASE, LANDS, REGIONS, RIVER, WALL, bridgeLand, region } from './lands.j
 import { WEAR, grown, quality } from './gifts.js';
 import { Closet } from './closet.js';
 import { Sky } from './sky.js';
-import { Flight, Space, canFly } from './space.js';
+import { Atlas } from './atlas.js';
+import { Mars, MarsFlight } from './mars.js';
+import { Flight, Space } from './space.js';
 import { Dive, Sea, submarine } from './sea.js';
 import { boatOf, boatsWaiting, drawBoat, houseWaiting, stars, takeBoat } from './stars.js';
 import { Harbor } from './harbor.js';
@@ -22,11 +24,15 @@ import { save } from './store.js';
 
 /** Aussehen der Hindernisse. Am Einschnitt und an der Felswand passt jeweils nur ein Teil davon, sonst bleibt das Aussehen, das dort zu Hause ist. */
 const DRAW = { bridge: 'drawBridge', steps: 'drawSteps', magic: 'drawSteps', pattern: 'drawSteps', gate: 'drawGate', lift: 'drawLift', wings: 'drawWings', drum: 'drawDrum', stairs: 'drawStairs', shapes: 'drawPath' }, WALLS = ['gate', 'stairs', 'shapes'];
-const TAU = Math.PI * 2, WW = 6500, WH = 4400;
+const TAU = Math.PI * 2, WW = 8700, WH = 4400;
 const rng = s => () => ((s = Math.imul(s ^ s >>> 15, 2246822519) + 0x6d2b79f5 | 0) >>> 0) / 4294967296;
 export const ISLES = [...BASE];
 /** Orte der Navigation und zu welchem Ort jede Insel gehört. */
-const PLACES = [['iHome', 'home'], ['iWood', 'wood'], ['iGarden', 'garden'], ['iSnow', 'snow'], ['iDesert', 'desert'], ['iJungle', 'jungle'], ['iAnimals', 'bay'], ['iPlay', 'play']];
+const PLACES = [['iHome', 'home'], ['iWood', 'wood'], ['iGarden', 'garden'], ['iSnow', 'snow'], ['iDesert', 'desert'], ['iJungle', 'jungle'], ['iAnimals', 'bay'], ['iPlay', 'play'], ['iNepal', 'nepal'], ['iDino', 'dino'], ['iAussie', 'aussie'], ['iSavanna', 'savanna']];
+/** Ziele der Rakete und alle Orte auf der Landkarte. */
+const SKY = [['iSpace', 'space'], ['iMars', 'mars']], MAP = [...PLACES, ['iSea', 'sea'], ...SKY];
+/** So viele Orte stehen höchstens am Bildrand, die nächsten zuerst. Alle anderen zeigt die Landkarte. */
+const NEAR = 7;
 const HOME_OF = Object.fromEntries(PLACES.map(([, id]) => [id, id]));
 const LINKS = LANDS.flatMap(l => { const { isles, bridges } = bridgeLand(l, ISLES.find(i => i.id === l.start)); ISLES.push(...isles); for (const i of isles) HOME_OF[i.id] = l.start; return bridges.map(b => ({ ...b, place: l.start })); });
 const isle = Object.fromEntries(ISLES.map(i => [i.id, i]));
@@ -73,17 +79,19 @@ const SUB = { x: 1400, y: 1950 };
 const ROOM = [[100, 150], [165, 160], [200, 185], [220, 270], [285, 330]];
 const hidden = (n, x, y) => { const [w, h] = ROOM[n]; return Math.abs(x) < w && y > -75 - h && y < -45; };
 const PLANTS = [];
-{ const r = rng(77), taken = [...BEDS.map(b => [b.x, b.y, 125]), ...PALS.flatMap(b => [[b.x, b.y, 105], [b.x + 80, b.y + 45, 45]]), ...Object.values(PLAY).flatMap(b => b.clear.map(([x, y, d]) => [b.x + x, b.y + y, d])), ...CHESTS.map(b => [b.x, b.y, 65]), ...BRIDGES.flatMap(b => [[b.pi.x, b.pi.y + 30, 100], [b.qi.x, b.qi.y, 60], [(b.p.x + b.q.x) / 2, (b.p.y + b.q.y) / 2, 70]]), [HOUSE.x, HOUSE.y - 15, 150], [DOOR.x, DOOR.y - 35, 110], [DOCK.x, DOCK.y, 90]];
+{ const r = rng(77), taken = [...BEDS.map(b => [b.x, b.y, 125]), ...PALS.flatMap(b => [[b.x, b.y, 105], [b.x + 80, b.y + 45, 45]]), ...Object.values(PLAY).flatMap(b => b.clear.map(([x, y, d]) => [b.x + x, b.y + y, d])), ...CHESTS.map(b => [b.x, b.y, 65]), ...BRIDGES.flatMap(b => [[b.pi.x, b.pi.y + 30, 100], [b.qi.x, b.qi.y, 60], [(b.p.x + b.q.x) / 2, (b.p.y + b.q.y) / 2, 70]]), ...ISLES.flatMap(i => (i.region?.marks || []).map(m => [m.x, m.y, m.r])), [HOUSE.x, HOUSE.y - 15, 150], [DOOR.x, DOOR.y - 35, 110], [DOCK.x, DOCK.y, 90]];
   for (const i of ISLES) for (const [kinds, n, gap] of [[i.trees, i.n, 58], [i.small || ['fl0', 'fl1', 'fl2', 'fl4', 'rock'], i.id === 'bay' ? 4 : Math.ceil(i.n * 1.1), 30]]) for (let k = 0, t = 0; k < n && t < 300; t++) {
     const a = r() * TAU, q = i.id === 'home' ? .66 + r() * .2 : Math.sqrt(r()) * .8, x = i.x + Math.cos(a) * i.rx * q, y = i.y + Math.sin(a) * i.ry * q;
     if (i.region?.gap(x, y, 34)) continue;
     if (taken.some(([X, Y, d]) => Math.hypot(x - X, y - Y) < Math.max(d, gap))) continue; taken.push([x, y, gap]); PLANTS.push({ k: kinds[Math.floor(r() * kinds.length)], x, y, s: .85 + r() * .4, t: -9, big: gap > 40 }); k++; }
+  for (const i of ISLES) for (const m of i.region?.marks || []) PLANTS.push({ k: m.k, x: m.x, y: m.y, s: 1, t: -9, wide: m.r });
   for (const [k, x, y] of GREEN) PLANTS.push({ k, x: isle.play.x + x, y: isle.play.y + y, s: 1, t: -9, big: k.startsWith('tree') }); }
 
 export class World extends Scene {
   constructor(back) {
     super(); for (const k in G.P.grown) loadItem(k, quality(grown(G.P, k))); this.back = back; const P = this.P = G.P, p = P.pos || DOOR;
     this.f = { x: p.x, y: p.y, face: 1, walk: 0 }; this.path = []; this.cam = { x: p.x, y: p.y, z: this.zoom() }; this.fly = { x: p.x + 60, y: p.y - 120 }; this.mood = 'smile'; this.dolphin = { t: 3, x: 0, y: 0 };
+    if (!P.pad) { P.pad = true; if (!P.home.some(h => h.k === 'rocket')) P.home.push({ k: 'rocket', ...this.beside({ x: 270, y: 130 }) }); }
     this.pals = []; this.joy = {}; if (this.here() === 'play') this.meet(today); else today = null;
     this.clouds = Array.from({ length: 12 }, (_, i) => ({ x: i * 540 % WW, y: (i * 830 + 200) % WH, s: 1.2 + i % 3 * .4 }));
   }
@@ -91,11 +99,14 @@ export class World extends Scene {
   get atHome() { return inside(isle.home, this.f.x, this.f.y); }
   buttons() {
     if (this.deco) { const r = this.btnR(), y = G.H - G.bottom - 64, b = [this.corner('bOk', () => this.endDeco(), true)]; if (this.pages() > 1) b.push({ key: 'bBack', x: G.left + r + 6, y, r: r * .85, act: () => { this.page = (this.page + this.pages() - 1) % this.pages(); } }, { key: 'bNext', x: G.W - G.right - r - 6, y, r: r * .85, act: () => { this.page = (this.page + 1) % this.pages(); } }); return b; }
-    const top = this.corner('bBack', () => { this.keep(); go(this.back); }), b = [top, { ...top, key: 'bBook', y: top.y + top.r * 2 + 14, act: () => this.openBook() }, { ...top, key: 'bStar', ...this.starPlace(top), act: () => this.openSky() }]; if (this.atHome) { const r = this.btnR() * 1.15; b.push({ key: 'bBag', r, x: G.W - G.right - r - 14, y: G.H - G.bottom - r - 14, act: () => this.startDeco() }, { key: 'bDress', r, x: G.W - G.right - r * 3 - 28, y: G.H - G.bottom - r - 14, act: () => this.openCloset() }); }
+    const top = this.corner('bBack', () => { this.keep(); go(this.back); }), b = [top, { ...top, key: 'bBook', y: top.y + top.r * 2 + 14, act: () => this.openBook() }, { ...top, key: 'bStar', ...this.starPlace(top), act: () => this.openSky() }, { ...top, key: 'bMap', ...this.mapPlace(top), act: () => this.openMap() }]; if (this.atHome) { const r = this.btnR() * 1.15; b.push({ key: 'bBag', r, x: G.W - G.right - r - 14, y: G.H - G.bottom - r - 14, act: () => this.startDeco() }, { key: 'bDress', r, x: G.W - G.right - r * 3 - 28, y: G.H - G.bottom - r - 14, act: () => this.openCloset() }); }
     return b.concat(this.bubbles());
   }
   /** Sternknopf: im Hochformat unter dem Freundebuch, im Querformat neben dem Zurück-Knopf. */
   starPlace(top) { const d = top.r * 2 + 14; return G.H > G.W ? { x: top.x, y: top.y + d * 2 } : { x: top.x + d, y: top.y }; }
+  /** Landkarte: unter den Sternen, im Querformat neben ihnen. */
+  mapPlace(top) { const d = top.r * 2 + 14; return G.H > G.W ? { x: top.x, y: top.y + d * 3 } : { x: top.x + d * 2, y: top.y }; }
+  openMap() { this.keep(); go(() => new Atlas(() => new World(this.back), MAP, this.here(), id => { const w = new World(this.back); w.visit(id); return w; }), G.left + 40, G.top + 140); }
   openCloset() { this.keep(); go(() => new Closet(() => new World(this.back)), this.sx(HOUSE.x), this.sy(HOUSE.y) - 40); }
   openSky() { this.keep(); go(() => new Sky(() => new World(this.back)), G.left + 40, G.top + 100); }
   sx(x) { return (x - this.cam.x) * this.cam.z + G.W / 2; }
@@ -119,7 +130,8 @@ export class World extends Scene {
     P.broken = P.lastBroken = b.id; P.brokeAt = n; this.snap = { b, t: 0 }; save();
   }
 /** Alle Bereiche, die von `c` aus über Fertiges erreichbar sind. */
-  linked(c) { const seen = new Set([c]); for (const k of seen) for (const b of BRIDGES) if (this.built(b)) { if (b.ca === k) seen.add(b.cb); if (b.cb === k) seen.add(b.ca); } return seen; }
+  linked(c) { if (this.linkT !== G.T) { this.linkT = G.T; this.links = {}; } return this.links[c] ||= this.connect(c); }
+  connect(c) { const seen = new Set([c]); for (const k of seen) for (const b of BRIDGES) if (this.built(b)) { if (b.ca === k) seen.add(b.cb); if (b.cb === k) seen.add(b.ca); } return seen; }
   /** Steht der Fuchs schon davor oder kommt er ohne neue Aufgabe hin? */
   reach(b) { const l = this.linked('low'), f = this.linked(this.comp(this.f.x, this.f.y)); return [l, f].some(z => z.has(b.ca) || z.has(b.cb)); }
   /** Hindernis als Ziel, von der Seite aus, die der Fuchs gerade erreicht. */
@@ -150,18 +162,19 @@ export class World extends Scene {
   bubbles() {
     const r = clamp(Math.min(G.W, G.H) * .06, 25, 36), L = G.left + r + 8, R = G.W - G.right - r - 8, T = G.top + r + 10, B = G.H - G.bottom - r - (this.atHome ? this.btnR() * 2.3 + 22 : 10), side = this.btnR() * 2 + r + 24, here = this.here();
     // Der Rand als eine Linie: oben neben dem Zurück-Knopf beginnen, im Uhrzeigersinn bis unter den Knopf.
-    const more = this.btnR() * 2 + 14, tall = G.H > G.W, x0 = G.left + side + (tall ? 0 : more), y0 = G.top + side + more * (tall ? 2 : 1), a = R - x0, b = a + B - T, c = b + R - L, len = c + B - y0, at = t => t < a ? [x0 + t, T] : t < b ? [R, T + t - a] : t < c ? [R - t + b, B] : [L, B - t + c], out = [];
+    const more = this.btnR() * 2 + 14, tall = G.H > G.W, x0 = G.left + side + (tall ? 0 : more * 2), y0 = G.top + side + more * (tall ? 3 : 1), a = R - x0, b = a + B - T, c = b + R - L, len = c + B - y0, at = t => t < a ? [x0 + t, T] : t < b ? [R, T + t - a] : t < c ? [R - t + b, B] : [L, B - t + c], out = [];
     // Steht der Fuchs am Steg, darf kein Symbol das Boot verdecken.
     const dock = Math.hypot(this.f.x - DOCK.x, this.f.y - DOCK.y) < 60 && [this.sx(DOCK.x + 100), this.sy(DOCK.y + 100)];
     // Punkt am Rand in Richtung eines Ortes und seine Stelle auf der Linie.
     const edge = (x, y) => { const cx = G.W / 2, cy = G.H / 2, dx = x - cx || .01, dy = y - cy || .01, k = Math.min(((dx > 0 ? R : L) - cx) / dx, ((dy > 0 ? B : T) - cy) / dy), X = cx + dx * k, Y = cy + dy * k; return [X, Y, Y <= T + 1 ? Math.max(0, X - x0) : X >= R - 1 ? a + Y - T : Y >= B - 1 ? b + R - X : Math.min(len, c + B - Y)]; };
+    const f = this.f, near = MAP.filter(m => m[1] !== here && m[1] !== 'space' && m[1] !== 'mars').map(m => { const q = m[1] === 'sea' ? SUB : isle[m[1]]; return [m[1] === 'home' ? 0 : Math.hypot(q.x - f.x, q.y - f.y), m[1]]; }).sort((a, b) => a[0] - b[0]).slice(0, NEAR).map(m => m[1]);
     for (const [key, id] of PLACES) {
-      if (id === here) continue; const p = this.arrive(id), x = this.sx(p.x), y = this.sy(p.y); if (x > 0 && x < G.W && y > 0 && y < G.H) continue;
+      if (id === here || !near.includes(id)) continue; const p = this.arrive(id), x = this.sx(p.x), y = this.sy(p.y); if (x > 0 && x < G.W && y > 0 && y < G.H) continue;
       const [X, Y, t] = edge(x, y); out.push({ key, r, t: X < x0 && Y <= T + 1 && X - L < Y - T + 1 ? len : t, rx: x, ry: y, act: () => this.visit(id) });
     }
-    // Der Weltraum liegt immer oben. Steht die Rakete schon im Bild, genügt ein Tipp auf sie.
-    const fly = this.rocketSpot(), X = fly && this.sx(fly.cx), Y = fly && this.sy(fly.cy); if (canFly(this.P) && !(fly && X > 20 && X < G.W - 20 && Y > 40 && Y < G.H - 20)) out.push({ key: 'iSpace', r, t: a / 2, rx: x0 + a / 2, ry: -999, act: () => this.visitSpace() });
-    const sx = this.sx(SUB.x), sy = this.sy(SUB.y); if (!(sx > 0 && sx < G.W && sy > 0 && sy < G.H)) {
+    // Der Weltraum liegt immer oben, sein Symbol steht zu Hause. Ist die Rakete schon im Bild, genügt ein Tipp auf sie.
+    const fly = this.rocketSpot(), X = fly && this.sx(fly.cx), Y = fly && this.sy(fly.cy); if (here === 'home' && !(fly && X > 20 && X < G.W - 20 && Y > 40 && Y < G.H - 20)) out.push({ key: 'iSpace', r, t: a / 2, rx: x0 + a / 2, ry: -999, act: () => this.visitSpace() });
+    const sx = this.sx(SUB.x), sy = this.sy(SUB.y); if (near.includes('sea') && !(sx > 0 && sx < G.W && sy > 0 && sy < G.H)) {
       const [X, Y, t] = edge(sx, sy); out.push({ key: 'iSea', r, t: X < x0 && Y <= T + 1 && X - L < Y - T + 1 ? len : t, rx: sx, ry: sy, act: () => this.goSpot(this.subSpot()) });
     }
     // Mindestabstand, damit sich die Symbole nie überdecken.
@@ -170,14 +183,16 @@ export class World extends Scene {
     for (const o of out) [o.x, o.y] = at(o.t); return dock ? out.filter(o => Math.abs(o.x - dock[0]) > 110 * this.cam.z + r || Math.abs(o.y - dock[1]) > 90 * this.cam.z + r) : out;
   }
   /** Die aufgestellte Rakete als Ziel. Der Fuchs stellt sich auf der freien Seite daneben. */
-  rocketSpot() { const h = this.P.home.find(h => h.k === 'rocket'); if (!h || !canFly(this.P)) return null; const H = isle.home, x = H.x + h.x, y = H.y + h.y, d = [66, -66].find(d => inside(H, x + d, y + 14, .9)) || 0; return { kind: 'rocket', b: h, x: x + d, y: y + 14, cx: x, cy: y - 55, r: 62, quiet: !!this.P.space.seen }; }
+  rocketSpot() { const h = this.P.home.find(h => h.k === 'rocket'); if (!h) return null; const H = isle.home, x = H.x + h.x, y = H.y + h.y, d = [66, -66].find(d => inside(H, x + d, y + 14, .9)) || 0; return { kind: 'rocket', b: h, x: x + d, y: y + 14, cx: x, cy: y - 55, r: 62, quiet: !!this.P.space.seen }; }
   subSpot() { return { kind: 'sub', b: SUB, x: SUB.x + 118, y: SUB.y + 24, cx: SUB.x, cy: SUB.y - 10, r: 85, quiet: !!this.P.sea.seen }; }
-  /** Zur Raumstation: Liegt die Rakete noch in der Tasche, stellt sie sich zuerst auf der Heimatinsel auf. */
-  visitSpace() {
-    const P = this.P; if (!canFly(P)) return; if (!this.rocketSpot()) { this.look(isle.home.x, isle.home.y); const p = this.freeSpot(); P.home.push({ k: 'rocket', x: p.x, y: p.y, t: G.T }); save(); }
-    this.goSpot(this.rocketSpot());
+  /** Zur Rakete und auf Wunsch gleich weiter zu `to`, also 'space' oder 'mars'. Liegt sie noch in der Tasche, stellt sie sich zuerst auf der Heimatinsel auf. */
+  visitSpace(to) {
+    const P = this.P; if (!this.rocketSpot()) { this.look(isle.home.x, isle.home.y); const p = this.freeSpot(); P.home.push({ k: 'rocket', x: p.x, y: p.y, t: G.T }); save(); }
+    this.goSpot({ ...this.rocketSpot(), to });
   }
-  visit(id) { const p = this.arrive(id); this.travel(p.x, p.y); }
+  /** Start zur Raumstation oder zum Mars. */
+  trip(to) { const home = () => new World(this.back), [Trip, Goal] = to === 'mars' ? [MarsFlight, Mars] : [Flight, Space]; return new Trip(true, () => new Goal(home, this.sign)); }
+  visit(id) { if (id === 'sea') return this.goSpot(this.subSpot()); if (id === 'space' || id === 'mars') return this.visitSpace(id); const p = this.arrive(id); this.travel(p.x, p.y); }
 
   /* Wege */
   comp(x, y) { const i = isleAt(x, y); return i?.region ? i.region.zone(x, y) : i?.high ? i.id : 'low'; }
@@ -202,7 +217,7 @@ export class World extends Scene {
     if (!p.free) {
       const bad = q => { const x = f.x + Math.cos(q) * (d + 16), y = f.y + Math.sin(q) * (d + 16); return ISLES.some(i => i.high ? inside(i, x, y, 1.1) || inside(i, x, y - i.drop, 1.1) : i.region && inside(i, x, y, 1.05) && (i.region.zone(x, y) !== 'low' || i.region.gap(x, y))); };
       if (bad(a)) { const at = o => !bad(a + o); if (!this.side) { for (let o = .2; o < 3; o += .2) { if (at(o)) { this.side = 1; break; } if (at(-o)) { this.side = -1; break; } } } let o = 0; while (o < 3 && !at(o * this.side)) o += .15; a += o * (this.side || 1); } else this.side = 0;
-      if ((this.stuck += d) > 9000) { this.path = []; this.then = null; return; }
+      if ((this.stuck += d) > 14000) { this.path = []; this.then = null; return; }
     }
     f.x += Math.cos(a) * d; f.y += Math.sin(a) * d; f.walk += d; if (Math.abs(Math.cos(a)) > .15) f.face = Math.cos(a) < 0 ? -1 : 1;
   }
@@ -221,7 +236,7 @@ export class World extends Scene {
     else if (s.kind === 'chest') this.openChest(s.b);
     else if (s.kind === 'dock') this.useDock();
     else if (s.kind === 'sub') { this.keep(); const home = () => new World(this.back); go(() => new Dive(true, () => new Sea(home, this.sign)), sx, sy); }
-    else if (s.kind === 'rocket') { this.keep(); const home = () => new World(this.back); go(() => new Flight(true, () => new Space(home, this.sign)), sx, sy); }
+    else if (s.kind === 'rocket') { this.keep(); go(() => s.to ? this.trip(s.to) : new Atlas(() => new World(this.back), SKY, null, to => this.trip(to)), sx, sy); }
   }
   cross(b, far) { const [p, q] = far ? [b.qi, b.pi] : [b.pi, b.qi]; this.f.x = p.x; this.f.y = p.y; this.cam.x = p.x; this.cam.y = p.y; this.mood = 'joy'; this.wait(500).then(() => { this.travel(q.x, q.y, () => { burst(this.sx(this.f.x), this.sy(this.f.y) - 60, 20); sfx.win(); this.wait(900).then(() => { this.mood = 'smile'; }); }); }); }
 /** Beim Tierfreund: einen Wunsch erfüllen oder einfach Hallo sagen. */
@@ -231,7 +246,7 @@ export class World extends Scene {
     go(() => play(kind, f.place, done, commit, { gift: first ? f.gift : null, pal: f.k }), sx, sy);
   }
   hello(k, x, y) { this.joy[k] = 1.6; this.mood = 'joy'; sfx.pet(); burst(this.sx(x), this.sy(y) - 60, 9, { key: 'heart', s: .5, v: 150, g: -50 }); this.wait(1500).then(() => { this.mood = 'smile'; }); }
-  openBook() { this.keep(); const back = () => new World(this.back); go(() => new Book(back, f => { const w = back(), p = PALS.find(p => p.k === f.k); if (!p) { if (f.place === 'sea') w.goSpot(w.subSpot()); else w.visitSpace(); return w; } w.goSpot({ kind: 'friend', b: p, x: p.x + 80, y: p.y + 45 }); return w; }), G.left + 40, G.top + 100); }
+  openBook() { this.keep(); const back = () => new World(this.back); go(() => new Book(back, f => { const w = back(), p = PALS.find(p => p.k === f.k); if (!p) { if (f.place === 'sea') w.goSpot(w.subSpot()); else w.visitSpace(f.place); return w; } w.goSpot({ kind: 'friend', b: p, x: p.x + 80, y: p.y + 45 }); return w; }), G.left + 40, G.top + 100); }
   /** Zufällige Freunde kommen auf den Spielplatz: die ersten an die Geräte, die letzten zwei stehen auf der Wiese und bitten manchmal um Hilfe. */
   meet(list) { if (list && chairs) { today = list; } else { today = visitors(this.P); chairs = ['saw', ...SEATS.filter(k => k !== 'saw').map(k => [Math.random(), k]).sort((a, b) => a[0] - b[0]).map(a => a[1]).slice(0, Math.max(0, today.length - 3))]; } const seats = chairs; this.pals = today.map((k, i) => { const slot = i - seats.length, x = isle.play.x + ([110, 240][slot] ?? -90 + i * 52), y = isle.play.y + 80 + i % 2 * 26; return { k, on: seats[i], id: slot >= 0 && slot < 2 ? 'ask' + slot : null, place: 'play', x, y, tx: x, ty: y, w: i, hop: 0 }; }); }
   async openChest(c) { if (this.P.chests[c.id]) return; this.P.chests[c.id] = true; this.mood = 'joy'; const key = await giveItem(c.gift); burst(this.sx(c.x), this.sy(c.y) - 30, 26); sfx.win(); await this.wait(500); await this.reveal(key); this.mood = 'smile'; }
@@ -325,7 +340,7 @@ export class World extends Scene {
 
   update(dt) {
     const f = this.f, sea = !this.path[0]?.bridge && !isleAt(f.x, f.y); if (sea !== this.sea && this.sea !== undefined) { if (sea && boatOf(this.P).fly) sfx.leaf(); else sfx.splash(); burst(this.sx(f.x), this.sy(f.y), 12, { cols: ['#fff', '#bfeaf5'], v: 180, life: .6 }); } this.sea = sea; this.up = clamp((this.up || 0) + (sea ? dt : -dt) * 1.6, 0, 1); if (!sea) this.up = 0;
-    if (!this.gift && !G.wipe && !this.deco && !this.ride && !this.grow) this.step((sea ? boatOf(this.P).v : 340) * dt); this.sail(dt); this.growHouse(dt);
+    if (!this.gift && !G.wipe && !this.deco && !this.ride && !this.grow) this.step((sea ? boatOf(this.P).v * (Math.hypot(this.path[0]?.x - f.x, this.path[0]?.y - f.y) > 1400 ? 1.8 : 1) : 340) * dt); this.sail(dt); this.growHouse(dt);
     if (this.mark) this.mark.t += dt;
     this.wear(dt);
     const c = this.cam, tz = this.zoom(), tx = this.deco ? this.view.x : f.x, ty = this.deco ? this.view.y + 62 / tz - 35 : f.y - 40, dr = this.drag;
@@ -360,10 +375,11 @@ export class World extends Scene {
     for (const i of seen) { ctx.save(); ctx.translate(i.x, i.y); ctx.fillStyle = i.wall || '#a0744b'; ctx.fill(i.side); ctx.translate(0, i.drop); ctx.fill(i.edge); ctx.translate(0, -i.drop); ctx.fillStyle = i.rim || '#f6dfa8'; ctx.fill(i.edge); ctx.fillStyle = i.top; ctx.fill(i.land); ctx.restore(); }
     for (const i of seen) if (i.region) this.drawRegion(ctx, i);
     for (const b of BRIDGES) if (vis(b.p.x, b.p.y, 400)) { const k = this.style(b); this[DRAW[k]](ctx, b, k); }
+    for (const p of PLANTS) if (p.k === 'volcano0' && vis(p.x, p.y, 400)) for (let k = 0; k < 4; k++) { const q = (T * .18 + k / 4) % 1; ctx.beginPath(); ctx.arc(p.x + Math.sin(q * 5 + k) * 16 + q * 40, p.y - 200 - q * 130, 14 + q * 26, 0, TAU); ctx.fillStyle = `rgba(110,96,96,${.45 * (1 - q)})`; ctx.fill(); }
     for (const w of this.wake || []) { const L = w.k === 'fire' ? .55 : 1.1; if (w.t > L) continue; ctx.globalAlpha = (1 - w.t / L) * (w.k === 'foam' ? .7 : .85); ctx.fillStyle = w.k === 'fire' ? w.t < .16 ? '#ffe27a' : '#ff914d' : '#fff'; ctx.beginPath(); if (w.k === 'fire') ctx.arc(w.x, w.y + (w.down ? w.t * 110 : 0), 15 - w.t * 18, 0, TAU); else if (w.k === 'smoke') ctx.arc(w.x, w.y - w.t * 60, 9 + w.t * 16, 0, TAU); else ctx.ellipse(w.x, w.y, 10 + w.t * 26, 4 + w.t * 7, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; }
     const L = [], put = (y, d) => L.push([y, d]);
     for (const b of BEDS) if (vis(b.x, b.y, 150)) this.drawBed(ctx, b, P.beds[b.id]);
-    for (const p of PLANTS) if (vis(p.x, p.y)) put(p.y, () => { const q = T - p.t; spr(ctx, p.k, p.x, p.y, p.s, { rot: q < .7 ? Math.sin(q * 22) * .09 * (1 - q / .7) : 0, alpha: p.big && p.y > this.f.y && p.y < this.f.y + 125 && Math.abs(p.x - this.f.x) < 62 ? .4 : 1 }); });
+    for (const p of PLANTS) if (vis(p.x, p.y, p.wide ? 320 : 130)) put(p.y, () => { const q = T - p.t; spr(ctx, p.k, p.x, p.y, p.s, { rot: q < .7 ? Math.sin(q * 22) * .09 * (1 - q / .7) : 0, alpha: (p.big || p.wide) && p.y > this.f.y && p.y < this.f.y + (p.wide ? 230 : 125) && Math.abs(p.x - this.f.x) < (p.wide || 62) ? .4 : 1 }); });
     if (vis(HOUSE.x, HOUSE.y, 440)) put(HOUSE.y, () => { const g = this.grow, q = g ? g.t < .9 ? 1 + Math.sin(g.t * 30) * .03 * g.t - g.t * .1 : 1 + Math.sin(Math.min((g.t - .9) * 5, Math.PI)) * .14 : 1, f = this.f; spr(ctx, 'house' + P.house, HOUSE.x, HOUSE.y, 1.35 * q, { alpha: hidden(P.house, f.x - isle.home.x, f.y - isle.home.y) && f.y < HOUSE.y ? .45 : 1 }); });
     if (vis(DOCK.x, DOCK.y, 260)) this.drawDock(ctx);
     if (vis(SUB.x, SUB.y, 200)) { ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(SUB.x, SUB.y + 24, 96 + Math.sin(T * 2) * 4, 22, 0, 0, TAU); ctx.stroke(); submarine(ctx, SUB.x, SUB.y + Math.sin(T * 1.8) * 5, 1, false); }
@@ -476,7 +492,7 @@ export class World extends Scene {
   }
   /** Bild in der Sprechblase: Stäbe, Zahlensteine, Muster, Formen, Zaubermaschine, Zugbrücke oder Waage. */
   sign(ctx, by) {
-    if (by === 'garden') return spr(ctx, 'sack', 48, 48, .78); if (by === 'animals') { for (const [x, y] of [[26, 22], [48, 16], [70, 22]]) spr(ctx, 'cherry', x, y, 1.15); return; }
+    if (by === 'garden') return spr(ctx, 'sack', 48, 36, .46); if (by === 'animals') { for (const [x, y] of [[26, 22], [48, 16], [70, 22]]) spr(ctx, 'cherry', x, y, 1.15); return; }
     if (by === 'wings') { ctx.save(); ctx.translate(48, 15); for (const d of [-1, 1]) { ctx.beginPath(); ctx.moveTo(0, -5); ctx.bezierCurveTo(d * 10, -24, d * 40, -20, d * 34, -1); ctx.bezierCurveTo(d * 38, 17, d * 12, 22, 0, 7); if (d < 0) { ctx.fillStyle = '#cdb9f2'; ctx.fill(); } else ctx.setLineDash([5, 4]); ctx.lineWidth = 3; ctx.strokeStyle = '#6b4fb0'; ctx.stroke(); ctx.setLineDash([]); } rr(ctx, -4, -14, 8, 30, 4); ctx.fillStyle = '#24405a'; ctx.fill(); ctx.restore(); return; }
     if (by === 'stairs') { ctx.lineWidth = 2.5; for (const [k, v] of [[0, 4], [1, 3], [2, 2], [3, 1]]) { rr(ctx, 78 - v * 18, 22 - k * 9, v * 18, 9, 2.5); if (k === 1) { ctx.setLineDash([4, 3]); ctx.strokeStyle = '#6b4fb0'; ctx.stroke(); ctx.setLineDash([]); continue; } ctx.fillStyle = rodColor(v); ctx.fill(); ctx.strokeStyle = '#24405a'; ctx.stroke(); } return; }
     if (by === 'drum') { rr(ctx, 2, 6, 40, 24, 8); ctx.fillStyle = '#3f8efc'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#24405a'; ctx.stroke(); ctx.beginPath(); ctx.ellipse(22, 6, 21, 7, 0, 0, TAU); ctx.fillStyle = '#fff4dc'; ctx.fill(); ctx.stroke(); ctx.lineCap = 'round'; ctx.lineWidth = 4; for (const [i, q] of [[0, 9], [1, 16], [2, 23]]) { ctx.beginPath(); ctx.arc(46, 15, q, -.7, .7); ctx.strokeStyle = `rgba(255,107,94,${1 - i * .25})`; ctx.stroke(); } return; }

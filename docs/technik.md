@@ -10,6 +10,8 @@ flowchart LR
   main --> parents[parents.js<br>Elternbereich]
   world --> book[book.js<br>Freundebuch]
   world --> space[space.js<br>Flug und Raumstation]
+  space --> mars[mars.js<br>Mars]
+  world --> atlas[atlas.js<br>Landkarte]
   world --> park[park.js, coaster.js<br>Spielplatz und Achterbahn]
   world --> sea[sea.js<br>Tauchfahrt und Unterwasserstation]
   space --> station[station.js<br>Schweben, Reparieren, Freund]
@@ -68,7 +70,7 @@ npm test    # Tests mit dem eingebauten Testlauf von Node
 | --- | --- |
 | `test/math.test.js` | Jede Aufgabe ist lösbar, die Treppe hat keine Sackgasse, Zahlenräume wachsen langsam, Stufen steigen und fallen richtig |
 | `test/forms.test.js` | Muster und Formen haben genau eine Lösung, auch wenn man bei Mustern längere Regeln mitdenkt, Teile füllen das Loch genau |
-| `test/space.test.js` | Flug nur mit Rakete, Reparaturen der Station, Rakete im ersten goldenen Paket |
+| `test/space.test.js` | Rakete für jedes Kind, Reparaturen der Station, Spielstand vom Mars |
 | `test/lands.test.js` | Inseln überdecken sich nicht, jeder Bereich und jede Truhe ist erreichbar |
 | `test/park.test.js` | Geräte auf dem Spielplatz und Schienen der Achterbahn |
 | `test/sea.test.js` | Unterwasserstation und ihr Spielstand |

@@ -59,6 +59,8 @@ Der ganze Spielstand liegt als ein JSON-Objekt in `localStorage` unter dem Schl�
 | `sea` | `{ seen, door, crane }` | Unterwasserstation, aufgebaut wie `space` |
 | `coaster` | Zahl oder `null` | Summe gelöster Aufgaben bei der letzten Reparatur der Achterbahn, `null` vor der ersten |
 | `space` | `{ seen, panel, tower }` | Raumstation: `seen` ist 1 nach dem ersten Besuch, `panel` und `tower` merken sich die Summe gelöster Aufgaben bei der letzten Reparatur |
+| `mars` | `{ seen, rover, dome, dish }` | Mars, gleich aufgebaut wie `space` |
+| `pad` | wahr oder falsch | Wahr, sobald die Rakete einmal auf der Heimatinsel aufgestellt wurde. `bag.rocket` hat jedes Kind von Anfang an |
 | `bag` | `{ [Sache]: 1 }` | Alle erhaltenen Geschenke, auch die aufgestellten. Jede Sache gibt es nur einmal |
 | `home` | Liste aus `{ k, x, y }` | Aufgestellte Sachen, jede höchstens einmal, Abstand zur Mitte der Heimatinsel |
 | `gifts` | Zahl | Wie oft ein Geschenk nach einer Aufgabe ausgesucht wurde, siehe `pick()` in `js/gifts.js` |
@@ -141,7 +143,7 @@ Eltern können alle drei Plätze übertragen. Der Code ist der Spielstand als JS
 | Feld | Bedeutung |
 | --- | --- |
 | `id` | Fester Name der Insel |
-| `x`, `y`, `rx`, `ry` | Mitte und Halbmesser. Die Welt ist 6500 × 4400 groß |
+| `x`, `y`, `rx`, `ry` | Mitte und Halbmesser. Die Welt ist 8700 × 4400 groß |
 | `top`, `rim`, `wall` | Farben von Boden, Rand und Seite |
 | `trees`, `small`, `n` | Pflanzen und ihre Zahl |
 

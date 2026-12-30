@@ -27,6 +27,27 @@ export const LOOKS = {
     river: { bank: '#8f4d31', water: '#6d3720' }, rock: ['#c67a4a', '#a85f38'],
     scene: { sky: ['#7cc8ee', '#ffe3b0'], hills: ['#f3cf8e', '#e8b46a'], cliff: '#c67a4a', line: '#a85f38', grass: '#f5cd80', trees: ['cactus', 'palm', 'cactus', 'cactus'] },
   },
+  urzeit: {
+    wall: '#5d4a3c', rim: '#a58a62', trees: ['cycad', 'cycad', 'jungle'], small: ['fern', 'fern', 'shellrock', 'rock'], patch: '#5fa85a',
+    river: { bank: '#54382f', water: '#ff7a2f' }, rock: ['#a08a76', '#75614f'],
+    scene: { sky: ['#8fd0c8', '#ffe2b8'], hills: ['#a9cfa0', '#7db57c'], cliff: '#8a705a', line: '#6f5846', grass: '#74bd68', trees: ['cycad', 'jungle', 'cycad', 'cycad'], drummer: 'trice' },
+  },
+  outback: {
+    wall: '#9c4527', rim: '#c9693c', trees: ['gum', 'gum', 'acacia'], small: ['spinifex', 'spinifex', 'redrock', 'fl3'], patch: '#d67a45',
+    river: { bank: '#8c3d22', water: '#46a9b8' }, rock: ['#c9562f', '#a03f20'],
+    scene: { sky: ['#6fbfee', '#ffd9a8'], hills: ['#e8a06a', '#d67f4c'], cliff: '#c05a34', line: '#9c4527', grass: '#e6915a', trees: ['gum', 'acacia', 'gum', 'gum'], drummer: 'koala' },
+  },
+  savanne: {
+    wall: '#a3712f', rim: '#cf9f4c', trees: ['acacia', 'acacia', 'acacia', 'tree3'], small: ['savgrass', 'savgrass', 'termite', 'rock'], patch: '#d6a63f',
+    river: { bank: '#8f6a33', water: '#5aa9b0' }, rock: ['#c79a5c', '#a3763c'],
+    scene: { sky: ['#ffb877', '#fff0c4'], hills: ['#efcf7e', '#dcb055'], cliff: '#b98444', line: '#986830', grass: '#e3b94f', trees: ['acacia', 'acacia', 'acacia', 'acacia'], drummer: 'elephant' },
+  },
+  himalaya: {
+    wall: '#6d7f8f', rim: '#a9b7bd', trees: ['rhodo', 'pine', 'rhodo'], small: ['fl0', 'fl3', 'rock', 'fern'], patch: '#6fb765',
+    river: { bank: '#7f93a0', water: '#58c4cf' }, rock: ['#b3bfc6', '#8797a3'],
+    scene: { sky: ['#6fb0ee', '#eaf5ff'], hills: ['#c4d5ea', '#92aece'], cliff: '#8d9aa3', line: '#72808a', grass: '#7cc070', trees: ['rhodo', 'pine', 'rhodo', 'pine'], drummer: 'redpanda' },
+  },
+  mars: { scene: { sky: ['#5a2f5c', '#f2a874'], hills: ['#c9694a', '#b4573f'], cliff: '#a94f30', line: '#8f3f28', grass: '#d9754c', trees: ['redrock', 'redrock', 'redrock', 'redrock'], space: true, drummer: 'alien' } },
 };
 
 const I = (id, x, y, rx, ry, top, o = {}) => ({ id, x, y, rx, ry, top, ...o });
@@ -38,6 +59,11 @@ export const BASE = [
   I('desert', 950, 3800, 760, 455, '#f5cd80', { n: 26, trees: LOOKS.wueste.trees, small: LOOKS.wueste.small, rim: LOOKS.wueste.rim, wall: LOOKS.wueste.wall }),
   I('snow', 3610, 3690, 790, 465, '#f4fafd', { trees: ['snowpine'], n: 26, small: LOOKS.schnee.small, rim: LOOKS.schnee.rim, wall: LOOKS.schnee.wall }),
   I('jungle', 5600, 1950, 780, 460, '#3da866', { n: 30, trees: LOOKS.regenwald.trees, small: LOOKS.regenwald.small, rim: LOOKS.regenwald.rim, wall: LOOKS.regenwald.wall }),
+  // Ferne Länder im Osten, siehe REGIONS.
+  I('nepal', 5850, 610, 780, 455, '#82c974', { n: 24, trees: LOOKS.himalaya.trees, small: LOOKS.himalaya.small, rim: LOOKS.himalaya.rim, wall: LOOKS.himalaya.wall }),
+  I('dino', 7650, 900, 780, 465, '#6fb866', { n: 26, trees: LOOKS.urzeit.trees, small: LOOKS.urzeit.small, rim: LOOKS.urzeit.rim, wall: LOOKS.urzeit.wall }),
+  I('aussie', 7600, 2090, 770, 455, '#e58f58', { n: 17, trees: LOOKS.outback.trees, small: LOOKS.outback.small, rim: LOOKS.outback.rim, wall: LOOKS.outback.wall }),
+  I('savanna', 6950, 3330, 780, 460, '#e6bd55', { n: 22, trees: LOOKS.savanne.trees, small: LOOKS.savanne.small, rim: LOOKS.savanne.rim, wall: LOOKS.savanne.wall }),
   I('garden', 3880, 1240, 500, 350, '#a4db7d', { trees: ['tree', 'tree2'], n: 7 }), I('bay', 950, 2780, 480, 330, '#f3e2a0', { trees: ['palm'], n: 8 }),
   I('i0', 330, 1620, 150, 110, '#f3e2a0', { trees: ['palm'], n: 2 }), I('i1', 2250, 3180, 160, 115, '#a4db7d', { trees: ['tree3'], n: 3 }), I('i2', 3750, 2850, 210, 150, '#8cc9a1', { trees: ['pine', 'palm'], n: 5 }), I('i3', 4550, 2150, 150, 115, '#f3e2a0', { trees: ['palm'], n: 3 }), I('i4', 4300, 380, 160, 115, '#c9b8ea', { trees: ['tree3'], n: 3 }),
 ];
@@ -75,6 +101,7 @@ export function bridgeLand(land, from) {
  * walls      Felswände quer im Bereich `in` (1 = hinter dem ersten Einschnitt) auf der Höhe y.
  * obstacles  Hindernisse. Die Aufgabe wechselt, siehe js/next.js. by = was dort zu Hause ist und das Aussehen in alten Spielständen: bridge, steps (Hüpfsteine), pattern (Hüpfsteine mit Mustern), magic (Hüpfsteine mit Zaubermaschine), lift (Zugbrücke), wings (Schmetterling), drum (Trommel) gate (Felsentor), stairs (Treppe) oder shapes (Loch im Weg). Die letzten drei stehen nur an einer Wand. Die ids stehen im Spielstand.
  * chests     Kisten mit x und y, auf Wunsch mit festem Geschenk.
+ * marks      Wahrzeichen: Bild k aus art.js, x und y des Fußpunkts, r = Platz drumherum.
  */
 export const REGIONS = [
   { id: 'w', isle: 'desert', look: 'wueste', landing: 'east', rivers: [{ x: -270, lean: .1 }, { x: 250, lean: -.08 }], walls: [{ in: 1, y: 10 }, { in: 2, y: -10 }],
@@ -86,6 +113,18 @@ export const REGIONS = [
   { id: 'r', isle: 'jungle', look: 'regenwald', landing: 'west', rivers: [{ x: -390, lean: .1 }, { x: 30, lean: -.1 }, { x: 420, lean: .05 }], walls: [{ in: 1, y: -5 }, { in: 2, y: 10 }],
     obstacles: [{ id: 'r0', by: 'wings', river: 0, y: -165 }, { id: 'r1', by: 'drum', river: 0, y: 160 }, { id: 'r2', by: 'gate', in: 1, x: -180 }, { id: 'r3', by: 'bridge', river: 1, y: -200 }, { id: 'r4', by: 'wings', river: 1, y: 195 }, { id: 'r5', by: 'drum', river: 2, y: -170 }, { id: 'r6', by: 'magic', river: 2, y: 165 }, { id: 'r7', by: 'stairs', in: 2, x: 225 }],
     chests: [{ id: 'r-c1', x: 610, y: 120, gift: 'treehouse' }] },
+  { id: 'j', isle: 'dino', look: 'urzeit', landing: 'west', rivers: [{ x: -390, lean: -.08 }, { x: 15, lean: .1 }, { x: 410, lean: -.06 }], walls: [{ in: 1, y: 10 }, { in: 2, y: 5 }],
+    obstacles: [{ id: 'j0', by: 'drum', river: 0, y: -160 }, { id: 'j1', by: 'steps', river: 0, y: 170 }, { id: 'j2', by: 'gate', in: 1, x: -190 }, { id: 'j3', by: 'wings', river: 1, y: -215 }, { id: 'j4', by: 'bridge', river: 1, y: 210 }, { id: 'j5', by: 'shapes', in: 2, x: 215 }, { id: 'j6', by: 'lift', river: 2, y: -165 }, { id: 'j7', by: 'pattern', river: 2, y: 175 }],
+    chests: [], marks: [{ k: 'volcano0', x: 215, y: -190, r: 120 }] },
+  { id: 'a', isle: 'aussie', look: 'outback', landing: 'west', rivers: [{ x: -270, lean: .1 }, { x: 250, lean: -.08 }], walls: [{ in: 1, y: 10 }, { in: 2, y: -10 }],
+    obstacles: [{ id: 'a0', by: 'pattern', river: 0, y: -190 }, { id: 'a1', by: 'lift', river: 0, y: 190 }, { id: 'a2', by: 'stairs', in: 1, x: 0 }, { id: 'a3', by: 'drum', river: 1, y: 205 }, { id: 'a4', by: 'bridge', river: 1, y: -170 }, { id: 'a5', by: 'gate', in: 2, x: 430 }, { id: 'a6', by: 'shapes', in: 2, x: 610 }],
+    chests: [], marks: [{ k: 'uluru', x: -10, y: -190, r: 125 }] },
+  { id: 's', isle: 'savanna', look: 'savanne', landing: 'west', rivers: [{ x: -390, lean: .1 }, { x: 30, lean: -.1 }, { x: 420, lean: .05 }], walls: [{ in: 1, y: -5 }, { in: 2, y: 10 }],
+    obstacles: [{ id: 's0', by: 'steps', river: 0, y: -165 }, { id: 's1', by: 'magic', river: 0, y: 160 }, { id: 's2', by: 'stairs', in: 1, x: -180 }, { id: 's3', by: 'lift', river: 1, y: -200 }, { id: 's4', by: 'drum', river: 1, y: 195 }, { id: 's5', by: 'gate', in: 2, x: 225 }, { id: 's6', by: 'bridge', river: 2, y: -170 }, { id: 's7', by: 'wings', river: 2, y: 165 }],
+    chests: [], marks: [{ k: 'baobab0', x: -185, y: -205, r: 85 }] },
+  { id: 'h', isle: 'nepal', look: 'himalaya', landing: 'west', rivers: [{ x: -400, lean: -.08 }, { x: 10, lean: .1 }, { x: 410, lean: -.06 }], walls: [{ in: 1, y: 15 }, { in: 2, y: 5 }],
+    obstacles: [{ id: 'h0', by: 'bridge', river: 0, y: -150 }, { id: 'h1', by: 'lift', river: 0, y: 170 }, { id: 'h2', by: 'stairs', in: 1, x: -195 }, { id: 'h3', by: 'pattern', river: 1, y: -215 }, { id: 'h4', by: 'steps', river: 1, y: 215 }, { id: 'h5', by: 'gate', in: 2, x: 215 }, { id: 'h6', by: 'drum', river: 2, y: -165 }, { id: 'h7', by: 'magic', river: 2, y: 180 }],
+    chests: [], marks: [{ k: 'himal', x: 205, y: -205, r: 125 }, { k: 'stupa0', x: -190, y: 285, r: 85 }, { k: 'poles', x: -610, y: -55, r: 80 }, { k: 'poles', x: 640, y: 170, r: 70 }] },
 ];
 export const RIVER = 62, WALL = 46;
 
@@ -101,5 +140,5 @@ export function region(cfg, isle) {
     const river = cfg.rivers[o.river], wall = cfg.walls.find(w => w.in === o.in), u = river ? line(river, o.y) : o.x, v = river ? o.y : wall.y, e = d => river ? at(u + d, v) : at(u, v - d), h = river ? RIVER : WALL;
     const l = { id: o.id, by: o.by, region: cfg.isle, scene: look.scene, p: e(-h), q: e(h), pi: e(-h - 52), qi: e(h + 52) }; return { ...l, ca: zone(l.pi.x, l.pi.y), cb: zone(l.qi.x, l.qi.y) };
   });
-  return { cfg, isle, look, s, zone, gap, links, line, chests: cfg.chests.map(c => ({ ...c, ...at(c.x, c.y) })) };
+  return { cfg, isle, look, s, zone, gap, links, line, chests: cfg.chests.map(c => ({ ...c, ...at(c.x, c.y) })), marks: (cfg.marks || []).map(m => ({ ...m, ...at(m.x, m.y) })) };
 }

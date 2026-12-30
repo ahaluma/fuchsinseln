@@ -44,6 +44,9 @@ Konzept, Lernstufen, Datenmodell, UI- und UX-Leitfaden und Technik stehen in [do
 | `js/fleet.js`, `js/harbor.js` | Zeichnungen der Fahrzeuge und der Hafen zum Aussuchen |
 | `js/station.js` | Gemeinsame Grundlage der beiden Stationen |
 | `js/space.js` | Raketenflug und Raumstation |
+| `js/mars.js` | Flug zum Mars und Mars |
+| `js/atlas.js` | Landkarte mit allen Orten |
+| `js/far.js` | Zeichnungen der fernen Länder |
 | `js/sea.js` | Tauchfahrt und Unterwasserstation |
 | `js/park.js` | Geräte auf dem Spielplatz |
 | `js/track.js`, `js/coaster.js` | Schienen und Fahrt der Achterbahn mit den Ballons zum Zählen |

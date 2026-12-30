@@ -9,18 +9,16 @@ export { AGAIN };
 const TAU = Math.PI * 2, INK = '#24405a';
 /** Teile der Station und die Aufgabe, die dort zu Hause ist. Welche gerade wartet, entscheidet js/next.js. */
 export const PARTS = { panel: 'shapes', tower: 'stairs' };
-/** Fliegen kann nur, wer die Rakete geschenkt bekommen hat. */
-export const canFly = P => !!P.bag.rocket;
 /** Läuft das Teil gerade? */
 export const works = (P, k) => running(P, P.space, k);
 
 const DOTS = Array.from({ length: 90 }, (_, i) => [Math.abs(Math.sin(i * 12.9) * 43758) % 1, Math.abs(Math.sin(i * 78.2) * 12543) % 1, i % 3]);
-function starsky(ctx, alpha = 1, dy = 0) {
+export function starsky(ctx, alpha = 1, dy = 0) {
   const { W, H, T } = G; ctx.fillStyle = '#fff';
   for (const [a, b, c] of DOTS) { ctx.globalAlpha = alpha * (.45 + .35 * Math.sin(T * 1.5 + a * 40)); ctx.beginPath(); ctx.arc(a * W, (b * H + dy * (.3 + c * .2)) % H, 1 + c * .7, 0, TAU); ctx.fill(); } ctx.globalAlpha = 1;
 }
 /** Die Rakete mit dem Fuchs im Fenster. */
-function rocket(ctx, x, y, s, fire, seat = true) {
+export function rocket(ctx, x, y, s, fire, seat = true) {
   if (fire) { const k = (.8 + Math.sin(G.T * 40) * .2) * fire; for (const [w, h, c] of [[17, 62, '#ff914d'], [10, 38, '#ffe27a']]) { ctx.beginPath(); ctx.moveTo(x - w * s, y - 14 * s); ctx.quadraticCurveTo(x, y + h * 2 * k * s, x + w * s, y - 14 * s); ctx.fillStyle = c; ctx.fill(); } }
   spr(ctx, 'rocket', x, y, s); if (!seat) return;
   ctx.save(); ctx.beginPath(); ctx.arc(x, y - 66 * s, 11 * s, 0, TAU); ctx.clip(); drawFox(ctx, G.P.look, 'joy', x, y - 47 * s, .19 * s); ctx.restore();
@@ -30,6 +28,8 @@ function rocket(ctx, x, y, s, fire, seat = true) {
 /** Start mit Countdown 3, 2, 1 und Flug ins All, oder mit up = false der Rückweg zur Insel. `make` erzeugt die nächste Szene. */
 export class Flight extends Scene {
   constructor(up, make) { super(); this.up = up; this.make = make; this.t = 0; this.count = up ? 2.7 : 0; this.end = this.count + 3; }
+  /** Was auf dem Weg näher kommt. Zur Raumstation nichts, siehe js/mars.js. */
+  planet() {}
   onDown() { if (this.t > this.count + .4) this.t = this.end; }
   update(dt) {
     if (G.wipe && this.t === 0) return; const was = this.t; this.t += dt;
@@ -41,11 +41,19 @@ export class Flight extends Scene {
     const { W, H, T } = G, s = size() * 1.7, q = clamp((this.t - this.count) / 3, 0, 1), k = this.up ? q : 1 - q, mix = (a, b, v) => `rgb(${a.map((c, i) => Math.round(lerp(c, b[i], v))).join()})`, d = clamp(k * 1.5, 0, 1);
     const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, mix([111, 200, 242], [20, 26, 60], d)); g.addColorStop(1, mix([216, 240, 234], [57, 80, 143], d)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); starsky(ctx, d, k * H * 2);
     for (let i = 0; i < 7; i++) { const y = (i * 1.7 % 5 - 3.4) * H * .5 + k * H * 2.6; spr(ctx, 'cloud', W * (.1 + i * .37 % .9), y, (1 + i % 3 * .4) * s * .8, { alpha: .85 * (1 - d * .7) }); }
-    // Die Insel bleibt unten zurück.
+    this.planet(ctx, k); // Die Insel bleibt unten zurück.
     const land = H * .8 + k * H * 1.4; ctx.fillStyle = '#3fb4c9'; ctx.fillRect(0, land + 30 * s, W, H); ctx.beginPath(); ctx.ellipse(W / 2, land + 42 * s, W * .46, 60 * s, 0, 0, TAU); ctx.fillStyle = '#f6dfa8'; ctx.fill(); ctx.beginPath(); ctx.ellipse(W / 2, land + 34 * s, W * .42, 50 * s, 0, 0, TAU); ctx.fillStyle = '#86d17a'; ctx.fill(); spr(ctx, 'house' + G.P.house, W * .24, land + 22 * s, .42 * s); spr(ctx, 'tree', W * .8, land + 26 * s, .6 * s);
     const shake = this.up && this.t > 1.8 && q < .3 ? Math.sin(T * 60) * 2.5 : 0, y = H * .8 - ease(clamp(k * 1.6, 0, 1)) * H * .2 - (this.up ? ease(clamp((q - .75) * 4, 0, 1)) * H * .9 : (1 - clamp(q * 4, 0, 1)) * H * .9); rocket(ctx, W / 2 + shake, y, s, this.up ? clamp((this.t - 1.8) / .9, 0, 1) : q < 1 ? .55 : 0);
     const n = Math.floor(this.t / .9); if (this.up && n < 3) { const f = this.t / .9 - n, r = 62 * size() * (1 + Math.sin(Math.min(1, f * 3) * Math.PI) * .18); ctx.globalAlpha = clamp((1 - f) * 4, 0, 1); ctx.fillStyle = '#fffaf0'; ctx.beginPath(); ctx.arc(W / 2, H * .27, r, 0, TAU); ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = '#ffd23f'; ctx.stroke(); num(ctx, 3 - n, W / 2, H * .27, r * 1.25); ctx.globalAlpha = 1; }
   }
+}
+
+/** Der Fuchs schwebt mit einem runden Helm. */
+export function astronaut(ctx, q) {
+  q.floating(ctx, s => {
+    drawFox(ctx, G.P.look, q.mood, 0, 60 * s, .68 * s, { flip: q.f.face });
+    ctx.beginPath(); ctx.arc(0, -6 * s, 47 * s, 0, TAU); ctx.fillStyle = 'rgba(190,230,255,.2)'; ctx.fill(); ctx.lineWidth = 4 * s; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.stroke(); ctx.beginPath(); ctx.arc(0, -6 * s, 37 * s, -2.6, -1.9); ctx.stroke();
+  });
 }
 
 /* ---------- Raumstation ---------- */
@@ -71,11 +79,7 @@ export class Space extends Station {
     this.panel(ctx); this.tower(ctx); const r = this.at('rocket'); rocket(ctx, r.x, r.y, 1.05 * s, 0, false);
     const o = this.at('robot'), hop = this.joy ? Math.abs(Math.sin(T * 8)) * 16 * s : 0; spr(ctx, `robot-${this.joy ? 'joy' : 'smile'}`, o.x, o.y - hop, .72 * s, { sy: 1 + Math.sin(T * 2.6) * .012 });
     this.bubbles_(ctx);
-    // Der Fuchs schwebt mit einem runden Helm.
-    this.floating(ctx, s => {
-      drawFox(ctx, P.look, this.mood, 0, 60 * s, .68 * s, { flip: this.f.face });
-      ctx.beginPath(); ctx.arc(0, -6 * s, 47 * s, 0, TAU); ctx.fillStyle = 'rgba(190,230,255,.2)'; ctx.fill(); ctx.lineWidth = 4 * s; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.stroke(); ctx.beginPath(); ctx.arc(0, -6 * s, 37 * s, -2.6, -1.9); ctx.stroke();
-    });
+    astronaut(ctx, this);
     this.point(ctx);
   }
   /** Die Erde mit den Inseln, von denen der Fuchs kommt. */

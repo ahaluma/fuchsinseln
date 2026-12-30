@@ -23,6 +23,16 @@ export const FRIENDS = [
   { k: 'monkey', at: 'jungle', place: 'jungle', x: -580, y: 50, by: 'drum', gift: 'jungle' },
   { k: 'parrot', at: 'jungle', place: 'jungle', x: 570, y: -60, by: 'wings', gift: 'hammock' },
   { k: 'camel', at: 'desert', place: 'desert', x: -440, y: -130, by: 'steps', gift: 'lamp' },
+  { k: 'dino', at: 'dino', place: 'dino', x: -585, y: 50, by: 'steps', gift: 'ferntree' },
+  { k: 'trice', at: 'dino', place: 'dino', x: 575, y: -20, by: 'shapes', gift: 'fossil' },
+  { k: 'kangaroo', at: 'aussie', place: 'aussie', x: -480, y: 50, by: 'steps', gift: 'boomerang' },
+  { k: 'koala', at: 'aussie', place: 'aussie', x: 430, y: -140, by: 'garden', gift: 'gumtree' },
+  { k: 'lion', at: 'savanna', place: 'savanna', x: -585, y: 40, by: 'drum', gift: 'djembe' },
+  { k: 'elephant', at: 'savanna', place: 'savanna', x: 575, y: -40, by: 'animals', gift: 'baobab' },
+  { k: 'yak', at: 'nepal', place: 'nepal', x: -590, y: 90, by: 'lift', gift: 'flags' },
+  { k: 'redpanda', at: 'nepal', place: 'nepal', x: 565, y: 20, by: 'pattern', gift: 'laligurans' },
+  // Wohnt auf dem Mars in js/mars.js.
+  { k: 'alien', place: 'mars', by: 'shapes', gift: 'rover' },
   // Wohnt auf der Raumstation in js/space.js, nicht auf einer Insel.
   { k: 'robot', place: 'space', by: 'gate', gift: 'satellite' },
   // Wohnt in der Unterwasserstation in js/sea.js.

@@ -43,7 +43,12 @@ Kein Ort hat feste Aufgaben. Die Tabelle nennt, was dort zu Hause ist. Welche Au
 | Regenwald | Schmetterling, Trommel, Brücke, Zaubermaschine, Felsentor und Treppe, am Ende ein Baumhaus |
 | Spielplatz | Achterbahn, Riesenrad, Karussell, Kletternetz, Rutsche, Trampolin, Schaukel, Wippe, Sandkasten, Federtier und Seilbahn, dazu zufällige Tierfreunde, zwei davon bitten um Hilfe. Roboter und Krake bleiben in ihren Stationen |
 | Unterwasserstation | Mit dem U-Boot westlich der Heimatinsel: Schleuse mit Waage, Aufzug mit Zugbrücke, Krake mit Trommel |
-| Raumstation | Nur mit der Rakete: Sonnensegel mit Formen, Funkturm mit Treppe, Roboter mit Waage |
+| Dinosaurierinsel | Lavaflüsse und Vulkan, Dino und Triceratops |
+| Australien | Rote Erde und roter Felsen, Känguru und Koala |
+| Savanne | Affenbrotbaum und goldenes Gras, Löwe und Elefant |
+| Berge in Nepal | Schneeberge, Stupa und Gebetsfahnen, Yak und Roter Panda |
+| Mars | Marsauto, Gewächshaus und Antenne, dazu der Marsfreund |
+| Raumstation | Sonnensegel mit Formen, Funkturm mit Treppe, Roboter mit Waage |
 
 Dazu kommen fünf kleine Inseln mit Truhen und schwimmende Fässer im Meer.
 
@@ -81,19 +86,19 @@ Die einzelnen Stufen stehen unter [Lernstufen](lernstufen.md).
 
 ## Was zum Weiterspielen einlädt
 
-- **Tierfreunde:** Dreizehn Tiere, der Roboter auf der Raumstation und der Krake in der Unterwasserstation wohnen in ihrer Heimat und bleiben dort. Wer einem Tier hilft, gewinnt einen Freund und bekommt ein Andenken aus dessen Heimat. Tiere sind nie ein Geschenk, sie können nur Freunde werden.
+- **Tierfreunde:** Einundzwanzig Tiere, der Marsfreund, der Roboter auf der Raumstation und der Krake in der Unterwasserstation wohnen in ihrer Heimat und bleiben dort. Wer einem Tier hilft, gewinnt einen Freund und bekommt ein Andenken aus dessen Heimat. Tiere sind nie ein Geschenk, sie können nur Freunde werden.
 - **Freundebuch:** Es zeigt alle Tiere, unbekannte nur als Schatten. Ein Tipp auf ein Tier schickt den Fuchs auf den Weg dorthin. Besuche und erfüllte Wünsche füllen bis zu fünf Herzen.
 - **Spielplatz:** Eine große Insel mit elf Geräten, vor allem zum Spaß. Bei jedem Besuch sind drei bis acht zufällige Tiere da, einige sitzen schon auf den Geräten. Zwei stehen auf der Wiese und haben abwechselnd einen Wunsch. Sterne und Geschenke gibt es nur für Aufgaben, nicht für Fahrten.
 - **Achterbahn:** Zuerst fehlt ein Stück Schiene, dafür löst das Kind eine Aufgabe. Danach fährt es mit bis zu drei Tierfreunden, so oft es möchte. Unterwegs lassen sich zehn Ballons antippen. Aus jedem kommt seine Zahl in der Reihenfolge des Platzens, von 1 bis 10. Verpasste Ballons schaden nicht. Nach acht gelösten Aufgaben fehlt wieder ein Stück.
 - **Unterwasserstation:** Das U-Boot fährt für jedes Kind, ohne Bedingung. Beim Tauchen zieht das Boot an den Tiefen 1 bis 5 vorbei, beim Auftauchen rückwärts. Unten schwimmt der Fuchs, hilft an zwei Teilen und trifft den Kraken. Läuft alles, leuchtet die Kuppel, und ein Wal kommt vorbei. Fische und die Muschel lassen sich antippen, das bringt keine Belohnung. Nach sechs gelösten Aufgaben braucht ein Teil wieder Hilfe.
-- **Raumstation:** Wer die Rakete hat, fliegt von der Heimatinsel ins All, mit Countdown 3, 2, 1. Dort schwebt der Fuchs, repariert zwei Teile und trifft den Roboter. Es gibt keine neuen Aufgabenarten. Nach sechs gelösten Aufgaben braucht ein Teil wieder Hilfe, und auch dann, wenn dort eine Weile nichts mehr zu tun ist. Das gilt für beide Stationen.
+- **Raumstation und Mars:** Die Rakete steht wie das erste Boot jedem Kind von Anfang an zur Verfügung. Ein Tipp darauf zeigt beide Ziele, dann folgt der Countdown 3, 2, 1. Auf dem Mars gibt es drei Teile und den Marsfreund, auf der Raumstation: Dort schwebt der Fuchs, repariert zwei Teile und trifft den Roboter. Es gibt keine neuen Aufgabenarten. Nach sechs gelösten Aufgaben braucht ein Teil wieder Hilfe, und auch dann, wenn dort eine Weile nichts mehr zu tun ist. Das gilt für alle drei Stationen, auch unter Wasser.
 - **Sterne:** Jede gelöste Aufgabe bringt einen Stern, egal wie viele Versuche es waren. Zehn Sterne sind ein Sternbild am Nachthimmel. Sterne werden nie ausgegeben oder abgezogen.
 - **Fahrzeuge:** 15 Fahrzeuge warten nacheinander als Geschenk am Steg. Das erste kommt mit 50 Sternen, das zweite mit 150, danach alle 100 Sterne eines, das letzte mit 1450. Die Reihe ist Motorboot, Dampfer, Piratenschiff, Segelboot, Wasserflugzeug, Schwimmauto, Kreuzfahrtschiff, Hubschrauber, Feuerwehrboot, Zeppelin, Luftkissenboot, Düsenflugzeug, Raumgleiter, Mondfähre und Sternenschiff. Was fliegt, schwebt über dem Wasser. Spätere sind meist etwas schneller. Ein Tipp am Steg öffnet den Hafen, dort sucht das Kind eines aus. Fehlende sind Schatten, beim nächsten steht die Zahl der Sterne.
 - **Größere Abstände:** Bis Version 47 waren die Abstände kleiner. Wer dadurch schon mehr hat, behält alles und wartet auf das nächste.
 - **Haus:** Mit 100, 200, 400 und 700 Sternen wächst das Haus von selbst bis zum Schloss. Aufgestelltes, das dahinter verschwinden würde, rückt zur Seite.
 - **Geschenke:** Geschenke sind selten, damit sie etwas Besonderes bleiben. Jede Aufgabe bringt einen Stern, erst jeder fünfte Stern ein Geschenk. Dazu kommen das Andenken jedes neuen Tierfreundes, das Geschenk für die letzte Waldbrücke und fünf Truhen und Fässer in der ganzen Welt. Jeden Gegenstand gibt es genau einmal. Die ersten fünf Geschenke sind neu. Danach wechseln sich ein neuer Gegenstand und ein Schritt für einen vorhandenen ab. Ist alles gesammelt und prächtig, gibt es Sterne.
 - **Schönere Gegenstände:** Verdient das Kind einen Gegenstand noch einmal, füllt sich ein Feld in seinem Zehnerfeld. Beim 5. Mal wird er schöner, beim 10. Mal prächtig. Das Spiel lässt immer nur einen Gegenstand wachsen, das Kind muss nichts auswählen. Kleidung wächst nicht.
-- **Seltenes:** Acht Sachen, zum Beispiel Vulkan, Kristalle und Karussell, stecken in einem goldenen Paket. Spätestens jedes fünfte Geschenk ist so ein Paket, bis das Kind alle acht hat. Im ersten liegt immer die Rakete, wenn sie noch fehlt.
+- **Seltenes:** Sieben Sachen, zum Beispiel Vulkan, Kristalle und Karussell, stecken in einem goldenen Paket. Spätestens jedes fünfte Geschenk ist so ein Paket, bis das Kind alle sieben hat.
 - **Schmücken:** Geschenke lassen sich auf der Heimatinsel frei aufstellen. Dabei gibt es keine Aufgabe.
 - **Kleiderschrank:** Siebzehn Geschenke sind Kleidung für Kopf, Augen, Hals und Füße, dazu kommen fünf Schals von Anfang an. An jeder Stelle trägt der Fuchs höchstens eine Sache. Alle Kinder bekommen dieselbe Auswahl, das Profil fragt nicht nach dem Geschlecht.
 - **Üben mit Abstand:** Dieselbe Aufgabe kommt nicht gleich wieder, und gelernte Stufen kehren nach 2, 5 und 10 Tagen kurz zurück. Mehr dazu unter [Lernstufen](lernstufen.md).
