@@ -98,11 +98,14 @@ export class World extends Scene {
     this.pals = []; this.joy = {}; if (this.here() === 'play') this.meet(today); else today = null;
     this.clouds = Array.from({ length: 12 }, (_, i) => ({ x: i * 540 % WW, y: (i * 830 + 200) % WH, s: 1.2 + i % 3 * .4 }));
   }
-  zoom() { return this.deco ? Math.min(G.W / 900, (G.H - 124) / 720) : clamp(Math.min(G.W, G.H) / 640, .55, 1.25); }
+  /** Weite Ansicht: die ganze Heimatinsel auf einmal, beim Spielen wie beim Schmücken. */
+  wideZoom() { const H = isle.home, h = this.deco ? 124 : 0; return Math.min(G.W / (H.rx * 2.12), (G.H - h) / (H.ry * 2.2)); }
+  toggleWide() { this.wide = !this.wide; if (this.deco) this.look(this.view.x, this.view.y); }
+  zoom() { if (this.wide) return this.wideZoom(); return this.deco ? Math.min(G.W / 900, (G.H - 124) / 720) : clamp(Math.min(G.W, G.H) / 640, .55, 1.25); }
   get atHome() { return inside(isle.home, this.f.x, this.f.y); }
   buttons() {
-    if (this.deco) { const r = this.btnR(), y = G.H - G.bottom - 64, b = [this.corner('bOk', () => this.endDeco(), true)]; if (this.pages() > 1) b.push({ key: 'bBack', x: G.left + r + 6, y, r: r * .85, act: () => { this.page = (this.page + this.pages() - 1) % this.pages(); } }, { key: 'bNext', x: G.W - G.right - r - 6, y, r: r * .85, act: () => { this.page = (this.page + 1) % this.pages(); } }); return b; }
-    const top = this.corner('bBack', () => { this.keep(); go(this.back); }), b = [top, { ...top, key: 'bBook', y: top.y + top.r * 2 + 14, act: () => this.openBook() }, { ...top, key: 'bStar', ...this.starPlace(top), act: () => this.openSky() }, { ...top, key: 'bMap', ...this.mapPlace(top), act: () => this.openMap() }]; if (this.atHome) { const r = this.btnR() * 1.15; b.push({ key: 'bBag', r, x: G.W - G.right - r - 14, y: G.H - G.bottom - r - 14, act: () => this.startDeco() }, { key: 'bDress', r, x: G.W - G.right - r * 3 - 28, y: G.H - G.bottom - r - 14, act: () => this.openCloset() }); }
+    if (this.deco) { const r = this.btnR(), y = G.H - G.bottom - 64, b = [this.corner('bOk', () => this.endDeco(), true), this.corner(this.wide ? 'bNear' : 'bWide', () => this.toggleWide())]; if (this.pages() > 1) b.push({ key: 'bBack', x: G.left + r + 6, y, r: r * .85, act: () => { this.page = (this.page + this.pages() - 1) % this.pages(); } }, { key: 'bNext', x: G.W - G.right - r - 6, y, r: r * .85, act: () => { this.page = (this.page + 1) % this.pages(); } }); return b; }
+    const top = this.corner('bBack', () => { this.keep(); go(this.back); }), b = [top, { ...top, key: 'bBook', y: top.y + top.r * 2 + 14, act: () => this.openBook() }, { ...top, key: 'bStar', ...this.starPlace(top), act: () => this.openSky() }, { ...top, key: 'bMap', ...this.mapPlace(top), act: () => this.openMap() }]; if (this.atHome) { const r = this.btnR() * 1.15; b.push({ key: 'bBag', r, x: G.W - G.right - r - 14, y: G.H - G.bottom - r - 14, act: () => this.startDeco() }, { key: 'bDress', r, x: G.W - G.right - r * 3 - 28, y: G.H - G.bottom - r - 14, act: () => this.openCloset() }, { key: this.wide ? 'bNear' : 'bWide', r, x: G.W - G.right - r * 5 - 42, y: G.H - G.bottom - r - 14, act: () => this.toggleWide() }); }
     return b.concat(this.bubbles());
   }
   /** Sternknopf: im Hochformat unter dem Freundebuch, im Querformat neben dem Zurück-Knopf. */
@@ -163,6 +166,7 @@ export class World extends Scene {
   }
   /** Navigation: Symbole für Orte, die gerade nicht zu sehen sind, am Bildrand in ihrer Richtung. */
   bubbles() {
+    if (this.wide) return [];
     const r = clamp(Math.min(G.W, G.H) * .06, 25, 36), L = G.left + r + 8, R = G.W - G.right - r - 8, T = G.top + r + 10, B = G.H - G.bottom - r - (this.atHome ? this.btnR() * 2.3 + 22 : 10), side = this.btnR() * 2 + r + 24, here = this.here();
     // Der Rand als eine Linie: oben neben dem Zurück-Knopf beginnen, im Uhrzeigersinn bis unter den Knopf.
     const more = this.btnR() * 2 + 14, tall = G.H > G.W, x0 = G.left + side + (tall ? 0 : more * 2), y0 = G.top + side + more * (tall ? 3 : 1), a = R - x0, b = a + B - T, c = b + R - L, len = c + B - y0, at = t => t < a ? [x0 + t, T] : t < b ? [R, T + t - a] : t < c ? [R - t + b, B] : [L, B - t + c], out = [];
@@ -286,7 +290,7 @@ export class World extends Scene {
   tray() { const it = this.order || this.items(), n = this.per(), a = this.items().slice((this.page || 0) * n, (this.page || 0) * n + n), w = this.trayW(); return a.map((k, i) => ({ k, x: G.W / 2 + (i - (a.length - 1) / 2) * w, y: G.H - G.bottom - 64 })); }
   /** Beim Schmücken lässt sich die Ansicht über die Insel schieben. */
   look(x, y) { const H = isle.home, z = this.zoom(), a = Math.max(0, H.rx * 1.08 - G.W / 2 / z), b = Math.max(0, H.ry * 1.1 - (G.H - 124) / 2 / z); this.view = { x: clamp(x, H.x - a, H.x + a), y: clamp(y, H.y - b, H.y + b) }; this.room = { a, b }; }
-  arrows() { const H = isle.home, v = this.view, { a, b } = this.room, m = G.H - G.bottom - 150, e = 30; return [[-1, 0, v.x - H.x + a, G.left + e, m / 2 + 20], [1, 0, H.x + a - v.x, G.W - G.right - e, m / 2 + 20], [0, -1, v.y - H.y + b, G.W / 2, G.top + e], [0, 1, H.y + b - v.y, G.W / 2, m]].filter(q => q[2] > 12).map(([dx, dy, , x, y]) => ({ dx, dy, x, y })); }
+  arrows() { if (this.wide) return []; const H = isle.home, v = this.view, { a, b } = this.room, m = G.H - G.bottom - 150, e = 30; return [[-1, 0, v.x - H.x + a, G.left + e, m / 2 + 20], [1, 0, H.x + a - v.x, G.W - G.right - e, m / 2 + 20], [0, -1, v.y - H.y + b, G.W / 2, G.top + e], [0, 1, H.y + b - v.y, G.W / 2, m]].filter(q => q[2] > 12).map(([dx, dy, , x, y]) => ({ dx, dy, x, y })); }
   /** Freier Platz mit möglichst viel Abstand zu allem, zuerst im sichtbaren Teil der Insel. */
   freeSpot() {
     const H = isle.home, z = this.zoom(), taken = [...this.P.home.map(h => [h.x, h.y]), ...PLANTS.filter(p => p.big && inside(H, p.x, p.y)).map(p => [p.x - H.x, p.y - H.y]), [0, -75], [0, -130], [0, 60], [DOCK.x - H.x, DOCK.y - H.y]]; let best = null, any = null;
@@ -343,11 +347,12 @@ export class World extends Scene {
   up(x, y) { if (this.deco) this.decoUp(x, y); }
 
   update(dt) {
-    const f = this.f, sea = !this.path[0]?.bridge && !isleAt(f.x, f.y); if (sea !== this.sea && this.sea !== undefined) { if (sea && boatOf(this.P).fly) sfx.leaf(); else sfx.splash(); burst(this.sx(f.x), this.sy(f.y), 12, { cols: ['#fff', '#bfeaf5'], v: 180, life: .6 }); } this.sea = sea; this.up = clamp((this.up || 0) + (sea ? dt : -dt) * 1.6, 0, 1); if (!sea) this.up = 0;
+    const f = this.f, sea = !this.path[0]?.bridge && !isleAt(f.x, f.y); if (sea !== this.sea && this.sea !== undefined) { if (sea && boatOf(this.P).fly) sfx.leaf(); else sfx.splash(); burst(this.sx(f.x), this.sy(f.y), 12, { cols: ['#fff', '#bfeaf5'], v: 180, life: .6 }); } this.sea = sea; this.high = clamp((this.high || 0) + (sea ? dt : -dt) * 1.6, 0, 1); if (!sea) this.high = 0;
     if (!this.gift && !G.wipe && !this.deco && !this.ride && !this.grow) this.step((sea ? boatOf(this.P).v * (Math.hypot(this.path[0]?.x - f.x, this.path[0]?.y - f.y) > 1400 ? 1.8 : 1) : 340) * dt); this.sail(dt); this.growHouse(dt);
     if (this.mark) this.mark.t += dt;
     this.wear(dt);
-    const c = this.cam, tz = this.zoom(), tx = this.deco ? this.view.x : f.x, ty = this.deco ? this.view.y + 62 / tz - 35 : f.y - (this.here() === 'castle' ? clamp(KEEP.y - f.y + 650 - G.H / 2 / tz, 40, 240) : 40), // Vor dem Schloss blickt die Kamera nach oben, damit alle Türme zu sehen sind.
+    if (this.wide && !this.deco && !this.atHome) this.wide = false;
+    const c = this.cam, tz = this.zoom(), whole = this.wide && !this.deco, tx = this.deco ? this.view.x : whole ? isle.home.x : f.x, ty = this.deco ? this.view.y + 62 / tz - 35 : whole ? isle.home.y - 25 : f.y - (this.here() === 'castle' ? clamp(KEEP.y - f.y + 650 - G.H / 2 / tz, 40, 240) : 40), // Vor dem Schloss blickt die Kamera nach oben, damit alle Türme zu sehen sind.
       dr = this.drag;
     // Am Bildrand wandert die Ansicht mit, wenn das Kind dort etwas festhält.
     if (this.deco && dr?.moved && !dr.pan) { const e = 48, m = G.H - G.bottom - 128, v = 420 * dt / c.z, X = dr.x < e ? -1 : dr.x > G.W - e ? 1 : 0, Y = dr.y < e ? -1 : dr.y > m - e && dr.y < m ? 1 : 0; if (X || Y) this.look(this.view.x + X * v, this.view.y + Y * v); } else if (this.deco && !dr) this.look(this.view.x, this.view.y);
@@ -365,7 +370,7 @@ export class World extends Scene {
   /** Was Fahrzeuge hinter sich lassen: Schaum, Rauch oder Feuer. */
   sail(dt) {
     this.wake = (this.wake || []).filter(w => (w.t += dt) < 1.1); const b = boatOf(this.P), k = b.trail, f = this.f; if (!this.sea || !this.path.length || !k) return;
-    if ((this.puff = (this.puff || 0) + dt) > (k === 'smoke' ? .22 : k === 'fire' ? .05 : .09)) { this.puff = 0; const [a, c] = b.tail; this.wake.push({ k, x: f.x + a * 1.1 * f.face, y: f.y + c * 1.1 - (b.fly || 0) * this.up * 1.1 + Math.random() * 10, t: 0, down: b.down }); }
+    if ((this.puff = (this.puff || 0) + dt) > (k === 'smoke' ? .22 : k === 'fire' ? .05 : .09)) { this.puff = 0; const [a, c] = b.tail; this.wake.push({ k, x: f.x + a * 1.1 * f.face, y: f.y + c * 1.1 - (b.fly || 0) * this.high * 1.1 + Math.random() * 10, t: 0, down: b.down }); }
   }
   goal() { if (!this.P.skills.bridge.solved) return this.nextBridge().pi; const l = this.linked(this.comp(this.f.x, this.f.y)); return this.spots().filter(s => !s.quiet && l.has(this.comp(s.x, s.y))).sort((a, b) => Math.hypot(a.x - this.f.x, a.y - this.f.y) - Math.hypot(b.x - this.f.x, b.y - this.f.y))[0]; }
 
@@ -395,7 +400,7 @@ export class World extends Scene {
     if (vis(KEEP.x, KEEP.y, 420)) put(KEEP.y, () => spr(ctx, 'castle0', KEEP.x, KEEP.y, 1, { alpha: this.f.y < KEEP.y && this.f.y > KEEP.y - 330 && Math.abs(this.f.x - KEEP.x) < 170 ? .5 : 1 }));
     for (const q of CHESTS) if (vis(q.x, q.y) && !(q.float && P.chests[q.id])) put(q.y, () => q.float ? spr(ctx, 'barrel', q.x, q.y + Math.sin(T * 2 + q.x) * 5, 1, { rot: Math.sin(T * 1.4 + q.y) * .12 }) : spr(ctx, P.chests[q.id] ? 'chestOpen' : 'chest', q.x, q.y, .85));
     const f = this.f, go_ = this.path.length > 0; if (!this.ride) put(f.y + .5, () => {
-      if (this.sea) { const b = boatOf(P); drawBoat(ctx, b, f.x, f.y + (b.fly ? Math.sin(T * 2) * 4 * this.up : 0), 1.15, { T, up: ease(this.up), f: f.face, rot: Math.sin(T * 2.4) * (b.fly ? .03 : .05), look: P.look, mood: this.mood }); }
+      if (this.sea) { const b = boatOf(P); drawBoat(ctx, b, f.x, f.y + (b.fly ? Math.sin(T * 2) * 4 * this.high : 0), 1.15, { T, up: ease(this.high), f: f.face, rot: Math.sin(T * 2.4) * (b.fly ? .03 : .05), look: P.look, mood: this.mood }); }
       else { const q = T - (this.hopT ?? -9), j = go_ ? Math.abs(Math.sin(f.walk * .035)) * 13 : q < .5 ? Math.sin(q / .5 * Math.PI) * 44 : 0; drawFox(ctx, P.look, q < .5 ? 'joy' : this.mood, f.x, f.y - j, .8, { flip: f.face, rot: go_ ? Math.sin(f.walk * .035) * .05 : 0, sy: go_ ? 1 : 1 + Math.sin(T * 3) * .015 }); }
     });
     L.sort((a, b) => a[0] - b[0]).forEach(l => l[1]());

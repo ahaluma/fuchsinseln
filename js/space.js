@@ -27,24 +27,24 @@ export function rocket(ctx, x, y, s, fire, seat = true) {
 /* ---------- Flug ---------- */
 /** Start mit Countdown 3, 2, 1 und Flug ins All, oder mit up = false der Rückweg zur Insel. `make` erzeugt die nächste Szene. */
 export class Flight extends Scene {
-  constructor(up, make) { super(); this.up = up; this.make = make; this.t = 0; this.count = up ? 2.7 : 0; this.end = this.count + 3; }
+  constructor(up, make) { super(); this.rise = up; this.make = make; this.t = 0; this.count = up ? 2.7 : 0; this.end = this.count + 3; }
   /** Was auf dem Weg näher kommt. Zur Raumstation nichts, siehe js/mars.js. */
   planet() {}
   onDown() { if (this.t > this.count + .4) this.t = this.end; }
   update(dt) {
     if (G.wipe && this.t === 0) return; const was = this.t; this.t += dt;
-    for (let k = 0; k < 3; k++) if (this.up && was <= k * .9 && this.t > k * .9) sfx.count(4 - k * 2);
-    if (was <= this.count && this.t > this.count) { sfx.boost(); if (this.up) burst(G.W / 2, G.H * .8, 26, { cols: ['#fff', '#e4e9f2', '#ffd9a8'], v: 260, g: -30 }); }
+    for (let k = 0; k < 3; k++) if (this.rise && was <= k * .9 && this.t > k * .9) sfx.count(4 - k * 2);
+    if (was <= this.count && this.t > this.count) { sfx.boost(); if (this.rise) burst(G.W / 2, G.H * .8, 26, { cols: ['#fff', '#e4e9f2', '#ffd9a8'], v: 260, g: -30 }); }
     if (this.t > this.end && !this.gone) { this.gone = true; go(this.make); }
   }
   draw(ctx) {
-    const { W, H, T } = G, s = size() * 1.7, q = clamp((this.t - this.count) / 3, 0, 1), k = this.up ? q : 1 - q, mix = (a, b, v) => `rgb(${a.map((c, i) => Math.round(lerp(c, b[i], v))).join()})`, d = clamp(k * 1.5, 0, 1);
+    const { W, H, T } = G, s = size() * 1.7, q = clamp((this.t - this.count) / 3, 0, 1), k = this.rise ? q : 1 - q, mix = (a, b, v) => `rgb(${a.map((c, i) => Math.round(lerp(c, b[i], v))).join()})`, d = clamp(k * 1.5, 0, 1);
     const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, mix([111, 200, 242], [20, 26, 60], d)); g.addColorStop(1, mix([216, 240, 234], [57, 80, 143], d)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); starsky(ctx, d, k * H * 2);
     for (let i = 0; i < 7; i++) { const y = (i * 1.7 % 5 - 3.4) * H * .5 + k * H * 2.6; spr(ctx, 'cloud', W * (.1 + i * .37 % .9), y, (1 + i % 3 * .4) * s * .8, { alpha: .85 * (1 - d * .7) }); }
     this.planet(ctx, k); // Die Insel bleibt unten zurück.
     const land = H * .8 + k * H * 1.4; ctx.fillStyle = '#3fb4c9'; ctx.fillRect(0, land + 30 * s, W, H); ctx.beginPath(); ctx.ellipse(W / 2, land + 42 * s, W * .46, 60 * s, 0, 0, TAU); ctx.fillStyle = '#f6dfa8'; ctx.fill(); ctx.beginPath(); ctx.ellipse(W / 2, land + 34 * s, W * .42, 50 * s, 0, 0, TAU); ctx.fillStyle = '#86d17a'; ctx.fill(); spr(ctx, 'house' + G.P.house, W * .24, land + 22 * s, .42 * s); spr(ctx, 'tree', W * .8, land + 26 * s, .6 * s);
-    const shake = this.up && this.t > 1.8 && q < .3 ? Math.sin(T * 60) * 2.5 : 0, y = H * .8 - ease(clamp(k * 1.6, 0, 1)) * H * .2 - (this.up ? ease(clamp((q - .75) * 4, 0, 1)) * H * .9 : (1 - clamp(q * 4, 0, 1)) * H * .9); rocket(ctx, W / 2 + shake, y, s, this.up ? clamp((this.t - 1.8) / .9, 0, 1) : q < 1 ? .55 : 0);
-    const n = Math.floor(this.t / .9); if (this.up && n < 3) { const f = this.t / .9 - n, r = 62 * size() * (1 + Math.sin(Math.min(1, f * 3) * Math.PI) * .18); ctx.globalAlpha = clamp((1 - f) * 4, 0, 1); ctx.fillStyle = '#fffaf0'; ctx.beginPath(); ctx.arc(W / 2, H * .27, r, 0, TAU); ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = '#ffd23f'; ctx.stroke(); num(ctx, 3 - n, W / 2, H * .27, r * 1.25); ctx.globalAlpha = 1; }
+    const shake = this.rise && this.t > 1.8 && q < .3 ? Math.sin(T * 60) * 2.5 : 0, y = H * .8 - ease(clamp(k * 1.6, 0, 1)) * H * .2 - (this.rise ? ease(clamp((q - .75) * 4, 0, 1)) * H * .9 : (1 - clamp(q * 4, 0, 1)) * H * .9); rocket(ctx, W / 2 + shake, y, s, this.rise ? clamp((this.t - 1.8) / .9, 0, 1) : q < 1 ? .55 : 0);
+    const n = Math.floor(this.t / .9); if (this.rise && n < 3) { const f = this.t / .9 - n, r = 62 * size() * (1 + Math.sin(Math.min(1, f * 3) * Math.PI) * .18); ctx.globalAlpha = clamp((1 - f) * 4, 0, 1); ctx.fillStyle = '#fffaf0'; ctx.beginPath(); ctx.arc(W / 2, H * .27, r, 0, TAU); ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = '#ffd23f'; ctx.stroke(); num(ctx, 3 - n, W / 2, H * .27, r * 1.25); ctx.globalAlpha = 1; }
   }
 }
 

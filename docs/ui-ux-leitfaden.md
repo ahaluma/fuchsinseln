@@ -16,9 +16,9 @@ Der Maßstab ist ein Kind, das noch nicht liest und das Gerät allein in der Han
 | Bildschirm | Inhalt | Wichtige Knöpfe |
 | --- | --- | --- |
 | Startbild | Name des Spiels mit Untertitel, drei Füchse auf Inseln, darunter die Namen | Ton oben links, Eltern-Symbol (Groß und Klein, wie in Yantra) oben rechts |
-| Inselwelt | Fuchs, Orte, Tiere, Hindernisse | Zurück, Freundebuch und Sterne oben links, Orte am Rand, Tasche und Kleiderschrank unten rechts auf der Heimatinsel |
+| Inselwelt | Fuchs, Orte, Tiere, Hindernisse | Zurück, Freundebuch und Sterne oben links, Orte am Rand, Tasche, Kleiderschrank und weite Ansicht unten rechts auf der Heimatinsel |
 | Aufgabe | Szene oben, Auswahl in einem hellen Feld unten | Haus oben links |
-| Schmücken | Heimatinsel mit Tasche unten | Haken oben rechts, Pfeile zum Blättern |
+| Schmücken | Heimatinsel mit Tasche unten | Haken oben rechts, weite Ansicht oben links, Pfeile zum Blättern |
 | Kleiderschrank | Großer Fuchs im Spiegel, daneben alle Kleidung, noch nicht gefundene als Schatten | Ein Tipp zieht an, ein zweiter aus. Zurück oben links |
 | Freundebuch | Eine Karte pro Tier mit Herzen | Zurück oben links |
 | Unterwasserstation | Fuchs mit Taucherhelm, Kuppel, Krake, Fische | Zuhause oben links |
