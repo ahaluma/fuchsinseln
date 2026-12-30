@@ -1,4 +1,5 @@
 // Gemeinsames Gerüst: Bildschirm, Szenen, Knöpfe, Funken, Geschenke.
+import { FLEET } from './fleet.js';
 import { drawFox, item, loadFox, loadItem, rr, spr } from './art.js';
 import { sfx } from './audio.js';
 import { FULL, NICE, WEAR, giftDue, pick, quality } from './gifts.js';
@@ -96,7 +97,8 @@ export class Scene {
     else {
       // Beim 5. und 10. Mal wird der Gegenstand vor den Augen des Kindes schöner.
       const q = g.grown ? quality(g.step && !g.done ? g.grown - 1 : g.grown) : 0, up = g.done ? 1 + Math.sin(Math.min((g.t - g.at) * 5, Math.PI)) * .18 : 1;
-      item(ctx, g.key, q, cx, cy + 90 * s, (q ? 1.35 : 2) * s * k * pop * up, { rot: q ? wob * .5 : wob });
+      const fit = FLEET[g.key] ? Math.min(2, (G.W - 30) / 1.25 / FLEET[g.key][0] / s) : 2; // breite Fahrzeuge passen ganz ins Bild
+      item(ctx, g.key, q, cx, cy + 90 * s, (q ? 1.35 : fit) * s * k * pop * up, { rot: q ? wob * .5 : wob });
     }
   }
 }

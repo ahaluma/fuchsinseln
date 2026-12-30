@@ -65,8 +65,8 @@ Der ganze Spielstand liegt als ein JSON-Objekt in `localStorage` unter dem Schl�
 | `grown` | `{ [Sache]: 2 bis 10 }` | Wie oft ein Gegenstand verdient wurde. Fehlt der Eintrag, ist es einmal |
 | `grew` | `true` oder `false` | Ob zuletzt ein Gegenstand gewachsen ist. Danach kommt etwas Neues |
 | `since` | 0 bis 5 | Geschenke seit dem letzten goldenen Paket |
-| `boats` | 1 bis 4 | Wie viele Boote das Kind schon ausgepackt hat |
-| `boat` | 0 bis 3 | Boot, mit dem der Fuchs fährt, Platz in `BOATS` in `js/stars.js` |
+| `boats` | 1 bis 16 | Wie viele Fahrzeuge das Kind schon hat, das erste Boot mitgezählt |
+| `boat` | 0 bis 15 | Fahrzeug, mit dem der Fuchs fährt, Platz in `BOATS` in `js/stars.js` |
 | `house` | 0 bis 4 | Stufe des Hauses, die das Kind schon gesehen hat |
 | `pos` | `{ x, y }` oder `null` | Letzter Standort. `null` bedeutet vor dem Haus |
 | `map` | 5 | Fassung der Weltkarte |
@@ -127,7 +127,7 @@ Das Beispiel ist gekürzt. Fehlende Felder ergänzt das Spiel beim Laden.
 - Ein neues Feld kommt mit Anfangswert in `fresh()`. Alte Spielstände bekommen es dann von selbst.
 - Verschieben sich Inseln, wird die Zahl bei `map` in `fresh()` und `clean()` erhöht.
 - Doppelte Gegenstände aus Ständen vor Version 17 tauscht `unique()` in `js/gifts.js` beim Laden gegen Sachen, die noch fehlen. Aufgestellte Sachen behalten ihren Platz. Fehlt nichts mehr, fällt das Doppelte weg.
-- Sterne werden nicht gespeichert, sie sind die Summe aller `solved`. Alte Stände haben dadurch sofort Sterne. Boote und Hausstufen holt das Spiel am Steg und zu Hause nach.
+- Sterne werden nicht gespeichert, sie sind die Summe aller `solved`. Alte Stände haben dadurch sofort Sterne. Fahrzeuge und Hausstufen holt das Spiel am Steg und zu Hause nach.
 - Zu jeder Umstellung gehört ein Test in `test/store.test.js`.
 
 ### Sicherungscode

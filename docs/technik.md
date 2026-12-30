@@ -109,7 +109,7 @@ Vor dem Zusammenführen:
 | Vorhaben | Wo |
 | --- | --- |
 | Neuer Tierfreund | `FRIENDS` in `js/friends.js`, Bild in `PETS` und seine Zeichnung in `js/art.js` |
-| Neues Boot, neue Hausstufe oder neues Sternbild | `BOATS`, `HOUSES` und `SHAPES` in `js/stars.js`, Zeichnungen in `SHIP` und `HOUSE` in `js/art.js`, Platzbedarf des Hauses in `ROOM` in `js/world.js`, Grenzen in `clean()` in `js/store.js` |
+| Neues Fahrzeug, neue Hausstufe oder neues Sternbild | `BOATS`, `HOUSES` und `SHAPES` in `js/stars.js`, Fahrzeuge immer ans Ende, Zeichnungen in `FLEET` in `js/fleet.js` und `HOUSE` in `js/art.js`, Platzbedarf des Hauses in `ROOM` in `js/world.js`, Grenzen in `clean()` in `js/store.js` |
 | Neue Kleidung | Stelle in `WEAR` und Platz in `GIFTS` in `js/gifts.js`, Zeichnung in `HAT` oder `ACC` in `js/art.js` |
 | Eigene Prachtfassung | Zeichnung in `LUX` in `js/lux.js`. Ohne Eintrag steht der Gegenstand auf einer goldenen Bühne mit Lichterkette |
 | Neues seltenes Geschenk | Name in `RARE` in `js/gifts.js`, Zeichnung in `RARE_ART` in `js/lux.js` |

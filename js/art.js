@@ -1,5 +1,6 @@
 // Alle Bilder sind kleine SVG-Bausteine. Sie werden einmal gerastert und danach nur noch kopiert.
 import { digits } from './i18n.js';
+import { FLEET } from './fleet.js';
 import { RARE_ART, finer } from './lux.js';
 const INK = '#24405a', DARK = '#2b2233';
 export const ROD = { 1: '#ff9ad0', 2: '#ff6b5e', 3: '#7ed957', 4: '#b06be0', 5: '#ffd23f', 6: '#1fa38a', 7: '#6a6ab0', 8: '#c07a4a', 9: '#3f8efc', 10: '#ff914d' };
@@ -140,6 +141,7 @@ const HOUSE = [
 // Boote: Der Fußpunkt liegt auf der Wasserlinie, der Bug zeigt nach rechts.
 const HULL = `stroke="${INK}" stroke-width="4" stroke-linejoin="round"`;
 const SHIP = {
+  ...FLEET,
   motor: [210, 90, 108, 58, `<rect x="-92" y="-28" width="20" height="28" rx="5" fill="${INK}"/><path d="M-84 0V18" stroke="${INK}" stroke-width="6"/><path d="M-74 -14H80Q68 22 40 22H-60Z" fill="#fff" ${HULL}/><path d="M-69 2H69Q61 12 54 14H-64Z" fill="#e8435a"/><path d="M6 -14L20 -42H32L42 -14Z" fill="#7fd0ee" ${HULL}/>`],
   steam: [220, 150, 100, 118, `<path d="M-86 -8H104L82 24H-68Z" fill="#3f8efc" ${HULL}/><path d="M-80 4H94" stroke="#fff" stroke-width="5"/><rect x="-64" y="-42" width="98" height="34" rx="6" fill="#fff" ${HULL}/>${[-46, -16, 14].map(x => `<circle cx="${x}" cy="-26" r="8" fill="#7fd0ee" stroke="${INK}" stroke-width="3"/>`).join('')}<path d="M-30 -42V-88H-4V-42Z" fill="#e8435a" ${HULL}/><path d="M-30 -72H-4" stroke="#fff" stroke-width="8"/><rect x="-35" y="-94" width="36" height="11" rx="3" fill="${INK}"/>`],
   pirate: [230, 180, 108, 144, `<path d="M-32 -10V-128M16 -10V-100" stroke="#7a4e33" stroke-width="7"/><path d="M-66 -112H2Q11 -78 2 -46H-66Q-54 -78 -66 -112Z" fill="#fff" ${HULL}/><path d="M-4 -90H44Q51 -66 44 -42H-4Q5 -66 -4 -90Z" fill="#ffd23f" ${HULL}/><path d="M-32 -132l28 9l-28 9Z" fill="#e8435a"/>${g(-28, -78, 1.05, '<path d="M0 22C-34 -2 -26 -26 -11 -24C-4 -24 0 -16 0 -12C0 -16 4 -24 11 -24C26 -26 34 -2 0 22Z" fill="#ff5b7f"/>')}<path d="M-100 -40L-74 -14H72L112 -30L78 26H-66Z" fill="#8a5a3b" ${HULL}/><path d="M-84 0H92" stroke="#ffd23f" stroke-width="6"/>${[-46, -8, 30].map(x => `<circle cx="${x}" cy="12" r="6" fill="${INK}"/>`).join('')}`],

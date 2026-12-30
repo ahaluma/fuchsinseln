@@ -3,7 +3,7 @@ import { doneAt, kindAt, moved } from './next.js';
 import { play } from './tasks.js';
 import { drawFox, item, loadItem, num, rod, rodColor, rr, spr } from './art.js';
 import { sfx } from './audio.js';
-import { G, Scene, burst, clamp, giveItem, go, near, size } from './core.js';
+import { G, Scene, burst, clamp, ease, giveItem, go, near, size } from './core.js';
 import { Book } from './book.js';
 import { FRIENDS, asks, greeted, hasWish, helped, known, total, visitors } from './friends.js';
 import { GREEN, RIDES, SEATS, runs } from './park.js';
@@ -16,7 +16,8 @@ import { Closet } from './closet.js';
 import { Sky } from './sky.js';
 import { Flight, Space, canFly } from './space.js';
 import { Dive, Sea, submarine } from './sea.js';
-import { boatOf, boatsWaiting, houseWaiting, stars, swapBoat, takeBoat } from './stars.js';
+import { boatOf, boatsWaiting, drawBoat, houseWaiting, stars, takeBoat } from './stars.js';
+import { Harbor } from './harbor.js';
 import { save } from './store.js';
 
 /** Aussehen der Hindernisse. Am Einschnitt und an der Felswand passt jeweils nur ein Teil davon, sonst bleibt das Aussehen, das dort zu Hause ist. */
@@ -235,11 +236,11 @@ export class World extends Scene {
   meet(list) { if (list && chairs) { today = list; } else { today = visitors(this.P); chairs = ['saw', ...SEATS.filter(k => k !== 'saw').map(k => [Math.random(), k]).sort((a, b) => a[0] - b[0]).map(a => a[1]).slice(0, Math.max(0, today.length - 3))]; } const seats = chairs; this.pals = today.map((k, i) => { const slot = i - seats.length, x = isle.play.x + ([110, 240][slot] ?? -90 + i * 52), y = isle.play.y + 80 + i % 2 * 26; return { k, on: seats[i], id: slot >= 0 && slot < 2 ? 'ask' + slot : null, place: 'play', x, y, tx: x, ty: y, w: i, hop: 0 }; }); }
   async openChest(c) { if (this.P.chests[c.id]) return; this.P.chests[c.id] = true; this.mood = 'joy'; const key = await giveItem(c.gift); burst(this.sx(c.x), this.sy(c.y) - 30, 26); sfx.win(); await this.wait(500); await this.reveal(key); this.mood = 'smile'; }
 
-  /** Am Steg: ein neues Boot auspacken, sonst mit dem nächsten eigenen Boot weiterfahren. */
+  /** Am Steg: ein neues Fahrzeug auspacken, sonst im Hafen eines aussuchen. */
   async useDock() {
-    const P = this.P, neu = boatsWaiting(P), x = this.sx(DOCK.x + 95), y = this.sy(DOCK.y + 135);
-    if (!neu && P.boats < 2) return; if (neu) takeBoat(P); else swapBoat(P); save(); this.mood = 'joy'; sfx.splash(); burst(x, y, 16, { cols: ['#fff', '#bfeaf5'], v: 200, life: .7 });
-    if (neu) { sfx.win(); await this.reveal(boatOf(P).k); } else await this.wait(700); this.mood = 'smile';
+    const P = this.P, x = this.sx(DOCK.x + 95), y = this.sy(DOCK.y + 135); if (!boatsWaiting(P)) { this.keep(); return go(() => new Harbor(() => new World(this.back)), x, y); }
+    takeBoat(P); save(); this.mood = 'joy'; sfx.splash(); burst(x, y, 16, { cols: ['#fff', '#bfeaf5'], v: 200, life: .7 });
+    sfx.win(); await this.reveal(boatOf(P).k); this.mood = 'smile';
   }
   /** Das Haus wächst eine Stufe, sobald der Fuchs zu Hause ist und das Haus im Bild steht. */
   growHouse(dt) {
@@ -323,7 +324,7 @@ export class World extends Scene {
   up(x, y) { if (this.deco) this.decoUp(x, y); }
 
   update(dt) {
-    const f = this.f, sea = !this.path[0]?.bridge && !isleAt(f.x, f.y); if (sea !== this.sea && this.sea !== undefined) { sfx.splash(); burst(this.sx(f.x), this.sy(f.y), 12, { cols: ['#fff', '#bfeaf5'], v: 180, life: .6 }); } this.sea = sea;
+    const f = this.f, sea = !this.path[0]?.bridge && !isleAt(f.x, f.y); if (sea !== this.sea && this.sea !== undefined) { if (sea && boatOf(this.P).fly) sfx.leaf(); else sfx.splash(); burst(this.sx(f.x), this.sy(f.y), 12, { cols: ['#fff', '#bfeaf5'], v: 180, life: .6 }); } this.sea = sea; this.up = clamp((this.up || 0) + (sea ? dt : -dt) * 1.6, 0, 1); if (!sea) this.up = 0;
     if (!this.gift && !G.wipe && !this.deco && !this.ride && !this.grow) this.step((sea ? boatOf(this.P).v : 340) * dt); this.sail(dt); this.growHouse(dt);
     if (this.mark) this.mark.t += dt;
     this.wear(dt);
@@ -341,10 +342,10 @@ export class World extends Scene {
     const goal = this.idle > (this.P.skills.bridge.solved ? 8 : 3) && !this.path.length && !this.deco ? this.goal() : null; this.lead = goal; let fx = f.x + 55 * -f.face, fy = f.y - 130;
     if (goal) { const d = Math.hypot(goal.x - f.x, goal.y - f.y) || 1, k = (this.idle * .55 % 1) * Math.min(d, 230 / c.z); fx = f.x + (goal.x - f.x) / d * k; fy = f.y - 60 + (goal.y - f.y) / d * k; } near(this.fly, fx, fy, dt, 5);
   }
-  /** Schaum hinter dem Motorboot, Rauch über dem Dampfer. */
+  /** Was Fahrzeuge hinter sich lassen: Schaum, Rauch oder Feuer. */
   sail(dt) {
-    this.wake = (this.wake || []).filter(w => (w.t += dt) < 1.1); const k = boatOf(this.P).k, f = this.f; if (!this.sea || !this.path.length || k === 'boat') return;
-    if ((this.puff = (this.puff || 0) + dt) > (k === 'steam' ? .22 : .09)) { this.puff = 0; this.wake.push(k === 'steam' ? { smoke: 1, x: f.x - 20 * f.face, y: f.y - 112, t: 0 } : { x: f.x - 100 * f.face, y: f.y + 14 + Math.random() * 10, t: 0 }); }
+    this.wake = (this.wake || []).filter(w => (w.t += dt) < 1.1); const b = boatOf(this.P), k = b.trail, f = this.f; if (!this.sea || !this.path.length || !k) return;
+    if ((this.puff = (this.puff || 0) + dt) > (k === 'smoke' ? .22 : k === 'fire' ? .05 : .09)) { this.puff = 0; const [a, c] = b.tail; this.wake.push({ k, x: f.x + a * 1.1 * f.face, y: f.y + c * 1.1 - (b.fly || 0) * this.up * 1.1 + Math.random() * 10, t: 0, down: b.down }); }
   }
   goal() { if (!this.P.skills.bridge.solved) return this.nextBridge().pi; const l = this.linked(this.comp(this.f.x, this.f.y)); return this.spots().filter(s => !s.quiet && l.has(this.comp(s.x, s.y))).sort((a, b) => Math.hypot(a.x - this.f.x, a.y - this.f.y) - Math.hypot(b.x - this.f.x, b.y - this.f.y))[0]; }
 
@@ -359,7 +360,7 @@ export class World extends Scene {
     for (const i of seen) { ctx.save(); ctx.translate(i.x, i.y); ctx.fillStyle = i.wall || '#a0744b'; ctx.fill(i.side); ctx.translate(0, i.drop); ctx.fill(i.edge); ctx.translate(0, -i.drop); ctx.fillStyle = i.rim || '#f6dfa8'; ctx.fill(i.edge); ctx.fillStyle = i.top; ctx.fill(i.land); ctx.restore(); }
     for (const i of seen) if (i.region) this.drawRegion(ctx, i);
     for (const b of BRIDGES) if (vis(b.p.x, b.p.y, 400)) { const k = this.style(b); this[DRAW[k]](ctx, b, k); }
-    for (const w of this.wake || []) { ctx.globalAlpha = (1 - w.t / 1.1) * (w.smoke ? .85 : .7); ctx.fillStyle = '#fff'; ctx.beginPath(); if (w.smoke) ctx.arc(w.x, w.y - w.t * 60, 9 + w.t * 16, 0, TAU); else ctx.ellipse(w.x, w.y, 10 + w.t * 26, 4 + w.t * 7, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; }
+    for (const w of this.wake || []) { const L = w.k === 'fire' ? .55 : 1.1; if (w.t > L) continue; ctx.globalAlpha = (1 - w.t / L) * (w.k === 'foam' ? .7 : .85); ctx.fillStyle = w.k === 'fire' ? w.t < .16 ? '#ffe27a' : '#ff914d' : '#fff'; ctx.beginPath(); if (w.k === 'fire') ctx.arc(w.x, w.y + (w.down ? w.t * 110 : 0), 15 - w.t * 18, 0, TAU); else if (w.k === 'smoke') ctx.arc(w.x, w.y - w.t * 60, 9 + w.t * 16, 0, TAU); else ctx.ellipse(w.x, w.y, 10 + w.t * 26, 4 + w.t * 7, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; }
     const L = [], put = (y, d) => L.push([y, d]);
     for (const b of BEDS) if (vis(b.x, b.y, 150)) this.drawBed(ctx, b, P.beds[b.id]);
     for (const p of PLANTS) if (vis(p.x, p.y)) put(p.y, () => { const q = T - p.t; spr(ctx, p.k, p.x, p.y, p.s, { rot: q < .7 ? Math.sin(q * 22) * .09 * (1 - q / .7) : 0, alpha: p.big && p.y > this.f.y && p.y < this.f.y + 125 && Math.abs(p.x - this.f.x) < 62 ? .4 : 1 }); });
@@ -372,7 +373,7 @@ export class World extends Scene {
     for (const p of PALS) if (vis(p.x, p.y, 200)) put(p.y + 10, () => this.drawFriend(ctx, p));
     for (const q of CHESTS) if (vis(q.x, q.y) && !(q.float && P.chests[q.id])) put(q.y, () => q.float ? spr(ctx, 'barrel', q.x, q.y + Math.sin(T * 2 + q.x) * 5, 1, { rot: Math.sin(T * 1.4 + q.y) * .12 }) : spr(ctx, P.chests[q.id] ? 'chestOpen' : 'chest', q.x, q.y, .85));
     const f = this.f, go_ = this.path.length > 0; if (!this.ride) put(f.y + .5, () => {
-      if (this.sea) { const r = Math.sin(T * 2.4) * .05; const b = boatOf(P), [bx, by, bs] = b.fox; spr(ctx, b.k, f.x, f.y, 1.15, { flip: f.face, rot: r }); ctx.save(); ctx.beginPath(); ctx.rect(f.x - 160, f.y - 200, 320, 200 - b.cut); ctx.clip(); drawFox(ctx, P.look, this.mood, f.x + bx * f.face, f.y + by, bs, { flip: f.face, rot: r }); ctx.restore(); }
+      if (this.sea) { const b = boatOf(P); drawBoat(ctx, b, f.x, f.y + (b.fly ? Math.sin(T * 2) * 4 * this.up : 0), 1.15, { T, up: ease(this.up), f: f.face, rot: Math.sin(T * 2.4) * (b.fly ? .03 : .05), look: P.look, mood: this.mood }); }
       else { const q = T - (this.hopT ?? -9), j = go_ ? Math.abs(Math.sin(f.walk * .035)) * 13 : q < .5 ? Math.sin(q / .5 * Math.PI) * 44 : 0; drawFox(ctx, P.look, q < .5 ? 'joy' : this.mood, f.x, f.y - j, .8, { flip: f.face, rot: go_ ? Math.sin(f.walk * .035) * .05 : 0, sy: go_ ? 1 : 1 + Math.sin(T * 3) * .015 }); }
     });
     L.sort((a, b) => a[0] - b[0]).forEach(l => l[1]());
@@ -495,7 +496,7 @@ export class World extends Scene {
   drawDock(ctx) {
     const { x, y } = DOCK, T = G.T, P = this.P; ctx.fillStyle = '#7a4e33'; for (const d of [40, 88, 136]) for (const e of [-27, 27]) ctx.fillRect(x + e - 5, y + d - 6, 10, 34);
     for (let i = 0; i < 9; i++) { rr(ctx, x - 34, y + i * 17, 68, 15, 4); ctx.fillStyle = i % 2 ? '#c98a55' : '#b9784c'; ctx.fill(); }
-    if (!this.sea) spr(ctx, boatOf(P).k, x + 132, y + 122, .95, { rot: Math.sin(T * 2) * .035 }); if (boatsWaiting(P)) spr(ctx, 'gift', x, y + 128 - Math.abs(Math.sin(T * 3)) * 12, .72);
+    if (!this.sea) { const b = boatOf(P), w = b.k === 'cruise' || b.k === 'starship' || b.k === 'jet' || b.k === 'shuttle' ? 182 : 150; if (b.fly) { ctx.beginPath(); ctx.ellipse(x + w, y + 134, 112, 26, 0, 0, TAU); ctx.fillStyle = '#b9784c'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = '#fff1d6'; ctx.stroke(); } drawBoat(ctx, b, x + (b.k === 'boat' ? 132 : w), y + 122, .95, { T, rot: b.fly ? 0 : Math.sin(T * 2) * .035 }); } if (boatsWaiting(P)) spr(ctx, 'gift', x, y + 128 - Math.abs(Math.sin(T * 3)) * 12, .72);
   }
   drawMark(ctx, s) {
     const T = G.T, x = s.cx ?? s.x, y = s.cy ?? s.y, bob = Math.sin(T * 3) * 7; if (s.kind === 'friend' || s.kind === 'ask') return;

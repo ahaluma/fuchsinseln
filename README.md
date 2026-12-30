@@ -40,7 +40,8 @@ Konzept, Lernstufen, Datenmodell, UI- und UX-Leitfaden und Technik stehen in [do
 | `js/friends.js` | Tierfreunde: Heimat, Wunsch, Andenken, Herzen und die Besucher auf dem Spielplatz |
 | `js/gifts.js` | Reihenfolge der Geschenke, Wachsen, Seltenes und Kleidung |
 | `js/lux.js` | Schönere und seltene Gegenstände als Zeichnung |
-| `js/stars.js`, `js/sky.js` | Sterne, Sternbilder, Boote und Hausstufen, dazu der Nachthimmel |
+| `js/stars.js`, `js/sky.js` | Sterne, Sternbilder, Fahrzeuge und Hausstufen, dazu der Nachthimmel |
+| `js/fleet.js`, `js/harbor.js` | Zeichnungen der Fahrzeuge und der Hafen zum Aussuchen |
 | `js/station.js` | Gemeinsame Grundlage der beiden Stationen |
 | `js/space.js` | Raketenflug und Raumstation |
 | `js/sea.js` | Tauchfahrt und Unterwasserstation |

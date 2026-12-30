@@ -23,6 +23,7 @@ Der Maßstab ist ein Kind, das noch nicht liest und das Gerät allein in der Han
 | Freundebuch | Eine Karte pro Tier mit Herzen | Zurück oben links |
 | Unterwasserstation | Fuchs mit Taucherhelm, Kuppel, Krake, Fische | Zuhause oben links |
 | Raumstation | Fuchs mit Helm, Station, Erde mit den Inseln | Zuhause oben links |
+| Hafen | Alle Fahrzeuge auf einen Blick, noch fehlende als Schatten, beim nächsten die Zahl der Sterne | Ein Tipp wählt aus und führt zurück auf die Insel. Zurück oben links |
 | Nachthimmel | Sternbilder, Zahl der Sterne, nächste Belohnung als Schatten | Zurück oben links, Pfeile unten. Ein Tipp zählt ein Sternbild von 1 bis 10 vor |
 | Geschenk | Großes Bild mit Strahlen, nach Aufgaben ein dunkles Zehnerfeld mit Sternen. Auf dem fünften und zehnten Platz liegt darin ein kleines Paket, dort gibt es das nächste Geschenk. Dazwischen erscheint nur das Zehnerfeld. Wächst ein Gegenstand, steht links daneben sein helles Zehnerfeld. Seltenes kommt zuerst als goldenes Paket | Tippen oder kurz warten schließt es |
 | Elternbereich | Einziger Ort mit erklärendem Text | „Fertig“ oben rechts |
@@ -52,7 +53,7 @@ In der Welt fliegt das Glühwürmchen nach einer Pause in Richtung eines Ziels.
 | Blinkende Stelle | Hier kann der Fuchs jetzt etwas tun |
 | Schatten im Freundebuch | Dieses Tier kennt das Kind noch nicht |
 | Kleines Geschenk auf einer Karte | Dieser Freund hat einen Wunsch |
-| Kleines Geschenk am Haus-Symbol | Zu Hause wartet ein neues Boot oder das Haus wächst |
+| Kleines Geschenk am Haus-Symbol | Zu Hause wartet ein neues Fahrzeug oder das Haus wächst |
 | Grüner Haken | Fertig, jetzt prüfen |
 | Punkte neben Ziffern | Zum Abzählen auf den ersten Stufen |
 
