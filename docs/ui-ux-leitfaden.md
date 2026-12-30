@@ -22,6 +22,7 @@ Der Maßstab ist ein Kind, das noch nicht liest und das Gerät allein in der Han
 | Kleiderschrank | Großer Fuchs im Spiegel, daneben alle Kleidung, noch nicht gefundene als Schatten | Ein Tipp zieht an, ein zweiter aus. Zurück oben links |
 | Freundebuch | Eine Karte pro Tier mit Herzen | Zurück oben links |
 | Unterwasserstation | Fuchs mit Taucherhelm, Kuppel, Krake, Fische | Zuhause oben links |
+| Häuser | Alle sechs Häuser auf einen Blick, noch fehlende als Schatten, beim nächsten die Zahl der Sterne | Öffnet sich mit einem Tipp auf das Haus. Ein Tipp stellt ein Haus auf. Zurück oben links |
 | Raumstation | Fuchs mit Helm, Station, Erde mit den Inseln | Zuhause oben links |
 | Steinschloss | Quellsaal, Thronsaal und Wintergarten nebeneinander. Naturstein, Wurzeln, Wasser und Kristalle bestimmen das Bild, Gold und Silber sind nur schmale Ränder und kleine Stücke | Zuhause oben links oder das Tor |
 | Mars | Fuchs mit Helm, Marsauto, Gewächshaus, Antenne, Marsfreund | Zuhause oben links |

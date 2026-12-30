@@ -70,7 +70,8 @@ Der ganze Spielstand liegt als ein JSON-Objekt in `localStorage` unter dem Schl�
 | `since` | 0 bis 5 | Geschenke seit dem letzten goldenen Paket |
 | `boats` | 1 bis 16 | Wie viele Fahrzeuge das Kind schon hat, das erste Boot mitgezählt |
 | `boat` | 0 bis 15 | Fahrzeug, mit dem der Fuchs fährt, Platz in `BOATS` in `js/stars.js` |
-| `house` | 0 bis 4 | Stufe des Hauses, die das Kind schon gesehen hat |
+| `house` | 0 bis 5 | Höchste Stufe des Hauses, die das Kind schon gesehen hat |
+| `hut` | Zahl unter `house` oder `null` | Ausgesuchtes kleineres Haus. `null` bedeutet das größte |
 | `pos` | `{ x, y }` oder `null` | Letzter Standort. `null` bedeutet vor dem Haus |
 | `map` | 5 | Fassung der Weltkarte |
 | `steps` | 4 | Fassung der Stufen |

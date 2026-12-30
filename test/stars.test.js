@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { has } from '../js/art.js';
-import { BOATS, HOUSES, SHAPES, TEN, boatOf, boatsWaiting, houseWaiting, nextReward, stars, takeBoat, chooseBoat } from '../js/stars.js';
+import { BOATS, HOUSES, SHAPES, TEN, boatOf, boatsWaiting, chooseHut, houseWaiting, hutOf, nextReward, stars, takeBoat, chooseBoat } from '../js/stars.js';
 import { apply, store } from '../js/store.js';
 const slot = (solved, o = {}) => { apply({ slots: [{ map: 4, steps: 2, skills: { bridge: { l: 1, solved } }, ...o }, {}, {}] }); return store.slots[0]; };
 test('jedes Sternbild hat genau zehn verschiedene Sterne, die ins Feld passen', () => {
@@ -23,4 +23,9 @@ test('wer nach den früheren, kleineren Abständen schon mehr hat, behält alles
 test('zwischen zwei Belohnungen für Sterne liegen mindestens 50 Sterne, und die nächste ist eine, die das Kind noch nicht hat', () => {
   const at = [...BOATS.slice(1).map(b => b.at), ...HOUSES.slice(1)].sort((a, b) => a - b); at.forEach((n, i) => assert.ok(n - (at[i - 1] || 0) >= 50, String(n)));
   assert.deepEqual(nextReward(slot(60, { boats: 4, boat: 3, house: 2 })), { k: 'sail', at: 350 });
+});
+test('jedes erreichte Haus lässt sich aufstellen, ein noch fehlendes nicht, und die Wahl übersteht den Neustart', () => {
+  const P = slot(1000, { house: 4 }); assert.equal(houseWaiting(P), 1); assert.equal(hutOf(P), 4); assert.ok(chooseHut(P, 1)); assert.equal(hutOf(P), 1); assert.ok(!chooseHut(P, 5) && !chooseHut(P, -1)); assert.equal(hutOf(P), 1); assert.equal(P.house, 4);
+  assert.equal(slot(1000, { house: 4, hut: 1 }).hut, 1); for (const hut of [4, 5, -1, 'x', 1.5, undefined]) assert.equal(slot(1000, { house: 4, hut }).hut, null);
+  P.house = 5; assert.ok(chooseHut(P, 5)); assert.equal(P.hut, null); assert.equal(slot(9, { house: 9 }).house, HOUSES.length - 1);
 });

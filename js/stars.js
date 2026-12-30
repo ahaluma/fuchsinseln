@@ -43,13 +43,17 @@ export function drawBoat(ctx, b, x, y, s, { T = 0, up = 0, f = 1, rot = 0, look,
   else if (mood) { const [a, c, z] = b.fox; ctx.save(); ctx.beginPath(); ctx.rect(-200, -260, 400, 260 - b.cut / 1.15); ctx.clip(); drawFox(ctx, look, mood, a / 1.15, c / 1.15, z / 1.15); ctx.restore(); }
   ctx.restore();
 }
-/** Ab so vielen Sternen wächst das Haus auf Stufe 0 bis 4. */
-export const HOUSES = [0, 100, 200, 400, 700];
+/** Ab so vielen Sternen wächst das Haus auf Stufe 0 bis 5. Die letzte ist das Schloss mit goldenem Dach. */
+export const HOUSES = [0, 100, 200, 400, 700, 1000];
 const reached = (list, n) => list.filter(a => n >= a).length;
 export const boatOf = P => BOATS[P.boat] || BOATS[0];
 /** Wie viele neue Boote noch als Geschenk am Steg liegen. */
 export const boatsWaiting = P => Math.max(0, reached(BOATS.map(b => b.at), stars(P)) - P.boats);
 export const houseWaiting = P => Math.max(0, reached(HOUSES, stars(P)) - 1 - P.house);
+/** Das Haus, das auf der Insel steht: ein ausgesuchtes oder das größte, das das Kind hat. */
+export const hutOf = P => P.hut ?? P.house;
+/** Stellt ein schon erreichtes Haus auf. Beim größten bleibt nichts gemerkt. */
+export function chooseHut(P, i) { if (!(i >= 0 && i <= P.house)) return false; P.hut = i === P.house ? null : i; return true; }
 /** Nimmt das nächste Boot vom Steg und fährt gleich damit. */
 export function takeBoat(P) { if (!boatsWaiting(P)) return null; P.boat = P.boats++; return boatOf(P); }
 /** Wechselt zu Fahrzeug `i`, wenn das Kind es schon hat. */

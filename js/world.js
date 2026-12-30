@@ -20,8 +20,8 @@ import { Castle } from './castle.js';
 import { Mars, MarsFlight } from './mars.js';
 import { Flight, Space } from './space.js';
 import { Dive, Sea, submarine } from './sea.js';
-import { boatOf, boatsWaiting, drawBoat, houseWaiting, stars, takeBoat } from './stars.js';
-import { Harbor } from './harbor.js';
+import { boatOf, boatsWaiting, drawBoat, houseWaiting, hutOf, stars, takeBoat } from './stars.js';
+import { Harbor, Houses } from './harbor.js';
 import { save } from './store.js';
 
 /** Aussehen der Hindernisse. Am Einschnitt und an der Felswand passt jeweils nur ein Teil davon, sonst bleibt das Aussehen, das dort zu Hause ist. */
@@ -80,7 +80,7 @@ const DOCK = { x: isle.home.x - 150, y: isle.home.y + 435 };
 const KEEP = { x: isle.castle.x, y: isle.castle.y + 35 };
 const SUB = { x: 1400, y: 1950 };
 /** Halbe Breite und Höhe des Hauses je Stufe. Dahinter wäre Aufgestelltes nicht zu sehen. */
-const ROOM = [[100, 150], [165, 160], [200, 185], [220, 270], [285, 330]];
+const ROOM = [[100, 150], [165, 160], [200, 185], [220, 270], [285, 330], [285, 330]];
 const hidden = (n, x, y) => { const [w, h] = ROOM[n]; return Math.abs(x) < w && y > -75 - h && y < -45; };
 const PLANTS = [];
 { const r = rng(77), taken = [...BEDS.map(b => [b.x, b.y, 125]), ...PALS.flatMap(b => [[b.x, b.y, 105], [b.x + 80, b.y + 45, 45]]), ...Object.values(PLAY).flatMap(b => b.clear.map(([x, y, d]) => [b.x + x, b.y + y, d])), ...CHESTS.map(b => [b.x, b.y, 65]), ...BRIDGES.flatMap(b => [[b.pi.x, b.pi.y + 30, 100], [b.qi.x, b.qi.y, 60], [(b.p.x + b.q.x) / 2, (b.p.y + b.q.y) / 2, 70]]), ...ISLES.flatMap(i => (i.region?.marks || []).map(m => [m.x, m.y, m.r])), [KEEP.x, KEEP.y - 70, 205], [KEEP.x, KEEP.y + 60, 90], [HOUSE.x, HOUSE.y - 15, 150], [DOOR.x, DOOR.y - 35, 110], [DOCK.x, DOCK.y, 90]];
@@ -118,6 +118,7 @@ export class World extends Scene {
   /** Landkarte: unter den Sternen, im Querformat neben ihnen. */
   mapPlace(top) { const d = top.r * 2 + 14; return G.H > G.W ? { x: top.x, y: top.y + d * 3 } : { x: top.x + d * 2, y: top.y }; }
   openMap() { this.keep(); go(() => new Atlas(() => new World(this.back), MAP, this.here(), id => { const w = new World(this.back); w.visit(id); return w; }), G.left + 40, G.top + 140); }
+  openHouses() { this.keep(); go(() => new Houses(() => { const w = new World(this.back); w.makeRoom(); save(); return w; }), this.sx(HOUSE.x), this.sy(HOUSE.y) - 40); }
   openCloset() { this.keep(); go(() => new Closet(() => new World(this.back)), this.sx(HOUSE.x), this.sy(HOUSE.y) - 40); }
   openSky() { this.keep(); go(() => new Sky(() => new World(this.back)), G.left + 40, G.top + 100); }
   sx(x) { return (x - this.cam.x) * this.cam.z + G.W / 2; }
@@ -273,15 +274,15 @@ export class World extends Scene {
   /** Das Haus wächst eine Stufe, sobald der Fuchs zu Hause ist und das Haus im Bild steht. */
   growHouse(dt) {
     const P = this.P, g = this.grow;
-    if (g) { if ((g.t += dt) > .9 && !g.done) { g.done = true; P.house++; this.makeRoom(); save(); sfx.win(); for (const d of [-90, 0, 90]) burst(this.sx(HOUSE.x + d), this.sy(HOUSE.y - 40), 14); } if (g.t > 2.6) { this.grow = null; this.mood = 'smile'; } return; }
+    if (g) { if ((g.t += dt) > .9 && !g.done) { g.done = true; P.house++; P.hut = null; this.makeRoom(); save(); sfx.win(); for (const d of [-90, 0, 90]) burst(this.sx(HOUSE.x + d), this.sy(HOUSE.y - 40), 14); } if (g.t > 2.6) { this.grow = null; this.mood = 'smile'; } return; }
     const x = this.sx(HOUSE.x), y = this.sy(HOUSE.y); if (!houseWaiting(P) || !this.atHome || this.path.length || this.gift || G.wipe || this.deco || this.ride || x < 0 || x > G.W || y < 60 || y > G.H) { this.still = 0; return; }
     if ((this.still = (this.still || 0) + dt) > .7) { this.still = 0; this.grow = { t: 0 }; this.mood = 'joy'; sfx.drum(); }
   }
   /** Aufgestelltes, das hinter dem größeren Haus verschwinden würde, rückt an den nächsten freien Platz. */
-  makeRoom() { for (const h of this.P.home) if (hidden(this.P.house, h.x, h.y)) Object.assign(h, this.beside(h)); }
+  makeRoom() { for (const h of this.P.home) if (hidden(hutOf(this.P), h.x, h.y)) Object.assign(h, this.beside(h)); }
   beside(h, gap = 75) {
     const H = isle.home, solid = [...this.P.home.filter(o => o !== h).map(o => [o.x, o.y]), ...PLANTS.filter(p => p.big && inside(H, p.x, p.y)).map(p => [p.x - H.x, p.y - H.y]), [0, 60]];
-    for (const d of [gap, 45, 0]) for (let r = 0; r < 900; r += 18) for (let k = 0; k < 24; k++) { const x = Math.round(h.x + Math.cos(k / 24 * TAU) * r), y = Math.round(h.y + Math.sin(k / 24 * TAU) * r * .75); if (inside(H, H.x + x, H.y + y, .8) && !hidden(this.P.house, x, y) && !solid.some(([a, b]) => Math.hypot(a - x, (b - y) * 1.2) < d)) return { x, y }; }
+    for (const d of [gap, 45, 0]) for (let r = 0; r < 900; r += 18) for (let k = 0; k < 24; k++) { const x = Math.round(h.x + Math.cos(k / 24 * TAU) * r), y = Math.round(h.y + Math.sin(k / 24 * TAU) * r * .75); if (inside(H, H.x + x, H.y + y, .8) && !hidden(hutOf(this.P), x, y) && !solid.some(([a, b]) => Math.hypot(a - x, (b - y) * 1.2) < d)) return { x, y }; }
     return { x: h.x, y: h.y };
   }
 
@@ -300,7 +301,7 @@ export class World extends Scene {
   freeSpot() {
     const H = isle.home, z = this.zoom(), taken = [...this.P.home.map(h => [h.x, h.y]), ...PLANTS.filter(p => p.big && inside(H, p.x, p.y)).map(p => [p.x - H.x, p.y - H.y]), [0, -75], [0, -130], [0, 60], [DOCK.x - H.x, DOCK.y - H.y]]; let best = null, any = null;
     for (let k = 0; k < 400; k++) {
-      const q = Math.sqrt((k + .5) / 400) * .8, x = Math.cos(k * 2.39996) * q * H.rx, y = Math.sin(k * 2.39996) * q * H.ry; if (!inside(H, H.x + x, H.y + y, .8) || hidden(this.P.house, x, y)) continue; const d = Math.min(130, ...taken.map(([X, Y]) => Math.hypot(X - x, (Y - y) * 1.2)));
+      const q = Math.sqrt((k + .5) / 400) * .8, x = Math.cos(k * 2.39996) * q * H.rx, y = Math.sin(k * 2.39996) * q * H.ry; if (!inside(H, H.x + x, H.y + y, .8) || hidden(hutOf(this.P), x, y)) continue; const d = Math.min(130, ...taken.map(([X, Y]) => Math.hypot(X - x, (Y - y) * 1.2)));
       const vis = Math.abs(H.x + x - this.view.x) < G.W / 2 / z - 60 && Math.abs(H.y + y - this.view.y) < (G.H - 124) / 2 / z - 80, o = { x: Math.round(x), y: Math.round(y), d };
       if (!any || d > any.d + 1) any = o; if (vis && (!best || d > best.d + 1)) best = o;
     }
@@ -322,8 +323,8 @@ export class World extends Scene {
   }
   decoUp(x, y) {
     const d = this.drag, P = this.P; this.drag = null; if (!d || d.pan) return; const drop = y < G.H - G.bottom - 128, X = this.wx(x), Y = this.wy(y) + 30 / this.cam.z, H = isle.home;
-    if (d.isNew) { let p = { x: X - H.x, y: Y - H.y }; if (!d.moved) { p = this.freeSpot(); if (Math.abs(H.x + p.x - this.view.x) > G.W / 2 / this.cam.z - 50 || Math.abs(H.y + p.y - this.view.y) > (G.H - 124) / 2 / this.cam.z - 60) this.look(H.x + p.x, H.y + p.y); p = { x: p.x, y: p.y }; } else if (!drop) return; if (!inside(H, H.x + p.x, H.y + p.y, .86)) { sfx.no(); return; } if (hidden(P.house, p.x, p.y)) p = this.beside(p, 0); P.home.push({ k: d.k, x: Math.round(p.x), y: Math.round(p.y) }); sfx.rod(.5); burst(this.sx(H.x + p.x), this.sy(H.y + p.y) - 20, 10, { v: 140, life: .6 }); this.page = Math.min(this.page, this.pages() - 1); }
-    else if (d.moved) { if (!drop) { P.home.splice(P.home.indexOf(d.h), 1); sfx.leaf(); } else if (inside(H, X, Y, .86)) { d.h.x = Math.round(X - H.x); d.h.y = Math.round(Y - H.y); if (hidden(P.house, d.h.x, d.h.y)) Object.assign(d.h, this.beside(d.h, 0)); sfx.rod(.6); } else sfx.no(); } else { sfx.pet(); burst(x, y - 20, 5, { key: 'heart', s: .45, v: 130, g: -40 }); }
+    if (d.isNew) { let p = { x: X - H.x, y: Y - H.y }; if (!d.moved) { p = this.freeSpot(); if (Math.abs(H.x + p.x - this.view.x) > G.W / 2 / this.cam.z - 50 || Math.abs(H.y + p.y - this.view.y) > (G.H - 124) / 2 / this.cam.z - 60) this.look(H.x + p.x, H.y + p.y); p = { x: p.x, y: p.y }; } else if (!drop) return; if (!inside(H, H.x + p.x, H.y + p.y, .86)) { sfx.no(); return; } if (hidden(hutOf(P), p.x, p.y)) p = this.beside(p, 0); P.home.push({ k: d.k, x: Math.round(p.x), y: Math.round(p.y) }); sfx.rod(.5); burst(this.sx(H.x + p.x), this.sy(H.y + p.y) - 20, 10, { v: 140, life: .6 }); this.page = Math.min(this.page, this.pages() - 1); }
+    else if (d.moved) { if (!drop) { P.home.splice(P.home.indexOf(d.h), 1); sfx.leaf(); } else if (inside(H, X, Y, .86)) { d.h.x = Math.round(X - H.x); d.h.y = Math.round(Y - H.y); if (hidden(hutOf(P), d.h.x, d.h.y)) Object.assign(d.h, this.beside(d.h, 0)); sfx.rod(.6); } else sfx.no(); } else { sfx.pet(); burst(x, y - 20, 5, { key: 'heart', s: .45, v: 130, g: -40 }); }
     save();
   }
 
@@ -333,8 +334,9 @@ export class World extends Scene {
     if (this.ride) { PLAY[this.ride.k].tap?.(this.ride); return; }
     const pal = this.pals.find(p => !p.on && !this.asking(p) && Math.hypot(p.x - X, p.y - 30 - Y) < 42); if (pal) { pal.hop = .5; sfx.pet(); burst(x, y - 20, 5, { key: 'heart', s: .45, v: 130, g: -40 }); return; }
     const br = BRIDGES.map(b => [off(b, X, Y), b]).filter(([d]) => d < 48).sort((a, b) => a[0] - b[0])[0]?.[1]; if (br && !(this.spots().some(s => s.kind !== 'bridge' && Math.hypot((s.cx ?? s.x) - X, (s.cy ?? s.y) - Y) < s.r))) { sfx.tap(); return this.useBridge(br); }
-    // Zu Hause führt ein Tipp auf den Fuchs oder das Haus zum Kleiderschrank.
-    if (this.atHome && !this.path.length && (Math.hypot(this.f.x - X, this.f.y - 60 - Y) < 45 || Math.abs(X - HOUSE.x) < ROOM[this.P.house][0] - 25 && Y < HOUSE.y && Y > HOUSE.y - ROOM[this.P.house][1])) { sfx.tap(); return this.openCloset(); }
+    // Zu Hause führt ein Tipp auf den Fuchs zum Kleiderschrank und ein Tipp auf das Haus zur Auswahl der Häuser.
+    if (this.atHome && !this.path.length && Math.hypot(this.f.x - X, this.f.y - 60 - Y) < 45) { sfx.tap(); return this.openCloset(); }
+    if (this.atHome && !this.path.length && !this.grow && (Math.abs(X - HOUSE.x) < ROOM[hutOf(this.P)][0] - 25 && Y < HOUSE.y && Y > HOUSE.y - ROOM[hutOf(this.P)][1])) { sfx.tap(); return this.openHouses(); }
     if (Math.hypot(this.f.x - X, this.f.y - 60 - Y) < 45 && !this.path.length) { this.hopT = G.T; sfx.hop(); return; }
     const s = this.spots().filter(s => Math.hypot((s.cx ?? s.x) - X, (s.cy ?? s.y) - Y) < s.r).sort((a, b) => Math.hypot((a.cx ?? a.x) - X, (a.cy ?? a.y) - Y) - Math.hypot((b.cx ?? b.x) - X, (b.cy ?? b.y) - Y))[0];
     if (s) { sfx.tap(); if (s.quiet && s.kind === 'bed') { this.travel(s.x, s.y); burst(x, y, 6, { key: 'bflyA', s: .5, v: 120, g: -80 }); } else this.goSpot(s); return; }
@@ -398,7 +400,7 @@ export class World extends Scene {
     const L = [], put = (y, d) => L.push([y, d]);
     for (const b of BEDS) if (vis(b.x, b.y, 150)) this.drawBed(ctx, b, P.beds[b.id]);
     for (const p of PLANTS) if (vis(p.x, p.y, p.wide ? 320 : 130)) put(p.y, () => { const q = T - p.t; spr(ctx, p.k, p.x, p.y, p.s, { rot: q < .7 ? Math.sin(q * 22) * .09 * (1 - q / .7) : 0, alpha: (p.big || p.wide) && p.y > this.f.y && p.y < this.f.y + (p.wide ? 230 : 125) && Math.abs(p.x - this.f.x) < (p.wide || 62) ? .4 : 1 }); });
-    if (vis(HOUSE.x, HOUSE.y, 440)) put(HOUSE.y, () => { const g = this.grow, q = g ? g.t < .9 ? 1 + Math.sin(g.t * 30) * .03 * g.t - g.t * .1 : 1 + Math.sin(Math.min((g.t - .9) * 5, Math.PI)) * .14 : 1, f = this.f; spr(ctx, 'house' + P.house, HOUSE.x, HOUSE.y, 1.35 * q, { alpha: hidden(P.house, f.x - isle.home.x, f.y - isle.home.y) && f.y < HOUSE.y ? .45 : 1 }); });
+    if (vis(HOUSE.x, HOUSE.y, 440)) put(HOUSE.y, () => { const g = this.grow, q = g ? g.t < .9 ? 1 + Math.sin(g.t * 30) * .03 * g.t - g.t * .1 : 1 + Math.sin(Math.min((g.t - .9) * 5, Math.PI)) * .14 : 1, f = this.f; spr(ctx, 'house' + hutOf(P), HOUSE.x, HOUSE.y, 1.35 * q, { alpha: hidden(hutOf(P), f.x - isle.home.x, f.y - isle.home.y) && f.y < HOUSE.y ? .45 : 1 }); });
     if (vis(DOCK.x, DOCK.y, 260)) this.drawDock(ctx);
     if (vis(SUB.x, SUB.y, 200)) { ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(SUB.x, SUB.y + 24, 96 + Math.sin(T * 2) * 4, 22, 0, 0, TAU); ctx.stroke(); submarine(ctx, SUB.x, SUB.y + Math.sin(T * 1.8) * 5, 1, false); }
     // Aufgestelltes steht immer still. Ein Wackeln beim Antippen hatte sich früher im Spielstand festgesetzt.

@@ -41,7 +41,7 @@ Konzept, Lernstufen, Datenmodell, UI- und UX-Leitfaden und Technik stehen in [do
 | `js/gifts.js` | Reihenfolge der Geschenke, Wachsen, Seltenes und Kleidung |
 | `js/lux.js` | Schönere und seltene Gegenstände als Zeichnung |
 | `js/stars.js`, `js/sky.js` | Sterne, Sternbilder, Fahrzeuge und Hausstufen, dazu der Nachthimmel |
-| `js/fleet.js`, `js/harbor.js` | Zeichnungen der Fahrzeuge und der Hafen zum Aussuchen |
+| `js/fleet.js`, `js/harbor.js` | Zeichnungen der Fahrzeuge, der Hafen und die Häuser zum Aussuchen |
 | `js/station.js` | Gemeinsame Grundlage der beiden Stationen |
 | `js/space.js` | Raketenflug und Raumstation |
 | `js/mars.js` | Flug zum Mars und Mars |
