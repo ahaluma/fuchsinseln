@@ -27,3 +27,6 @@ test('der Garten wird einmal auf die neuen Stufen umgerechnet, Blumen und Sterne
   const once = JSON.stringify(store); apply(JSON.parse(once)); assert.equal(JSON.stringify(store), once);
   apply({ slots: [at(1, { skills: { garden: { l: 1 } } }), at(3, { age: 8, skills: { garden: { l: 3 } } }), at(1, { age: null, skills: { garden: { l: 0, solved: 1 } } })] }); assert.deepEqual(level(), [2, 7, 0]);
 });
+test('Gegenstände merken sich das Antippen nicht über den Neustart, sonst wackeln sie lange weiter', () => {
+  apply({ slots: [{ bag: { lantern: 1 }, home: [{ k: 'lantern', x: 3, y: 4, t: 900 }] }] }); assert.deepEqual(store.slots[0].home, [{ k: 'lantern', x: 3, y: 4 }]);
+});

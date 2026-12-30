@@ -22,7 +22,7 @@ function clean(raw, i) {
     if (isObj(p?.learned)) p.learned = Object.fromEntries(Object.entries(p.learned).map(([l, v]) => [olderGarden(l), v]));
   }
   f.steps = 4;
-  f.home = f.home.filter(h => isObj(h) && typeof h.k === 'string' && Number.isFinite(h.x) && Number.isFinite(h.y)); noPets(f); unique(f);
+  f.home = f.home.filter(h => isObj(h) && typeof h.k === 'string' && Number.isFinite(h.x) && Number.isFinite(h.y)).map(({ k, x, y }) => ({ k, x, y })); noPets(f); unique(f); // `t`, der Moment des letzten Antippens, gilt nur bis zum Neustart.
   const whole = (v, a, b) => Number.isInteger(v) ? Math.max(a, Math.min(b, v)) : a; f.boats = whole(f.boats, 1, 4); f.boat = whole(f.boat, 0, f.boats - 1); f.house = whole(f.house, 0, 4);
   for (const k in f.grown) { f.grown[k] = whole(f.grown[k], 1, 10); if (!f.bag[k] || f.grown[k] < 2) delete f.grown[k]; } f.since = whole(f.since, 0, 10); f.grew = !!f.grew;
   for (const [at, parts] of [['space', ['seen', 'panel', 'tower']], ['sea', ['seen', 'door', 'crane']]]) f[at] = Object.fromEntries(parts.filter(k => Number.isInteger(f[at][k]) && f[at][k] >= 0).map(k => [k, f[at][k]]));
