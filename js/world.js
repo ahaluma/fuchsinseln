@@ -11,6 +11,7 @@ import { Coaster } from './coaster.js';
 import { Seesaw } from './obstacles.js';
 import { formPath, mini } from './shapes.js';
 import { coin } from './market.js';
+import { frac, raft } from './water.js';
 import { BASE, LANDS, REGIONS, RIVER, WALL, bridgeLand, region } from './lands.js';
 import { WEAR, grown, quality } from './gifts.js';
 import { Closet } from './closet.js';
@@ -26,7 +27,7 @@ import { save } from './store.js';
 import { inside, waterways, wob } from './way.js';
 
 /** Aussehen der Hindernisse. Am Einschnitt und an der Felswand passt jeweils nur ein Teil davon, sonst bleibt das Aussehen, das dort zu Hause ist. */
-const DRAW = { bridge: 'drawBridge', steps: 'drawSteps', magic: 'drawSteps', pattern: 'drawSteps', gate: 'drawGate', lift: 'drawLift', wings: 'drawWings', drum: 'drawDrum', stairs: 'drawStairs', shapes: 'drawPath' }, WALLS = ['gate', 'stairs', 'shapes'];
+const DRAW = { bridge: 'drawBridge', steps: 'drawSteps', magic: 'drawSteps', pattern: 'drawSteps', gate: 'drawGate', lift: 'drawLift', wings: 'drawWings', drum: 'drawDrum', stairs: 'drawStairs', shapes: 'drawPath', water: 'drawRaft' }, WALLS = ['gate', 'stairs', 'shapes'];
 const TAU = Math.PI * 2, WW = 8700, WH = 4400;
 const rng = s => () => ((s = Math.imul(s ^ s >>> 15, 2246822519) + 0x6d2b79f5 | 0) >>> 0) / 4294967296;
 export const ISLES = [...BASE];
@@ -453,6 +454,11 @@ export class World extends Scene {
     rr(ctx, -7, -30, 14, 58, 7); ctx.fillStyle = '#6b4a8f'; ctx.fill(); ctx.strokeStyle = '#24405a'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
   }
   /** Trommel am Ufer. Nach der Lösung liegt ein Baumstamm über dem Fluss. */
+  /** Floß am eigenen Ufer. Nach der Lösung liegt es quer im Fluss und trägt den Fuchs hinüber. */
+  drawRaft(ctx, b) {
+    const done = this.built(b) || this.snap?.b === b && !this.snap.hit, dx = b.q.x - b.p.x, len = Math.abs(dx), d = Math.sign(dx); if (!done && this.reach(b)) this.blink(ctx, b);
+    ctx.save(); if (done) { ctx.translate(b.m.x, b.m.y); ctx.rotate(Math.atan2(b.q.y - b.p.y, dx) + (d < 0 ? Math.PI : 0)); raft(ctx, 0, 0, len + 12, 46); } else { ctx.translate(b.p.x + d * len * .3, b.p.y + 6 + Math.sin(G.T * 2) * 2); ctx.rotate(.1 * d); raft(ctx, 0, 0, len * .46, 40); } ctx.restore();
+  }
   drawDrum(ctx, b) {
     const done = this.built(b) || this.snap?.b === b && !this.snap.hit, d = Math.sign(b.q.x - b.p.x), y = b.m.y, len = Math.abs(b.q.x - b.p.x); if (done) { rr(ctx, Math.min(b.p.x, b.q.x) - 10, y - 17, len + 20, 34, 16); ctx.fillStyle = '#a5673f'; ctx.fill(); ctx.strokeStyle = '#6b4226'; ctx.lineWidth = 4; ctx.stroke(); ctx.lineWidth = 3; ctx.beginPath(); for (const v of [-6, 6]) { ctx.moveTo(b.p.x + d * 12, y + v); ctx.lineTo(b.q.x - d * 24, y + v); } ctx.stroke(); } else if (this.reach(b)) this.blink(ctx, b);
     const x = b.p.x - d * 20, z = y - 34, q = done ? 0 : Math.max(0, Math.sin(G.T * 5)) * 3; rr(ctx, x - 22, z - 26 + q, 44, 30 - q, 9); ctx.fillStyle = '#3f8efc'; ctx.fill(); ctx.strokeStyle = '#24405a'; ctx.lineWidth = 3.5; ctx.stroke(); ctx.beginPath(); ctx.ellipse(x, z - 26 + q, 23, 9, 0, 0, TAU); ctx.fillStyle = '#fff4dc'; ctx.fill(); ctx.stroke();
@@ -512,6 +518,7 @@ export class World extends Scene {
   sign(ctx, by) {
     if (by === 'garden') return spr(ctx, 'sack', 48, 36, .46); if (by === 'animals') { for (const [x, y] of [[26, 22], [48, 16], [70, 22]]) spr(ctx, 'cherry', x, y, 1.15); return; }
     if (by === 'market') { spr(ctx, 'apple', 24, 18, .8); coin(ctx, 1, 70, 15, 18); return; }
+    if (by === 'water') { rr(ctx, 2, 4, 58, 23, 8); ctx.fillStyle = '#eef8fb'; ctx.fill(); ctx.save(); ctx.clip(); ctx.fillStyle = '#35b0c6'; ctx.fillRect(2, 4, 29, 23); ctx.restore(); rr(ctx, 2, 4, 58, 23, 8); ctx.lineWidth = 3; ctx.strokeStyle = '#24405a'; ctx.stroke(); ctx.beginPath(); ctx.moveTo(31, 5); ctx.lineTo(31, 26); ctx.stroke(); frac(ctx, 1, 2, 80, 15, 17); return; }
     if (by === 'wings') { ctx.save(); ctx.translate(48, 15); for (const d of [-1, 1]) { ctx.beginPath(); ctx.moveTo(0, -5); ctx.bezierCurveTo(d * 10, -24, d * 40, -20, d * 34, -1); ctx.bezierCurveTo(d * 38, 17, d * 12, 22, 0, 7); if (d < 0) { ctx.fillStyle = '#cdb9f2'; ctx.fill(); } else ctx.setLineDash([5, 4]); ctx.lineWidth = 3; ctx.strokeStyle = '#6b4fb0'; ctx.stroke(); ctx.setLineDash([]); } rr(ctx, -4, -14, 8, 30, 4); ctx.fillStyle = '#24405a'; ctx.fill(); ctx.restore(); return; }
     if (by === 'stairs') { ctx.lineWidth = 2.5; for (const [k, v] of [[0, 4], [1, 3], [2, 2], [3, 1]]) { rr(ctx, 78 - v * 18, 22 - k * 9, v * 18, 9, 2.5); if (k === 1) { ctx.setLineDash([4, 3]); ctx.strokeStyle = '#6b4fb0'; ctx.stroke(); ctx.setLineDash([]); continue; } ctx.fillStyle = rodColor(v); ctx.fill(); ctx.strokeStyle = '#24405a'; ctx.stroke(); } return; }
     if (by === 'drum') { rr(ctx, 2, 6, 40, 24, 8); ctx.fillStyle = '#3f8efc'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#24405a'; ctx.stroke(); ctx.beginPath(); ctx.ellipse(22, 6, 21, 7, 0, 0, TAU); ctx.fillStyle = '#fff4dc'; ctx.fill(); ctx.stroke(); ctx.lineCap = 'round'; ctx.lineWidth = 4; for (const [i, q] of [[0, 9], [1, 16], [2, 23]]) { ctx.beginPath(); ctx.arc(46, 15, q, -.7, .7); ctx.strokeStyle = `rgba(255,107,94,${1 - i * .25})`; ctx.stroke(); } return; }
