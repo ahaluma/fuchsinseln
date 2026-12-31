@@ -34,7 +34,8 @@ const sounds = {
   splash: () => { noise(.6, 700, .8); tone(70, .05, .3, .15, 'sine', 50); }, no: () => { tone(57, 0, .2, .2); tone(54, .16, .3, .2); },
   win: () => [60, 64, 67, 72, 76].forEach((n, i) => tone(n, i * .09, .5, .28)), gift: () => [72, 76, 79, 84, 88].forEach((n, i) => tone(n, i * .07, .6, .2, 'sine')),
   boost: () => { noise(1.6, 240, .9); tone(40, 0, 1.5, .3, 'sine', 64); },
-  drum: () => { tone(45, 0, .28, .6, 'sine', 33); noise(.09, 260, .7); }, ding: () => tone(86, 0, .35, .3, 'sine'),
+  // Handylautsprecher geben unter etwa 300 Hz kaum etwas wieder. Deshalb trägt die Trommel ihren Klang in den Mitten, die Tiefe kommt nur dazu.
+  drum: () => { tone(69, 0, .3, .75, 'triangle', 57); tone(76, 0, .16, .45, 'triangle', 67); tone(50, 0, .3, .4, 'sine', 38); noise(.1, 1300, 1.6); }, ding: () => tone(86, 0, .35, .45, 'sine'),
   hop: () => tone(64, 0, .13, .2, 'sine', 76), leaf: () => noise(.2, 2500, .25), pet: () => { tone(79, 0, .1, .2, 'sine', 84); tone(84, .12, .14, .2, 'sine', 79); },
 };
 /** Ein Ton darf nie eine Aufgabe anhalten: Geht er schief, bleibt es nur still. */
