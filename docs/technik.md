@@ -82,6 +82,7 @@ npm test    # Tests mit dem eingebauten Testlauf von Node
 | `test/stars.test.js` | Sternbilder haben zehn Sterne, Boote und Haus kommen zur richtigen Zeit |
 | `test/store.test.js` | Alte Spielstände behalten ihren Fortschritt |
 | `test/page.test.js` | Alle Dateien aus `js/` stehen in `index.html` und in `sw.js` |
+| `test/way.test.js` | Zwischen allen Inseln gibt es einen Wasserweg ohne großen Umweg, höchstens 32 Inseln |
 | `test/audio.test.js` | Jeder Ton geht mit jeder Zahl, und ein Fehler beim Ton hält keine Aufgabe an |
 | `test/i18n.test.js` | Alle Sprachen haben dieselben Texte, jede Stufe einen Namen und jede Aufgabe einen Ort |
 

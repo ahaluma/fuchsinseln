@@ -23,6 +23,7 @@ import { Dive, Sea, submarine } from './sea.js';
 import { boatOf, boatsWaiting, drawBoat, houseWaiting, hutOf, stars, takeBoat } from './stars.js';
 import { Harbor, Houses } from './harbor.js';
 import { save } from './store.js';
+import { inside, waterways, wob } from './way.js';
 
 /** Aussehen der Hindernisse. Am Einschnitt und an der Felswand passt jeweils nur ein Teil davon, sonst bleibt das Aussehen, das dort zu Hause ist. */
 const DRAW = { bridge: 'drawBridge', steps: 'drawSteps', magic: 'drawSteps', pattern: 'drawSteps', gate: 'drawGate', lift: 'drawLift', wings: 'drawWings', drum: 'drawDrum', stairs: 'drawStairs', shapes: 'drawPath' }, WALLS = ['gate', 'stairs', 'shapes'];
@@ -38,8 +39,6 @@ const NEAR = 7;
 const HOME_OF = Object.fromEntries(PLACES.map(([, id]) => [id, id]));
 const LINKS = LANDS.flatMap(l => { const { isles, bridges } = bridgeLand(l, ISLES.find(i => i.id === l.start)); ISLES.push(...isles); for (const i of isles) HOME_OF[i.id] = l.start; return bridges.map(b => ({ ...b, place: l.start })); });
 const isle = Object.fromEntries(ISLES.map(i => [i.id, i]));
-const wob = (i, a) => 1 + .055 * Math.sin(3 * a + i.x) + .035 * Math.sin(5 * a + i.y);
-const inside = (i, x, y, k = 1) => { const u = (x - i.x) / i.rx, v = (y - i.y) / i.ry, q = k * wob(i, Math.atan2(v, u)); return u * u + v * v < q * q; };
 const isleAt = (x, y, k) => ISLES.find(i => inside(i, x, y, k));
 for (const i of ISLES) {
   i.pts = Array.from({ length: 56 }, (_, n) => { const a = n / 56 * TAU, w = wob(i, a); return [Math.cos(a) * i.rx * w, Math.sin(a) * i.ry * w]; });
@@ -52,6 +51,8 @@ const rim = (i, to, k) => { const a = Math.atan2((to.y - i.y) / i.ry, (to.x - i.
 export const BRIDGES = LINKS.map(l => { const A = isle[l.a], B = isle[l.b]; return { ...l, p: rim(A, B, .95), q: rim(B, A, .95), pi: rim(A, B, .74), qi: rim(B, A, .7), by: 'bridge', ca: A.high ? A.id : 'low', cb: B.high ? B.id : 'low' }; });
 // Große Landschaften: Ihre Hindernisse verbinden Bereiche derselben Insel.
 for (const c of REGIONS) { const i = isle[c.isle]; i.region = region(c, i); for (const l of i.region.links) { l.place = c.isle; BRIDGES.push(l); } }
+/** Fahrten übers Meer: um alle Inseln herum, die nicht Start oder Ziel sind. */
+const route = waterways(ISLES);
 for (const b of BRIDGES) b.m = { x: (b.p.x + b.q.x) / 2, y: (b.p.y + b.q.y) / 2 };
 /** Abstand eines Tipps von der Brücke. */
 const off = (b, x, y) => { const dx = b.q.x - b.p.x, dy = b.q.y - b.p.y, k = clamp(((x - b.p.x) * dx + (y - b.p.y) * dy) / (dx * dx + dy * dy), 0, 1); return Math.hypot(x - b.p.x - k * dx, y - b.p.y - k * dy); };
@@ -215,23 +216,20 @@ export class World extends Scene {
     const prev = { [from]: null }, cost = { [from]: 0 }, todo = new Set([from]);
     while (todo.size) { const c = [...todo].sort((a, b) => cost[a] - cost[b])[0]; todo.delete(c); for (const b of BRIDGES) { const fw = b.ca === c; if (!fw && b.cb !== c) continue; const n = fw ? b.cb : b.ca, k = cost[c] + (this.built(b) ? 1 : 1000); if (!(k >= cost[n])) { cost[n] = k; prev[n] = { b, fw, c }; todo.add(n); } } }
     const legs = []; let c = to; while (prev[c]) { legs.unshift(prev[c]); c = prev[c].c; }
-    this.path = []; this.then = then; let comp = from;
-    for (const { b, fw } of legs) { const [e, f] = fw ? [b.pi, b.qi] : [b.qi, b.pi]; this.path.push({ ...e, free: comp !== 'low' }); if (!this.built(b)) { this.then = () => this.enter({ kind: 'bridge', b }); return this.arm(); } this.path.push({ ...f, free: true, bridge: b }); comp = fw ? b.cb : b.ca; }
-    this.path.push({ x, y, free: comp !== 'low' }); this.arm();
+    this.path = []; this.then = then; let comp = from, at = { x: this.f.x, y: this.f.y }; const add = p => { this.path.push(...(comp === 'low' ? route(at, p) : [p]).map(q => ({ x: q.x, y: q.y }))); at = p; };
+    for (const { b, fw } of legs) { const [e, f] = fw ? [b.pi, b.qi] : [b.qi, b.pi]; add(e); if (!this.built(b)) { this.then = () => this.enter({ kind: 'bridge', b }); return this.arm(); } this.path.push({ ...f, bridge: b }); at = f; comp = fw ? b.cb : b.ca; }
+    add({ x, y }); this.arm();
   }
-  arm() { this.stuck = 0; this.side = 0; this.mark = { ...this.path.at(-1), t: 0 }; }
+  /** Länge des Weges, der noch vor dem Fuchs liegt. */
+  left() { let a = this.f, n = 0; for (const p of this.path) { n += Math.hypot(p.x - a.x, p.y - a.y); a = p; } return n; }
+  arm() { this.mark = { ...this.path.at(-1), t: 0 }; }
   /** Tipp auf eine Brücke: hinüberlaufen oder zur nächsten offenen Baustelle davor. */
   useBridge(b) { if (!this.built(b) && this.reach(b)) return this.goSpot(this.spotOf(b)); const back = this.built(b) && this.comp(this.f.x, this.f.y) === b.cb, e = back ? b.pi : b.qi; this.travel(e.x, e.y); }
   goSpot(s) { this.travel(s.x, s.y, () => this.enter(s)); }
   step(d) {
     const f = this.f, p = this.path[0]; if (!p) return; const dx = p.x - f.x, dy = p.y - f.y, dist = Math.hypot(dx, dy);
-    if (dist <= d + 2) { f.x = p.x; f.y = p.y; this.path.shift(); this.stuck = 0; if (!this.path.length) { this.keep(); const t = this.then; this.then = null; t?.(); } return; }
-    let a = Math.atan2(dy, dx);
-    if (!p.free) {
-      const bad = q => { const x = f.x + Math.cos(q) * (d + 16), y = f.y + Math.sin(q) * (d + 16); return ISLES.some(i => i.high ? inside(i, x, y, 1.1) || inside(i, x, y - i.drop, 1.1) : i.region && inside(i, x, y, 1.05) && (i.region.zone(x, y) !== 'low' || i.region.gap(x, y))); };
-      if (bad(a)) { const at = o => !bad(a + o); if (!this.side) { for (let o = .2; o < 3; o += .2) { if (at(o)) { this.side = 1; break; } if (at(-o)) { this.side = -1; break; } } } let o = 0; while (o < 3 && !at(o * this.side)) o += .15; a += o * (this.side || 1); } else this.side = 0;
-      if ((this.stuck += d) > 14000) { this.path = []; this.then = null; return; }
-    }
+    if (dist <= d + 2) { f.x = p.x; f.y = p.y; this.path.shift(); if (!this.path.length) { this.keep(); const t = this.then; this.then = null; t?.(); } else if (d - dist > .5 && !p.bridge) this.step(d - dist); return; }
+    const a = Math.atan2(dy, dx);
     f.x += Math.cos(a) * d; f.y += Math.sin(a) * d; f.walk += d; if (Math.abs(Math.cos(a)) > .15) f.face = Math.cos(a) < 0 ? -1 : 1;
   }
   keep() { this.P.pos = { x: Math.round(this.f.x), y: Math.round(this.f.y) }; save(); }
@@ -357,7 +355,7 @@ export class World extends Scene {
 
   update(dt) {
     const f = this.f, sea = !this.path[0]?.bridge && !isleAt(f.x, f.y); if (sea !== this.sea && this.sea !== undefined) { if (sea && boatOf(this.P).fly) sfx.leaf(); else sfx.splash(); burst(this.sx(f.x), this.sy(f.y), 12, { cols: ['#fff', '#bfeaf5'], v: 180, life: .6 }); } this.sea = sea; this.high = clamp((this.high || 0) + (sea ? dt : -dt) * 1.6, 0, 1); if (!sea) this.high = 0;
-    if (!this.gift && !G.wipe && !this.deco && !this.ride && !this.grow) this.step((sea ? boatOf(this.P).v * (Math.hypot(this.path[0]?.x - f.x, this.path[0]?.y - f.y) > 1400 ? 1.8 : 1) : 340) * dt); this.sail(dt); this.growHouse(dt);
+    if (!this.gift && !G.wipe && !this.deco && !this.ride && !this.grow) this.step((sea ? boatOf(this.P).v * (this.left() > 1400 ? 1.8 : 1) : 340) * dt); this.sail(dt); this.growHouse(dt);
     if (this.mark) this.mark.t += dt;
     this.wear(dt);
     if (this.wide && !this.deco && !this.atHome) this.wide = false;

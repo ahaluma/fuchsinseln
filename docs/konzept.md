@@ -23,7 +23,7 @@ Fuchsinseln ist ein offenes Insel-Abenteuer, in dem Mathematik das Werkzeug zum 
 ## Ablauf eines Spiels
 
 1. Das Kind tippt auf dem Startbild auf seinen Fuchs. Es gibt drei Plätze mit eigenem Spielstand.
-2. Es tippt auf einen Ort, ein Tier oder ein Hindernis. Der Fuchs läuft oder segelt dorthin.
+2. Es tippt auf einen Ort, ein Tier oder ein Hindernis. Der Fuchs läuft oder segelt dorthin. Auf dem Meer fährt er um andere Inseln herum.
 3. Es löst die Aufgabe durch Tippen oder Ziehen.
 4. Es bekommt einen Stern und nach jeder fünften Aufgabe ein Geschenk. Damit schmückt es die Heimatinsel oder den Fuchs.
 5. Neue Wege, Wünsche der Freunde und Reparaturen geben den nächsten Grund, loszuziehen.
