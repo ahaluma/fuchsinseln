@@ -47,6 +47,7 @@ Diese Zuordnung ist eine Einschätzung und kein geprüfter Lehrplan.
 | Marktstand | – | – | 1 | 3 | 5 | 7 | 8 | 9 | 9 |
 | Wasserwerk | – | – | – | 1 | 2 | 3 | 5 | 7 | 9 |
 | Ballon und Taucher | – | – | – | 2 | 3 | 5 | 6 | 7 | 9 |
+| Uhrenturm | – | – | 1 | 2 | 4 | 6 | 7 | 8 | 8 |
 
 Ohne Altersangabe beginnt eine neue Aufgabe etwas leichter als das, was das Kind bei anderen Aufgaben schon kann.
 
@@ -301,3 +302,19 @@ Diese Aufgabe kommt erst, wenn das Kind mindestens 7 ist oder bei den Hüpfstein
 10. Zehntel von −2 bis 1
 
 Der Zahlenstrahl hat höchstens 20 Schritte und nur wenige Beschriftungen. Das Ziel liegt nie auf einer beschrifteten Zahl, außer das Kind muss es erst ausrechnen. Auf Stufe 10 ist immer ein Ausschnitt mit zwei Ganzen zu sehen. Mit 12 Jahren beginnt das Kind auf Stufe 9 und hat noch eine Stufe vor sich.
+
+### Uhrenturm (`clock`)
+
+Er kommt erst, wenn das Kind mindestens 6 ist oder bei den Hüpfsteinen Stufe 6 erreicht hat (`LATER` in `js/math.js`).
+
+1. Volle Stunden
+2. Halbe Stunden
+3. Viertelstunden
+4. Fünf-Minuten-Schritte
+5. Uhrzeiten bis 24 Uhr auf die Zeigeruhr übertragen
+6. Ganze und halbe Stunden später
+7. Minuten später in derselben Stunde
+8. Minuten später über die volle Stunde hinaus
+9. Dauer zwischen zwei Zeiten
+
+Die Zeiger rasten auf jeder Stufe nur dort ein, wo ein Ziel liegen kann: zuerst auf vollen Stunden, dann auf halben, Vierteln und fünf Minuten. Beim Weiterdrehen über die Zwölf läuft der Stundenzeiger mit wie bei einer echten Uhr. Mit 12 Jahren beginnt das Kind auf Stufe 8 und hat noch eine Stufe vor sich.

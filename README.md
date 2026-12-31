@@ -39,6 +39,7 @@ Konzept, Lernstufen, Datenmodell, UI- und UX-Leitfaden und Technik stehen in [do
 | `js/market.js` | Marktstand: mit Talern bezahlen und Rückgeld geben |
 | `js/water.js` | Wasserwerk: Brüche füllen, vergleichen und rechnen |
 | `js/dive.js` | Ballon und Taucher: Zahlenstrahl mit negativen Zahlen und Zehnteln |
+| `js/clock.js` | Uhrenturm: Zeiger stellen, später und Dauer |
 | `js/forms.js`, `js/shapes.js` | Aufgaben ohne Zahlen: Muster auf Hüpfsteinen und Formen, die ein Loch im Weg füllen |
 | `js/friends.js` | Tierfreunde: Heimat, Wunsch, Andenken, Herzen und die Besucher auf dem Spielplatz |
 | `js/gifts.js` | Reihenfolge der Geschenke, Wachsen, Seltenes und Kleidung |
