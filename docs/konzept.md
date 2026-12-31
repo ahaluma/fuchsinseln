@@ -75,6 +75,8 @@ Kinder haben Lieblingsinseln und bleiben gern dort. Damit sie trotzdem alles üb
 | Wasserwerk | So viel Wasser laufen lassen, dass das Floß genau auf Uferhöhe steht | Brüche erkennen, vergleichen, plus und minus, Bruchteil einer Menge |
 | Ballon und Taucher | Auf einem senkrechten Zahlenstrahl die richtige Höhe oder Tiefe ansteuern | Zahlenstrahl, negative Zahlen, Zehntel |
 | Uhrenturm | Die Zeiger auf die Zeit der Tafel stellen, damit das Tor aufgeht | Uhrzeit, Zeitpunkte später, Dauer |
+| Fischfang | Den Fang zählen und als Säulen stapeln | Daten, Säulenbilder, Mittelwert |
+| Glücksbeutel | Den Beutel mit der besseren Chance wählen oder selbst füllen | Zufall, Kombinationen, Chance als Bruch |
 | Hüpfsteine | Den fehlenden Stein einer Zahlenreihe legen | Zählen, Schritte vor und zurück |
 | Felsentor mit Waage | Beide Seiten gleich schwer machen | Gleichheit, Plus, fehlende Zahl. Auf hohen Stufen stehen ein oder zwei Geheimnis-Kisten auf der geraden Waage, und das Kind findet ihr Gewicht |
 | Wippe | Wie die Waage, mit einem Tierfreund auf dem Spielplatz | wie Waage, gleiche Stufe |
@@ -121,6 +123,4 @@ Die einzelnen Stufen stehen unter [Lernstufen](lernstufen.md).
 
 ## Noch nicht enthalten
 
-Diese Ideen sind besprochen oder vorgeschlagen, aber weder gebaut noch fest zugesagt:
-
-- Daten und Zufall
+Alle bisher besprochenen Aufgabenarten sind gebaut.

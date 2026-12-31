@@ -1,10 +1,12 @@
 // Alle Arten von Aufgaben an einer Stelle, damit jeder Ort jede davon stellen kann.
 import { PETS } from './art.js';
+import { Chart } from './chart.js';
 import { Clock } from './clock.js';
 import { Balloon } from './dive.js';
 import { Drum, Wings } from './jungle.js';
 import { LOOKS } from './lands.js';
 import { Lift, Magic } from './machines.js';
+import { Luck } from './luck.js';
 import { Market } from './market.js';
 import { Gate, Steps } from './obstacles.js';
 import { Animals, Bridge, Garden } from './puzzles.js';
@@ -12,7 +14,7 @@ import { Patterns, Shapes } from './shapes.js';
 import { Stairs } from './stairs.js';
 import { Water } from './water.js';
 
-const TASKS = { bridge: Bridge, steps: Steps, gate: Gate, lift: Lift, magic: Magic, wings: Wings, drum: Drum, stairs: Stairs, pattern: Patterns, shapes: Shapes, water: Water, dive: Balloon, clock: Clock };
+const TASKS = { bridge: Bridge, steps: Steps, gate: Gate, lift: Lift, magic: Magic, wings: Wings, drum: Drum, stairs: Stairs, pattern: Patterns, shapes: Shapes, water: Water, dive: Balloon, clock: Clock, chart: Chart, luck: Luck };
 /** Kulisse je Ort. */
 const LOOK = { wood: 'wald', snow: 'schnee', desert: 'wueste', jungle: 'regenwald', play: 'spiel', space: 'weltraum', sea: 'meer', dino: 'urzeit', aussie: 'outback', savanna: 'savanne', nepal: 'himalaya', mars: 'mars' };
 /** Boden beim Säen und Teilen je Ort. */

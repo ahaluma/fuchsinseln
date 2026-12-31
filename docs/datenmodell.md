@@ -83,7 +83,7 @@ Spielen Eltern selbst, legt `guest()` in `js/store.js` einen Stand nach dem Alte
 
 ### Stand je Aufgabe (`skills[kind]`)
 
-`kind` ist `bridge`, `garden`, `animals`, `steps`, `gate`, `lift`, `magic`, `wings`, `drum`, `stairs`, `pattern`, `shapes`, `market`, `water`, `dive` oder `clock`.
+`kind` ist `bridge`, `garden`, `animals`, `steps`, `gate`, `lift`, `magic`, `wings`, `drum`, `stairs`, `pattern`, `shapes`, `market`, `water`, `dive`, `clock`, `chart` oder `luck`.
 
 | Feld | Bedeutung |
 | --- | --- |

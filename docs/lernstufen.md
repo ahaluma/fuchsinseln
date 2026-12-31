@@ -48,6 +48,8 @@ Diese Zuordnung ist eine Einschätzung und kein geprüfter Lehrplan.
 | Wasserwerk | – | – | – | 1 | 2 | 3 | 5 | 7 | 9 |
 | Ballon und Taucher | – | – | – | 2 | 3 | 5 | 6 | 7 | 9 |
 | Uhrenturm | – | – | 1 | 2 | 4 | 6 | 7 | 8 | 8 |
+| Fischfang | – | – | 1 | 2 | 3 | 5 | 6 | 7 | 7 |
+| Glücksbeutel | – | – | – | – | 1 | 2 | 4 | 5 | 6 |
 
 Ohne Altersangabe beginnt eine neue Aufgabe etwas leichter als das, was das Kind bei anderen Aufgaben schon kann.
 
@@ -318,3 +320,32 @@ Er kommt erst, wenn das Kind mindestens 6 ist oder bei den Hüpfsteinen Stufe 6 
 9. Dauer zwischen zwei Zeiten
 
 Die Zeiger rasten auf jeder Stufe nur dort ein, wo ein Ziel liegen kann: zuerst auf vollen Stunden, dann auf halben, Vierteln und fünf Minuten. Beim Weiterdrehen über die Zwölf läuft der Stundenzeiger mit wie bei einer echten Uhr. Mit 12 Jahren beginnt das Kind auf Stufe 8 und hat noch eine Stufe vor sich.
+
+### Fischfang (`chart`)
+
+Er kommt erst, wenn das Kind mindestens 6 ist oder bei der Trommel Stufe 4 erreicht hat (`LATER` in `js/math.js`).
+
+1. Zählen und Säulen bis 5 bauen
+2. Zählen und Säulen bis 10 bauen
+3. Unterschied zwischen zwei Säulen
+4. Ein Kästchen für zwei Fische
+5. Ein Kästchen für fünf oder zehn Fische
+6. Fehlende Säule aus der Gesamtzahl
+7. Säulen ausgleichen
+8. Mittelwert mit fehlender Säule
+
+Die Skala am Rand steht immer da, wenn ein Kästchen ein Fisch ist. Sonst erscheint sie nach einem Fehlversuch. Mit 12 Jahren beginnt das Kind auf Stufe 7 und hat noch eine Stufe vor sich.
+
+### Glücksbeutel (`luck`)
+
+Er kommt erst, wenn das Kind mindestens 8 ist oder im Wasserwerk Stufe 3 erreicht hat (`LATER` in `js/math.js`).
+
+1. Sicher, möglich und unmöglich
+2. Bessere Chance bei gleich vielen Kugeln
+3. Bessere Chance bei verschieden vielen Kugeln
+4. Einen fairen Beutel füllen
+5. Alle Möglichkeiten finden
+6. Chance als Bruch
+7. Beutel passend zum Bruch füllen
+
+Auf Stufe 3 liegen die meisten gesuchten Kugeln nie im besten Beutel, Zählen allein reicht also nicht. Auf den Stufen 4 und 7 ist jeder Beutel richtig, dessen Verhältnis stimmt. Mit 12 Jahren beginnt das Kind auf Stufe 6 und hat noch eine Stufe vor sich.

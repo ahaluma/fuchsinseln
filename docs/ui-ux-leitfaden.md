@@ -104,6 +104,20 @@ Ein Zeichen behält überall dieselbe Bedeutung. Der Haken kommt nur dort vor, w
 - Nach einem Fehlversuch steht unter der Uhr, welche Zeit sie gerade zeigt, und außen erscheinen die Minuten.
 - `h` und `min` sind die einzigen Buchstaben, weil sie in allen drei Sprachen gleich sind.
 
+### Fischfang
+
+- Jede Fischart hat eine eigene Farbe und ein eigenes Muster. Unter jeder Säule steht ihr Fisch.
+- Ein Tipp in die Säule baut sie bis dorthin, Plus und Minus ändern ein Kästchen. Erst der grüne Haken prüft.
+- Ein Tipp auf einen Fisch im Netz hakt ihn ab. Das hilft beim Zählen und ändert nichts am Ergebnis.
+- Beim Ausgleichen wandern weggenommene Kästchen in den Vorrat auf der Tafel. So geht keines verloren.
+- Nach einem Fehlversuch steht über jeder gebauten Säule ihre Zahl, falsche sind rot.
+
+### Glücksbeutel
+
+- Beutel sind durchsichtig. Die gesuchte Kugel trägt einen Stern, die anderen sind glatt oder gestreift.
+- Gewertet wird nur die Wahl oder die Füllung. Danach zieht das Tier zwölfmal, und die Reihe zeigt, was dabei herauskommt.
+- Nach einem Fehlversuch zeigt ein gleich langer Balken je Beutel, welcher Anteil gesucht ist.
+
 ### Beet im Garten
 
 - Die Zahl auf dem Sack bleibt die ganze Zeit gleich: So viele Blumen werden es. Nur die Samen über dem Sack werden weniger.
@@ -183,7 +197,7 @@ Bei Stäben und Blöcken stimmt die Länge immer genau: Block 3 ist dreimal so l
 
 - Ein Tipp auf das Eltern-Symbol zeigt eine Malaufgabe mit Zahlen von 3 bis 9, wie in slides&ice. Erst die richtige Antwort öffnet den Bereich. Nach einer falschen kommt eine neue Aufgabe, „Zurück“ führt zum Startbild. Die Frage kommt bei jedem Öffnen.
 - Die Antwort tippt man auf eigenen Zifferntasten, weil die Tastatur des Handys die Seite verdecken würde.
-- Oben steht zugeklappt „So funktioniert das Spiel“ mit kurzen Hinweisen zu wandernden Aufgaben, Sternen, Geschenken, Schmücken und Kleidung, Freunden, Landkarte, fernen Ländern, Raumstation und Mars, Unterwasserstation, Spielplatz, Hilfe, kniffligen Aufgaben, Marktstand, Wasserwerk, Ballon und Taucher, Uhrenturm, übrigen Teilen, kaputten Wegen und Blumenfeld. Ändert sich eine dieser Regeln, ändert sich auch der Hinweis (`guideText` in `js/i18n.js`).
+- Oben steht zugeklappt „So funktioniert das Spiel“ mit kurzen Hinweisen zu wandernden Aufgaben, Sternen, Geschenken, Schmücken und Kleidung, Freunden, Landkarte, fernen Ländern, Raumstation und Mars, Unterwasserstation, Spielplatz, Hilfe, kniffligen Aufgaben, Marktstand, Wasserwerk, Ballon und Taucher, Uhrenturm, Fischfang, Glücksbeutel, übrigen Teilen, kaputten Wegen und Blumenfeld. Ändert sich eine dieser Regeln, ändert sich auch der Hinweis (`guideText` in `js/i18n.js`).
 - Im Profil gibt es nur zwei Eingaben: Name und Alter. Darunter steht zugeklappt der Lernstand, nur zum Ansehen und erst, wenn der Platz belegt ist.
 - „Selbst spielen“ startet das Spiel für Eltern als Gast, wie in slides&ice. Nichts davon wird gespeichert. Zurück geht es zum Startbild, damit der Elternbereich nicht offen steht, wenn danach ein Kind das Gerät nimmt.
 - Danach kommen Sprache, Ziffern, Ton, Sicherung, Anleitung zum Home-Bildschirm, Hinweis zu neuen Versionen, Löschen und ganz unten Links zur Seite des Spiels, zum Impressum und zum Datenschutz auf ahaluma.org.

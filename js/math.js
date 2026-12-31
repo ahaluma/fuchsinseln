@@ -3,7 +3,7 @@ export const int = (r, a, b) => a + Math.floor(r() * (b - a + 1));
 export const pick = (r, a) => a[Math.floor(r() * a.length)];
 export const shuffle = (r, a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = int(r, 0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-export const MAX = { bridge: 16, garden: 11, animals: 6, steps: 11, gate: 17, lift: 12, magic: 17, wings: 9, drum: 9, stairs: 11, pattern: 7, shapes: 7, market: 9, water: 9, dive: 9, clock: 8 };
+export const MAX = { bridge: 16, garden: 11, animals: 6, steps: 11, gate: 17, lift: 12, magic: 17, wings: 9, drum: 9, stairs: 11, pattern: 7, shapes: 7, market: 9, water: 9, dive: 9, clock: 8, chart: 7, luck: 6 };
 
 /** Findet Stäbe, deren Summe genau `goal` ergibt, oder null. */
 export function subset(rods, goal) {
@@ -386,6 +386,38 @@ export function clock(level, r = Math.random) {
   }
 }
 
+/** Fischfang: drei Säulen. `v` ist die richtige Zahl an Fischen, ein Kästchen steht für `unit` Fische. Säulen mit `open` baut das Kind.
+ * show: net = Fische im Netz zählen, nums = Zahlen übertragen, minus = Unterschied der ersten beiden, sum = aus der Gesamtzahl `total`, level = Säulen ausgleichen, von `from` nach `v`, mean = Mittelwert `mean`, eine Säule fehlt */
+export function chart(level, r = Math.random) {
+  const three = (a, b, ok) => { for (;;) { const v = [int(r, a, b), int(r, a, b), int(r, a, b)]; if (ok(v[0] + v[1] + v[2], v)) return v; } }, all = (v, unit = 1) => v.map(n => ({ v: n * unit, open: true })), uneven = (s, v) => new Set(v).size > 1;
+  switch (level) {
+    case 0: return { show: 'net', unit: 1, rows: 5, cols: all(three(1, 5, uneven)) };
+    case 1: return { show: 'net', unit: 1, rows: 10, cols: all(three(2, 10, (s, v) => s >= 13 && s <= 20 && Math.max(...v) > 5 && uneven(s, v))) };
+    case 2: { const a = int(r, 4, 10), b = int(r, 1, a - 1); return { show: 'minus', unit: 1, rows: 10, cols: [{ v: a }, { v: b }, { v: a - b, open: true }] }; }
+    case 3: return { show: 'net', unit: 2, rows: 6, cols: all(three(1, 6, (s, v) => s >= 6 && s <= 10 && uneven(s, v)), 2) };
+    case 4: { const unit = pick(r, [5, 10]); return { show: 'nums', unit, rows: 10, cols: all(three(1, 10, (s, v) => new Set(v).size > 2), unit) }; }
+    case 5: { const unit = pick(r, [2, 5, 10]), v = three(1, 9, uneven), o = int(r, 0, 2); return { show: 'sum', unit, rows: 10, total: (v[0] + v[1] + v[2]) * unit, cols: v.map((n, i) => i === o ? { v: n * unit, open: true } : { v: n * unit }) }; }
+    case 6: { const v = three(1, 10, (s, v) => s % 3 === 0 && Math.max(...v) - Math.min(...v) > 2), m = (v[0] + v[1] + v[2]) / 3; return { show: 'level', unit: 1, rows: 10, cols: v.map(from => ({ v: m, from, open: true })) }; }
+    default: { const o = int(r, 0, 2), v = three(1, 10, (s, v) => s % 3 === 0 && v[o] !== s / 3 && uneven(s, v)); return { show: 'mean', unit: 1, rows: 10, mean: (v[0] + v[1] + v[2]) / 3, cols: v.map((n, i) => i === o ? { v: n, open: true } : { v: n }) }; }
+  }
+}
+
+/** Glücksbeutel: Ein Beutel ist [gesuchte Kugeln, andere]. Mit `bags` ist der Beutel `need` richtig.
+ * show: sure = `ask` sagt, ob die Farbe immer, vielleicht oder nie kommen soll, best = beste Chance, fair = von `balls` aus alle Farben gleich oft, outfits = alle Paare aus `hats` und `scarves`, chance = `need` als Bruch aus `choices`, fill = Beutel mit der Chance `need` */
+export function luck(level, r = Math.random) {
+  const most = bags => bags.reduce((b, [x, y], i) => x * (bags[b][0] + bags[b][1]) > bags[b][0] * (x + y) ? i : b, 0), same = ([a, b], [c, d]) => a * d === b * c;
+  switch (level) {
+    case 0: { const all = shuffle(r, [['yes', [int(r, 3, 6), 0]], ['maybe', [int(r, 1, 3), int(r, 1, 3)]], ['no', [0, int(r, 3, 6)]]]), ask = pick(r, ['yes', 'maybe', 'no']); return { show: 'sure', ask, bags: all.map(b => b[1]), need: all.findIndex(b => b[0] === ask) }; }
+    case 1: { const n = int(r, 5, 8), bags = shuffle(r, Array.from({ length: n - 1 }, (_, i) => i + 1)).slice(0, 3).map(a => [a, n - a]); return { show: 'best', bags, need: most(bags) }; }
+    // Die meisten gesuchten Kugeln liegen nie im besten Beutel. Zählen allein reicht also nicht.
+    case 2: for (;;) { const bags = [0, 0, 0].map(() => { const n = int(r, 3, 10), a = int(r, 1, n - 1); return [a, n - a]; }), need = most(bags), q = bags.map(([a, b]) => a / (a + b)); if (new Set(bags.map(([a, b]) => a + b)).size > 2 && q.every((v, i) => i === need || q[need] - v > .12) && bags.some(b => b[0] > bags[need][0])) return { show: 'best', bags, need }; }
+    case 3: for (;;) { const balls = Array.from({ length: int(r, 2, 3) }, () => int(r, 1, 5)); if (new Set(balls).size > 1) return { show: 'fair', balls }; }
+    case 4: { const [h, s] = pick(r, [[2, 2], [2, 3], [3, 2], [3, 3]]), some = n => shuffle(r, [0, 1, 2, 3]).slice(0, n); return { show: 'outfits', hats: some(h), scarves: some(s) }; }
+    case 5: { const n = int(r, 5, 10), a = int(r, 1, n - 1), need = [a, n], wrong = []; for (const f of [[a, n - a], [n - a, n], ...shuffle(r, Array.from({ length: n - 1 }, (_, i) => [i + 1, n]))]) if (f[0] < f[1] && wrong.length < 3 && ![need, ...wrong].some(o => same(o, f))) wrong.push(f); return { show: 'chance', balls: [a, n - a], need, choices: shuffle(r, [need, ...wrong]) }; }
+    default: for (;;) { const need = pick(r, [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [2, 5], [3, 5], [4, 5]]), [p, q] = need, k = int(r, 2, q > 4 ? 2 : 3), balls = [int(r, 0, k * p), int(r, 0, k * (q - p))], n = balls[0] + balls[1]; if (n > 1 && balls[0] * q !== p * n) return { show: 'fill', need, balls }; }
+  }
+}
+
 export const newSkill = () => ({ l: 0, streak: 0, solved: 0, clean: 0, quit: 0 });
 
 /** So viele Aufgaben ohne Fehlversuch braucht es für die nächste Stufe. Jüngere und Kinder ohne Altersangabe üben länger. */
@@ -404,9 +436,9 @@ export function record(skill, kind, misses, helped = false, age = null) {
 export const giveUp = skill => ({ ...skill, l: Math.max(0, skill.l - 1), streak: 0, quit: (skill.quit || 0) + 1 });
 
 export const AGES = [4, 5, 6, 7, 8, 9, 10, 11, 12];
-export const START = { bridge: [0, 0, 2, 6, 10, 12, 13, 14, 14], garden: [0, 0, 2, 4, 7, 8, 10, 11, 11], animals: [0, 0, 1, 2, 3, 4, 5, 6, 6], steps: [0, 0, 2, 4, 6, 8, 9, 10, 11], gate: [0, 0, 2, 4, 7, 9, 11, 13, 15], lift: [0, 0, 2, 4, 6, 8, 9, 10, 11], magic: [0, 0, 2, 3, 5, 9, 10, 12, 16], wings: [0, 0, 1, 3, 4, 5, 6, 8, 9], drum: [0, 0, 1, 3, 4, 6, 7, 8, 9], stairs: [0, 0, 2, 5, 6, 8, 9, 10, 11], pattern: [0, 0, 1, 3, 4, 5, 6, 7, 7], shapes: [0, 0, 1, 2, 4, 5, 6, 7, 7], market: [0, 0, 0, 2, 4, 6, 7, 8, 8], water: [0, 0, 0, 0, 1, 2, 4, 6, 8], dive: [0, 0, 0, 1, 2, 4, 5, 6, 8], clock: [0, 0, 0, 1, 3, 5, 6, 7, 7] };
+export const START = { bridge: [0, 0, 2, 6, 10, 12, 13, 14, 14], garden: [0, 0, 2, 4, 7, 8, 10, 11, 11], animals: [0, 0, 1, 2, 3, 4, 5, 6, 6], steps: [0, 0, 2, 4, 6, 8, 9, 10, 11], gate: [0, 0, 2, 4, 7, 9, 11, 13, 15], lift: [0, 0, 2, 4, 6, 8, 9, 10, 11], magic: [0, 0, 2, 3, 5, 9, 10, 12, 16], wings: [0, 0, 1, 3, 4, 5, 6, 8, 9], drum: [0, 0, 1, 3, 4, 6, 7, 8, 9], stairs: [0, 0, 2, 5, 6, 8, 9, 10, 11], pattern: [0, 0, 1, 3, 4, 5, 6, 7, 7], shapes: [0, 0, 1, 2, 4, 5, 6, 7, 7], market: [0, 0, 0, 2, 4, 6, 7, 8, 8], water: [0, 0, 0, 0, 1, 2, 4, 6, 8], dive: [0, 0, 0, 1, 2, 4, 5, 6, 8], clock: [0, 0, 0, 1, 3, 5, 6, 7, 7], chart: [0, 0, 0, 1, 2, 4, 5, 6, 6], luck: [0, 0, 0, 0, 0, 1, 3, 4, 5] };
 /** Arten, die nicht von Anfang an kommen: ab diesem Alter oder sobald eine andere Art (`after`) Stufe `l` erreicht hat. */
-export const LATER = { magic: { age: 6, after: 'steps', l: 4 }, market: { age: 6, after: 'gate', l: 4 }, water: { age: 7, after: 'garden', l: 4 }, dive: { age: 7, after: 'steps', l: 6 }, clock: { age: 6, after: 'steps', l: 5 } };
+export const LATER = { magic: { age: 6, after: 'steps', l: 4 }, market: { age: 6, after: 'gate', l: 4 }, water: { age: 7, after: 'garden', l: 4 }, dive: { age: 7, after: 'steps', l: 6 }, clock: { age: 6, after: 'steps', l: 5 }, chart: { age: 6, after: 'drum', l: 3 }, luck: { age: 8, after: 'water', l: 2 } };
 /** Darf diese Art schon kommen? Wer dort bereits weiter ist, behält sie. */
 export const ready = (kind, { age, skills }) => { const w = LATER[kind]; return !w || age >= w.age || skills[w.after].l >= w.l || skills[kind].l >= 2; };
 /** Setzt die Startstufen passend zum Alter, aber nur für Aufgaben, die das Kind noch nicht gespielt hat. Eine erreichte Stufe ändert sich dadurch nie. */
