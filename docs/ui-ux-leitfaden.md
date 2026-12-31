@@ -24,7 +24,6 @@ Der Maßstab ist ein Kind, das noch nicht liest und das Gerät allein in der Han
 | Unterwasserstation | Fuchs mit Taucherhelm, Kuppel, Krake, Fische | Zuhause oben links |
 | Häuser | Alle sechs Häuser auf einen Blick, noch fehlende als Schatten, beim nächsten die Zahl der Sterne | Öffnet sich mit einem Tipp auf das Haus. Ein Tipp stellt ein Haus auf. Zurück oben links |
 | Raumstation | Fuchs mit Helm, Station, Erde mit den Inseln | Zuhause oben links |
-| Steinschloss | Quellsaal, Thronsaal und Wintergarten nebeneinander. Naturstein, Wurzeln, Wasser und Kristalle bestimmen das Bild, Gold und Silber sind nur schmale Ränder und kleine Stücke | Zuhause oben links oder das Tor |
 | Mars | Fuchs mit Helm, Marsauto, Gewächshaus, Antenne, Marsfreund | Zuhause oben links |
 | Landkarte | Alle Orte als große Symbole, der Fuchs steht am jetzigen Ort. Als Raketenwahl nur Raumstation und Mars | Zurück oben links |
 | Hafen | Alle Fahrzeuge auf einen Blick, noch fehlende als Schatten, beim nächsten die Zahl der Sterne | Ein Tipp wählt aus und führt zurück auf die Insel. Zurück oben links |
@@ -65,7 +64,7 @@ Ein Zeichen behält überall dieselbe Bedeutung. Der Haken kommt nur dort vor, w
 
 ### Navigation
 
-- Symbole am Bildrand stehen für **Orte**, nie für Arten von Hindernissen. Es stehen höchstens die sieben nächsten Orte dort, Zuhause immer. Alle 16 Orte zeigt die Landkarte hinter dem grünen Knopf (`js/atlas.js`). Zur Rakete führt ein Symbol nur auf der Heimatinsel.
+- Symbole am Bildrand stehen für **Orte**, nie für Arten von Hindernissen. Es stehen höchstens die sieben nächsten Orte dort, Zuhause immer. Alle 15 Orte zeigt die Landkarte hinter dem grünen Knopf (`js/atlas.js`). Zur Rakete führt ein Symbol nur auf der Heimatinsel.
 - Sie erscheinen in der Richtung des Ortes, sobald er nicht im Bild ist. Der Ort, an dem der Fuchs gerade ist, fehlt.
 - Ein Tipp genügt. In Wald, Schnee, Wüste und Regenwald hält der Fuchs vor dem nächsten offenen Hindernis.
 - Symbole dürfen sich nicht überdecken, auch nicht bei 320 × 568.

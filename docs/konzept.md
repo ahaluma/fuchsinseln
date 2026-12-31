@@ -43,7 +43,6 @@ Kein Ort hat feste Aufgaben. Die Tabelle nennt, was dort zu Hause ist. Welche Au
 | Regenwald | Schmetterling, Trommel, Brücke, Zaubermaschine, Felsentor und Treppe, am Ende ein Baumhaus |
 | Spielplatz | Achterbahn, Riesenrad, Karussell, Kletternetz, Rutsche, Trampolin, Schaukel, Wippe, Sandkasten, Federtier und Seilbahn, dazu zufällige Tierfreunde, zwei davon bitten um Hilfe. Roboter und Krake bleiben in ihren Stationen |
 | Unterwasserstation | Mit dem U-Boot westlich der Heimatinsel: Schleuse mit Waage, Aufzug mit Zugbrücke, Krake mit Trommel |
-| Steinschloss | Kleine Felseninsel nördlich der Heimatinsel. Innen drei Räume mit Quelle, Kristallleuchter und Klangsteinen als Aufgaben, dazu Thron, Rüstungen und Schatztruhe zum Spielen |
 | Dinosaurierinsel | Lavaflüsse und Vulkan, Dino und Triceratops |
 | Australien | Rote Erde und roter Felsen, Känguru und Koala. Frei: Kängurus, Koalas am Boden und in den Bäumen |
 | Savanne | Affenbrotbaum und goldenes Gras, Löwe und Elefant. Frei: Löwen, Zebras, Giraffen, Nashörner und ein Elefant |

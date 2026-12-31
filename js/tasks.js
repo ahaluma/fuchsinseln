@@ -10,9 +10,9 @@ import { Stairs } from './stairs.js';
 
 const TASKS = { bridge: Bridge, steps: Steps, gate: Gate, lift: Lift, magic: Magic, wings: Wings, drum: Drum, stairs: Stairs, pattern: Patterns, shapes: Shapes };
 /** Kulisse je Ort. */
-const LOOK = { wood: 'wald', snow: 'schnee', desert: 'wueste', jungle: 'regenwald', play: 'spiel', space: 'weltraum', sea: 'meer', dino: 'urzeit', aussie: 'outback', savanna: 'savanne', nepal: 'himalaya', mars: 'mars', castle: 'schloss' };
+const LOOK = { wood: 'wald', snow: 'schnee', desert: 'wueste', jungle: 'regenwald', play: 'spiel', space: 'weltraum', sea: 'meer', dino: 'urzeit', aussie: 'outback', savanna: 'savanne', nepal: 'himalaya', mars: 'mars' };
 /** Boden beim Säen und Teilen je Ort. */
-const GROUND = { garden: ['#a4db7d', '#8fcb68'], wood: ['#7ccf8c', '#66bd78'], snow: ['#eef6fb', '#d5e6f2'], desert: ['#f5cd80', '#e6b866'], jungle: ['#56b878', '#43a566'], play: ['#f3e2a0', '#e3cf85'], space: ['#c9cfe8', '#b3bbdb'], sea: ['#f0d9a0', '#e0c484'], dino: ['#86c97b', '#6fb866'], aussie: ['#eda06c', '#e08a52'], savanna: ['#efcf7e', '#e0b850'], nepal: ['#93d186', '#7cc070'], mars: ['#e08a5c', '#cf7547'], castle: ['#93d186', '#7cc070'] };
+const GROUND = { garden: ['#a4db7d', '#8fcb68'], wood: ['#7ccf8c', '#66bd78'], snow: ['#eef6fb', '#d5e6f2'], desert: ['#f5cd80', '#e6b866'], jungle: ['#56b878', '#43a566'], play: ['#f3e2a0', '#e3cf85'], space: ['#c9cfe8', '#b3bbdb'], sea: ['#f0d9a0', '#e0c484'], dino: ['#86c97b', '#6fb866'], aussie: ['#eda06c', '#e08a52'], savanna: ['#efcf7e', '#e0b850'], nepal: ['#93d186', '#7cc070'], mars: ['#e08a5c', '#cf7547'] };
 /** Startet eine Aufgabe der Art `kind` an einem Ort. `pal` ist das Tier, das beim Teilen vorne sitzt, `gift` ein festes Geschenk. */
 export function play(kind, place, done, commit, { gift = null, pal } = {}) {
   const q = kind === 'garden' ? new Garden(done, commit) : kind === 'animals' ? new Animals(done, commit, PETS.includes(pal) ? pal : PETS[0]) : new TASKS[kind](done, commit, gift, LOOKS[LOOK[place] || 'wald'].scene);
