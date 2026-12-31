@@ -44,6 +44,7 @@ Diese Zuordnung ist eine Einschätzung und kein geprüfter Lehrplan.
 | Formen | 1 | 1 | 2 | 3 | 5 | 6 | 7 | 8 | 8 |
 | Garten | 1 | 1 | 3 | 5 | 8 | 9 | 11 | 12 | 12 |
 | Tiere | 1 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 7 |
+| Marktstand | – | – | 1 | 3 | 5 | 7 | 8 | 9 | 9 |
 
 Ohne Altersangabe beginnt eine neue Aufgabe etwas leichter als das, was das Kind bei anderen Aufgaben schon kann.
 
@@ -120,7 +121,7 @@ Die Wippe auf dem Spielplatz nutzt die Stufe der Waage.
 
 ### Zaubermaschine (`magic`)
 
-Sie kommt erst, wenn das Kind mindestens 6 ist oder bei den Hüpfsteinen Stufe 5 erreicht hat, also sicher bis 10 vor und zurück zählt (`machineReady()` in `js/math.js`). Vorher wählt das Spiel überall eine andere Aufgabe.
+Sie kommt erst, wenn das Kind mindestens 6 ist oder bei den Hüpfsteinen Stufe 5 erreicht hat, also sicher bis 10 vor und zurück zählt (`LATER` und `ready()` in `js/math.js`). Vorher wählt das Spiel überall eine andere Aufgabe.
 
 1. Plus 1 bis 5
 2. Minus 1 bis 5
@@ -239,3 +240,20 @@ Auf kleinen Bildschirmen ist das Beet kleiner, damit jedes Feld gut zu treffen i
 7. Teilen großer Zahlen mit Rest
 
 Ab Stufe 4 verteilt das Kind Runde für Runde eine Handvoll mit 1, 2, 5 oder 10 Kirschen an jedes Tier. Braucht es dafür sehr viele kleine Runden, zählt die Aufgabe nicht für den Aufstieg.
+
+### Marktstand (`market`)
+
+Er kommt erst, wenn das Kind mindestens 6 ist oder bei der Waage Stufe 5 erreicht hat (`LATER` in `js/math.js`).
+
+1. Bis 10 bezahlen
+2. Bis 20 bezahlen
+3. Zwei Waren zusammen bis 20
+4. Bis 100 bezahlen
+5. Rückgeld bis 20
+6. Rückgeld bis 100
+7. Kleine Münzen bis zu einem Taler
+8. Preise mit Komma
+9. Zwei Kommapreise und Rückgeld
+10. Preis mal Menge mit Komma
+
+Jede Münze darf beliebig oft auf den Teller, höchstens zwölf passen darauf. Die kleinste Münze geht immer auf, deshalb gibt es keine Sackgasse. Wer mehr als drei Münzen mehr braucht als nötig, bekommt den Stern, die Aufgabe zählt aber nicht für den Aufstieg. Mit 12 Jahren beginnt das Kind auf Stufe 9 und hat noch eine Stufe vor sich.

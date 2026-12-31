@@ -3,7 +3,7 @@ export const int = (r, a, b) => a + Math.floor(r() * (b - a + 1));
 export const pick = (r, a) => a[Math.floor(r() * a.length)];
 export const shuffle = (r, a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = int(r, 0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-export const MAX = { bridge: 14, garden: 11, animals: 6, steps: 11, gate: 15, lift: 11, magic: 16, wings: 9, drum: 9, stairs: 11, pattern: 7, shapes: 7 };
+export const MAX = { bridge: 14, garden: 11, animals: 6, steps: 11, gate: 15, lift: 11, magic: 16, wings: 9, drum: 9, stairs: 11, pattern: 7, shapes: 7, market: 9 };
 
 /** Findet Stäbe, deren Summe genau `goal` ergibt, oder null. */
 export function subset(rods, goal) {
@@ -270,6 +270,30 @@ export function stairs(level, r = Math.random) {
   return deadEnd(task) ? stairs(level, r) : task;
 }
 
+/** Marktstand: `goods` sind die Waren mit Preis `p` und Anzahl `n`. Das Kind legt Münzen aus `coins`, bis `goal` erreicht ist. Mit `paid` hat ein Tier schon bezahlt, und `goal` ist das Rückgeld.
+ * Ab Stufe 6 (`cent`) zählt alles in kleinen Münzen, 100 davon sind ein Taler. So bleibt jede Rechnung ganzzahlig. */
+export function market(level, r = Math.random) {
+  const one = p => [{ p, n: 1 }], tens = (a, b) => 10 * int(r, a, b); let goods, coins, paid = 0;
+  switch (level) {
+    case 0: goods = one(int(r, 2, 10)); coins = [1, 2, 5]; break;
+    case 1: goods = one(int(r, 8, 20)); coins = [1, 2, 5, 10]; break;
+    case 2: { const n = int(r, 7, 20), a = int(r, 2, n - 2); goods = [...one(a), ...one(n - a)]; coins = [1, 2, 5, 10]; break; }
+    case 3: goods = one(int(r, 21, 99)); coins = [1, 2, 5, 10, 20, 50]; break;
+    case 4: paid = pick(r, [10, 20, 20]); goods = one(paid === 10 ? int(r, 3, 9) : int(r, 8, 19)); coins = [1, 2, 5, 10]; break;
+    case 5: paid = pick(r, [50, 100]); goods = one(paid - int(r, 3, 48)); coins = [1, 2, 5, 10, 20]; break;
+    // Kleine Münzen: ab hier in Hundertsteln eines Talers
+    case 6: goods = one(r() < .2 ? 100 : 5 * int(r, 5, 19)); coins = [5, 10, 20, 50]; break;
+    case 7: goods = one(tens(11, 99)); coins = [10, 20, 50, 100, 200, 500]; break;
+    case 8: { const a = tens(6, 45), b = tens(6, 45); goods = [...one(a), ...one(b)]; paid = a + b < 450 ? 500 : 1000; coins = [10, 20, 50, 100, 200, 500]; break; }
+    default: { const n = int(r, 2, 4); goods = [{ p: 5 * int(r, 11, n === 4 ? 49 : 60), n }]; coins = [5, 10, 20, 50, 100, 200, 500]; }
+  }
+  const price = goods.reduce((a, g) => a + g.p * g.n, 0); return { goods, price, paid, goal: paid ? paid - price : price, coins, cent: level >= 6 };
+}
+/** Mit so wenigen Münzen lässt sich `v` legen. */
+export const fewest = (coins, v) => [...coins].reverse().reduce((n, c) => { const k = Math.floor(v / c); v -= k * c; return n + k; }, 0);
+/** Die größte Münze, die noch passt. Weil die kleinste immer aufgeht, führt kein angenommener Schritt in eine Sackgasse. */
+export const nextCoin = (coins, rest) => coins.findLast(c => c <= rest) ?? null;
+
 export const newSkill = () => ({ l: 0, streak: 0, solved: 0, clean: 0, quit: 0 });
 
 /** So viele Aufgaben ohne Fehlversuch braucht es für die nächste Stufe. Jüngere und Kinder ohne Altersangabe üben länger. */
@@ -288,9 +312,11 @@ export function record(skill, kind, misses, helped = false, age = null) {
 export const giveUp = skill => ({ ...skill, l: Math.max(0, skill.l - 1), streak: 0, quit: (skill.quit || 0) + 1 });
 
 export const AGES = [4, 5, 6, 7, 8, 9, 10, 11, 12];
-export const START = { bridge: [0, 0, 2, 6, 10, 12, 13, 14, 14], garden: [0, 0, 2, 4, 7, 8, 10, 11, 11], animals: [0, 0, 1, 2, 3, 4, 5, 6, 6], steps: [0, 0, 2, 4, 6, 8, 9, 10, 11], gate: [0, 0, 2, 4, 7, 9, 11, 13, 15], lift: [0, 0, 2, 4, 6, 8, 9, 10, 11], magic: [0, 0, 2, 3, 5, 9, 10, 12, 16], wings: [0, 0, 1, 3, 4, 5, 6, 8, 9], drum: [0, 0, 1, 3, 4, 6, 7, 8, 9], stairs: [0, 0, 2, 5, 6, 8, 9, 10, 11], pattern: [0, 0, 1, 3, 4, 5, 6, 7, 7], shapes: [0, 0, 1, 2, 4, 5, 6, 7, 7] };
-/** Ab hier kommt die Zaubermaschine: Das Kind ist mindestens 6 oder zählt schon sicher bis 10 vor und zurück. Wer dort bereits weiter ist, behält sie. */
-export const machineReady = ({ age, skills }) => age >= 6 || skills.steps.l >= 4 || skills.magic.l >= 2;
+export const START = { bridge: [0, 0, 2, 6, 10, 12, 13, 14, 14], garden: [0, 0, 2, 4, 7, 8, 10, 11, 11], animals: [0, 0, 1, 2, 3, 4, 5, 6, 6], steps: [0, 0, 2, 4, 6, 8, 9, 10, 11], gate: [0, 0, 2, 4, 7, 9, 11, 13, 15], lift: [0, 0, 2, 4, 6, 8, 9, 10, 11], magic: [0, 0, 2, 3, 5, 9, 10, 12, 16], wings: [0, 0, 1, 3, 4, 5, 6, 8, 9], drum: [0, 0, 1, 3, 4, 6, 7, 8, 9], stairs: [0, 0, 2, 5, 6, 8, 9, 10, 11], pattern: [0, 0, 1, 3, 4, 5, 6, 7, 7], shapes: [0, 0, 1, 2, 4, 5, 6, 7, 7], market: [0, 0, 0, 2, 4, 6, 7, 8, 8] };
+/** Arten, die nicht von Anfang an kommen: ab diesem Alter oder sobald eine andere Art (`after`) Stufe `l` erreicht hat. */
+export const LATER = { magic: { age: 6, after: 'steps', l: 4 }, market: { age: 6, after: 'gate', l: 4 } };
+/** Darf diese Art schon kommen? Wer dort bereits weiter ist, behält sie. */
+export const ready = (kind, { age, skills }) => { const w = LATER[kind]; return !w || age >= w.age || skills[w.after].l >= w.l || skills[kind].l >= 2; };
 /** Setzt die Startstufen passend zum Alter, aber nur für Aufgaben, die das Kind noch nicht gespielt hat. Eine erreichte Stufe ändert sich dadurch nie. */
 export function forAge(skills, age) {
   const i = AGES.indexOf(age); if (i < 0) return skills;

@@ -76,6 +76,13 @@ Ein Zeichen behält überall dieselbe Bedeutung. Der Haken kommt nur dort vor, w
 - Der Steg am anderen Ufer ist aus demselben Holz wie das Brett. So sieht das Kind, dass er die Brücke verlängert.
 - Das Ende des Bretts und der Anfang des Stegs tragen dieselbe rosa Marke. Treffen sie sich, werden beide grün. Kein Korb verdeckt die Marken.
 
+### Marktstand
+
+- Taler sind golden mit gepunktetem Rand, kleine Münzen silbern, kleiner und mit glattem Rand. So hängt der Unterschied nicht nur an der Farbe.
+- Der Preis steht unter der Ware. Hat ein Tier schon bezahlt, zeigt eine Sprechblase sein Geld, und der Fuchs steht hinter der Theke.
+- Der Streifen auf dem Teller zeigt auf leichten Stufen und nach einem Fehlversuch, wie viel noch fehlt.
+- Zu viel Geld hüpft vom Teller zurück. Ein Tipp nimmt eine gelegte Münze wieder weg.
+
 ### Beet im Garten
 
 - Die Zahl auf dem Sack bleibt die ganze Zeit gleich: So viele Blumen werden es. Nur die Samen über dem Sack werden weniger.
@@ -155,7 +162,7 @@ Bei Stäben und Blöcken stimmt die Länge immer genau: Block 3 ist dreimal so l
 
 - Ein Tipp auf das Eltern-Symbol zeigt eine Malaufgabe mit Zahlen von 3 bis 9, wie in slides&ice. Erst die richtige Antwort öffnet den Bereich. Nach einer falschen kommt eine neue Aufgabe, „Zurück“ führt zum Startbild. Die Frage kommt bei jedem Öffnen.
 - Die Antwort tippt man auf eigenen Zifferntasten, weil die Tastatur des Handys die Seite verdecken würde.
-- Oben steht zugeklappt „So funktioniert das Spiel“ mit kurzen Hinweisen zu wandernden Aufgaben, Sternen, Geschenken, Schmücken und Kleidung, Freunden, Landkarte, fernen Ländern, Raumstation und Mars, Unterwasserstation, Spielplatz, Hilfe, kniffligen Aufgaben, übrigen Teilen, kaputten Wegen und Blumenfeld. Ändert sich eine dieser Regeln, ändert sich auch der Hinweis (`guideText` in `js/i18n.js`).
+- Oben steht zugeklappt „So funktioniert das Spiel“ mit kurzen Hinweisen zu wandernden Aufgaben, Sternen, Geschenken, Schmücken und Kleidung, Freunden, Landkarte, fernen Ländern, Raumstation und Mars, Unterwasserstation, Spielplatz, Hilfe, kniffligen Aufgaben, Marktstand, übrigen Teilen, kaputten Wegen und Blumenfeld. Ändert sich eine dieser Regeln, ändert sich auch der Hinweis (`guideText` in `js/i18n.js`).
 - Im Profil gibt es nur zwei Eingaben: Name und Alter. Darunter steht zugeklappt der Lernstand, nur zum Ansehen und erst, wenn der Platz belegt ist.
 - „Selbst spielen“ startet das Spiel für Eltern als Gast, wie in slides&ice. Nichts davon wird gespeichert. Zurück geht es zum Startbild, damit der Elternbereich nicht offen steht, wenn danach ein Kind das Gerät nimmt.
 - Danach kommen Sprache, Ziffern, Ton, Sicherung, Anleitung zum Home-Bildschirm, Hinweis zu neuen Versionen, Löschen und ganz unten Links zur Seite des Spiels, zum Impressum und zum Datenschutz auf ahaluma.org.
