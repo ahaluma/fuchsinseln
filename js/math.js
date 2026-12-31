@@ -3,7 +3,7 @@ export const int = (r, a, b) => a + Math.floor(r() * (b - a + 1));
 export const pick = (r, a) => a[Math.floor(r() * a.length)];
 export const shuffle = (r, a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = int(r, 0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-export const MAX = { bridge: 16, garden: 11, animals: 6, steps: 11, gate: 17, lift: 12, magic: 17, wings: 9, drum: 9, stairs: 11, pattern: 7, shapes: 7, market: 9, water: 9, dive: 9 };
+export const MAX = { bridge: 16, garden: 11, animals: 6, steps: 11, gate: 17, lift: 12, magic: 17, wings: 9, drum: 9, stairs: 11, pattern: 7, shapes: 7, market: 9, water: 9, dive: 9, clock: 8 };
 
 /** Findet Stäbe, deren Summe genau `goal` ergibt, oder null. */
 export function subset(rods, goal) {
@@ -365,6 +365,27 @@ export function dive(level, r = Math.random) {
   }
 }
 
+/** Uhrenturm: Alle Zeiten zählen in Minuten seit Mitternacht. Das Kind stellt die Zeiger von `start` auf `need`, Minuten rasten in Schritten von `snap` ein.
+ * Mit `add` steht auf der Tafel, wie viel später es sein soll. Mit `day` geht es um 24 Stunden. Mit `to` ist die Dauer `need` von `start` bis `to` gesucht, zur Wahl stehen `choices`. */
+export function clock(level, r = Math.random) {
+  const set = (h, m, snap, more = {}) => ({ start: 0, need: h * 60 + m, snap, ...more }), hour = () => int(r, 1, 12), five = (a, b) => 5 * int(r, a / 5, b / 5);
+  const later = (start, add, snap) => ({ start, add, need: start + add, snap });
+  switch (level) {
+    case 0: return set(int(r, 1, 11), 0, 60);
+    case 1: return set(hour(), 30, 30);
+    case 2: return set(hour(), pick(r, [15, 45, 15, 45, 30]), 15);
+    case 3: return set(hour(), 5 * pick(r, [1, 2, 4, 5, 7, 8, 10, 11]), 5);
+    case 4: return set(pick(r, [0, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]), pick(r, [0, 15, 30, 45, five(5, 55)]) || 5, 5, { day: true });
+    case 5: return later(hour() * 60 + pick(r, [0, 30]), 30 * int(r, 1, 8), 30);
+    case 6: { const m = five(0, 45); return later(hour() * 60 + m, five(5, 55 - m), 5); }
+    case 7: { const m = five(15, 55); return later(hour() * 60 + m, five(65 - m, 55), 5); }
+    default: {
+      const m = five(5, 55), start = hour() * 60 + m, need = five(Math.max(15, 65 - m), 95), wrong = shuffle(r, [...new Set([need + 10, need - 10, need + 5, need - 5, need + 40])].filter(v => v > 0)).slice(0, 3);
+      return { start, to: start + need, need, choices: shuffle(r, [need, ...wrong]) };
+    }
+  }
+}
+
 export const newSkill = () => ({ l: 0, streak: 0, solved: 0, clean: 0, quit: 0 });
 
 /** So viele Aufgaben ohne Fehlversuch braucht es für die nächste Stufe. Jüngere und Kinder ohne Altersangabe üben länger. */
@@ -383,9 +404,9 @@ export function record(skill, kind, misses, helped = false, age = null) {
 export const giveUp = skill => ({ ...skill, l: Math.max(0, skill.l - 1), streak: 0, quit: (skill.quit || 0) + 1 });
 
 export const AGES = [4, 5, 6, 7, 8, 9, 10, 11, 12];
-export const START = { bridge: [0, 0, 2, 6, 10, 12, 13, 14, 14], garden: [0, 0, 2, 4, 7, 8, 10, 11, 11], animals: [0, 0, 1, 2, 3, 4, 5, 6, 6], steps: [0, 0, 2, 4, 6, 8, 9, 10, 11], gate: [0, 0, 2, 4, 7, 9, 11, 13, 15], lift: [0, 0, 2, 4, 6, 8, 9, 10, 11], magic: [0, 0, 2, 3, 5, 9, 10, 12, 16], wings: [0, 0, 1, 3, 4, 5, 6, 8, 9], drum: [0, 0, 1, 3, 4, 6, 7, 8, 9], stairs: [0, 0, 2, 5, 6, 8, 9, 10, 11], pattern: [0, 0, 1, 3, 4, 5, 6, 7, 7], shapes: [0, 0, 1, 2, 4, 5, 6, 7, 7], market: [0, 0, 0, 2, 4, 6, 7, 8, 8], water: [0, 0, 0, 0, 1, 2, 4, 6, 8], dive: [0, 0, 0, 1, 2, 4, 5, 6, 8] };
+export const START = { bridge: [0, 0, 2, 6, 10, 12, 13, 14, 14], garden: [0, 0, 2, 4, 7, 8, 10, 11, 11], animals: [0, 0, 1, 2, 3, 4, 5, 6, 6], steps: [0, 0, 2, 4, 6, 8, 9, 10, 11], gate: [0, 0, 2, 4, 7, 9, 11, 13, 15], lift: [0, 0, 2, 4, 6, 8, 9, 10, 11], magic: [0, 0, 2, 3, 5, 9, 10, 12, 16], wings: [0, 0, 1, 3, 4, 5, 6, 8, 9], drum: [0, 0, 1, 3, 4, 6, 7, 8, 9], stairs: [0, 0, 2, 5, 6, 8, 9, 10, 11], pattern: [0, 0, 1, 3, 4, 5, 6, 7, 7], shapes: [0, 0, 1, 2, 4, 5, 6, 7, 7], market: [0, 0, 0, 2, 4, 6, 7, 8, 8], water: [0, 0, 0, 0, 1, 2, 4, 6, 8], dive: [0, 0, 0, 1, 2, 4, 5, 6, 8], clock: [0, 0, 0, 1, 3, 5, 6, 7, 7] };
 /** Arten, die nicht von Anfang an kommen: ab diesem Alter oder sobald eine andere Art (`after`) Stufe `l` erreicht hat. */
-export const LATER = { magic: { age: 6, after: 'steps', l: 4 }, market: { age: 6, after: 'gate', l: 4 }, water: { age: 7, after: 'garden', l: 4 }, dive: { age: 7, after: 'steps', l: 6 } };
+export const LATER = { magic: { age: 6, after: 'steps', l: 4 }, market: { age: 6, after: 'gate', l: 4 }, water: { age: 7, after: 'garden', l: 4 }, dive: { age: 7, after: 'steps', l: 6 }, clock: { age: 6, after: 'steps', l: 5 } };
 /** Darf diese Art schon kommen? Wer dort bereits weiter ist, behält sie. */
 export const ready = (kind, { age, skills }) => { const w = LATER[kind]; return !w || age >= w.age || skills[w.after].l >= w.l || skills[kind].l >= 2; };
 /** Setzt die Startstufen passend zum Alter, aber nur für Aufgaben, die das Kind noch nicht gespielt hat. Eine erreichte Stufe ändert sich dadurch nie. */

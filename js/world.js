@@ -11,6 +11,7 @@ import { Coaster } from './coaster.js';
 import { Seesaw } from './obstacles.js';
 import { formPath, mini } from './shapes.js';
 import { coin } from './market.js';
+import { dial } from './clock.js';
 import { balloon } from './dive.js';
 import { frac, raft } from './water.js';
 import { BASE, LANDS, REGIONS, RIVER, WALL, bridgeLand, region } from './lands.js';
@@ -28,7 +29,7 @@ import { save } from './store.js';
 import { inside, waterways, wob } from './way.js';
 
 /** Aussehen der Hindernisse. Am Einschnitt und an der Felswand passt jeweils nur ein Teil davon, sonst bleibt das Aussehen, das dort zu Hause ist. */
-const DRAW = { bridge: 'drawBridge', steps: 'drawSteps', magic: 'drawSteps', pattern: 'drawSteps', gate: 'drawGate', lift: 'drawLift', wings: 'drawWings', drum: 'drawDrum', stairs: 'drawStairs', shapes: 'drawPath', water: 'drawRaft', dive: 'drawBalloon' }, WALLS = ['gate', 'stairs', 'shapes'];
+const DRAW = { bridge: 'drawBridge', steps: 'drawSteps', magic: 'drawSteps', pattern: 'drawSteps', gate: 'drawGate', lift: 'drawLift', wings: 'drawWings', drum: 'drawDrum', stairs: 'drawStairs', shapes: 'drawPath', water: 'drawRaft', dive: 'drawBalloon', clock: 'drawClock' }, WALLS = ['gate', 'stairs', 'shapes', 'clock'];
 const TAU = Math.PI * 2, WW = 8700, WH = 4400;
 const rng = s => () => ((s = Math.imul(s ^ s >>> 15, 2246822519) + 0x6d2b79f5 | 0) >>> 0) / 4294967296;
 export const ISLES = [...BASE];
@@ -476,6 +477,8 @@ export class World extends Scene {
     box(64, 106, 28, '#8a5a3b'); ctx.save(); rr(ctx, x - 32, y - 106, 64, 106, 28); ctx.clip(); ctx.fillStyle = '#a5673f'; for (let k = 0; k < 3; k++) ctx.fillRect(x - 30 + k * 21, y - 106, 18, 106); ctx.restore();
   }
   /** Treppe an der Felswand. Vor der Lösung fehlen Stufen. */
+  /** Tor mit einer Uhr darüber. */
+  drawClock(ctx, b) { this.drawGate(ctx, b); const x = b.m.x, y = b.m.y + WALL - 152, done = this.built(b); if (!done && this.reach(b)) { ctx.beginPath(); ctx.arc(x, y, 38 + Math.sin(G.T * 4) * 2, 0, TAU); ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 5; ctx.stroke(); } dial(ctx, x, y, 31, done ? G.T * 4 : 600); }
   drawStairs(ctx, b) {
     const done = this.built(b) || this.snap?.b === b && !this.snap.hit, near = this.reach(b), x = b.m.x, y = b.m.y + WALL + 6; ctx.lineWidth = 3.5;
     for (let k = 0; k < 5; k++) { const v = 5 - k, w = 44 + v * 17, Y = y - (k + 1) * 23, miss = !done && k % 2; rr(ctx, x - w / 2, Y, w, 23, 6);
@@ -525,6 +528,7 @@ export class World extends Scene {
   sign(ctx, by) {
     if (by === 'garden') return spr(ctx, 'sack', 48, 36, .46); if (by === 'animals') { for (const [x, y] of [[26, 22], [48, 16], [70, 22]]) spr(ctx, 'cherry', x, y, 1.15); return; }
     if (by === 'market') { spr(ctx, 'apple', 24, 18, .8); coin(ctx, 1, 70, 15, 18); return; }
+    if (by === 'clock') { dial(ctx, 26, 15, 19, 180); num(ctx, '3:00', 74, 16, 19); return; }
     if (by === 'dive') { ctx.lineWidth = 3; ctx.strokeStyle = '#24405a'; ctx.beginPath(); ctx.moveTo(48, -4); ctx.lineTo(48, 34); for (const y of [1, 15, 29]) { ctx.moveTo(42, y); ctx.lineTo(54, y); } ctx.stroke(); ctx.strokeStyle = '#35b0c6'; ctx.lineWidth = 4; ctx.beginPath(); for (let x = 0; x <= 34; x += 2) ctx.lineTo(x, 21 + Math.sin(x * .5) * 2); ctx.stroke(); spr(ctx, 'balloon', 17, 18, .17); num(ctx, '1', 74, 3, 17); num(ctx, '−1', 74, 26, 17); return; }
     if (by === 'water') { rr(ctx, 2, 4, 58, 23, 8); ctx.fillStyle = '#eef8fb'; ctx.fill(); ctx.save(); ctx.clip(); ctx.fillStyle = '#35b0c6'; ctx.fillRect(2, 4, 29, 23); ctx.restore(); rr(ctx, 2, 4, 58, 23, 8); ctx.lineWidth = 3; ctx.strokeStyle = '#24405a'; ctx.stroke(); ctx.beginPath(); ctx.moveTo(31, 5); ctx.lineTo(31, 26); ctx.stroke(); frac(ctx, 1, 2, 80, 15, 17); return; }
     if (by === 'wings') { ctx.save(); ctx.translate(48, 15); for (const d of [-1, 1]) { ctx.beginPath(); ctx.moveTo(0, -5); ctx.bezierCurveTo(d * 10, -24, d * 40, -20, d * 34, -1); ctx.bezierCurveTo(d * 38, 17, d * 12, 22, 0, 7); if (d < 0) { ctx.fillStyle = '#cdb9f2'; ctx.fill(); } else ctx.setLineDash([5, 4]); ctx.lineWidth = 3; ctx.strokeStyle = '#6b4fb0'; ctx.stroke(); ctx.setLineDash([]); } rr(ctx, -4, -14, 8, 30, 4); ctx.fillStyle = '#24405a'; ctx.fill(); ctx.restore(); return; }
