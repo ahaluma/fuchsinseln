@@ -45,7 +45,7 @@ Der ganze Spielstand liegt als ein JSON-Objekt in `localStorage` unter dem Schl�
 | `made` | `{ [id]: Art }` | Mit welcher Aufgabe ein Hindernis gelöst wurde, davon hängt sein Aussehen ab. Fehlt der Eintrag, gilt `by` |
 | `jobs` | `{ [id]: { k, at, n } }` | Aufgaben, die gerade warten: Art, Ort und Summe gelöster Aufgaben bei der Auswahl, siehe `js/next.js` |
 | `at` | Ort oder `null` | Wo das Kind zuletzt war. Beim Wechsel wird neu ausgewählt |
-| `trail` | Liste, höchstens 24 | Arten der zuletzt gelösten Aufgaben |
+| `trail` | Liste, höchstens 36 | Arten der zuletzt gelösten Aufgaben |
 | `asked` | `{ ask0, ask1 }` | Summe gelöster Aufgaben, als ein Tier auf dem Spielplatz zuletzt Hilfe bekam |
 | `broken` | id oder `null` | Hindernis, das gerade repariert werden muss |
 | `lastBroken` | id oder `null` | Zuletzt kaputtes Hindernis, damit nicht zweimal dasselbe dran ist |
@@ -83,7 +83,7 @@ Spielen Eltern selbst, legt `guest()` in `js/store.js` einen Stand nach dem Alte
 
 ### Stand je Aufgabe (`skills[kind]`)
 
-`kind` ist `bridge`, `garden`, `animals`, `steps`, `gate`, `lift`, `magic`, `wings`, `drum`, `stairs`, `pattern` oder `shapes`.
+`kind` ist `bridge`, `garden`, `animals`, `steps`, `gate`, `lift`, `magic`, `wings`, `drum`, `stairs`, `pattern`, `shapes` oder `market`.
 
 | Feld | Bedeutung |
 | --- | --- |

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX, forAge, record } from '../js/math.js';
+import { LATER, MAX, forAge, record } from '../js/math.js';
 import { FRIENDS, asks, hasWish, helped, total } from '../js/friends.js';
 import { REGIONS } from '../js/lands.js';
 import { KINDS, TRAIL, WAYS, ageOf, cleanNext, doneAt, kindAt, moved, trail } from '../js/next.js';
@@ -23,10 +23,10 @@ function stay(place, age, n, like) {
 }
 const PLACES = ['wood', 'garden', 'bay', 'snow', 'desert', 'jungle', 'play', 'space', 'sea'];
 test('auf jeder Lieblingsinsel kommen alle Arten von Aufgaben regelmäßig vor', () => {
-  for (const age of [5, 7, 9]) for (const p of PLACES) { const c = stay(p, age, 200); for (const k of KINDS) if (k !== 'magic' || age >= 6) assert.ok(c[k] >= 4, `${p} ${age} ${k} ${c[k]}`); }
+  for (const age of [5, 7, 9]) for (const p of PLACES) { const c = stay(p, age, 200); for (const k of KINDS) if (!LATER[k] || age >= LATER[k].age) assert.ok(c[k] >= 4, `${p} ${age} ${k} ${c[k]}`); }
 });
 test('auch wer immer seine Lieblingsaufgabe antippt, übt die anderen', () => {
-  for (const [p, like] of [['garden', 'garden'], ['bay', 'animals'], ['jungle', 'drum'], ['play', 'shapes']]) { const c = stay(p, 5, 200, like); assert.ok(c[like] < 70, `${p} ${c[like]}`); for (const k of KINDS) if (k !== 'magic') assert.ok(c[k] >= 3, `${p} ${k} ${c[k]}`); }
+  for (const [p, like] of [['garden', 'garden'], ['bay', 'animals'], ['jungle', 'drum'], ['play', 'shapes']]) { const c = stay(p, 5, 200, like); assert.ok(c[like] < 70, `${p} ${c[like]}`); for (const k of KINDS) if (!LATER[k]) assert.ok(c[k] >= 3, `${p} ${k} ${c[k]}`); }
 });
 test('was zurückliegt, kommt eher dran als das, was das Kind schon kann', () => {
   const P = kid(7); P.trail = [...KINDS, ...KINDS]; for (const k of KINDS) P.skills[k].l = MAX[k]; P.skills.gate.l = 1; let n = 0;
@@ -43,10 +43,10 @@ test('die Zaubermaschine kommt erst ab 6 oder wenn das Kind sicher bis 10 zählt
 });
 test('das Spiel beginnt mit einer Brücke, und Wege stellen nie Säen oder Teilen', () => {
   const P = kid(5); P.skills.bridge.solved = 0; assert.equal(kindAt(P, { id: 'b0', by: 'bridge', place: 'home', way: true }), 'bridge'); P.skills.bridge.solved = 1;
-  for (let i = 0; i < 300; i++) { P.jobs = {}; assert.ok(WAYS.includes(kindAt(P, { id: 'b0', by: 'bridge', place: 'home', way: true }))); } assert.ok(!WAYS.includes('garden') && !WAYS.includes('animals'));
+  for (let i = 0; i < 300; i++) { P.jobs = {}; assert.ok(WAYS.includes(kindAt(P, { id: 'b0', by: 'bridge', place: 'home', way: true }))); } assert.ok(!WAYS.includes('garden') && !WAYS.includes('animals') && !WAYS.includes('market'));
 });
 test('Stufen verschiedener Aufgaben lassen sich als Alter vergleichen', () => { for (const k of KINDS) { let a = 0; for (let l = 0; l <= MAX[k]; l++) { const b = ageOf(k, l); assert.ok(b >= a && b <= 12, `${k} ${l}`); a = b; } } });
 test('kaputte Angaben im Spielstand fallen weg', () => {
-  const f = { jobs: { a: { k: 'x', at: 'snow', n: 1 }, b: { k: 'gate', at: 'snow', n: 1 }, c: null }, made: { n0: 'nix', n1: 'drum' }, trail: ['gate', 7, ...Array(40).fill('drum')], at: 5, asked: { ask0: 3, ask1: 'x' } }; cleanNext(f);
+  const f = { jobs: { a: { k: 'x', at: 'snow', n: 1 }, b: { k: 'gate', at: 'snow', n: 1 }, c: null }, made: { n0: 'nix', n1: 'drum' }, trail: ['gate', 7, ...Array(60).fill('drum')], at: 5, asked: { ask0: 3, ask1: 'x' } }; cleanNext(f);
   assert.deepEqual(f.jobs, { b: { k: 'gate', at: 'snow', n: 1 } }); assert.deepEqual(f.made, { n1: 'drum' }); assert.equal(f.trail.length, TRAIL); assert.equal(f.at, null); assert.deepEqual(f.asked, { ask0: 3 });
 });

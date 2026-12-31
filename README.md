@@ -36,6 +36,7 @@ Konzept, Lernstufen, Datenmodell, UI- und UX-Leitfaden und Technik stehen in [do
 | `js/machines.js` | Schnee: Zaubermaschine (verändert die Zahl eines Steins) und Zugbrücke (Höhen angleichen) |
 | `js/jungle.js` | Regenwald: Schmetterlingsbrücke (spiegeln) und Trommel (Schläge zählen, Gruppen) |
 | `js/stairs.js` | Treppe aus Blöcken, deren Länge genau zur Zahl passt |
+| `js/market.js` | Marktstand: mit Talern bezahlen und Rückgeld geben |
 | `js/forms.js`, `js/shapes.js` | Aufgaben ohne Zahlen: Muster auf Hüpfsteinen und Formen, die ein Loch im Weg füllen |
 | `js/friends.js` | Tierfreunde: Heimat, Wunsch, Andenken, Herzen und die Besucher auf dem Spielplatz |
 | `js/gifts.js` | Reihenfolge der Geschenke, Wachsen, Seltenes und Kleidung |

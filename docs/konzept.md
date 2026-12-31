@@ -62,7 +62,7 @@ Kinder haben Lieblingsinseln und bleiben gern dort. Damit sie trotzdem alles üb
 - **Charakter der Orte:** Was an einem Ort zu Hause ist, hat dort einen kleinen Vorsprung.
 - **Verlässliche Zeichen:** Die Sprechblase zeigt immer die Aufgabe, die wirklich kommt. Sie wechselt erst, wenn das Kind sie gelöst oder den Ort verlassen hat. Nebeneinander stehen möglichst verschiedene Zeichen.
 - **Nie ausgespielt:** Ist an einem Ort alles gelöst, geht dort nach etwa zwölf ruhigen Sekunden etwas kaputt.
-- **Ausnahmen:** Säen und Teilen stehen nie an einem Hindernis, sondern bei Tieren, Beeten und Stationen. Die Wippe bleibt eine Waage, und die allererste Aufgabe ist immer eine Brücke. Auf der Heimatinsel gibt es außer der Brücke zum Nachbarn keine Aufgaben.
+- **Ausnahmen:** Säen, Teilen und Bezahlen stehen nie an einem Hindernis, sondern bei Tieren, Beeten und Stationen. Die Wippe bleibt eine Waage, und die allererste Aufgabe ist immer eine Brücke. Auf der Heimatinsel gibt es außer der Brücke zum Nachbarn keine Aufgaben.
 
 ## Aufgaben
 
@@ -71,6 +71,7 @@ Kinder haben Lieblingsinseln und bleiben gern dort. Damit sie trotzdem alles üb
 | Brücke | Stäbe legen, bis die Lücke genau gefüllt ist | Längen, Zerlegen, Ergänzen |
 | Garten | Zuerst Blumen zählen und pflanzen, später ein Beet aufziehen, in das alle Samen genau passen | Zählen, Verdoppeln, gleiche Reihen, Einmaleins |
 | Tiere | Kirschen gerecht verteilen | Teilen, später mit Rest |
+| Marktstand | Münzen legen, bis der Preis genau stimmt, später einem Tier das Rückgeld geben | Geld, Zerlegen, Ergänzen, Beträge mit Komma |
 | Hüpfsteine | Den fehlenden Stein einer Zahlenreihe legen | Zählen, Schritte vor und zurück |
 | Felsentor mit Waage | Beide Seiten gleich schwer machen | Gleichheit, Plus, fehlende Zahl. Auf hohen Stufen stehen ein oder zwei Geheimnis-Kisten auf der geraden Waage, und das Kind findet ihr Gewicht |
 | Wippe | Wie die Waage, mit einem Tierfreund auf dem Spielplatz | wie Waage, gleiche Stufe |
@@ -121,4 +122,4 @@ Diese Ideen sind besprochen oder vorgeschlagen, aber weder gebaut noch fest zuge
 
 - Wasserwerk für Brüche
 - Ballon und Taucher für Zahlenstrahl und negative Zahlen
-- Daten, Zufall und Dezimalzahlen
+- Uhrzeit, Daten und Zufall, dazu Dezimalzahlen außerhalb des Marktstands
