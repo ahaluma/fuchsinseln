@@ -2,6 +2,7 @@
 import { PETS, drawFox, num, rod, rr, spr } from './art.js';
 import { sfx } from './audio.js';
 import { G, Scene, burst, clamp, earn, ease, go, lerp, near, reward, size } from './core.js';
+import { deci } from './i18n.js';
 import { MAX, animals, bridge, garden, gardenArea, gardenOk, giveUp, record, rounds, startLevel, subset } from './math.js';
 import { LOOKS } from './lands.js';
 import { trail } from './next.js';
@@ -142,7 +143,7 @@ export class Bridge extends Puzzle {
   }
   chestX() { const { gx, gap } = this.L; return gx + gap + Math.min(gx * .62, 210 * this.L.s); }
   draw(ctx) {
-    const { W, H, T } = G, L = this.L, { gx, gy, gap, u, h, s } = L, n = this.task.gap, sea = gy + H * .2;
+    const { W, H, T } = G, L = this.L, { gx, gy, gap, u, h, s } = L, { gap: n, unit } = this.task, sea = gy + H * .2;
     ctx.drawImage(this.bg, 0, 0, W, H); spr(ctx, 'cloud', (T * 9 + W * .2) % (W + 200) - 100, H * .16, s); spr(ctx, 'cloud', (T * 6 + W * .75) % (W + 200) - 100, H * .09, .7 * s);
     if (this.look.snow) { ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); for (let k = 0; k < 40; k++) { const x = (k * 97.3 % 100 / 100 * W + Math.sin(T + k) * 12), y = (k * 61.7 % 100 / 100 * sea + T * (18 + k % 5 * 6)) % sea, q = (2 + k % 3) * s; ctx.moveTo(x + q, y); ctx.arc(x, y, q, 0, TAU); } ctx.fill(); }
     if (this.sink) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, sea + 8); ctx.clip(); this.drawFox(ctx); ctx.restore(); }
@@ -151,19 +152,19 @@ export class Bridge extends Puzzle {
     // Beim Reparieren der Achterbahn wartet statt der Kiste der Wagen, mit dem es gleich losgeht.
     if (this.look.train) wagon(ctx, { x: this.chestX(), y: gy + 2, a: 0 }, 1.25 * s, '#ff6b5e', null, true); else spr(ctx, this.open ? 'chestOpen' : 'chest', this.chestX(), gy + 2, .95 * s); if (!this.open) for (let k = 0; k < 3; k++) { const a = T * 1.5 + k * 2.1; ctx.fillStyle = `rgba(255,240,150,${.5 + .5 * Math.sin(T * 4 + k * 2)})`; ctx.beginPath(); ctx.arc(this.chestX() + Math.cos(a) * 52 * s, gy - 40 * s + Math.sin(a) * 34 * s, 4 * s, 0, TAU); ctx.fill(); }
     const rest = n - this.sum, helpOn = this.misses >= 2;
-    if (rest > 0) { { const w = Math.max(rest * u - 6, 4); rr(ctx, gx + (this.sum + rest / 2) * u - w / 2, gy, w, h - 4, h * .22); } ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fill(); ctx.setLineDash([12, 10]); ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.setLineDash([]); if (helpOn && rest * u > 26) num(ctx, rest, gx + (this.sum + rest / 2) * u, gy + h / 2, Math.min(h * .55, rest * u * .5), '#fff'); }
+    if (rest > 0) { { const w = Math.max(rest * u - 6, 4); rr(ctx, gx + (this.sum + rest / 2) * u - w / 2, gy, w, h - 4, h * .22); } ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fill(); ctx.setLineDash([12, 10]); ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.setLineDash([]); if (helpOn && rest * u > 26) num(ctx, deci(rest, unit), gx + (this.sum + rest / 2) * u, gy + h / 2, Math.min(h * .55, rest * u * .5), '#fff'); }
     // Verdeckt die Ablage den Platz unter der Lücke, etwa auf einem quer gehaltenen Handy, stehen Maß und Punkte darüber.
     const marks = this.task.ticks || (helpOn && n % 10 === 0), up = gy + h + (this.task.label ? (marks ? 48 : 34) + 22 : 24) > L.ty, dir = up ? -1 : 1;
     if (marks) { const st = this.task.ticks ? 1 : n / 10, y = up ? gy - 16 : gy + h + 16; ctx.strokeStyle = '#24405a'; ctx.lineWidth = 2.5; for (let i = 0; i <= n; i += st) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(gx + i * u, y, i % (5 * st) ? 4 : 6, 0, TAU); ctx.fill(); ctx.stroke(); } }
-    if (this.task.label) { const y = up ? gy - (marks ? 46 : 30) : gy + h + (marks ? 48 : 34), t = String(n); ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(gx + 6, y - 10 * dir); ctx.lineTo(gx + 6, y); ctx.lineTo(gx + gap - 6, y); ctx.lineTo(gx + gap - 6, y - 10 * dir); ctx.stroke(); const w = 26 + t.length * 18; rr(ctx, gx + gap / 2 - w / 2, y - 18, w, 38, 19); ctx.fillStyle = '#fff'; ctx.fill(); num(ctx, t, gx + gap / 2, y + 1, 28); }
+    if (this.task.label) { const y = up ? gy - (marks ? 46 : 30) : gy + h + (marks ? 48 : 34), t = deci(n, unit); ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(gx + 6, y - 10 * dir); ctx.lineTo(gx + 6, y); ctx.lineTo(gx + gap - 6, y); ctx.lineTo(gx + gap - 6, y - 10 * dir); ctx.stroke(); const w = 26 + t.length * 18; rr(ctx, gx + gap / 2 - w / 2, y - 18, w, 38, 19); ctx.fillStyle = '#fff'; ctx.fill(); num(ctx, t, gx + gap / 2, y + 1, 28); }
     ctx.save(); ctx.shadowColor = 'rgba(11,53,80,.3)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 5; rr(ctx, L.tx, L.ty, L.tw, L.th, 30); ctx.fillStyle = 'rgba(255,250,240,.96)'; ctx.fill(); ctx.restore();
     for (const r of this.rods) if (!r.fixed && this.order.includes(r)) { const t = L.slots[r.slot]; rr(ctx, t.x, t.y, t.w, h, h * .24); ctx.setLineDash([8, 8]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(36,64,90,.2)'; ctx.stroke(); ctx.setLineDash([]); }
-    for (const r of [...this.rods].sort((a, b) => (a === this.drag?.r) - (b === this.drag?.r))) { ctx.save(); ctx.translate(r.x, r.y + (r.over ? r.h * .2 : 0)); ctx.rotate(r.rot || 0); rod(ctx, r.v, 0, 0, r.w, r.h, { fixed: r.fixed }); ctx.restore(); }
+    for (const r of [...this.rods].sort((a, b) => (a === this.drag?.r) - (b === this.drag?.r))) { ctx.save(); ctx.translate(r.x, r.y + (r.over ? r.h * .2 : 0)); ctx.rotate(r.rot || 0); rod(ctx, r.v, 0, 0, r.w, r.h, { fixed: r.fixed, unit }); ctx.restore(); }
     if (!this.sink) this.drawFox(ctx);
     for (const b of this.butter) spr(ctx, 'bflyA', b.x, b.y, s, { flip: .5 + .5 * Math.abs(Math.sin(b.t * 12)) });
     if (this.help()) {
       const free = this.rods.filter(r => !r.fixed && !this.order.includes(r)), pick = subset(free.map(r => r.v), rest), mid = r => ({ x: r.x + r.w / 2, y: r.y + r.h * .6 });
-      const r = this.demo(free, pick?.length ? free[pick[0]] : null); if (r) { this.guide(ctx, { ...mid(r), ghost: (x, y) => rod(ctx, r.v, x - r.w / 2, y - r.h * .6, r.w, r.h) }, { x: gx + (this.sum + r.v / 2) * u, y: gy + h * .6 }); }
+      const r = this.demo(free, pick?.length ? free[pick[0]] : null); if (r) { this.guide(ctx, { ...mid(r), ghost: (x, y) => rod(ctx, r.v, x - r.w / 2, y - r.h * .6, r.w, r.h, { unit }) }, { x: gx + (this.sum + r.v / 2) * u, y: gy + h * .6 }); }
       else if (!pick?.length) { const r = this.order.filter(o => !o.fixed).at(-1); if (r) this.guide(ctx, mid(r), { x: mid(r).x, y: L.ty + 30 }); }
     } else if (!this.won) spr(ctx, 'fly', this.fox.x + 62 * s, gy - (150 + Math.sin(T * 2.3) * 12) * s, .75 * s);
   }

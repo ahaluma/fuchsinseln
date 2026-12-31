@@ -21,7 +21,7 @@ test('Kirschen gehen auf, der Rest ist kleiner als die Zahl der Tiere', () => ea
   if (a.portion) { assert.ok(a.choices.includes(1) && a.choices.length > 1); let q = a.q, n = 0; while (q) { q -= a.choices.findLast(v => v <= q); n++; } assert.equal(n, rounds(a.q)); assert.ok(n <= 5); }
 }));
 test('die Zahlenräume der Brücken wachsen langsam: 5, 10, 20, 100, 1000', () => {
-  const top = [3, 5, 5, 5, 10, 10, 10, 20, 20, 50, 100, 100, 100, 1000, 1000]; assert.equal(top.length, MAX.bridge + 1);
+  const top = [3, 5, 5, 5, 10, 10, 10, 20, 20, 50, 100, 100, 100, 1000, 1000, 10, 100]; assert.equal(top.length, MAX.bridge + 1);
   each('bridge', l => { const b = bridge(l); assert.ok(b.gap <= top[l], `${l} ${b.gap}`); if ([2, 5, 9].includes(l)) assert.ok(!b.rods.includes(b.gap), `${l} ${JSON.stringify(b)}`); });
 });
 test('die Stufe steigt erst nach mehreren Aufgaben ohne Fehlversuch und sinkt bei Mühe', () => {
@@ -56,15 +56,15 @@ test('Hüpfsteine: jede Lücke hat genau einen passenden Stein, der Zahlenraum w
   each('steps', l => { const s = steps(l), j = JSON.stringify(s); assert.ok(s.seq.every(v => v > 0 && v <= top[l]), `${l} ${j}`); assert.ok(s.choices.every(v => v > 0 && v <= top[l]), `${l} ${j}`); assert.ok(!s.missing.includes(0)); assert.ok(s.choices.length > s.missing.length, `${l} ${j}`); assert.equal(new Set(s.choices).size, s.choices.length); for (const i of s.missing) assert.ok(s.choices.includes(s.seq[i])); });
 });
 test('Waage: immer lösbar, nie schon im Gleichgewicht, der Zahlenraum wächst langsam', () => {
-  const top = [3, 5, 5, 5, 10, 10, 10, 20, 20, 20, 100, 100, 100, 100, 100, 1000], sum = a => a.reduce((x, v) => x + v, 0); assert.equal(top.length, MAX.gate + 1);
-  each('gate', l => { const g = gate(l), n = sum(g.left), j = JSON.stringify(g); assert.ok(n <= top[l], `${l} ${j}`); assert.ok([...g.left, ...g.fixed, ...g.choices].every(v => Number.isInteger(v) && v > 0), `${l} ${j}`); assert.equal(g.boxes, { 9: 1, 13: 1, 14: 2 }[l] || 0); assert.equal(sum(g.fixed) + g.need * (g.boxes || 1), n, `${l} ${j}`); assert.ok(g.need > 0 && g.choices.includes(g.need), `${l} ${j}`); assert.ok(g.choices.length > 1, `${l} ${j}`); });
+  const top = [3, 5, 5, 5, 10, 10, 10, 20, 20, 20, 100, 100, 100, 100, 100, 1000, 100, 100], sum = a => a.reduce((x, v) => x + v, 0); assert.equal(top.length, MAX.gate + 1);
+  each('gate', l => { const g = gate(l), n = sum(g.left), j = JSON.stringify(g); assert.ok(n <= top[l], `${l} ${j}`); assert.ok([...g.left, ...g.fixed, ...g.choices].every(v => Number.isInteger(v) && v > 0), `${l} ${j}`); assert.equal(g.boxes, { 9: 1, 13: 1, 14: 2, 17: 1 }[l] || 0); assert.equal(sum(g.fixed) + g.need * (g.boxes || 1), n, `${l} ${j}`); assert.ok(g.need > 0 && g.choices.includes(g.need), `${l} ${j}`); assert.ok(g.choices.length > 1, `${l} ${j}`); });
 });
 test('Zugbrücke: der eigene Korb kann das andere Ufer immer genau erreichen', () => {
-  const top = [5, 5, 5, 10, 10, 10, 20, 20, 100, 100, 100, 1000]; assert.equal(top.length, MAX.lift + 1);
+  const top = [5, 5, 5, 10, 10, 10, 20, 20, 100, 100, 100, 1000, 100]; assert.equal(top.length, MAX.lift + 1);
   each('lift', l => { const t = lift(l), j = `${l} ${JSON.stringify(t)}`; assert.ok(t.diff !== 0 && t.need === t.far + t.diff && t.far >= 1 && t.need >= 1 && t.far <= top[l] && t.need <= top[l], j); assert.equal(t.need % t.units.at(-1), 0, j); assert.ok(!t.dots || Math.abs(t.diff) <= 4, j); });
 });
 test('Zaubermaschine: kein Stein passt ohne Maschine, genau einer passt danach', () => {
-  const top = [5, 5, 10, 10, 20, 20, 20, 20, 100, 100, 100, 100, 100, 100, 100, 100, 1000]; assert.equal(top.length, MAX.magic + 1); assert.equal(morph([['/', 2], ['/', 2]], 12), 3); assert.equal(morph([['*', 2], ['-', 3]], 5), 7);
+  const top = [5, 5, 10, 10, 20, 20, 20, 20, 100, 100, 100, 100, 100, 100, 100, 100, 1000, 100000]; assert.equal(top.length, MAX.magic + 1); assert.equal(morph([['/', 2], ['/', 2]], 12), 3); assert.equal(morph([['*', 2], ['-', 3]], 5), 7);
   each('magic', l => { const t = magic(l), j = `${l} ${JSON.stringify(t)}`, need = t.seq[t.missing[0]], all = [...t.seq, ...t.choices, ...t.choices.map(v => morph(t.rules, v))]; assert.ok(all.every(v => Number.isInteger(v) && v > 0 && v <= top[l]), j); assert.ok(!t.choices.includes(need), j); assert.equal(t.choices.filter(v => morph(t.rules, v) === need).length, 1, j); assert.equal(new Set(t.choices).size, t.choices.length); assert.ok(t.choices.length >= (l ? 3 : 2), j); });
 });
 test('geheime Regel: drei Beispiele legen sie eindeutig fest und verraten die Lösung nicht', () => {

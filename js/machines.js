@@ -1,7 +1,7 @@
 // Hindernisse der Schneelandschaft: Zaubermaschine (Zahlen verwandeln) und Zugbrücke (Unterschiede).
 import { num, rr, spr } from './art.js';
 import { sfx } from './audio.js';
-import { lang } from './i18n.js';
+import { deci, lang } from './i18n.js';
 import { G, burst, clamp, size } from './core.js';
 import { lift, magic, morph } from './math.js';
 import { Obstacle, Steps, dots } from './obstacles.js';
@@ -107,8 +107,8 @@ export class Lift extends Obstacle {
     await this.wait(350); this.finish(true, this.giftKey);
   }
   fruit(ctx, v, x, y, k) {
-    if (v === 1) { spr(ctx, 'cherry', x, y + 6 * k, 1.35 * k); return; }
-    spr(ctx, v === 10 ? 'sack' : 'chest', x, y + (v === 10 ? 38 : 32) * k, (v === 10 ? .78 : .8) * k); const f = 26 * k; rr(ctx, x - f * 1.05, y - f * .5, f * 2.1, f * 1.15, f * .4); ctx.fillStyle = '#fffaf0'; ctx.fill(); num(ctx, v, x, y + f * .08, f);
+    const { unit } = this.task; if (v === 1) { spr(ctx, 'cherry', x, y + (unit ? -10 : 6) * k, 1.35 * k); if (!unit) return; y += 14 * k; }
+    else spr(ctx, v === 10 ? 'sack' : 'chest', x, y + (v === 10 ? 38 : 32) * k, (v === 10 ? .78 : .8) * k); const f = 26 * k; rr(ctx, x - f * 1.05, y - f * .5, f * 2.1, f * 1.15, f * .4); ctx.fillStyle = '#fffaf0'; ctx.fill(); num(ctx, deci(v, unit), x, y + f * .08, f);
   }
   /** Holz für das Brett und für den Steg am anderen Ufer. */
   plank(ctx, x, w, y) {
@@ -120,7 +120,7 @@ export class Lift extends Obstacle {
   load(ctx, p, n) {
     const s = this.L.s, k = .8 * s; spr(ctx, 'basket', p.x, p.y, k, { rot: 0 }); if (n && n <= 10) for (let i = 0; i < n; i++) { const row = Math.floor(i / 5), m = Math.min(5, n - row * 5); spr(ctx, 'cherry', p.x + (i % 5 - (m - 1) / 2) * 17 * s, p.y - (56 + row * 17) * s, .72 * s); }
     else if (n) for (let i = 0; i < 5; i++) spr(ctx, 'cherry', p.x + (i - 2) * 17 * s, p.y - 56 * s, .72 * s);
-    const f = 30 * s, w = String(n).length > 2 ? 1.25 : .9; rr(ctx, p.x - f * w, p.y - 40 * s, f * 2 * w, f * 1.15, f * .45); ctx.fillStyle = '#fffaf0'; ctx.fill(); num(ctx, n, p.x, p.y - 40 * s + f * .58, f * .95);
+    const f = 30 * s, t = deci(n, this.task.unit), w = t.length > 2 ? 1.25 : .9; rr(ctx, p.x - f * w, p.y - 40 * s, f * 2 * w, f * 1.15, f * .45); ctx.fillStyle = '#fffaf0'; ctx.fill(); num(ctx, t, p.x, p.y - 40 * s + f * .58, f * .95);
   }
   draw(ctx) {
     const { W, T } = G, L = this.L, { s, gy, px, SA, LA, fx, u, sea } = L, { far, diff, dots: pip, units } = this.task, K = this.look, top = gy - this.up_(diff); this.drawSky(ctx);
@@ -133,7 +133,7 @@ export class Lift extends Obstacle {
     const goal = this.up_(diff), cx = px + Math.sqrt(LA * LA - goal * goal), meet = this.open && this.fill === this.task.need && Math.abs(this.rise - goal) < 3 * s;
     this.plank(ctx, cx, W + 20 - cx, top);
     if (pip) for (let i = 0; i < Math.abs(diff); i++) { const y = diff > 0 ? gy - (i + 1) * u : gy + i * u, x = fx + 26 * s; rr(ctx, x, y + 2, 40 * s, u - 4, 7 * s); if (diff > 0) { ctx.fillStyle = '#fff1d6'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke(); } else { ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.fill(); ctx.setLineDash([6, 5]); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke(); ctx.setLineDash([]); } ctx.beginPath(); ctx.arc(x + 20 * s, y + u / 2, u * .17, 0, TAU); ctx.fillStyle = INK; ctx.fill(); }
-    else { const t = (diff > 0 ? '+' : '−') + Math.abs(diff), f = 32 * s, w = Math.min(W - fx - 8, f * (.75 + t.length * .6)), x = fx + (W - fx) / 2, y = top - 62 * s; ctx.fillStyle = '#7a4e33'; ctx.fillRect(x - 4 * s, y, 8 * s, 62 * s); rr(ctx, x - w / 2, y - f * .7, w, f * 1.4, f * .35); ctx.fillStyle = diff > 0 ? '#ffe27a' : '#bfe3ff'; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = INK; ctx.stroke(); num(ctx, t, x, y, Math.min(f, w / (t.length * .66))); }
+    else { const t = (diff > 0 ? '+' : '−') + deci(Math.abs(diff), this.task.unit), f = 32 * s, w = Math.min(W - fx - 8, f * (.75 + t.length * .6)), x = fx + (W - fx) / 2, y = top - 62 * s; ctx.fillStyle = '#7a4e33'; ctx.fillRect(x - 4 * s, y, 8 * s, 62 * s); rr(ctx, x - w / 2, y - f * .7, w, f * 1.4, f * .35); ctx.fillStyle = diff > 0 ? '#ffe27a' : '#bfe3ff'; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = INK; ctx.stroke(); num(ctx, t, x, y, Math.min(f, w / (t.length * .66))); }
     // Brett mit beiden Körben
     const a = this.end(0).a; ctx.save(); ctx.translate(px, gy); ctx.rotate(-a); this.plank(ctx, -SA, SA + LA, 0); ctx.restore();
     this.load(ctx, this.end(LA * .62), far); this.load(ctx, this.basket(), this.fill);
