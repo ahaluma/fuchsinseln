@@ -46,8 +46,11 @@ Diese Zuordnung ist eine Einschätzung und kein geprüfter Lehrplan.
 | Tiere | 1 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 7 |
 | Marktstand | – | – | 1 | 3 | 5 | 7 | 8 | 9 | 9 |
 | Wasserwerk | – | – | – | 1 | 2 | 3 | 5 | 7 | 9 |
+| Ballon und Taucher | – | – | – | 2 | 3 | 5 | 6 | 7 | 9 |
 
 Ohne Altersangabe beginnt eine neue Aufgabe etwas leichter als das, was das Kind bei anderen Aufgaben schon kann.
+
+Brücke, Waage, Zugbrücke und Zaubermaschine enden mit Kommastufen. Kein Alter beginnt dort, sie sind Spielraum nach oben. Gerechnet wird in ganzen Zehnteln oder Hundertsteln (`unit`), damit nichts gerundet wird.
 
 ## Alle Stufen
 
@@ -70,6 +73,8 @@ Die Wippe auf dem Spielplatz nutzt die Stufe der Waage.
 13. Ergänzen bis 100
 14. Mit Fünfzigern bis 1000
 15. Ergänzen bis 1000
+16. Zehntel bis 1
+17. Mit Zehnteln bis 10 ergänzen
 
 ### Hüpfsteine (`steps`)
 
@@ -104,6 +109,8 @@ Die Wippe auf dem Spielplatz nutzt die Stufe der Waage.
 14. Geheimnis-Kiste bis 100
 15. Zwei gleiche Geheimnis-Kisten bis 100
 16. Beide Seiten ausgleichen bis 1000
+17. Gewichte mit Zehnteln
+18. Geheimnis-Kiste mit Zehnteln
 
 ### Zugbrücke (`lift`)
 
@@ -119,6 +126,7 @@ Die Wippe auf dem Spielplatz nutzt die Stufe der Waage.
 10. Einer mehr oder weniger bis 100
 11. Unterschiede bis 100
 12. Unterschiede bis 1000
+13. Unterschiede mit Zehnteln
 
 ### Zaubermaschine (`magic`)
 
@@ -141,6 +149,7 @@ Sie kommt erst, wenn das Kind mindestens 6 ist oder bei den Hüpfsteinen Stufe 5
 15. Zwei Maschinen: verdoppeln, dann plus oder minus
 16. Regel erraten: mal und geteilt bis 100
 17. Zwei Maschinen: mal 10, dann plus oder minus bis 1000
+18. Mal und geteilt durch 10 und 100, auch mit Komma
 
 ### Schmetterling (`wings`)
 
@@ -275,3 +284,20 @@ Es kommt erst, wenn das Kind mindestens 7 ist oder im Garten Stufe 5 erreicht ha
 10. Bruchteil einer Menge, zum Beispiel 3/4 von 20
 
 Auf den ersten beiden Stufen steht neben dem Bruch ein Kreisbild. Auf Stufe 6 sind die beiden vollsten Fässer mindestens 8 Hundertstel auseinander, damit der Unterschied zu sehen ist. Ergebnisse über einem Ganzen kommen nicht vor. Mit 12 Jahren beginnt das Kind auf Stufe 9 und hat noch eine Stufe vor sich.
+
+### Ballon und Taucher (`dive`)
+
+Diese Aufgabe kommt erst, wenn das Kind mindestens 7 ist oder bei den Hüpfsteinen Stufe 7 erreicht hat (`LATER` in `js/math.js`).
+
+1. Zahlen bis 10 finden
+2. Zahlen bis 20 finden
+3. Zahlen bis 100 finden, in Fünferschritten
+4. Zahlen bis 1000 finden, in Fünfzigerschritten
+5. Unter null: von −5 bis 5
+6. Von −10 bis 10 steigen und sinken, zum Beispiel 3 − 7
+7. Unterschied zwischen Höhe und Tiefe
+8. In Zehnern von −100 bis 100
+9. Zehntel zwischen 0 und 2
+10. Zehntel von −2 bis 1
+
+Der Zahlenstrahl hat höchstens 20 Schritte und nur wenige Beschriftungen. Das Ziel liegt nie auf einer beschrifteten Zahl, außer das Kind muss es erst ausrechnen. Auf Stufe 10 ist immer ein Ausschnitt mit zwei Ganzen zu sehen. Mit 12 Jahren beginnt das Kind auf Stufe 9 und hat noch eine Stufe vor sich.

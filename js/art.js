@@ -1,5 +1,5 @@
 // Alle Bilder sind kleine SVG-Bausteine. Sie werden einmal gerastert und danach nur noch kopiert.
-import { digits } from './i18n.js';
+import { deci, digits } from './i18n.js';
 import { wildArt } from './wildart.js';
 import { FAR_PETS, farArt } from './far.js';
 import { FLEET } from './fleet.js';
@@ -289,12 +289,12 @@ export function num(ctx, t, x, y, size, color = INK, align = 'center') { ctx.fon
 export function rr(ctx, x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 export const rodColor = v => ROD[v <= 10 ? v : (Math.floor(v / 10) % 9) + 2];
 /** Stab der Länge v, gezeichnet ab der linken oberen Ecke. */
-export function rod(ctx, v, x, y, w, h, { units = v <= 10, label = true, fixed = false } = {}) {
+export function rod(ctx, v, x, y, w, h, { units = v <= 10, label = true, fixed = false, unit = 1 } = {}) {
   rr(ctx, x + 1, y, w - 2, h, h * .24); ctx.fillStyle = rodColor(v); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = fixed ? INK : 'rgba(36,64,90,.85)'; ctx.stroke();
   if (w > 24) { rr(ctx, x + 7, y + h * .09, w - 14, h * .15, 4); ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.fill(); }
   if (units && w / v > 9) { ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(36,64,90,.35)'; ctx.beginPath(); for (let i = 1; i < v; i++) { ctx.moveTo(x + w * i / v, y + h * .3); ctx.lineTo(x + w * i / v, y + h * .9); } ctx.stroke(); ctx.setLineDash([]); }
   if (!label) return;
-  const t = String(v), fs = Math.min(h * .5, (w - 6) / (t.length * .62)), pw = Math.max(fs * 1.35, fs * .62 * t.length + fs * .5);
+  const t = deci(v, unit), fs = Math.min(h * .5, (w - 6) / (t.length * .62)), pw = Math.max(fs * 1.35, fs * .62 * t.length + fs * .5);
   if (pw < w - 2) { rr(ctx, x + w / 2 - pw / 2, y + h * .56 - fs * .68, pw, fs * 1.36, fs * .68); ctx.fillStyle = 'rgba(255,255,255,.93)'; ctx.fill(); }
   num(ctx, t, x + w / 2, y + h * .56, fs);
 }

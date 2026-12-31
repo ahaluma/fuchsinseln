@@ -73,6 +73,7 @@ Kinder haben Lieblingsinseln und bleiben gern dort. Damit sie trotzdem alles üb
 | Tiere | Kirschen gerecht verteilen | Teilen, später mit Rest |
 | Marktstand | Münzen legen, bis der Preis genau stimmt, später einem Tier das Rückgeld geben | Geld, Zerlegen, Ergänzen, Beträge mit Komma |
 | Wasserwerk | So viel Wasser laufen lassen, dass das Floß genau auf Uferhöhe steht | Brüche erkennen, vergleichen, plus und minus, Bruchteil einer Menge |
+| Ballon und Taucher | Auf einem senkrechten Zahlenstrahl die richtige Höhe oder Tiefe ansteuern | Zahlenstrahl, negative Zahlen, Zehntel |
 | Hüpfsteine | Den fehlenden Stein einer Zahlenreihe legen | Zählen, Schritte vor und zurück |
 | Felsentor mit Waage | Beide Seiten gleich schwer machen | Gleichheit, Plus, fehlende Zahl. Auf hohen Stufen stehen ein oder zwei Geheimnis-Kisten auf der geraden Waage, und das Kind findet ihr Gewicht |
 | Wippe | Wie die Waage, mit einem Tierfreund auf dem Spielplatz | wie Waage, gleiche Stufe |
@@ -121,5 +122,4 @@ Die einzelnen Stufen stehen unter [Lernstufen](lernstufen.md).
 
 Diese Ideen sind besprochen oder vorgeschlagen, aber weder gebaut noch fest zugesagt:
 
-- Ballon und Taucher für Zahlenstrahl und negative Zahlen
-- Uhrzeit, Daten und Zufall, dazu Dezimalzahlen außerhalb des Marktstands
+- Uhrzeit, Daten und Zufall

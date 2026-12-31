@@ -90,6 +90,13 @@ Ein Zeichen behält überall dieselbe Bedeutung. Der Haken kommt nur dort vor, w
 - Das Floß ist die Rückmeldung: zu tief, zu hoch oder genau auf Uferhöhe. Auch ein kleiner Fehler ist deutlich zu sehen.
 - Nach einem Fehlversuch bleibt die Füllung im Rohr stehen, damit das Kind sie nur verbessern muss. Fässer zeigen nach der Wahl, wie voll sie sind.
 
+### Ballon und Taucher
+
+- Die Wasserlinie ist immer die Null. Darüber fliegt der Ballon, darunter wird er zum U-Boot.
+- Das Kind tippt auf eine Höhe, zieht oder nimmt die Pfeile für einen Schritt. Alles rastet auf den Strichen ein. Erst der grüne Haken prüft.
+- Nach einem Fehlversuch steht die eigene Zahl am Strahl, damit das Kind sie mit der Tafel vergleichen kann.
+- Steht eine Rechnung auf der Tafel, ist der Start gelb markiert.
+
 ### Beet im Garten
 
 - Die Zahl auf dem Sack bleibt die ganze Zeit gleich: So viele Blumen werden es. Nur die Samen über dem Sack werden weniger.
@@ -169,7 +176,7 @@ Bei Stäben und Blöcken stimmt die Länge immer genau: Block 3 ist dreimal so l
 
 - Ein Tipp auf das Eltern-Symbol zeigt eine Malaufgabe mit Zahlen von 3 bis 9, wie in slides&ice. Erst die richtige Antwort öffnet den Bereich. Nach einer falschen kommt eine neue Aufgabe, „Zurück“ führt zum Startbild. Die Frage kommt bei jedem Öffnen.
 - Die Antwort tippt man auf eigenen Zifferntasten, weil die Tastatur des Handys die Seite verdecken würde.
-- Oben steht zugeklappt „So funktioniert das Spiel“ mit kurzen Hinweisen zu wandernden Aufgaben, Sternen, Geschenken, Schmücken und Kleidung, Freunden, Landkarte, fernen Ländern, Raumstation und Mars, Unterwasserstation, Spielplatz, Hilfe, kniffligen Aufgaben, Marktstand, Wasserwerk, übrigen Teilen, kaputten Wegen und Blumenfeld. Ändert sich eine dieser Regeln, ändert sich auch der Hinweis (`guideText` in `js/i18n.js`).
+- Oben steht zugeklappt „So funktioniert das Spiel“ mit kurzen Hinweisen zu wandernden Aufgaben, Sternen, Geschenken, Schmücken und Kleidung, Freunden, Landkarte, fernen Ländern, Raumstation und Mars, Unterwasserstation, Spielplatz, Hilfe, kniffligen Aufgaben, Marktstand, Wasserwerk, Ballon und Taucher, übrigen Teilen, kaputten Wegen und Blumenfeld. Ändert sich eine dieser Regeln, ändert sich auch der Hinweis (`guideText` in `js/i18n.js`).
 - Im Profil gibt es nur zwei Eingaben: Name und Alter. Darunter steht zugeklappt der Lernstand, nur zum Ansehen und erst, wenn der Platz belegt ist.
 - „Selbst spielen“ startet das Spiel für Eltern als Gast, wie in slides&ice. Nichts davon wird gespeichert. Zurück geht es zum Startbild, damit der Elternbereich nicht offen steht, wenn danach ein Kind das Gerät nimmt.
 - Danach kommen Sprache, Ziffern, Ton, Sicherung, Anleitung zum Home-Bildschirm, Hinweis zu neuen Versionen, Löschen und ganz unten Links zur Seite des Spiels, zum Impressum und zum Datenschutz auf ahaluma.org.

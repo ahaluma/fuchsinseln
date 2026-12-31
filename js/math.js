@@ -3,7 +3,7 @@ export const int = (r, a, b) => a + Math.floor(r() * (b - a + 1));
 export const pick = (r, a) => a[Math.floor(r() * a.length)];
 export const shuffle = (r, a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = int(r, 0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-export const MAX = { bridge: 14, garden: 11, animals: 6, steps: 11, gate: 15, lift: 11, magic: 16, wings: 9, drum: 9, stairs: 11, pattern: 7, shapes: 7, market: 9, water: 9 };
+export const MAX = { bridge: 16, garden: 11, animals: 6, steps: 11, gate: 17, lift: 12, magic: 17, wings: 9, drum: 9, stairs: 11, pattern: 7, shapes: 7, market: 9, water: 9, dive: 9 };
 
 /** Findet Stäbe, deren Summe genau `goal` ergibt, oder null. */
 export function subset(rods, goal) {
@@ -18,7 +18,8 @@ export function subset(rods, goal) {
   return best;
 }
 
-/** Brücke: eine Lücke `gap`, feste Stäbe `fixed`, Auswahl `rods`. */
+/** Brücke: eine Lücke `gap`, feste Stäbe `fixed`, Auswahl `rods`.
+ * Kommastufen rechnen bei jeder Art in ganzen Zehnteln oder Hundertsteln, `unit` sagt, wie viele davon ein Ganzes sind. */
 export function bridge(level, r = Math.random) {
   let gap, fixed = [], need, extra = [];
   const near = (v, ds, step = 1) => ds.map(d => v + d * step).filter(x => x > 0);
@@ -42,10 +43,13 @@ export function bridge(level, r = Math.random) {
     case 12: { gap = int(r, 40, 100); const a = int(r, Math.ceil(gap * .3), Math.floor(gap * .7)); fixed = [a]; need = [gap - a]; extra = near(gap - a, [10, -10, 1]); break; }
     // Zahlenraum 1000
     case 13: { gap = 50 * int(r, 6, 20); const a = 50 * int(r, 2, gap / 50 - 3), b = gap - a, c = 50 * int(r, 1, b / 50 - 1); need = [a, c, b - c]; extra = [50 * int(r, 1, 6) + 25]; break; }
-    default: { gap = int(r, 200, 1000); const a = int(r, Math.ceil(gap * .3), Math.floor(gap * .7)); fixed = [a]; need = [gap - a]; extra = near(gap - a, [10, -10, 100]); }
+    case 14: { gap = int(r, 200, 1000); const a = int(r, Math.ceil(gap * .3), Math.floor(gap * .7)); fixed = [a]; need = [gap - a]; extra = near(gap - a, [10, -10, 100]); break; }
+    // Zehntel
+    case 15: { gap = pick(r, [10, 10, int(r, 6, 9)]); const a = int(r, 2, gap - 2); fixed = [a]; need = [gap - a]; extra = near(gap - a, [-1, 1, 2]); break; }
+    default: { gap = int(r, 21, 100); const a = int(r, Math.ceil(gap * .3), Math.floor(gap * .7)); fixed = [a]; need = [gap - a]; extra = near(gap - a, [10, -10, 1]); }
   }
   extra = [...new Set(extra)].filter(x => !need.includes(x));
-  return { gap, fixed, rods: shuffle(r, [...need, ...extra]), ticks: gap <= 20, label: level >= 3 };
+  return { gap, fixed, rods: shuffle(r, [...need, ...extra]), ticks: gap <= 20, label: level >= 3, ...(level > 14 && { unit: 10 }) };
 }
 
 /** Garten: `n` Samen, das Beet darf höchstens `rows` × `cols` groß sein. `fit` sagt, wie viele Felder in guter Größe auf den Bildschirm passen. */
@@ -132,15 +136,18 @@ export function gate(level, r = Math.random) {
     case 12: n = int(r, 30, 100); left = split(n, n - 10); fixed = [int(r, 10, n - 10)]; ds = [-10, 10, 1]; break;
     case 13: n = int(r, 30, 100); left = r() < .5 ? [n] : split(n, n - 10); fixed = [int(r, 10, n - 12)]; boxes = 1; ds = [-10, 10, 1]; break;
     case 14: { const x = int(r, 4, 40), a = r() < .4 ? 0 : int(r, 2, 20); n = 2 * x + a; left = [n]; if (a) fixed = [a]; boxes = 2; ds = [-1, 2, x]; break; }
-    default: n = int(r, 200, 1000); left = split(n, n - 50); fixed = [int(r, 50, n - 50)]; ds = [-10, 10, 100];
+    case 15: n = int(r, 200, 1000); left = split(n, n - 50); fixed = [int(r, 50, n - 50)]; ds = [-10, 10, 100]; break;
+    // Zehntel
+    case 16: n = int(r, 21, 100); left = split(n, n - 5); fixed = [int(r, 5, n - 5)]; ds = [-10, 10, 1]; break;
+    default: n = int(r, 21, 100); left = r() < .5 ? [n] : split(n, n - 5); fixed = [int(r, 5, n - 6)]; boxes = 1; ds = [-10, 10, 1];
   }
   const need = (n - fixed.reduce((a, v) => a + v, 0)) / (boxes || 1);
-  return { left, fixed, boxes, need, choices: shuffle(r, [...new Set([need, ...ds.map(d => need + d).filter(v => v > 0)])]), dots: level <= 3 };
+  return { left, fixed, boxes, need, choices: shuffle(r, [...new Set([need, ...ds.map(d => need + d).filter(v => v > 0)])]), dots: level <= 3, ...(level > 15 && { unit: 10 }) };
 }
 
 /** Zugbrücke: drüben liegen `far` Früchte, das andere Ufer ist um `diff` Schritte höher oder tiefer. Der eigene Korb braucht `far + diff`. */
 export function lift(level, r = Math.random) {
-  const top = [5, 5, 5, 10, 10, 10, 20, 20, 100, 100, 100, 1000][level], sign = r() < .5 ? -1 : 1; let far, d, step = 1;
+  const top = [5, 5, 5, 10, 10, 10, 20, 20, 100, 100, 100, 1000, 100][level], sign = r() < .5 ? -1 : 1; let far, d, step = 1;
   switch (level) {
     case 0: far = int(r, 1, 3); d = 1; break;
     case 1: far = int(r, 1, 4); d = sign; break;
@@ -153,17 +160,19 @@ export function lift(level, r = Math.random) {
     case 8: far = int(r, 1, 9); d = sign * int(r, 1, 5); step = 10; break;
     case 9: far = int(r, 12, 90); d = sign * int(r, 3, 9); break;
     case 10: far = int(r, 15, 85); d = sign * int(r, 11, 50); break;
-    default: far = int(r, 10, 90); d = sign * int(r, 5, 45); step = 10;
+    case 11: far = int(r, 10, 90); d = sign * int(r, 5, 45); step = 10; break;
+    default: far = int(r, 5, 85); d = sign * int(r, 2, 35); // Zehntel
   }
   far *= step; d *= step; if (far + d < 1 || far + d > top) d = -d;
   if (far + d < 1 || far + d > top) return lift(level, r);
-  return { far, diff: d, need: far + d, max: top, live: level === 0, dots: level <= 4, units: top <= 10 ? [1] : top === 20 ? [10, 1] : level === 8 ? [10] : top === 100 ? [10, 1] : [100, 10] };
+  return { far, diff: d, need: far + d, max: top, live: level === 0, dots: level <= 4, units: top <= 10 ? [1] : top === 20 ? [10, 1] : level === 8 ? [10] : top === 100 ? [10, 1] : [100, 10], ...(level > 11 && { unit: 10 }) };
 }
 
 /** Was die Zaubermaschine aus einer Zahl macht. Mehrere Regeln laufen nacheinander. */
 export const morph = (rules, v) => rules.reduce((a, [op, n]) => op === '+' ? a + n : op === '-' ? a - n : op === '/' ? a / n : a * n, v);
 /** Zaubermaschine: eine Zahlenreihe mit einer Lücke. Der passende Stein entsteht erst in der Maschine. Bei `pairs` ist die Regel geheim, und das Kind sieht nur, was aus drei anderen Zahlen geworden ist. */
 export function magic(level, r = Math.random) {
+  if (level > 16) return shift(r);
   const top = [5, 5, 10, 10, 20, 20, 20, 20, 100, 100, 100, 100, 100, 100, 100, 100, 1000][level], pm = () => r() < .5 ? '+' : '-', ok = v => Number.isInteger(v) && v >= 1 && v <= top;
   const [rows, make] = [
     [[0], () => [['+', 1]]], [[1], () => [['-', 1]]], [[2], () => [[pm(), 1]]], [[2, 4], () => [[pm(), 2]]], [[5], () => [['+', 10]]], [[5, 6], () => [[pm(), int(r, 3, 5)]]], [[6], () => [['*', 2]]],
@@ -180,6 +189,16 @@ export function magic(level, r = Math.random) {
     if (wrong.length < 2) continue; const choices = shuffle(r, [raw, ...wrong.slice(0, level ? 2 : 1)]); let pairs = null;
     if (hidden) { const free = shuffle(r, Array.from({ length: 12 }, (_, k) => (k + 1) * part)).filter(v => v > 1 && !choices.includes(v) && all(v) && morph(rules, v) !== need); if (free.length < 3) continue; pairs = free.slice(0, 3).sort((a, b) => a - b).map(v => [v, morph(rules, v)]); }
     return { seq, missing: [i], rules, raw, choices, pairs, dots: level <= 3, show: level <= 3 || part > 1 && !hidden };
+  }
+}
+/** Mal und geteilt durch 10 und 100. Alles zählt in Hundertsteln, falsche Steine haben das Komma an der falschen Stelle oder eine Ziffer daneben. */
+function shift(r) {
+  const top = 1e5, ok = v => Number.isInteger(v) && v > 0 && v <= top;
+  for (;;) {
+    const rule = pick(r, [['*', 10], ['*', 100], ['/', 10], ['/', 100]]), k = rule[1], g = rule[0] === '*' ? pick(r, [1, 10]) : k === 10 ? pick(r, [10, 100]) : pick(r, [100, 1000]), raw = g * int(r, 2, 99), need = morph([rule], raw), f = v => ok(v) && ok(morph([rule], v)) && v !== need && v !== raw;
+    const G = morph([rule], g), d = G * pick(r, [1, 2, 5]), i = int(r, 1, 4), a = need - i * d; if (!ok(need) || a <= 0 || a + 4 * d > top) continue;
+    const comma = shuffle(r, [raw * 10, raw / 10, raw * 100, raw / 100].filter(f)), next = shuffle(r, [raw + g, raw - g].filter(f)), wrong = [...comma.slice(0, 1), ...next].slice(0, 2); if (wrong.length < 2) continue;
+    return { seq: Array.from({ length: 5 }, (_, n) => a + n * d), missing: [i], rules: [rule], raw, choices: shuffle(r, [raw, ...wrong]), pairs: null, dots: false, show: false, unit: 100 };
   }
 }
 /** Stufen von Waage und Zaubermaschine aus älteren Spielständen auf die heutigen übertragen, in denen neue Stufen dazwischenliegen. */
@@ -325,6 +344,27 @@ export function water(level, r = Math.random) {
   }
 }
 
+/** Ballon und Taucher: ein senkrechter Zahlenstrahl von `lo` bis `hi` in Schritten von `step`, beschriftet alle `every`. Die Wasserlinie ist die Null.
+ * Das Kind steuert von `start` nach `need`. Mit `terms` steht statt der Zahl eine Rechnung auf der Tafel. Mit `ends` ist der Unterschied zwischen Höhe und Tiefe gesucht, zur Wahl stehen `choices`. */
+export function dive(level, r = Math.random) {
+  const line = (lo, hi, step, every, more = {}) => { let need; do need = lo + step * int(r, 0, (hi - lo) / step); while (need % every === 0); return { lo, hi, step, every, start: 0, need, ...more }; };
+  /** Von `a` aus steigen oder sinken, meistens über die Null. */
+  const move = (n, step, every) => { for (;;) { const a = int(r, -n, n), d = int(r, 2, n + 2) * pick(r, [-1, 1]), b = a + d; if (!a || !b || Math.abs(b) > n || a * b > 0 && r() < .6) continue; return { lo: -n * step, hi: n * step, step, every, start: a * step, need: b * step, terms: [a * step, d * step] }; } };
+  switch (level) {
+    case 0: return line(0, 10, 1, 5);
+    case 1: return line(0, 20, 1, 10);
+    case 2: return line(0, 100, 5, 50);
+    case 3: return line(0, 1000, 50, 500);
+    case 4: { const t = line(-5, 5, 1, 5); return r() < .3 ? t : { ...t, need: -Math.abs(t.need) }; }
+    case 5: return move(10, 1, 5);
+    case 6: { const a = int(r, 1, 9), b = -int(r, 1, 9), need = a - b, near = shuffle(r, [...new Set([Math.abs(a + b), need - 1, need + 1, need + 2, Math.max(a, -b)])].filter(v => v > 0 && v !== need)); return { lo: -10, hi: 10, step: 1, every: 5, start: a, ends: [a, b], need, choices: shuffle(r, [need, ...near.slice(0, 3)]) }; }
+    case 7: return r() < .4 ? line(-100, 100, 10, 50) : move(10, 10, 50);
+    // Zehntel. Beim letzten Mal ist ein Ausschnitt mit zwei Ganzen zu sehen, damit die Striche weit genug auseinanderliegen.
+    case 8: return line(0, 20, 1, 10, { unit: 10 });
+    default: { const [lo, hi] = pick(r, [[-20, 0], [-20, 0], [-10, 10]]); let t; do t = line(lo, hi, 1, 10, { unit: 10 }); while (t.need > 0 && r() < .7); return t; }
+  }
+}
+
 export const newSkill = () => ({ l: 0, streak: 0, solved: 0, clean: 0, quit: 0 });
 
 /** So viele Aufgaben ohne Fehlversuch braucht es für die nächste Stufe. Jüngere und Kinder ohne Altersangabe üben länger. */
@@ -343,9 +383,9 @@ export function record(skill, kind, misses, helped = false, age = null) {
 export const giveUp = skill => ({ ...skill, l: Math.max(0, skill.l - 1), streak: 0, quit: (skill.quit || 0) + 1 });
 
 export const AGES = [4, 5, 6, 7, 8, 9, 10, 11, 12];
-export const START = { bridge: [0, 0, 2, 6, 10, 12, 13, 14, 14], garden: [0, 0, 2, 4, 7, 8, 10, 11, 11], animals: [0, 0, 1, 2, 3, 4, 5, 6, 6], steps: [0, 0, 2, 4, 6, 8, 9, 10, 11], gate: [0, 0, 2, 4, 7, 9, 11, 13, 15], lift: [0, 0, 2, 4, 6, 8, 9, 10, 11], magic: [0, 0, 2, 3, 5, 9, 10, 12, 16], wings: [0, 0, 1, 3, 4, 5, 6, 8, 9], drum: [0, 0, 1, 3, 4, 6, 7, 8, 9], stairs: [0, 0, 2, 5, 6, 8, 9, 10, 11], pattern: [0, 0, 1, 3, 4, 5, 6, 7, 7], shapes: [0, 0, 1, 2, 4, 5, 6, 7, 7], market: [0, 0, 0, 2, 4, 6, 7, 8, 8], water: [0, 0, 0, 0, 1, 2, 4, 6, 8] };
+export const START = { bridge: [0, 0, 2, 6, 10, 12, 13, 14, 14], garden: [0, 0, 2, 4, 7, 8, 10, 11, 11], animals: [0, 0, 1, 2, 3, 4, 5, 6, 6], steps: [0, 0, 2, 4, 6, 8, 9, 10, 11], gate: [0, 0, 2, 4, 7, 9, 11, 13, 15], lift: [0, 0, 2, 4, 6, 8, 9, 10, 11], magic: [0, 0, 2, 3, 5, 9, 10, 12, 16], wings: [0, 0, 1, 3, 4, 5, 6, 8, 9], drum: [0, 0, 1, 3, 4, 6, 7, 8, 9], stairs: [0, 0, 2, 5, 6, 8, 9, 10, 11], pattern: [0, 0, 1, 3, 4, 5, 6, 7, 7], shapes: [0, 0, 1, 2, 4, 5, 6, 7, 7], market: [0, 0, 0, 2, 4, 6, 7, 8, 8], water: [0, 0, 0, 0, 1, 2, 4, 6, 8], dive: [0, 0, 0, 1, 2, 4, 5, 6, 8] };
 /** Arten, die nicht von Anfang an kommen: ab diesem Alter oder sobald eine andere Art (`after`) Stufe `l` erreicht hat. */
-export const LATER = { magic: { age: 6, after: 'steps', l: 4 }, market: { age: 6, after: 'gate', l: 4 }, water: { age: 7, after: 'garden', l: 4 } };
+export const LATER = { magic: { age: 6, after: 'steps', l: 4 }, market: { age: 6, after: 'gate', l: 4 }, water: { age: 7, after: 'garden', l: 4 }, dive: { age: 7, after: 'steps', l: 6 } };
 /** Darf diese Art schon kommen? Wer dort bereits weiter ist, behält sie. */
 export const ready = (kind, { age, skills }) => { const w = LATER[kind]; return !w || age >= w.age || skills[w.after].l >= w.l || skills[kind].l >= 2; };
 /** Setzt die Startstufen passend zum Alter, aber nur für Aufgaben, die das Kind noch nicht gespielt hat. Eine erreichte Stufe ändert sich dadurch nie. */
@@ -359,7 +399,7 @@ export const oldBridge = (l, age) => age && age <= 6 ? START.bridge[AGES.indexOf
 
 /** Ohne Altersangabe starten neue Orte etwas leichter als das, was das Kind anderswo schon kann. */
 export function startLevel(skills, kind, age = null) {
-  if (age || skills[kind].solved || skills[kind].quit) return skills[kind].l;
-  const o = Object.entries(skills).filter(([k, s]) => k !== kind && s.solved).map(([k, s]) => s.l / MAX[k]);
-  return Math.max(skills[kind].l, o.length ? Math.max(0, Math.floor(Math.max(...o) * MAX[kind]) - 1) : 0);
+  if (age || skills[kind].solved || skills[kind].quit) return skills[kind].l; const top = k => START[k].at(-1); // Was darüber liegt, ist Zugabe und kein Maß für andere Arten.
+  const o = Object.entries(skills).filter(([k, s]) => k !== kind && s.solved).map(([k, s]) => Math.min(1, s.l / top(k)));
+  return Math.max(skills[kind].l, o.length ? Math.max(0, Math.floor(Math.max(...o) * top(kind)) - 1) : 0);
 }
