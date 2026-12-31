@@ -45,6 +45,7 @@ Diese Zuordnung ist eine Einschätzung und kein geprüfter Lehrplan.
 | Garten | 1 | 1 | 3 | 5 | 8 | 9 | 11 | 12 | 12 |
 | Tiere | 1 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 7 |
 | Marktstand | – | – | 1 | 3 | 5 | 7 | 8 | 9 | 9 |
+| Wasserwerk | – | – | – | 1 | 2 | 3 | 5 | 7 | 9 |
 
 Ohne Altersangabe beginnt eine neue Aufgabe etwas leichter als das, was das Kind bei anderen Aufgaben schon kann.
 
@@ -257,3 +258,20 @@ Er kommt erst, wenn das Kind mindestens 6 ist oder bei der Waage Stufe 5 erreich
 10. Preis mal Menge mit Komma
 
 Jede Münze darf beliebig oft auf den Teller, höchstens zwölf passen darauf. Die kleinste Münze geht immer auf, deshalb gibt es keine Sackgasse. Wer mehr als drei Münzen mehr braucht als nötig, bekommt den Stern, die Aufgabe zählt aber nicht für den Aufstieg. Mit 12 Jahren beginnt das Kind auf Stufe 9 und hat noch eine Stufe vor sich.
+
+### Wasserwerk (`water`)
+
+Es kommt erst, wenn das Kind mindestens 7 ist oder im Garten Stufe 5 erreicht hat (`LATER` in `js/math.js`).
+
+1. Die Hälfte füllen
+2. Viertel füllen
+3. Achtel füllen
+4. Drittel, Fünftel und Sechstel füllen
+5. Gleich viel in anderen Teilen, zum Beispiel 1/2 in einem Rohr aus acht Teilen
+6. Drei Brüche vergleichen
+7. Bis zum Ganzen auffüllen
+8. Plus und minus mit gleichem Nenner
+9. Plus und minus mit Halben, Vierteln und Achteln
+10. Bruchteil einer Menge, zum Beispiel 3/4 von 20
+
+Auf den ersten beiden Stufen steht neben dem Bruch ein Kreisbild. Auf Stufe 6 sind die beiden vollsten Fässer mindestens 8 Hundertstel auseinander, damit der Unterschied zu sehen ist. Ergebnisse über einem Ganzen kommen nicht vor. Mit 12 Jahren beginnt das Kind auf Stufe 9 und hat noch eine Stufe vor sich.

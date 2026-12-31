@@ -17,7 +17,7 @@ flowchart LR
   space --> station[station.js<br>Schweben, Reparieren, Freund]
   sea --> station
   station --> tasks
-  world --> tasks[tasks.js mit<br>puzzles, obstacles,<br>machines, jungle,<br>stairs, shapes, market]
+  world --> tasks[tasks.js mit<br>puzzles, obstacles,<br>machines, jungle,<br>stairs, shapes, market, water]
   world --> lands[lands.js<br>Inseln und Landschaften]
   world --> friends[friends.js<br>Tierfreunde]
   world --> next[next.js<br>Was ist als Nächstes dran?]
@@ -72,6 +72,7 @@ npm test    # Tests mit dem eingebauten Testlauf von Node
 | `test/math.test.js` | Jede Aufgabe ist lösbar, die Treppe hat keine Sackgasse, Zahlenräume wachsen langsam, Stufen steigen und fallen richtig |
 | `test/forms.test.js` | Muster und Formen haben genau eine Lösung, auch wenn man bei Mustern längere Regeln mitdenkt, Teile füllen das Loch genau |
 | `test/market.test.js` | Jeder Einkauf geht auf, keine Münze führt in eine Sackgasse, Beträge haben das Komma der Sprache |
+| `test/water.test.js` | Jeder Bruch lässt sich im Rohr genau füllen, bei Karten und Fässern ist genau eine Wahl richtig |
 | `test/space.test.js` | Rakete für jedes Kind, Reparaturen der Station, Spielstand vom Mars |
 | `test/lands.test.js` | Inseln überdecken sich nicht, jeder Bereich und jede Truhe ist erreichbar |
 | `test/park.test.js` | Geräte auf dem Spielplatz und Schienen der Achterbahn |

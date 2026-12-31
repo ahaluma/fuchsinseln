@@ -3,7 +3,7 @@ export const int = (r, a, b) => a + Math.floor(r() * (b - a + 1));
 export const pick = (r, a) => a[Math.floor(r() * a.length)];
 export const shuffle = (r, a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = int(r, 0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-export const MAX = { bridge: 14, garden: 11, animals: 6, steps: 11, gate: 15, lift: 11, magic: 16, wings: 9, drum: 9, stairs: 11, pattern: 7, shapes: 7, market: 9 };
+export const MAX = { bridge: 14, garden: 11, animals: 6, steps: 11, gate: 15, lift: 11, magic: 16, wings: 9, drum: 9, stairs: 11, pattern: 7, shapes: 7, market: 9, water: 9 };
 
 /** Findet Stäbe, deren Summe genau `goal` ergibt, oder null. */
 export function subset(rods, goal) {
@@ -294,6 +294,37 @@ export const fewest = (coins, v) => [...coins].reverse().reduce((n, c) => { cons
 /** Die größte Münze, die noch passt. Weil die kleinste immer aufgeht, führt kein angenommener Schritt in eine Sackgasse. */
 export const nextCoin = (coins, rest) => coins.findLast(c => c <= rest) ?? null;
 
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+/** Wasserwerk: Das Wasser muss genau so hoch steigen, wie der Bruch auf der Tafel sagt. `mode` ist die Art zu antworten:
+ * fill = das Rohr aus `d` Teilen bis `need` füllen, die Tafel zeigt `terms` mit `op` dazwischen,
+ * tanks = von drei Fässern mit den Brüchen `tanks` das vollste öffnen,
+ * rest = im Rohr sind schon `have` von `d` Teilen, aus `choices` kommt der fehlende Bruch dazu,
+ * part = der Bruch `terms[0]` von `n` Litern, `choices` sind Zahlen. */
+export function water(level, r = Math.random) {
+  const fill = (terms, d, need, op = null) => ({ mode: 'fill', terms, op, d, need });
+  switch (level) {
+    case 0: { const [a, b, d] = pick(r, [[1, 2, 2], [1, 2, 4], [2, 2, 2]]); return fill([[a, b]], d, a * d / b); }
+    case 1: { const a = pick(r, [1, 2, 3, 3, 4]); return fill([[a, 4]], 4, a); }
+    case 2: { const a = int(r, 1, 8); return fill([[a, 8]], 8, a); }
+    case 3: { const d = pick(r, [3, 5, 5, 6, 6]), a = int(r, 1, d - 1); return fill([[a, d]], d, a); }
+    // Gleich viel in einem anders geteilten Rohr, feiner oder gröber
+    case 4: { const [a, b, d] = pick(r, [[1, 2, 4], [1, 2, 6], [1, 2, 8], [1, 2, 10], [1, 3, 6], [2, 3, 6], [1, 3, 9], [2, 3, 9], [1, 4, 8], [3, 4, 8], [2, 5, 10], [3, 5, 10], [4, 5, 10], [2, 4, 2], [4, 6, 3], [2, 6, 3], [6, 8, 4], [2, 8, 4], [4, 10, 5], [6, 10, 5]]); return fill([[a, b]], d, a * d / b); }
+    // Gleiche Nenner, gleiche Zähler oder beides verschieden
+    case 5: for (;;) {
+      const kind = int(r, 0, 2), d = pick(r, [4, 5, 6, 8]), a = int(r, 1, 3), t = Array.from({ length: 3 }, () => kind === 0 ? [int(r, 1, d - 1), d] : kind === 1 ? [a, pick(r, [2, 3, 4, 5, 6, 8, 10])] : (b => [int(r, 1, b - 1), b])(pick(r, [2, 3, 4, 5, 6, 8])));
+      const tanks = t.sort((x, y) => x[0] / x[1] - y[0] / y[1]), v = tanks.map(([x, y]) => x / y); if (v[2] >= 1 || v[1] - v[0] < .08 || v[2] - v[1] < .08) continue; return { mode: 'tanks', tanks, choices: shuffle(r, tanks) };
+    }
+    case 6: { const d = pick(r, [4, 5, 6, 8, 10, 12]), have = int(r, 1, d - 1), need = d - have, wrong = [...new Set([have, need - 1, need + 1, need + 2, need - 2])].filter(v => v > 0 && v < d && v !== need); return { mode: 'rest', d, have, need, choices: shuffle(r, [need, ...shuffle(r, wrong).slice(0, 3)].map(v => [v, d])) }; }
+    case 7: { const d = pick(r, [5, 6, 8, 10]); if (r() < .5) { const n = int(r, 3, d), a = int(r, 1, n - 1); return fill([[a, d], [n - a, d]], d, n, '+'); } const a = int(r, 3, d), c = int(r, 1, a - 1); return fill([[a, d], [c, d]], d, a - c, '-'); }
+    // Halbe, Viertel und Achtel gemischt. Das Rohr ist schon so fein geteilt wie der kleinere Bruch.
+    case 8: for (;;) { const d = pick(r, [4, 8, 8]), b = pick(r, d === 4 ? [2] : [2, 4]), x = [int(r, 1, b - 1), b], y = [int(r, 1, d - 1), d], [p, q] = r() < .5 ? [x, y] : [y, x], op = pick(r, ['+', '-']), v = p[0] * d / p[1] + (op === '+' ? 1 : -1) * q[0] * d / q[1]; if (y[0] % 2 === 0 || v < 1 || v > d) continue; return fill([p, q], d, v, op); }
+    default: {
+      const b = pick(r, [2, 3, 4, 5, 6, 8, 10]), a = b === 2 ? 1 : pick(r, Array.from({ length: b - 1 }, (_, i) => i + 1).filter(v => gcd(v, b) === 1)), q = int(r, 2, Math.min(10, Math.floor((b === 10 ? 100 : 60) / b))), n = b * q, need = a * q;
+      const near = shuffle(r, [...new Set([q, n - need, need + q, need - q, need + 1, need - 1, need + 2])].filter(v => v > 0 && v <= n && v !== need)); return { mode: 'part', terms: [[a, b]], n, need, choices: shuffle(r, [need, ...near.slice(0, 3)]) };
+    }
+  }
+}
+
 export const newSkill = () => ({ l: 0, streak: 0, solved: 0, clean: 0, quit: 0 });
 
 /** So viele Aufgaben ohne Fehlversuch braucht es für die nächste Stufe. Jüngere und Kinder ohne Altersangabe üben länger. */
@@ -312,9 +343,9 @@ export function record(skill, kind, misses, helped = false, age = null) {
 export const giveUp = skill => ({ ...skill, l: Math.max(0, skill.l - 1), streak: 0, quit: (skill.quit || 0) + 1 });
 
 export const AGES = [4, 5, 6, 7, 8, 9, 10, 11, 12];
-export const START = { bridge: [0, 0, 2, 6, 10, 12, 13, 14, 14], garden: [0, 0, 2, 4, 7, 8, 10, 11, 11], animals: [0, 0, 1, 2, 3, 4, 5, 6, 6], steps: [0, 0, 2, 4, 6, 8, 9, 10, 11], gate: [0, 0, 2, 4, 7, 9, 11, 13, 15], lift: [0, 0, 2, 4, 6, 8, 9, 10, 11], magic: [0, 0, 2, 3, 5, 9, 10, 12, 16], wings: [0, 0, 1, 3, 4, 5, 6, 8, 9], drum: [0, 0, 1, 3, 4, 6, 7, 8, 9], stairs: [0, 0, 2, 5, 6, 8, 9, 10, 11], pattern: [0, 0, 1, 3, 4, 5, 6, 7, 7], shapes: [0, 0, 1, 2, 4, 5, 6, 7, 7], market: [0, 0, 0, 2, 4, 6, 7, 8, 8] };
+export const START = { bridge: [0, 0, 2, 6, 10, 12, 13, 14, 14], garden: [0, 0, 2, 4, 7, 8, 10, 11, 11], animals: [0, 0, 1, 2, 3, 4, 5, 6, 6], steps: [0, 0, 2, 4, 6, 8, 9, 10, 11], gate: [0, 0, 2, 4, 7, 9, 11, 13, 15], lift: [0, 0, 2, 4, 6, 8, 9, 10, 11], magic: [0, 0, 2, 3, 5, 9, 10, 12, 16], wings: [0, 0, 1, 3, 4, 5, 6, 8, 9], drum: [0, 0, 1, 3, 4, 6, 7, 8, 9], stairs: [0, 0, 2, 5, 6, 8, 9, 10, 11], pattern: [0, 0, 1, 3, 4, 5, 6, 7, 7], shapes: [0, 0, 1, 2, 4, 5, 6, 7, 7], market: [0, 0, 0, 2, 4, 6, 7, 8, 8], water: [0, 0, 0, 0, 1, 2, 4, 6, 8] };
 /** Arten, die nicht von Anfang an kommen: ab diesem Alter oder sobald eine andere Art (`after`) Stufe `l` erreicht hat. */
-export const LATER = { magic: { age: 6, after: 'steps', l: 4 }, market: { age: 6, after: 'gate', l: 4 } };
+export const LATER = { magic: { age: 6, after: 'steps', l: 4 }, market: { age: 6, after: 'gate', l: 4 }, water: { age: 7, after: 'garden', l: 4 } };
 /** Darf diese Art schon kommen? Wer dort bereits weiter ist, behält sie. */
 export const ready = (kind, { age, skills }) => { const w = LATER[kind]; return !w || age >= w.age || skills[w.after].l >= w.l || skills[kind].l >= 2; };
 /** Setzt die Startstufen passend zum Alter, aber nur für Aufgaben, die das Kind noch nicht gespielt hat. Eine erreichte Stufe ändert sich dadurch nie. */
