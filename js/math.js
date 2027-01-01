@@ -75,6 +75,9 @@ export function garden(level, r = Math.random, fit = { rows: 12, cols: 12 }) {
 /** So viele Felder hat ein Beet bis Reihe `a` und Spalte `b`. Im Zählbeet ist das die Stelle der letzten Blume, sonst die Ecke eines Rechtecks. */
 export const gardenArea = (g, a, b) => !(a * b) ? 0 : g.count ? (a - 1) * g.cols + b : a * b;
 export const gardenOk = (g, a, b) => gardenArea(g, a, b) === g.n && a <= g.rows && b <= g.cols && (!g.fixed || a === g.fixed);
+/** Wie viele Samen nach `time` Sekunden schon im Beet liegen, und wie viele dann noch im Sack sind. */
+export const sown = (area, time) => Math.max(0, Math.min(area, Math.ceil(time * area * 2)));
+export const seedsLeft = (n, out) => Math.max(0, n - out);
 
 /** Tiere: `n` Kirschen gerecht an `k` Tiere. Ab Stufe 3 verteilt das Kind Runde für Runde eine Handvoll an jedes Tier, `choices` sind die Größen. */
 export function animals(level, r = Math.random) {

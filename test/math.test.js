@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { AGES, MAX, rounds, forAge, animals, bridge, garden, gardenArea, gardenOk, giveUp, newSkill, gate, drum, flipX, flipY, lift, magic, morph, olderLevel, sameTile, wings, oldBridge, record, startLevel, steps, subset, fillRows, stairs, deadEnd } from '../js/math.js';
+import { AGES, MAX, rounds, forAge, animals, bridge, garden, gardenArea, gardenOk, seedsLeft, sown, giveUp, newSkill, gate, drum, flipX, flipY, lift, magic, morph, olderLevel, sameTile, wings, oldBridge, record, startLevel, steps, subset, fillRows, stairs, deadEnd } from '../js/math.js';
 const each = (kind, f) => { for (let l = 0; l <= MAX[kind]; l++) for (let i = 0; i < 2000; i++) f(l); };
 
 test('jede Brücke ist lösbar und nie schon fertig', () => each('bridge', l => {
@@ -102,4 +102,7 @@ test('Garten: erst zählen, dann Reihen, der Zahlenraum wächst langsam', () => 
   const top = [3, 5, 10, 20, 10, 12, 16, 25, 48, 90, 90, 144]; assert.equal(top.length, MAX.garden + 1);
   each('garden', l => { const g = garden(l); assert.ok(g.n > 0 && g.n <= top[l], `${l} ${g.n}`); assert.equal(!!g.count, l < 4); assert.equal(g.live, l < 7); });
   assert.equal(gardenArea({ count: true, cols: 5 }, 2, 2), 7); assert.equal(gardenArea({ cols: 5 }, 2, 2), 4); assert.equal(gardenArea({ count: true, cols: 5 }, 0, 0), 0);
+});
+test('jeder Samen im Beet fehlt im Sack', () => {
+  for (let n = 1; n <= 12; n++) { for (let k = 0; k <= n; k++) assert.equal(seedsLeft(n, k) + k, n); assert.equal(seedsLeft(n, n + 3), 0); let last = n; for (let t = 0; t <= .65; t += .01) { const left = seedsLeft(n, sown(n, t)); assert.ok(left <= last); last = left; } assert.equal(last, 0); assert.equal(seedsLeft(n, sown(n, 0)), n); }
 });

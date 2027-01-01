@@ -3,7 +3,7 @@ import { PETS, drawFox, num, rod, rr, spr } from './art.js';
 import { sfx } from './audio.js';
 import { G, Scene, burst, clamp, earn, ease, go, lerp, near, reward, size } from './core.js';
 import { deci } from './i18n.js';
-import { MAX, animals, bridge, garden, gardenArea, gardenOk, giveUp, record, rounds, startLevel, subset } from './math.js';
+import { MAX, animals, bridge, garden, gardenArea, gardenOk, giveUp, record, rounds, seedsLeft, sown, startLevel, subset } from './math.js';
 import { LOOKS } from './lands.js';
 import { trail } from './next.js';
 import { due, learn, newPractice, repeated, today, unlike } from './practice.js';
@@ -237,15 +237,16 @@ export class Garden extends Puzzle {
       const grow = this.bloom > 0 ? clamp((T - this.bloom) * 4 - (i + j) * .3, 0, 1) : 0;
       if (grow > 0) spr(ctx, 'fl' + (count ? 0 : i % 5), x + c / 2, y + c * .92, c / 46 * (grow + Math.sin(grow * Math.PI) * .3));
       else if (count && k === area - 1) num(ctx, area, x + c / 2, y + c / 2, c * .56, '#fffaf0'); // Die letzte Blume trägt die Zahl, bis zu der gezählt wurde.
-      else if (this.shown && (live || (T - this.since) * area * 2 > k)) spr(ctx, 'seed', x + c / 2, y + c / 2, c / 40);
+      else if (this.shown && (live || sown(area, T - this.since) > k)) spr(ctx, 'seed', x + c / 2, y + c / 2, c / 40);
     }
     if (this.bloom < 0 && area) { edge(); ctx.setLineDash([12, 9]); ctx.lineWidth = 5; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.setLineDash([]); }
     if (fixed) for (const y of [oy - 8, oy + rows * c + 8]) for (let x = ox; x <= ox + cols * c; x += 26) spr(ctx, 'rock', x, y + 8, .36);
     if (!live) { const f = clamp(c * .6, 24, 38), chip = (t, x, y) => { rr(ctx, x - f * .72, y - f * .62, f * 1.44, f * 1.24, f * .5); ctx.fillStyle = '#fffaf0'; ctx.fill(); num(ctx, t, x, y, f); }; if (b) chip(b, ox + b * c / 2, oy - f * .95); if (a) chip(a, Math.max(f * .8 + 4, ox - f * 1.1), oy + a * c / 2); }
     const { x: hx, y: hy } = this.handle(L); if (this.bloom < 0) { ctx.beginPath(); ctx.arc(hx, hy, 19 * s + Math.sin(T * 4) * 2, 0, TAU); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = '#24405a'; ctx.stroke(); }
-    // Die Zahl auf dem Sack bleibt stehen: So viele Blumen werden es. Nur die Samen darüber werden weniger.
-    const left = this.shown ? Math.max(0, n - area) : n, jump = less && !this.drag && this.busy ? Math.abs(Math.sin(T * 9)) * 12 : 0;
-    spr(ctx, 'sack', L.sx, L.sy - jump, 1.15 * s); num(ctx, n, L.sx, L.sy - jump - 36 * s, 42 * s);
+    // Jeder Samen im Beet fehlt im Sack: Zahl, Samen darüber und der Sack selbst werden kleiner.
+    // Bei großen Beeten wird erst nach dem Loslassen gesät. Vorher bleibt die Zahl stehen, sonst verriete sie die Lösung.
+    const left = seedsLeft(n, this.shown ? live ? area : sown(area, T - this.since) : 0), jump = less && !this.drag && this.busy ? Math.abs(Math.sin(T * 9)) * 12 : 0;
+    spr(ctx, 'sack', L.sx, L.sy - jump, 1.15 * s, { sy: .74 + .26 * left / n }); num(ctx, left, L.sx, L.sy - jump - (27 + 9 * left / n) * s, 42 * s);
     if (n <= 20) for (let i = 0; i < left; i++) spr(ctx, 'seed', L.sx + ((i % 5) - 2) * 21 * s, L.sy - jump - (104 + Math.floor(i / 5) * 22) * s, .85 * s);
     drawFox(ctx, G.P.look, this.mood, L.fx, L.sy - (this.bloom > 0 ? Math.abs(Math.sin(T * 7)) * 18 : 0), .85 * s, { flip: -1, sy: 1 + Math.sin(T * 3) * .015 });
     if (this.bloom > 0) { const k = clamp((T - this.bloom - .3) * 3, 0, 1), f = 62 * s * (k + Math.sin(k * Math.PI) * .25), y = Math.min(oy + a * c + 52 * s, H - G.bottom - 44 * s); if (k) { rr(ctx, ox + wide * c / 2 - f * 1.05, y - f * .64, f * 2.1, f * 1.28, f * .5); ctx.fillStyle = '#fffaf0'; ctx.fill(); num(ctx, n, ox + wide * c / 2, y, f); } }

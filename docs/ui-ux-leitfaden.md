@@ -126,7 +126,8 @@ Ein Zeichen behält überall dieselbe Bedeutung. Der Haken kommt nur dort vor, w
 
 ### Beet im Garten
 
-- Die Zahl auf dem Sack bleibt die ganze Zeit gleich: So viele Blumen werden es. Nur die Samen über dem Sack werden weniger.
+- Jeder Samen im Beet fehlt im Sack. Die Zahl auf dem Sack sagt, wie viele Samen noch darin sind, und der Sack wird flacher. Ist er leer, steht dort 0, und unter dem fertigen Beet erscheint die ganze Zahl.
+- Auf den Stufen, auf denen das Kind das Beet zuerst aufzieht, zählt der Sack erst beim Säen nach dem Loslassen herunter. Sonst verriete er die Lösung. Beim nächsten Versuch sind alle Samen wieder im Sack.
 - Auf den Zählstufen liegt der weiße Punkt auf dem nächsten freien Feld. Ein Tipp pflanzt eine Blume, und auf der letzten steht, wie viele es schon sind.
 - Ein Tipp auf den weißen Punkt ist genau ein Schritt, auch wenn der Finger etwas rutscht. Beim Ziehen folgt die Ecke des Beets dem Finger.
 - Auf den Stufen, auf denen die Samen sofort ins Beet wandern, ändert ein Tipp auf gesäte Felder nichts.
