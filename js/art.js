@@ -209,8 +209,6 @@ const S = {
   bDress: [100, 104, 50, 50, btn('#c99cff', `<path d="M-11 -20Q0 -12 11 -20L29 -9L21 6L14 2V24H-14V2L-21 6L-29 -9Z" fill="#fff" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`)],
   bNext: [100, 104, 50, 50, btn('#fffaf0', `<path d="M-8 -20L14 0L-8 20" ${line}/>`)],
   bParents: [100, 104, 50, 50, btn('#fffaf0', `<g transform="scale(2.3) translate(-11.6 -12)" fill="none" stroke="${INK}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="6" r="3.500"/><circle cx="17.500" cy="10" r="2.500"/><path d="M2 21v-4q0-5 6-5 4 0 5.500 3M13.500 21v-2q0-4 4-4t4 4v2"/></g>`)],
-  bSound: [100, 104, 50, 50, btn('#fffaf0', `<path d="M-20 -7H-10L3 -19V19L-10 7H-20Z" fill="${INK}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M12 -9Q18 0 12 9M20 -17Q31 0 20 17" ${line}/>`)],
-  bMute: [100, 104, 50, 50, btn('#e4e4e4', `<path d="M-20 -7H-10L3 -19V19L-10 7H-20Z" fill="${INK}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M13 -8L27 8M27 -8L13 8" ${line}/>`)],
   // Orte in der Navigation: jedes Symbol ist eine kleine Landschaft.
   iGarden: [100, 104, 50, 50, place('#bfe8f5', '#7ccf6d', g(-20, 24, .8, flower('#ff8fb1')) + g(20, 24, .8, flower('#c99cff')) + g(0, 32, 1.05, flower('#ffd23f')))],
   iWood: [100, 104, 50, 50, place('#bfe8f5', '#5fbb74', g(-17, 22, .46, fir('#2c8a63')) + g(18, 22, .4, fir('#3a9c72')) + g(2, 32, .52, fir('#2c8a63')))],
@@ -264,7 +262,7 @@ export const loadItem = (k, q) => q && S[k] ? raster(`${k}*${q}`, finer(k, S[k],
 /** Umriss eines Tieres für das Freundebuch, solange das Kind es noch nicht kennt. */
 const shadow = (k, from = k + '-smile', col = 'rgba(36,64,90,.55)') => { const i = cache.get(from); if (!i) return; const c = document.createElement('canvas'); c.width = i.c.width; c.height = i.c.height; const x = c.getContext('2d'); x.drawImage(i.c, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height); cache.set(k + '-shadow', { ...i, c }); };
 /** Nur die Bilder des Startbilds und weitere aus `more`, damit das Spiel schnell erscheint. Den Rest holt loadArt(). */
-export const loadTitle = more => Promise.all(['cloud', 'balloon', 'boat', 'hand', 'bParents', 'bSound', 'bMute', ...more].filter(has).map(k => raster(k, S[k])));
+export const loadTitle = more => Promise.all(['cloud', 'balloon', 'boat', 'hand', 'bParents', ...more].filter(has).map(k => raster(k, S[k])));
 export const loadArt = async () => { await Promise.all(Object.entries(S).map(([k, v]) => raster(k, v))); FOLK.forEach(k => shadow(k)); shadow('rocket', 'rocket'); for (const k of [...Object.keys(SHIP), 'house1', 'house2', 'house3', 'house4', 'house5']) shadow(k, k, 'rgba(255,255,255,.75)'); for (const k of [...HATS, ...Object.keys(ACC)]) shadow(k, k, 'rgba(36,64,90,.2)'); };
 const FACES = ['smile', 'joy', 'oh'], foxKey = (m, look) => `fox-${m}-${look.scarf}-${look.hat}-${look.eyes}-${look.neck}-${look.feet}`, worn = [], shown = {};
 /** Zeichnet den Fuchs mit seiner Kleidung vor. Nur die letzten acht Kombinationen bleiben im Speicher. */

@@ -18,7 +18,6 @@ class Title extends Scene {
   seats() { const { W, H } = G, tall = H > W * 1.15, s = tall ? Math.min(W / 330, H / 900) : Math.min(W / 760, H / 400); return [0, 1, 2].map(i => tall ? { x: W / 2 + (i === 0 ? 0 : i === 1 ? -88 : 88) * s, y: H * (i === 0 ? .5 : .76), s: 1.08 * s } : { x: W / 2 + (i - 1) * 215 * s, y: H * .74, s: 1.3 * s }); }
   parents() { return this.corner('bParents', () => {}, true); }
   onParents(x, y) { const g = this.parents(); return Math.hypot(x - g.x, y - g.y) < g.r + 8; }
-  buttons() { return [{ ...this.corner(store.sound ? 'bSound' : 'bMute', () => { store.sound = !store.sound; setSound(store.sound); save(); }) }]; }
   down(x, y) {
     if (this.press = this.onParents(x, y)) return;
     const i = this.seats().findIndex(p => Math.abs(x - p.x) < 80 * p.s && y < p.y + 40 * p.s && y > p.y - 160 * p.s); if (i < 0 || G.wipe || this.on !== undefined) return;
@@ -26,7 +25,7 @@ class Title extends Scene {
   }
   /** Erst beim Loslassen, damit derselbe Tipp nicht schon eine Taste der Frage trifft. */
   up(x, y) { const open = this.press && this.onParents(x, y) && !G.wipe; this.press = false; if (open) openParents(P => { G.P = P; loadFox(P.look); play(); }); }
-  /** Name und Untertitel oben zwischen den beiden Knöpfen. */
+  /** Name und Untertitel oben in der Mitte, mit Platz für das Eltern-Symbol. */
   sign() {
     const g = this.parents(), L = t(), max = (g.x - g.r - 14 - G.W / 2) * 2, y = g.y;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#fffaf0';

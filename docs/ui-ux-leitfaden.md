@@ -15,7 +15,7 @@ Der Maßstab ist ein Kind, das noch nicht liest und das Gerät allein in der Han
 
 | Bildschirm | Inhalt | Wichtige Knöpfe |
 | --- | --- | --- |
-| Startbild | Name des Spiels mit Untertitel, drei Füchse auf Inseln, darunter die Namen | Ton oben links, Eltern-Symbol (Groß und Klein, wie in Yantra) oben rechts |
+| Startbild | Name des Spiels mit Untertitel, drei Füchse auf Inseln, darunter die Namen | Eltern-Symbol (Groß und Klein, wie in Yantra) oben rechts |
 | Inselwelt | Fuchs, Orte, Tiere, Hindernisse | Zurück, Freundebuch und Sterne oben links, Orte am Rand, Tasche, Kleiderschrank und weite Ansicht unten rechts auf der Heimatinsel |
 | Aufgabe | Szene oben, Auswahl in einem hellen Feld unten | Haus oben links |
 | Schmücken | Heimatinsel mit Tasche unten | Haken oben rechts, weite Ansicht oben links, Pfeile zum Blättern |
@@ -174,7 +174,7 @@ Bei Stäben und Blöcken stimmt die Länge immer genau: Block 3 ist dreimal so l
 
 ### Startbild
 
-- Name und Untertitel stehen oben zwischen den Knöpfen für Ton und Eltern. Sie folgen der Sprache und werden kleiner, wenn der Platz nicht reicht.
+- Name und Untertitel stehen oben in der Mitte, rechts daneben das Eltern-Symbol. Sie folgen der Sprache und werden kleiner, wenn der Platz nicht reicht.
 - Unter dem Symbol auf dem Home-Bildschirm steht nur der Name, der Untertitel wäre dort zu lang.
 
 ### Schrift und Ziffern
@@ -198,7 +198,7 @@ Bei Stäben und Blöcken stimmt die Länge immer genau: Block 3 ist dreimal so l
 
 - Kurze, weiche Töne aus einer Fünftonleiter, dazu leise Zufallsmusik. Längere Stäbe klingen tiefer.
 - Fehlversuche klingen lustig oder leise, nie wie ein Alarm.
-- Der Ton lässt sich auf dem Startbild und im Elternbereich ausschalten.
+- Der Ton lässt sich nur im Elternbereich ausschalten, damit Kinder ihn nicht aus Versehen abstellen.
 - Bei der Trommel hört und sieht das Kind jeden Schlag. Nach der Antwort erscheinen die Schläge als Punkte.
 
 ## Elternbereich
