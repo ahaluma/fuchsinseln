@@ -74,7 +74,7 @@ Der ganze Spielstand liegt als ein JSON-Objekt in `localStorage` unter dem Schl�
 | `house` | 0 bis 5 | Höchste Stufe des Hauses, die das Kind schon gesehen hat |
 | `hut` | Zahl unter `house` oder `null` | Ausgesuchtes kleineres Haus. `null` bedeutet das größte |
 | `pos` | `{ x, y }` oder `null` | Letzter Standort. `null` bedeutet vor dem Haus |
-| `map` | 5 | Fassung der Weltkarte |
+| `map` | 6 | Fassung der Weltkarte |
 | `steps` | 4 | Fassung der Stufen |
 | `guests` | Objekt | Altes Feld aus der ersten Version, wird nicht mehr benutzt |
 
@@ -120,7 +120,7 @@ Das Beispiel ist gekürzt. Fehlende Felder ergänzt das Spiel beim Laden.
 | Erkennung | Was passiert |
 | --- | --- |
 | Eine Aufgabe fehlt in `skills` | Sie beginnt auf der Stufe, die zum Alter passt, ohne Alter auf 0 |
-| `map` ist nicht 5 | `pos` und `broken` werden geleert, weil Inseln oder Felswände anders liegen |
+| `map` ist nicht 6 | `pos` und `broken` werden geleert, weil Inseln oder Felswände anders liegen |
 | `steps` ist nicht 2, 3 oder 4 | Die alte Brückenstufe wird umgerechnet. Bis 6 Jahre beginnt sie neu nach Alter |
 | `steps` ist nicht 3 oder 4 | Die Stufen von Waage und Zaubermaschine werden auf die Zählung mit den neuen Stufen umgerechnet |
 | `steps` ist nicht 4 | Die Stufe des Gartens wird mit `olderGarden()` umgerechnet. Wer bei gleichen Reihen war, beginnt etwas früher. Ein noch nicht gespielter Garten beginnt nach Alter |
@@ -158,12 +158,12 @@ Eltern können alle drei Plätze übertragen. Der Code ist der Spielstand als JS
 | `isle` | Insel aus `BASE` |
 | `look` | Aussehen aus `LOOKS` |
 | `landing` | Seite, an der das Boot anlegt, `west` oder `east` |
-| `rivers` | Einschnitte mit `x` und Neigung `lean` |
-| `walls` | Felswände im Bereich `in` auf der Höhe `y` |
-| `obstacles` | `{ id, by, river, y }` in einem Einschnitt oder `{ id, by, in, x }` an einer Wand |
+| `rivers` | Einschnitte: `path`, eine Linie aus Punkten, oder `ring` `[x, y, rx, ry]`, ein Graben rundherum |
+| `walls` | Felswände: waagerecht durch den Punkt `[x, y]`, bis zum nächsten Einschnitt oder Ufer |
+| `obstacles` | `{ id, by, river, y, near }` in einem Einschnitt oder `{ id, by, wall, x }` an einer Wand. `near` wählt die Stelle, wenn der Einschnitt die Höhe mehrmals kreuzt |
 | `chests` | Truhen mit `id`, `x`, `y` und auf Wunsch festem `gift` |
 
-`x` zählt vom Anleger ins Landesinnere, alle Maße gehen von der Inselmitte aus.
+Die Bereiche einer Insel berechnet `region()` aus dem, was Einschnitte und Wände trennen. Sie stehen nicht im Spielstand und dürfen sich ändern, die `id` eines Hindernisses nicht. `x` zählt vom Anleger ins Landesinnere, alle Maße gehen von der Inselmitte aus.
 
 `by` ist die Art der Aufgabe, die dort zu Hause ist. Welche wirklich wartet, wählt `kindAt()` in `js/next.js`. Möglich sind `bridge`, `steps`, `gate`, `lift`, `magic`, `wings`, `drum`, `stairs`, `pattern` oder `shapes`. `gate`, `stairs` und `shapes` stehen an einer Wand, die anderen in einem Einschnitt. Eine andere Aufgabe übernimmt ihr eigenes Aussehen nur, wenn sie zur selben Gruppe gehört. In der Waldkette bleibt es immer eine Brücke.
 

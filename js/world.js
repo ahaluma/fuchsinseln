@@ -241,7 +241,7 @@ export class World extends Scene {
     const prev = { [from]: null }, cost = { [from]: 0 }, todo = new Set([from]);
     while (todo.size) { const c = [...todo].sort((a, b) => cost[a] - cost[b])[0]; todo.delete(c); for (const b of BRIDGES) { const fw = b.ca === c; if (!fw && b.cb !== c) continue; const n = fw ? b.cb : b.ca, k = cost[c] + (this.built(b) ? 1 : 1000); if (!(k >= cost[n])) { cost[n] = k; prev[n] = { b, fw, c }; todo.add(n); } } }
     const legs = []; let c = to; while (prev[c]) { legs.unshift(prev[c]); c = prev[c].c; }
-    this.path = []; this.then = then; let comp = from, at = { x: this.f.x, y: this.f.y }; const add = p => { this.path.push(...(comp === 'low' ? route(at, p) : [p]).map(q => ({ x: q.x, y: q.y }))); at = p; };
+    this.path = []; this.then = then; let comp = from, at = { x: this.f.x, y: this.f.y }; const add = p => { this.path.push(...(comp === 'low' ? route(at, p) : (isleAt(at.x, at.y)?.region?.walk(at, p) || [p])).map(q => ({ x: q.x, y: q.y }))); at = p; };
     for (const { b, fw } of legs) { const [e, f] = fw ? [b.pi, b.qi] : [b.qi, b.pi]; add(e); if (!this.built(b)) { this.then = () => this.enter({ kind: 'bridge', b }); return this.arm(); } this.path.push({ ...f, bridge: b }); at = f; comp = fw ? b.cb : b.ca; }
     add({ x, y }); this.arm();
   }
@@ -369,7 +369,7 @@ export class World extends Scene {
     // In einem Bereich einer großen Landschaft führt ein Tipp in Schlucht, Fels oder Meer bis an die letzte freie Stelle in dieser Richtung.
     const land = isleAt(this.f.x, this.f.y), reg = land?.region, c0 = this.comp(this.f.x, this.f.y);
     if (reg && (inside(land, X, Y) ? reg.gap(X, Y, 20) : c0 !== 'low')) { let e = this.f; for (let k = 1; k <= 60; k++) { const q = { x: this.f.x + (X - this.f.x) * k / 60, y: this.f.y + (Y - this.f.y) * k / 60 }; if (!inside(land, q.x, q.y, .92) || reg.gap(q.x, q.y, 24) || reg.zone(q.x, q.y) !== c0) break; e = q; } return this.travel(e.x, e.y); }
-    const wide = isleAt(X, Y)?.region; if (wide?.gap(X, Y, 20)) return wide.gap(X - wide.s * 95, Y, 20) ? this.travel(X, Y + 110) : this.travel(X - wide.s * 95, Y);
+    const wide = isleAt(X, Y)?.region; if (wide?.gap(X, Y, 20)) { const e = wide.shore(X, Y); return this.travel(e.x, e.y); }
     // Von einer hohen Insel führt ein Tipp aufs Meer nur bis an den Rand, nicht den ganzen Weg zurück zum Boot.
     if (i ? i.high && !inside(i, X, Y, .9) : here) { const e = rim(i || here, { x: X, y: Y }, .72); return this.travel(e.x, e.y); }
     this.travel(X, Y);
@@ -450,12 +450,12 @@ export class World extends Scene {
       for (const b of this.bubbles()) { const a = Math.atan2(b.ry - b.y, b.rx - b.x); ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(a); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(b.r + 9, 0); ctx.lineTo(b.r - 5, -11); ctx.lineTo(b.r - 5, 11); ctx.fill(); ctx.restore(); } }
   }
   drawRegion(ctx, i) {
-    const { cfg, look, s, line } = i.region, X = u => i.x + s * u, H = i.ry * 1.15;
-    if (!i.cuts) { i.cuts = cfg.rivers.map(r => { const p = new Path2D(); for (let v = -H; v <= H; v += 30) p.lineTo(X(line(r, v) + Math.sin(v * .021 + r.x) * 9), i.y + v); return p; }); i.clip = new Path2D(); i.clip.addPath(i.edge, new DOMMatrix([1, 0, 0, 1, i.x, i.y])); }
+    const { look, s, rivers, walls } = i.region, X = u => i.x + s * u;
+    if (!i.cuts) { i.cuts = rivers.map(r => { const p = new Path2D(); for (const [u, v] of r) p.lineTo(X(u), i.y + v); return p; }); i.clip = new Path2D(); i.clip.addPath(i.edge, new DOMMatrix([1, 0, 0, 1, i.x, i.y])); }
     ctx.save(); ctx.clip(i.clip); ctx.fillStyle = look.patch; for (const [u, v, a, b] of [[-520, -90, 130, 55], [0, 300, 170, 55], [10, -260, 160, 50], [470, 210, 140, 60]]) { ctx.beginPath(); ctx.ellipse(X(u), i.y + v, a, b, 0, 0, TAU); ctx.fill(); }
-    ctx.lineCap = 'butt'; for (const p of i.cuts) { ctx.strokeStyle = look.river.bank; ctx.lineWidth = RIVER * 2 + 6; ctx.stroke(p); ctx.strokeStyle = look.river.water; ctx.lineWidth = RIVER * 2 - 34; ctx.stroke(p); }
+    ctx.lineCap = ctx.lineJoin = 'round'; for (const [c, w] of [[look.river.bank, RIVER * 2 + 6], [look.river.water, RIVER * 2 - 34]]) { ctx.strokeStyle = c; ctx.lineWidth = w; for (const p of i.cuts) ctx.stroke(p); } // Erst alle Ufer, dann alles Wasser, damit Flüsse ineinanderlaufen.
     // Felswände: abgerundete Blöcke, am Tor bleibt Platz.
-    for (const w of cfg.walls) { const from = line(cfg.rivers[w.in - 1], w.y) + RIVER, to = cfg.rivers[w.in] ? line(cfg.rivers[w.in], w.y) - RIVER : i.rx * 1.05, n = Math.round((to - from) / 52), q = (to - from) / n; for (const top of [0, 1]) for (let k = 0; k < n; k++) { const u = from + k * q, h = k * 7 % 3 * 9; rr(ctx, X(s > 0 ? u : u + q) - 3, i.y + w.y - 52 - h + (top ? 0 : 26), q + 6, top ? 64 + h : 70 + h, 17); ctx.fillStyle = look.rock[1 - top]; ctx.fill(); } }
+    for (const w of walls) { const { from, to } = w, n = Math.max(1, Math.round((to - from) / 52)), q = (to - from) / n; for (const top of [0, 1]) for (let k = 0; k < n; k++) { const u = from + k * q, h = k * 7 % 3 * 9; rr(ctx, X(s > 0 ? u : u + q) - 3, i.y + w.y - 52 - h + (top ? 0 : 26), q + 6, top ? 64 + h : 70 + h, 17); ctx.fillStyle = look.rock[1 - top]; ctx.fill(); } }
     ctx.restore();
   }
   drawSteps(ctx, b, kind) {

@@ -11,7 +11,7 @@ export const inside = (i, x, y, k = 1, more = 0) => { const u = (x - i.x) / (i.r
 
 /** Versperrt diese Insel dem Boot hier den Weg? Am eigenen Ufer (`own`) bleiben nur Schluchten, Felswände und das Land dahinter gesperrt. */
 function shut(i, x, y, own, shore) {
-  if (own) return !!i.region && (inside(i, x, y, 1, shore) && i.region.zone(x, y) !== 'low' || inside(i, x, y, 1.05) && i.region.gap(x, y));
+  if (own) return !!i.region && (inside(i, x, y, 1, shore) && i.region.zone(x, y) !== 'low' || inside(i, x, y, 1.05) && i.region.gap(x, y, 8));
   return inside(i, x, y, 1, shore) || !!i.high && inside(i, x, y - i.drop, 1, shore - 20);
 }
 

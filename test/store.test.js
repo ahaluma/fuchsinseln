@@ -30,3 +30,7 @@ test('der Garten wird einmal auf die neuen Stufen umgerechnet, Blumen und Sterne
 test('Gegenstände merken sich das Antippen nicht über den Neustart, sonst wackeln sie lange weiter', () => {
   apply({ slots: [{ bag: { lantern: 1 }, home: [{ k: 'lantern', x: 3, y: 4, t: 900 }] }] }); assert.deepEqual(store.slots[0].home, [{ k: 'lantern', x: 3, y: 4 }]);
 });
+test('der Umbau der Inseln behält alle gelösten Hindernisse, nur der Standort beginnt zu Hause', () => {
+  const old = { map: 5, steps: 4, bridges: { w3: [2, 3], h2: true }, made: { w3: 'bridge', h3: 'pattern' }, chests: { 'w-c0': true }, friends: ['camel'], pos: { x: 950, y: 3800 }, broken: 'w3' }; apply({ slots: [old] }); const s = store.slots[0];
+  for (const k of ['bridges', 'made', 'chests', 'friends']) assert.deepEqual(s[k], old[k]); assert.equal(s.pos, null); assert.equal(s.broken, null); s.pos = { x: 1, y: 2 }; apply(JSON.parse(JSON.stringify(store))); assert.deepEqual(store.slots[0].pos, { x: 1, y: 2 });
+});
