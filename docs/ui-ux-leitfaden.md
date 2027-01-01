@@ -167,6 +167,7 @@ Bei Stäben und Blöcken stimmt die Länge immer genau: Block 3 ist dreimal so l
 - Runde Ecken, kräftige Umrisse und flache Farben ohne Fotos.
 - Tiere und Fuchs haben große Augen und wechseln zwischen Lächeln, Freude und Staunen.
 - Wilde Tiere (`js/wild.js`) laufen frei über ihre Insel, stellen keine Aufgabe und sind kein Geschenk. Ein Tipp lässt sie hüpfen. Aufgaben und Tierfreunde haben beim Tippen Vorrang.
+- Jede Landschaft hat einen eigenen Grundriss, an dem man sie auch ohne Farben erkennt. `test/lands.test.js` prüft, dass sich keine zwei zu ähnlich sind.
 - Jede Landschaft hat eigene Farben, Pflanzen und eine eigene Kulisse bei den Aufgaben. Sie stehen in `LOOKS` in `js/lands.js`.
 - Alle Bilder sind im Code gezeichnet (`js/art.js`). Der Fußpunkt eines Bildes liegt unten in der Mitte.
 

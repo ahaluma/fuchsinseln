@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { FRIENDS } from '../js/friends.js';
+import { inside } from '../js/way.js';
 import { BASE, LANDS, LOOKS, REGIONS, bridgeLand, region } from '../js/lands.js';
 const built = LANDS.map(l => ({ l, ...bridgeLand(l, BASE.find(i => i.id === l.start)) })), all = [...BASE, ...built.flatMap(b => b.isles)], byId = Object.fromEntries(all.map(i => [i.id, i]));
 // Rand einer Insel in Richtung der anderen, mit derselben Welle wie in world.js
@@ -29,6 +31,20 @@ test('große Landschaften: Hindernisse verbinden zwei Bereiche, alles ist erreic
     for (const k of g.chests) { assert.ok(on(k) && !g.gap(k.x, k.y, 20) && seen.has(g.zone(k.x, k.y)), k.id); }
     for (const l of g.links) assert.ok(seen.has(l.ca) && seen.has(l.cb), l.id);
   }
+});
+test('jede Landschaft hat einen eigenen Grundriss und behält alle Namen aus alten Spielständen', () => {
+  const want = { desert: 'w0 w1 w2 w3 w4 w5 w6', snow: 'n0 n1 n2 n3 n4 n5 n6 n7', jungle: 'r0 r1 r2 r3 r4 r5 r6 r7', dino: 'j0 j1 j2 j3 j4 j5 j6 j7', aussie: 'a0 a1 a2 a3 a4 a5 a6', savanna: 's0 s1 s2 s3 s4 s5 s6 s7', nepal: 'h0 h1 h2 h3 h4 h5 h6 h7' };
+  const wall = ['gate', 'stairs', 'shapes'], land = Object.fromEntries(REGIONS.map(c => [c.isle, region(c, byId[c.isle])])); for (const k in want) assert.equal(land[k].links.map(l => l.id).join(' '), want[k]);
+  for (const c of REGIONS) for (const o of c.obstacles) assert.equal(o.wall !== undefined, wall.includes(o.by), o.id);
+  // Anteil der Insel, der in beiden Grundrissen gleich ist: Graben oder Wand an derselben Stelle, auch gespiegelt.
+  const map = (g, f) => { const s = new Set(); for (let u = -.8; u <= .8; u += .04) for (let v = -.7; v <= .7; v += .05) if (g.gap(g.isle.x + f * u * g.isle.rx, g.isle.y + v * g.isle.ry)) s.add(u.toFixed(2) + v.toFixed(2)); return s; }, all = Object.values(land);
+  for (const a of all) for (const b of all) if (a !== b) for (const f of [1, -1]) { const A = map(a, 1), B = map(b, f), same = [...A].filter(k => B.has(k)).length / new Set([...A, ...B]).size; assert.ok(same < .6, `${a.isle.id} ${b.isle.id} ${same.toFixed(2)}`); }
+});
+test('jeder Weg an Land bleibt im Bereich und führt um Gräben und Wände herum', () => {
+  for (const c of REGIONS) { const g = region(c, byId[c.isle]), pts = g.links.flatMap(l => [l.pi, l.qi]); for (const a of pts) for (const b of pts) if (a !== b && g.zone(a.x, a.y) !== 'low' && g.zone(a.x, a.y) === g.zone(b.x, b.y)) { const way = [a, ...g.walk(a, b)]; for (let k = 1; k < way.length; k++) for (let q = 0; q <= 20; q++) { const x = way[k - 1].x + (way[k].x - way[k - 1].x) * q / 20, y = way[k - 1].y + (way[k].y - way[k - 1].y) * q / 20; assert.ok(!g.gap(x, y), `${c.isle} ${Math.round(x)},${Math.round(y)}`); } } }
+});
+test('Tierfreunde stehen frei, und neben ihnen ist Platz für den Fuchs', () => {
+  for (const c of REGIONS) { const i = byId[c.isle], g = region(c, i); for (const f of FRIENDS.filter(f => f.at === c.isle)) { const x = i.x + f.x, y = i.y + f.y; assert.ok(!g.gap(x, y, 20) && !g.gap(x + 80, y + 45, 5) && inside(i, x + 80, y + 45, .97), f.k); assert.equal(g.zone(x, y), g.zone(x + 80, y + 45), f.k); } }
 });
 test('Wahrzeichen stehen frei und nicht vor einem Hindernis', () => {
   for (const c of REGIONS) { const g = region(c, byId[c.isle]); for (const m of g.marks) { assert.ok(!g.gap(m.x, m.y, 20), m.k); for (const l of g.links) for (const p of [l.pi, l.qi]) assert.ok(Math.hypot(p.x - m.x, p.y - m.y) > 75, `${m.k} ${l.id}`); } }

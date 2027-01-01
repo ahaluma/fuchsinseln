@@ -6,8 +6,8 @@ import { DARK, WILD } from './wildart.js';
 
 /** Wer wo lebt: Tier, Bereich der Insel (x, y zur Mitte), Umkreis und Anzahl. */
 export const HERDS = {
-  savanna: [['zebra', -540, 190, 130, 2], ['zebra', -150, 230, 170, 3], ['giraffe', -520, -110, 120, 1], ['giraffe', 215, 180, 130, 1], ['rhino', 215, 270, 130, 1], ['rhino', -210, 110, 130, 1], ['lion', 210, -170, 120, 1], ['lioness', 240, -240, 130, 1], ['elephant', 560, 150, 110, 1], ['zebra', 570, -210, 90, 1]],
-  aussie: [['roo', -500, 210, 140, 2], ['bearkoala', -430, -70, 90, 1], ['roo', 0, 230, 170, 2], ['bearkoala', 30, 120, 120, 1], ['roo', 480, 190, 120, 1]],
+  savanna: [['zebra', -540, 190, 130, 2], ['zebra', 130, 190, 130, 3], ['giraffe', -520, -110, 120, 1], ['giraffe', 215, 180, 130, 1], ['rhino', 20, 320, 130, 1], ['rhino', -330, 120, 130, 1], ['lion', 295, -215, 110, 1], ['lioness', 275, -250, 110, 1], ['elephant', 560, 150, 110, 1], ['zebra', 600, -130, 90, 1]],
+  aussie: [['roo', -500, 210, 140, 2], ['bearkoala', -430, -70, 90, 1], ['roo', 260, 280, 150, 2], ['bearkoala', -60, 40, 110, 1], ['roo', 480, 190, 120, 1]],
 };
 /** Klettern gern: so viele Koalas sitzen in Bäumen dieser Insel. */
 export const CLIMB = { aussie: 5 };

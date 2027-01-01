@@ -2,6 +2,7 @@
 // REGIONS: große Landschaften. Flüsse oder Schluchten und Felswände teilen eine Insel in Bereiche, dazwischen liegen Hindernisse.
 // LANDS: Brückenketten aus kleinen hohen Inseln, die von einer beliebigen Insel ausgehen.
 // Eine neue Landschaft braucht nur einen Eintrag. Wege, Rätsel, Reparaturen und Spielstand richten sich danach.
+import { inside } from './way.js';
 
 /** Aussehen: Inseln und Pflanzen in der Welt, dazu die Kulisse beim Brückenbauen (`scene`). */
 export const LOOKS = {
@@ -97,48 +98,89 @@ export function bridgeLand(land, from) {
 /**
  * Große Landschaft auf einer Insel aus BASE. Alle Maße gehen von der Inselmitte aus.
  * landing    Seite, an der das Boot anlegt: 'west' oder 'east'. x zählt von dort ins Landesinnere.
- * rivers     Einschnitte von oben nach unten, vom Ufer ins Innere sortiert: x in der Mitte, lean = Neigung.
- * walls      Felswände quer im Bereich `in` (1 = hinter dem ersten Einschnitt) auf der Höhe y.
- * obstacles  Hindernisse. Die Aufgabe wechselt, siehe js/next.js. by = was dort zu Hause ist und das Aussehen in alten Spielständen: bridge, steps (Hüpfsteine), pattern (Hüpfsteine mit Mustern), magic (Hüpfsteine mit Zaubermaschine), lift (Zugbrücke), wings (Schmetterling), drum (Trommel) gate (Felsentor), stairs (Treppe) oder shapes (Loch im Weg). Die letzten drei stehen nur an einer Wand. Die ids stehen im Spielstand.
+ * rivers     Einschnitte. Entweder `path`, eine Linie aus Punkten [x, y], oder `ring` [x, y, rx, ry], ein Graben rundherum.
+ * walls      Felswände: waagerecht durch den Punkt [x, y], nach beiden Seiten bis zum nächsten Einschnitt oder Ufer.
+ * obstacles  Hindernisse. Die Aufgabe wechselt, siehe js/next.js. by = was dort zu Hause ist und das Aussehen in alten Spielständen: bridge, steps (Hüpfsteine), pattern (Hüpfsteine mit Mustern), magic (Hüpfsteine mit Zaubermaschine), lift (Zugbrücke), wings (Schmetterling), drum (Trommel) gate (Felsentor), stairs (Treppe) oder shapes (Loch im Weg). Die letzten drei stehen nur an einer Wand.
+ *            Mit `river` und y über einen Einschnitt, der dort steil verlaufen muss. Kreuzt er diese Höhe mehrmals, wählt `near` die Stelle mit dem nächsten x. Mit `wall` und x durch eine Wand. Die ids stehen im Spielstand.
  * chests     Kisten mit x und y, auf Wunsch mit festem Geschenk.
  * marks      Wahrzeichen: Bild k aus art.js, x und y des Fußpunkts, r = Platz drumherum.
+ * Die Bereiche ergeben sich von selbst aus dem, was Einschnitte und Wände trennen.
  */
 export const REGIONS = [
-  { id: 'w', isle: 'desert', look: 'wueste', landing: 'east', rivers: [{ x: -270, lean: .1 }, { x: 250, lean: -.08 }], walls: [{ in: 1, y: 10 }, { in: 2, y: -10 }],
-    obstacles: [{ id: 'w0', by: 'bridge', river: 0, y: -190 }, { id: 'w1', by: 'steps', river: 0, y: 190 }, { id: 'w2', by: 'shapes', in: 1, x: 0 }, { id: 'w3', by: 'bridge', river: 1, y: 205 }, { id: 'w4', by: 'pattern', river: 1, y: -170 }, { id: 'w5', by: 'gate', in: 2, x: 430 }, { id: 'w6', by: 'stairs', in: 2, x: 610 }],
-    chests: [{ id: 'w-c0', x: 20, y: 290 }] },
-  { id: 'n', isle: 'snow', look: 'schnee', landing: 'west', rivers: [{ x: -400, lean: -.08 }, { x: 10, lean: .1 }, { x: 410, lean: -.06 }], walls: [{ in: 1, y: 15 }, { in: 2, y: 5 }],
-    obstacles: [{ id: 'n0', by: 'lift', river: 0, y: -150 }, { id: 'n1', by: 'magic', river: 0, y: 170 }, { id: 'n2', by: 'bridge', river: 1, y: -215 }, { id: 'n3', by: 'lift', river: 1, y: 215 }, { id: 'n4', by: 'gate', in: 2, x: 215 }, { id: 'n5', by: 'magic', river: 2, y: -165 }, { id: 'n6', by: 'steps', river: 2, y: 180 }, { id: 'n7', by: 'stairs', in: 1, x: -195 }],
-    chests: [{ id: 'n-c1', x: 600, y: 150, gift: 'igloo' }] },
-  { id: 'r', isle: 'jungle', look: 'regenwald', landing: 'west', rivers: [{ x: -390, lean: .1 }, { x: 30, lean: -.1 }, { x: 420, lean: .05 }], walls: [{ in: 1, y: -5 }, { in: 2, y: 10 }],
-    obstacles: [{ id: 'r0', by: 'wings', river: 0, y: -165 }, { id: 'r1', by: 'drum', river: 0, y: 160 }, { id: 'r2', by: 'gate', in: 1, x: -180 }, { id: 'r3', by: 'bridge', river: 1, y: -200 }, { id: 'r4', by: 'wings', river: 1, y: 195 }, { id: 'r5', by: 'drum', river: 2, y: -170 }, { id: 'r6', by: 'magic', river: 2, y: 165 }, { id: 'r7', by: 'stairs', in: 2, x: 225 }],
-    chests: [{ id: 'r-c1', x: 610, y: 120, gift: 'treehouse' }] },
-  { id: 'j', isle: 'dino', look: 'urzeit', landing: 'west', rivers: [{ x: -390, lean: -.08 }, { x: 15, lean: .1 }, { x: 410, lean: -.06 }], walls: [{ in: 1, y: 10 }, { in: 2, y: 5 }],
-    obstacles: [{ id: 'j0', by: 'drum', river: 0, y: -160 }, { id: 'j1', by: 'steps', river: 0, y: 170 }, { id: 'j2', by: 'gate', in: 1, x: -190 }, { id: 'j3', by: 'wings', river: 1, y: -215 }, { id: 'j4', by: 'bridge', river: 1, y: 210 }, { id: 'j5', by: 'shapes', in: 2, x: 215 }, { id: 'j6', by: 'lift', river: 2, y: -165 }, { id: 'j7', by: 'pattern', river: 2, y: 175 }],
-    chests: [], marks: [{ k: 'volcano0', x: 215, y: -190, r: 120 }] },
-  { id: 'a', isle: 'aussie', look: 'outback', landing: 'west', rivers: [{ x: -270, lean: .1 }, { x: 250, lean: -.08 }], walls: [{ in: 1, y: 10 }, { in: 2, y: -10 }],
-    obstacles: [{ id: 'a0', by: 'pattern', river: 0, y: -190 }, { id: 'a1', by: 'lift', river: 0, y: 190 }, { id: 'a2', by: 'stairs', in: 1, x: 0 }, { id: 'a3', by: 'drum', river: 1, y: 205 }, { id: 'a4', by: 'bridge', river: 1, y: -170 }, { id: 'a5', by: 'gate', in: 2, x: 430 }, { id: 'a6', by: 'shapes', in: 2, x: 610 }],
-    chests: [], marks: [{ k: 'uluru', x: -10, y: -190, r: 125 }] },
-  { id: 's', isle: 'savanna', look: 'savanne', landing: 'west', rivers: [{ x: -390, lean: .1 }, { x: 30, lean: -.1 }, { x: 420, lean: .05 }], walls: [{ in: 1, y: -5 }, { in: 2, y: 10 }],
-    obstacles: [{ id: 's0', by: 'steps', river: 0, y: -165 }, { id: 's1', by: 'magic', river: 0, y: 160 }, { id: 's2', by: 'stairs', in: 1, x: -180 }, { id: 's3', by: 'lift', river: 1, y: -200 }, { id: 's4', by: 'drum', river: 1, y: 195 }, { id: 's5', by: 'gate', in: 2, x: 225 }, { id: 's6', by: 'bridge', river: 2, y: -170 }, { id: 's7', by: 'wings', river: 2, y: 165 }],
-    chests: [], marks: [{ k: 'baobab0', x: -185, y: -205, r: 85 }] },
-  { id: 'h', isle: 'nepal', look: 'himalaya', landing: 'west', rivers: [{ x: -400, lean: -.08 }, { x: 10, lean: .1 }, { x: 410, lean: -.06 }], walls: [{ in: 1, y: 15 }, { in: 2, y: 5 }],
-    obstacles: [{ id: 'h0', by: 'bridge', river: 0, y: -150 }, { id: 'h1', by: 'lift', river: 0, y: 170 }, { id: 'h2', by: 'stairs', in: 1, x: -195 }, { id: 'h3', by: 'pattern', river: 1, y: -215 }, { id: 'h4', by: 'steps', river: 1, y: 215 }, { id: 'h5', by: 'gate', in: 2, x: 215 }, { id: 'h6', by: 'drum', river: 2, y: -165 }, { id: 'h7', by: 'magic', river: 2, y: 180 }],
-    chests: [], marks: [{ k: 'himal', x: 205, y: -205, r: 125 }, { k: 'stupa0', x: -190, y: 285, r: 85 }, { k: 'poles', x: -610, y: -55, r: 80 }, { k: 'poles', x: 640, y: 170, r: 70 }] },
+  // Wüste: eine Schlucht, dahinter eine Oase in einem runden Graben.
+  { id: 'w', isle: 'desert', look: 'wueste', landing: 'east', rivers: [{ path: [[-300, -560], [-420, -200], [-345, 0], [-410, 200], [-480, 560]] }, { ring: [170, 0, 210, 185] }], walls: [[-190, -110], [-190, 110], [590, 0]],
+    obstacles: [{ id: 'w0', by: 'bridge', river: 0, y: -200 }, { id: 'w1', by: 'steps', river: 0, y: 200 }, { id: 'w2', by: 'shapes', wall: 0, x: -190 }, { id: 'w3', by: 'bridge', river: 1, y: 0, near: -40 }, { id: 'w4', by: 'pattern', river: 1, y: -95, near: 360 }, { id: 'w5', by: 'gate', wall: 2, x: 590 }, { id: 'w6', by: 'stairs', wall: 1, x: -190 }],
+    chests: [{ id: 'w-c0', x: 170, y: 55 }] },
+  // Schnee: ein Fluss, der sich gabelt, und ein Gletscherbach vor der Ostspitze.
+  { id: 'n', isle: 'snow', look: 'schnee', landing: 'west', rivers: [{ path: [[-95, -560], [-100, -270], [-235, -130], [-300, 0], [-330, 170], [-340, 560]] }, { path: [[-100, -270], [55, -130], [125, 0], [160, 170], [170, 560]] }, { path: [[520, -560], [475, -100], [500, 120], [450, 560]] }], walls: [[-60, 95], [330, 95]],
+    obstacles: [{ id: 'n0', by: 'lift', river: 0, y: -15 }, { id: 'n1', by: 'magic', river: 0, y: 225 }, { id: 'n2', by: 'bridge', river: 1, y: -15 }, { id: 'n3', by: 'lift', river: 1, y: 225 }, { id: 'n4', by: 'gate', wall: 1, x: 320 }, { id: 'n5', by: 'magic', river: 0, y: -340 }, { id: 'n6', by: 'steps', river: 2, y: -70 }, { id: 'n7', by: 'stairs', wall: 0, x: -85 }],
+    chests: [{ id: 'n-c1', x: 625, y: 70, gift: 'igloo' }] },
+  // Regenwald: zwei Flüsse kreuzen sich, ein dritter liegt vor dem Baumhaus.
+  { id: 'r', isle: 'jungle', look: 'regenwald', landing: 'west', rivers: [{ path: [[-410, -560], [-340, -260], [-255, -120], [-110, 15], [100, 130], [225, 260], [290, 560]] }, { path: [[290, -560], [225, -260], [100, -110], [-110, 15], [-255, 130], [-340, 260], [-410, 560]] }, { path: [[400, -560], [455, -150], [420, 0], [450, 160], [390, 560]] }], walls: [[250, 10]],
+    obstacles: [{ id: 'r0', by: 'wings', river: 0, y: -260 }, { id: 'r1', by: 'drum', river: 1, y: 260 }, { id: 'r2', by: 'gate', wall: 0, x: 188 }, { id: 'r3', by: 'bridge', river: 1, y: -270 }, { id: 'r4', by: 'wings', river: 0, y: 270 }, { id: 'r5', by: 'drum', river: 2, y: -150 }, { id: 'r6', by: 'magic', river: 2, y: 155 }, { id: 'r7', by: 'stairs', wall: 0, x: 308 }],
+    chests: [{ id: 'r-c1', x: 625, y: 75, gift: 'treehouse' }] },
+  // Dinosaurierinsel: ein großer Ring aus Lava, in der Mitte der Vulkan.
+  { id: 'j', isle: 'dino', look: 'urzeit', landing: 'west', rivers: [{ ring: [0, 0, 450, 290] }, { path: [[0, 20], [15, 150], [0, 290]] }], walls: [[-200, 20], [200, 20]],
+    obstacles: [{ id: 'j0', by: 'drum', river: 0, y: -130, near: -400 }, { id: 'j1', by: 'steps', river: 0, y: 150, near: -400 }, { id: 'j2', by: 'gate', wall: 0, x: -290 }, { id: 'j3', by: 'wings', river: 1, y: 160 }, { id: 'j4', by: 'stairs', wall: 0, x: -130 }, { id: 'j5', by: 'shapes', wall: 1, x: 250 }, { id: 'j6', by: 'lift', river: 0, y: -130, near: 400 }, { id: 'j7', by: 'pattern', river: 0, y: 150, near: 400 }],
+    chests: [], marks: [{ k: 'volcano0', x: 20, y: -85, r: 120 }] },
+  // Australien: Ein Fluss schlingt sich um den roten Felsen.
+  { id: 'a', isle: 'aussie', look: 'outback', landing: 'west', rivers: [{ path: [[-250, -560], [-280, -260], [-270, -60], [-190, 130], [0, 215], [190, 130], [270, -60], [280, -260], [250, -560]] }, { path: [[0, 215], [15, 340], [0, 560]] }], walls: [[-430, 125], [470, 70]],
+    obstacles: [{ id: 'a0', by: 'pattern', river: 0, y: -30, near: -270 }, { id: 'a1', by: 'lift', river: 1, y: 345 }, { id: 'a2', by: 'stairs', wall: 0, x: -480 }, { id: 'a3', by: 'drum', river: 0, y: -30, near: 270 }, { id: 'a4', by: 'bridge', river: 0, y: -250, near: -270 }, { id: 'a5', by: 'gate', wall: 1, x: 500 }, { id: 'a6', by: 'shapes', wall: 0, x: -345 }],
+    chests: [], marks: [{ k: 'uluru', x: 20, y: -130, r: 125 }] },
+  // Savanne: Zwei Flüsse laufen schräg über die ganze Insel.
+  { id: 's', isle: 'savanna', look: 'savanne', landing: 'west', rivers: [{ path: [[390, -560], [170, -250], [-25, 0], [-190, 230], [-380, 560]] }, { path: [[550, -560], [470, -170], [450, 60], [355, 240], [220, 560]] }], walls: [[240, -45]],
+    obstacles: [{ id: 's0', by: 'steps', river: 0, y: -240 }, { id: 's1', by: 'magic', river: 0, y: 55 }, { id: 's2', by: 'stairs', wall: 0, x: 180 }, { id: 's3', by: 'lift', river: 0, y: 260 }, { id: 's4', by: 'drum', river: 1, y: 70 }, { id: 's5', by: 'gate', wall: 0, x: 325 }, { id: 's6', by: 'bridge', river: 1, y: -165 }, { id: 's7', by: 'wings', river: 1, y: 250 }],
+    chests: [], marks: [{ k: 'baobab0', x: -185, y: -130, r: 85 }] },
+  // Nepal: Terrassen übereinander, und ein Wasserfall stürzt durch die oberen.
+  { id: 'h', isle: 'nepal', look: 'himalaya', landing: 'west', rivers: [{ path: [[-330, -560], [-400, -220], [-425, 0], [-400, 240], [-330, 560]] }, { path: [[40, -560], [60, -230], [80, 0], [75, 130]] }], walls: [[-200, -115], [300, -115], [-200, 130], [300, 130]],
+    obstacles: [{ id: 'h0', by: 'bridge', river: 0, y: 5 }, { id: 'h1', by: 'lift', river: 0, y: 240 }, { id: 'h2', by: 'stairs', wall: 3, x: 490 }, { id: 'h3', by: 'shapes', wall: 0, x: -130 }, { id: 'h4', by: 'stairs', wall: 1, x: 460 }, { id: 'h5', by: 'gate', wall: 2, x: -220 }, { id: 'h6', by: 'drum', river: 1, y: -235 }, { id: 'h7', by: 'magic', river: 1, y: 5 }],
+    chests: [], marks: [{ k: 'himal', x: 355, y: -235, r: 125 }, { k: 'stupa0', x: 60, y: 310, r: 85 }, { k: 'poles', x: -600, y: -65, r: 80 }, { k: 'poles', x: 620, y: 5, r: 70 }] },
 ];
 export const RIVER = 62, WALL = 46;
 
-/** Rechnet eine Landschaft aus: Bereiche, Hindernisse in Weltkoordinaten und die Frage, wo der Fuchs stehen darf. */
+/** Eine glatte Linie durch die Punkte, mit `loop` geschlossen. */
+function smooth(pts, n = 6) {
+  const at = k => pts[Math.max(0, Math.min(pts.length - 1, k))], out = [];
+  for (let k = 0; k < pts.length - 1; k++) { const [a, b, c, d] = [at(k - 1), at(k), at(k + 1), at(k + 2)]; for (let i = 0; i < n; i++) { const t = i / n, f = j => .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t ** 3); out.push([f(0), f(1)]); } }
+  return [...out, pts.at(-1)];
+}
+const ring = ([x, y, rx, ry], n = 36) => Array.from({ length: n + 1 }, (_, k) => [x + Math.cos(k / n * Math.PI * 2) * rx, y + Math.sin(k / n * Math.PI * 2) * ry]);
+/** Abstand eines Punkts von einer Linie. */
+function away(line, u, v) { let d = Infinity; for (let k = 1; k < line.length; k++) { const [a, b] = line[k - 1], X = line[k][0] - a, Y = line[k][1] - b, q = Math.max(0, Math.min(1, ((u - a) * X + (v - b) * Y) / (X * X + Y * Y))); const x = u - a - q * X, y = v - b - q * Y, e = x * x + y * y; if (e < d) d = e; } return Math.sqrt(d); }
+
+/** Feldgröße für Bereiche und Wege an Land. */
+const CELL = 20;
+/** Rechnet eine Landschaft aus: Bereiche, Hindernisse in Weltkoordinaten, Wege an Land und die Frage, wo der Fuchs stehen darf. */
 export function region(cfg, isle) {
-  const look = LOOKS[cfg.look], s = cfg.landing === 'east' ? -1 : 1, at = (x, y) => ({ x: isle.x + s * x, y: isle.y + y }), line = (r, v) => r.x + r.lean * v;
-  const col = (u, v) => cfg.rivers.filter(r => u > line(r, v)).length;
+  const look = LOOKS[cfg.look], s = cfg.landing === 'east' ? -1 : 1, at = (x, y) => ({ x: isle.x + s * x, y: isle.y + y }), rivers = cfg.rivers.map(r => r.ring ? ring(r.ring) : smooth(r.path)), wet = (u, v) => Math.min(...rivers.map(r => away(r, u, v)));
+  const walls = cfg.walls.map(([x, y]) => { const end = d => { let u = x; while (wet(u, y) > RIVER - 8 && Math.abs(u) < isle.rx * 1.12) u += d * 4; return u; }; return { y, from: end(-1), to: end(1) }; });
+  /** Liegt die Stelle in einem Einschnitt oder einer Felswand? `more` ist zusätzlicher Abstand. */
+  const gap = (x, y, more = 0) => { const u = s * (x - isle.x), v = y - isle.y; return wet(u, v) < RIVER + more || walls.some(w => Math.abs(v - w.y) < WALL + more && u > w.from - more && u < w.to + more); };
+  // Feldkarte: zusammenhängendes Land bekommt denselben Namen, Einschnitte und Wände gehören zum nächsten Bereich.
+  const nx = Math.ceil(isle.rx * 2.5 / CELL), ny = Math.ceil(isle.ry * 2.6 / CELL), x0 = isle.x - nx * CELL / 2, y0 = isle.y - ny * CELL / 2, mid = c => ({ x: x0 + (c % nx + .5) * CELL, y: y0 + (Math.floor(c / nx) + .5) * CELL }), cell = (x, y) => Math.max(0, Math.min(ny - 1, Math.floor((y - y0) / CELL))) * nx + Math.max(0, Math.min(nx - 1, Math.floor((x - x0) / CELL)));
+  const next = c => { const x = c % nx, out = []; if (x) out.push(c - 1); if (x < nx - 1) out.push(c + 1); if (c >= nx) out.push(c - nx); if (c < nx * (ny - 1)) out.push(c + nx); return out; };
+  const land = Array.from({ length: nx * ny }, (_, c) => { const p = mid(c); return inside(isle, p.x, p.y) && !gap(p.x, p.y); }), name = Array(nx * ny).fill(null), sizes = {};
+  const flood = (c, k) => { const todo = [c]; name[c] = k; for (const q of todo) for (const n of next(q)) if (land[n] && !name[n]) { name[n] = k; todo.push(n); } sizes[k] = todo.length; };
+  const pier = at(-isle.rx * .8, 0); flood(cell(pier.x, pier.y), 'low'); let n = 0; land.forEach((ok, c) => { if (ok && !name[c]) flood(c, `${cfg.isle}-${++n}`); });
+  for (const c of name.keys()) if (sizes[name[c]] < 12) name[c] = null; // winzige Reste am Ufer
+  { const todo = [...name.keys()].filter(c => name[c]); for (const c of todo) for (const q of next(c)) if (!name[q]) { name[q] = name[c]; todo.push(q); } }
   /** Bereich an einer Stelle der Insel. Das Ufer am Anleger gehört zum offenen Meer ('low'). */
-  const zone = (x, y) => { const v = y - isle.y, c = col(s * (x - isle.x), v), w = cfg.walls.find(w => w.in === c); return c ? `${cfg.isle}-${c}${w ? v < w.y ? 'n' : 's' : ''}` : 'low'; };
-  /** Liegt die Stelle in einem Einschnitt oder einer Felswand? */
-  const gap = (x, y, more = 0) => { const u = s * (x - isle.x), v = y - isle.y, c = col(u, v); return cfg.rivers.some(r => Math.abs(u - line(r, v)) < RIVER + more) || cfg.walls.some(w => w.in === c && Math.abs(v - w.y) < WALL + more); };
+  const zone = (x, y) => name[cell(x, y)];
   const links = cfg.obstacles.map(o => {
-    const river = cfg.rivers[o.river], wall = cfg.walls.find(w => w.in === o.in), u = river ? line(river, o.y) : o.x, v = river ? o.y : wall.y, e = d => river ? at(u + d, v) : at(u, v - d), h = river ? RIVER : WALL;
-    const l = { id: o.id, by: o.by, region: cfg.isle, scene: look.scene, p: e(-h), q: e(h), pi: e(-h - 52), qi: e(h + 52) }; return { ...l, ca: zone(l.pi.x, l.pi.y), cb: zone(l.qi.x, l.qi.y) };
+    const wall = walls[o.wall]; let u = o.x, v = wall?.y, h = WALL;
+    if (!wall) { v = o.y; const hits = []; const r = rivers[o.river]; for (let k = 1; k < r.length; k++) { const [a, b] = r[k - 1], [c, d] = r[k]; if ((b - v) * (d - v) <= 0 && b !== d) hits.push([a + (c - a) * (v - b) / (d - b), Math.hypot(c - a, d - b) / Math.abs(d - b)]); } const near = o.near ?? hits[0][0], [x, lean] = hits.sort((a, b) => Math.abs(a[0] - near) - Math.abs(b[0] - near))[0]; u = x; h = RIVER * lean; }
+    const e = d => wall ? at(u, v - d) : at(u + d, v), l = { id: o.id, by: o.by, region: cfg.isle, scene: look.scene, p: e(-h), q: e(h), pi: e(-h - 52), qi: e(h + 52) }; return { ...l, ca: zone(l.pi.x, l.pi.y), cb: zone(l.qi.x, l.qi.y) };
   });
-  return { cfg, isle, look, s, zone, gap, links, line, chests: cfg.chests.map(c => ({ ...c, ...at(c.x, c.y) })), marks: (cfg.marks || []).map(m => ({ ...m, ...at(m.x, m.y) })) };
+  /** Nächste freie Stelle, für Tipps in einen Einschnitt oder auf eine Wand. */
+  const shore = (x, y) => { let best = null, far = Infinity; for (let c = 0; c < land.length; c++) { if (!land[c]) continue; const p = mid(c), d = Math.hypot(p.x - x, p.y - y); if (d < far && inside(isle, p.x, p.y, .92) && !gap(p.x, p.y, 24)) { far = d; best = p; } } return best || { x, y }; };
+  /** Weg an Land innerhalb eines Bereichs, um Gräben und Wände herum. */
+  const walk = (from, to) => {
+    const clear = (a, b) => { const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 10); for (let k = 0; k <= n; k++) if (gap(a.x + (b.x - a.x) * k / n, a.y + (b.y - a.y) * k / n, 6)) return false; return true; }; if (clear(from, to)) return [to];
+    const k = zone(from.x, from.y), free = c => { const p = mid(c); return land[c] && name[c] === k && inside(isle, p.x, p.y, .97) && !gap(p.x, p.y, 16); }, near = p => { let best = -1, far = Infinity; for (let c = 0; c < land.length; c++) { const m = mid(c), d = Math.hypot(m.x - p.x, m.y - p.y); if (d < far && free(c)) { far = d; best = c; } } return best; };
+    const a = near(from), b = near(to), cost = new Map([[a, 0]]), prev = new Map(), todo = [a]; if (a < 0 || b < 0) return [to];
+    for (const c of todo) { const x = c % nx; for (let dx = -1; dx < 2; dx++) for (let dy = -1; dy < 2; dy++) { const q = c + dx + dy * nx; if (!dx && !dy || x + dx < 0 || x + dx >= nx || q < 0 || q >= land.length || !free(q)) continue; const d = cost.get(c) + Math.hypot(dx, dy); if (d < (cost.get(q) ?? Infinity) - .001) { cost.set(q, d); prev.set(q, c); todo.push(q); } } }
+    if (!cost.has(b)) return [to]; const cells = []; for (let c = b; c !== undefined; c = prev.get(c)) cells.unshift(mid(c));
+    const raw = [from, ...cells, to], out = []; for (let i = 0; i < raw.length - 1;) { let j = raw.length - 1; while (j > i + 1 && !clear(raw[i], raw[j])) j--; out.push(raw[j]); i = j; } return out;
+  };
+  return { cfg, isle, look, s, zone, gap, links, rivers, walls, shore, walk, chests: cfg.chests.map(c => ({ ...c, ...at(c.x, c.y) })), marks: (cfg.marks || []).map(m => ({ ...m, ...at(m.x, m.y) })) };
 }

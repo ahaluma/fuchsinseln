@@ -81,7 +81,7 @@ npm test    # Tests mit dem eingebauten Testlauf von Node
 | `test/post.test.js` | Höchstens eine Postkarte am Tag, Post wartet beliebig lange, auf der Landkarte überdeckt sich nichts |
 | `test/luck.test.js` | Genau ein Beutel und eine Karte sind richtig, jeder Beutel lässt sich passend füllen |
 | `test/space.test.js` | Rakete für jedes Kind, Reparaturen der Station, Spielstand vom Mars |
-| `test/lands.test.js` | Inseln überdecken sich nicht, jeder Bereich und jede Truhe ist erreichbar |
+| `test/lands.test.js` | Inseln überdecken sich nicht, jeder Bereich, jedes Tier und jede Truhe ist erreichbar, kein Grundriss gleicht einem anderen |
 | `test/park.test.js` | Geräte auf dem Spielplatz und Schienen der Achterbahn |
 | `test/sea.test.js` | Unterwasserstation und ihr Spielstand |
 | `test/friends.test.js` | Heimat, Andenken, Herzen und Besucher auf dem Spielplatz |

@@ -52,7 +52,7 @@ Kein Ort hat feste Aufgaben. Die Tabelle nennt, was dort zu Hause ist. Welche Au
 
 Dazu kommen fünf kleine Inseln mit Truhen und schwimmende Fässer im Meer.
 
-Schnee, Wüste und Regenwald sind je **eine große, zusammenhängende Insel**. Schluchten, Flüsse und Felswände teilen sie in Bereiche. Brücken sind dort nur eine Art, weiterzukommen, und keine eigene Landschaft.
+Schnee, Wüste und Regenwald sind je **eine große, zusammenhängende Insel**. Schluchten, Flüsse und Felswände teilen sie in Bereiche. Jede der sieben Landschaften hat einen eigenen Grundriss, damit Kinder sie wiedererkennen: in der Wüste eine Oase in einem runden Graben, im Schnee ein Fluss, der sich gabelt, im Regenwald zwei Flüsse, die sich kreuzen, auf der Dinosaurierinsel ein Ring aus Lava um den Vulkan, in Australien eine Flussschlinge um den roten Felsen, in der Savanne zwei schräge Flüsse und in Nepal Terrassen mit einem Wasserfall. Brücken sind dort nur eine Art, weiterzukommen, und keine eigene Landschaft.
 
 ## Aufgaben wandern
 
