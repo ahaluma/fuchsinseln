@@ -56,6 +56,7 @@ Der ganze Spielstand liegt als ein JSON-Objekt in `localStorage` unter dem Schl�
 | `hearts` | `{ [Tier]: 1 bis 5 }` | Herzen im Freundebuch |
 | `met` | `{ [Tier]: Zahl }` | Summe aller gelösten Aufgaben beim letzten Besuch |
 | `wish` | `{ [Tier]: Zahl }` | Ab dieser Summe hat das Tier wieder einen Wunsch |
+| `post` | `{ day, from, got }` | Postkarten, siehe `js/post.js`. `day`: Tag der letzten Karte, `from`: Tier, bei dem gerade Post wartet, oder `null`, `got`: Zahl der Karten je Tier, 1 bis 3 |
 | `sea` | `{ seen, door, crane }` | Unterwasserstation, aufgebaut wie `space` |
 | `coaster` | Zahl oder `null` | Summe gelöster Aufgaben bei der letzten Reparatur der Achterbahn, `null` vor der ersten |
 | `space` | `{ seen, panel, tower }` | Raumstation: `seen` ist 1 nach dem ersten Besuch, `panel` und `tower` merken sich die Summe gelöster Aufgaben bei der letzten Reparatur |

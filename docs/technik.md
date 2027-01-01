@@ -12,6 +12,8 @@ flowchart LR
   world --> space[space.js<br>Flug und Raumstation]
   space --> mars[mars.js<br>Mars]
   world --> atlas[atlas.js<br>Landkarte]
+  world --> album[album.js<br>Postkarten]
+  album --> post[post.js<br>Post der Freunde]
   world --> park[park.js, coaster.js<br>Spielplatz und Achterbahn]
   world --> sea[sea.js<br>Tauchfahrt und Unterwasserstation]
   space --> station[station.js<br>Schweben, Reparieren, Freund]
@@ -76,6 +78,7 @@ npm test    # Tests mit dem eingebauten Testlauf von Node
 | `test/dive.test.js` | Jedes Ziel liegt auf einem Strich, Minus und Komma werden richtig geschrieben, Kommastufen rechnen ganzzahlig |
 | `test/clock.test.js` | Jede Zeit lässt sich mit den Zeigern einstellen, Zeiten und Dauern werden richtig geschrieben |
 | `test/chart.test.js` | Jedes Säulenbild lässt sich bauen, Unterschied, Gesamtzahl und Mittelwert stimmen |
+| `test/post.test.js` | Höchstens eine Postkarte am Tag, Post wartet beliebig lange, auf der Landkarte überdeckt sich nichts |
 | `test/luck.test.js` | Genau ein Beutel und eine Karte sind richtig, jeder Beutel lässt sich passend füllen |
 | `test/space.test.js` | Rakete für jedes Kind, Reparaturen der Station, Spielstand vom Mars |
 | `test/lands.test.js` | Inseln überdecken sich nicht, jeder Bereich und jede Truhe ist erreichbar |

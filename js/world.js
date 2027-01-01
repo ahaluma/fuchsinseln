@@ -20,7 +20,9 @@ import { BASE, LANDS, REGIONS, RIVER, WALL, bridgeLand, region } from './lands.j
 import { WEAR, grown, quality } from './gifts.js';
 import { Closet } from './closet.js';
 import { Sky } from './sky.js';
-import { Atlas } from './atlas.js';
+import { Atlas, badge } from './atlas.js';
+import { Card } from './album.js';
+import { collect, deliver, waiting } from './post.js';
 import { CLIMB, HERDS, drawWild, herd, petWild, roam } from './wild.js';
 import { Mars, MarsFlight } from './mars.js';
 import { Flight, Space } from './space.js';
@@ -39,8 +41,10 @@ export const ISLES = [...BASE];
 const PLACES = [['iHome', 'home'], ['iWood', 'wood'], ['iGarden', 'garden'], ['iSnow', 'snow'], ['iDesert', 'desert'], ['iJungle', 'jungle'], ['iAnimals', 'bay'], ['iPlay', 'play'], ['iNepal', 'nepal'], ['iDino', 'dino'], ['iAussie', 'aussie'], ['iSavanna', 'savanna']];
 /** Ziele der Rakete und alle Orte auf der Landkarte. */
 const SKY = [['iSpace', 'space'], ['iMars', 'mars']], MAP = [...PLACES, ['iSea', 'sea'], ...SKY];
-/** So viele Orte stehen höchstens am Bildrand, die nächsten zuerst. Alle anderen zeigt die Landkarte. */
-const NEAR = 7;
+/** So viele Orte stehen höchstens am Bildrand, die nächsten zuerst. Im Hochformat sind es weniger, weil die Symbole dort sonst Aufgaben verdecken. Alle anderen zeigt die Landkarte. */
+const NEAR = 7, NEAR_TALL = 3;
+/** So viele Orte hebt die Landkarte für Kinder bis fünf Jahre hervor. Die anderen sind kleiner, aber offen. */
+const FEW = 6, LITTLE = 5;
 const HOME_OF = Object.fromEntries(PLACES.map(([, id]) => [id, id]));
 const LINKS = LANDS.flatMap(l => { const { isles, bridges } = bridgeLand(l, ISLES.find(i => i.id === l.start)); ISLES.push(...isles); for (const i of isles) HOME_OF[i.id] = l.start; return bridges.map(b => ({ ...b, place: l.start })); });
 const isle = Object.fromEntries(ISLES.map(i => [i.id, i]));
@@ -104,6 +108,7 @@ export class World extends Scene {
     super(); for (const k in G.P.grown) loadItem(k, quality(grown(G.P, k))); this.back = back; const P = this.P = G.P, p = P.pos || DOOR;
     this.f = { x: p.x, y: p.y, face: 1, walk: 0 }; this.path = []; this.cam = { x: p.x, y: p.y, z: this.zoom() }; this.fly = { x: p.x + 60, y: p.y - 120 }; this.mood = 'smile'; this.dolphin = { t: 3, x: 0, y: 0 };
     if (!P.pad) { P.pad = true; if (!P.home.some(h => h.k === 'rocket')) P.home.push({ k: 'rocket', ...this.beside({ x: 270, y: 130 }) }); }
+    if (deliver(P)) save();
     this.pals = []; this.joy = {}; if (this.here() === 'play') this.meet(today); else today = null;
     this.clouds = Array.from({ length: 12 }, (_, i) => ({ x: i * 540 % WW, y: (i * 830 + 200) % WH, s: 1.2 + i % 3 * .4 }));
   }
@@ -121,7 +126,21 @@ export class World extends Scene {
   starPlace(top) { const d = top.r * 2 + 14; return G.H > G.W ? { x: top.x, y: top.y + d * 2 } : { x: top.x + d, y: top.y }; }
   /** Landkarte: unter den Sternen, im Querformat neben ihnen. */
   mapPlace(top) { const d = top.r * 2 + 14; return G.H > G.W ? { x: top.x, y: top.y + d * 3 } : { x: top.x + d * 2, y: top.y }; }
-  openMap() { this.keep(); go(() => new Atlas(() => new World(this.back), MAP, this.here(), id => { const w = new World(this.back); w.visit(id); return w; }), G.left + 40, G.top + 140); }
+  openMap() { this.keep(); go(() => new Atlas(() => new World(this.back), MAP, this.here(), id => { const w = new World(this.back); w.visit(id); return w; }, this.mapData()), G.left + 40, G.top + 140); }
+  /** Was an einem Ort wartet, das Wichtigste zuerst: Post, zu Hause etwas Neues, eine Truhe, ein Wunsch eines Freundes. */
+  signAt(id) {
+    const P = this.P; if (waiting(P)?.place === id) return 'letter'; if (id === 'home') return boatsWaiting(P) || houseWaiting(P) ? 'gift' : null;
+    if (CHESTS.some(c => !c.float && !P.chests[c.id] && HOME_OF[isleAt(c.x, c.y)?.id] === id)) return 'chest';
+    return PALS.some(f => f.place === id && !f.always && known(P, f.k) && hasWish(P, f)) ? 'gift' : null;
+  }
+  /** Angaben für die Landkarte: Lage und Umriss der Inseln, geschaffte Wege und Zeichen. */
+  mapData() {
+    const P = this.P, f = this.f, at = id => id === 'sea' ? SUB : isle[id], land = MAP.map(m => m[1]).filter(at), far = id => id === 'home' || id === this.here() || this.signAt(id) === 'letter' ? 0 : Math.hypot(at(id).x - f.x, at(id).y - f.y), few = P.age && P.age <= LITTLE && [...land].sort((a, b) => far(a) - far(b)).slice(0, FEW);
+    return Object.fromEntries(MAP.map(([, id]) => {
+      const i = at(id), own = BRIDGES.filter(b => b.place === id), ways = id === 'garden' ? [BEDS.filter(b => P.beds[b.id]).length, BEDS.length] : [own.filter(b => this.built(b)).length, own.length];
+      return [id, i ? { x: i.x / WW, y: i.y / WH, pts: i.pts?.map(([x, y]) => [x / i.rx, y / i.ry]), top: i.top, ways, sign: this.signAt(id), small: !!few && !few.includes(id) } : { small: !!few }];
+    }));
+  }
   openHouses() { this.keep(); go(() => new Houses(() => { const w = new World(this.back); w.makeRoom(); save(); return w; }), this.sx(HOUSE.x), this.sy(HOUSE.y) - 40); }
   openCloset() { this.keep(); go(() => new Closet(() => new World(this.back)), this.sx(HOUSE.x), this.sy(HOUSE.y) - 40); }
   openSky() { this.keep(); go(() => new Sky(() => new World(this.back)), G.left + 40, G.top + 100); }
@@ -171,7 +190,7 @@ export class World extends Scene {
   here() { return HOME_OF[isleAt(this.f.x, this.f.y)?.id]; }
   /** Wohin ein Symbol führt: in Brücken- und Hindernislandschaften vor die nächste offene Stelle. */
   arrive(id) {
-    const i = isle[id]; if (id === 'home') return DOOR; if (id === 'garden') return { x: i.x, y: i.y + 215 }; if (id === 'bay') return { x: i.x, y: i.y + 210 }; if (id === 'play') return { x: i.x + 40, y: i.y + 100 };
+    const i = isle[id], post = waiting(this.P), pal = post?.place === id && PALS.find(p => p.k === post.k); if (pal) return { x: pal.x + 80, y: pal.y + 45 }; if (id === 'home') return DOOR; if (id === 'garden') return { x: i.x, y: i.y + 215 }; if (id === 'bay') return { x: i.x, y: i.y + 210 }; if (id === 'play') return { x: i.x + 40, y: i.y + 100 };
     const b = BRIDGES.find(b => b.place === id && !this.built(b) && this.reach(b)); return b ? this.spotOf(b) : i.region ? i.region.links[0].pi : i;
   }
   /** Navigation: Symbole für Orte, die gerade nicht zu sehen sind, am Bildrand in ihrer Richtung. */
@@ -184,7 +203,7 @@ export class World extends Scene {
     const dock = Math.hypot(this.f.x - DOCK.x, this.f.y - DOCK.y) < 60 && [this.sx(DOCK.x + 100), this.sy(DOCK.y + 100)];
     // Punkt am Rand in Richtung eines Ortes und seine Stelle auf der Linie.
     const edge = (x, y) => { const cx = G.W / 2, cy = G.H / 2, dx = x - cx || .01, dy = y - cy || .01, k = Math.min(((dx > 0 ? R : L) - cx) / dx, ((dy > 0 ? B : T) - cy) / dy), X = cx + dx * k, Y = cy + dy * k; return [X, Y, Y <= T + 1 ? Math.max(0, X - x0) : X >= R - 1 ? a + Y - T : Y >= B - 1 ? b + R - X : Math.min(len, c + B - Y)]; };
-    const f = this.f, near = MAP.filter(m => m[1] !== here && m[1] !== 'space' && m[1] !== 'mars').map(m => { const q = m[1] === 'sea' ? SUB : isle[m[1]]; return [m[1] === 'home' ? 0 : Math.hypot(q.x - f.x, q.y - f.y), m[1]]; }).sort((a, b) => a[0] - b[0]).slice(0, NEAR).map(m => m[1]);
+    const f = this.f, post = waiting(this.P)?.place, near = MAP.filter(m => m[1] !== here && m[1] !== 'space' && m[1] !== 'mars').map(m => { const q = m[1] === 'sea' ? SUB : isle[m[1]]; return [m[1] === 'home' ? 0 : m[1] === post ? 1 : Math.hypot(q.x - f.x, q.y - f.y), m[1]]; }).sort((a, b) => a[0] - b[0]).slice(0, tall ? NEAR_TALL - (here === 'home') : NEAR).map(m => m[1]);
     for (const [key, id] of PLACES) {
       if (id === here || !near.includes(id)) continue; const p = this.arrive(id), x = this.sx(p.x), y = this.sy(p.y); if (x > 0 && x < G.W && y > 0 && y < G.H) continue;
       const [X, Y, t] = edge(x, y); out.push({ key, r, t: X < x0 && Y <= T + 1 && X - L < Y - T + 1 ? len : t, rx: x, ry: y, act: () => this.visit(id) });
@@ -197,7 +216,10 @@ export class World extends Scene {
     // Mindestabstand, damit sich die Symbole nie überdecken.
     out.sort((p, q) => p.t - q.t); const gap = Math.min(r * 2.95, len / Math.max(1, out.length - 1)); out.forEach((o, i) => { if (i) o.t = Math.max(o.t, out[i - 1].t + gap); });
     for (let i = out.length - 1, top = len; i >= 0; i--, top -= gap) out[i].t = Math.min(out[i].t, top, out[i + 1] ? out[i + 1].t - gap : len);
-    for (const o of out) [o.x, o.y] = at(o.t); return dock ? out.filter(o => Math.abs(o.x - dock[0]) > 110 * this.cam.z + r || Math.abs(o.y - dock[1]) > 90 * this.cam.z + r) : out;
+    for (const o of out) [o.x, o.y] = at(o.t);
+    // Im Hochformat ist wenig Platz: Steht der Fuchs, verschwindet ein Symbol, das ein offenes Hindernis verdecken würde. Zuhause und Post bleiben.
+    if (tall && !this.path.length) { const z = this.cam.z, open = BRIDGES.filter(b => !this.built(b)).map(b => [this.sx(b.m.x), this.sy(b.m.y)]), keep = ['iHome', PLACES.find(p => p[1] === post)?.[0]]; for (let i = out.length - 1; i >= 0; i--) if (!keep.includes(out[i].key) && open.some(([x, y]) => Math.abs(x - out[i].x) < 60 * z + r && y - out[i].y > -50 * z - r && y - out[i].y < 110 * z + r)) out.splice(i, 1); }
+    return dock ? out.filter(o => Math.abs(o.x - dock[0]) > 110 * this.cam.z + r || Math.abs(o.y - dock[1]) > 90 * this.cam.z + r) : out;
   }
   /** Die aufgestellte Rakete als Ziel. Der Fuchs stellt sich auf der freien Seite daneben. */
   rocketSpot() { const h = this.P.home.find(h => h.k === 'rocket'); if (!h) return null; const H = isle.home, x = H.x + h.x, y = H.y + h.y, d = [66, -66].find(d => inside(H, x + d, y + 14, .9)) || 0; return { kind: 'rocket', b: h, x: x + d, y: y + 14, cx: x, cy: y - 55, r: 62, quiet: !!this.P.space.seen }; }
@@ -256,7 +278,7 @@ export class World extends Scene {
 /** Beim Tierfreund: einen Wunsch erfüllen oder einfach Hallo sagen. */
   meetFriend(f, back, sx, sy) {
     const P = this.P, first = !known(P, f.k); if (!hasWish(P, f)) { this.hello(f.k, f.x, f.y); if (greeted(P, f.k)) { this.stick = { k: f.k, t: 0, x: f.x, y: f.y }; } save(); return; }
-    const done = r => go(back(w => { if (r) { w.hello(f.k, f.x, f.y); w.stick = { k: f.k, t: 0, x: f.x, y: f.y }; } })), commit = () => { helped(P, f.k); doneAt(P, f.k); }, kind = this.task(f);
+    let card = null; const home = back(w => { w.hello(f.k, f.x, f.y); w.stick = { k: f.k, t: 0, x: f.x, y: f.y }; }), done = r => go(!r ? back() : card === null ? home : () => new Card(home, f, [card], true)), commit = () => { card = collect(P, f.k); helped(P, f.k); doneAt(P, f.k); }, kind = this.task(f);
     go(() => play(kind, f.place, done, commit, { gift: first ? f.gift : null, pal: f.k }), sx, sy);
   }
   hello(k, x, y) { this.joy[k] = 1.6; this.mood = 'joy'; sfx.pet(); burst(this.sx(x), this.sy(y) - 60, 9, { key: 'heart', s: .5, v: 150, g: -50 }); this.wait(1500).then(() => { this.mood = 'smile'; }); }
@@ -516,7 +538,7 @@ export class World extends Scene {
   drawFriend(ctx, p) {
     const T = G.T, joy = this.joy[p.k] || 0, hop = joy ? Math.abs(Math.sin(joy * 8)) * 22 : 0, wish = hasWish(this.P, p);
     if (p.at === 'bay') { ctx.save(); ctx.translate(p.x, p.y); ctx.scale(1, .55); rr(ctx, -80, -46, 160, 110, 16); ctx.fillStyle = '#ff9a9a'; ctx.fill(); ctx.fillStyle = '#fff'; for (let i = 0; i < 4; i++) ctx.fillRect(-64 + i * 38, -46, 14, 110); ctx.restore(); }
-    spr(ctx, `${p.k}-${joy ? 'joy' : 'smile'}`, p.x, p.y + 4 - hop, .8, { sy: 1 + Math.sin(T * 3 + p.seed) * .02 }); if (known(this.P, p.k)) spr(ctx, 'heart', p.x - 52, p.y - 78, .6);
+    spr(ctx, `${p.k}-${joy ? 'joy' : 'smile'}`, p.x, p.y + 4 - hop, .8, { sy: 1 + Math.sin(T * 3 + p.seed) * .02 }); if (known(this.P, p.k)) spr(ctx, 'heart', p.x - 52, p.y - 78, .6); if (this.P.post.from === p.k && !joy) spr(ctx, 'letter', p.x - 66, p.y - 30 + Math.sin(T * 4) * 4, .8, { rot: Math.sin(T * 2) * .1 });
     if (!wish || joy || this.deco) return; this.wish(ctx, p, p.x + 66, p.y - 112 + Math.sin(T * 2.5) * 5, p.x + 40, p.y - 78);
   }
   /** Denkblase eines Tiers mit dem Zeichen der Aufgabe, a und b sind die kleine Blase daneben. */
@@ -548,8 +570,9 @@ export class World extends Scene {
   }
   /** Über den Knöpfen: Zahl der Sterne und ein Päckchen am Haus-Symbol, wenn zu Hause etwas Neues wartet. */
   drawButtons(ctx) {
-    super.drawButtons(ctx); if (this.deco) return; const P = this.P, n = stars(P);
+    super.drawButtons(ctx); if (this.deco) return; const P = this.P, n = stars(P), post = waiting(P);
     for (const b of this.buttons()) if (b.key === 'bStar') num(ctx, n, b.x, b.y + b.r * .06, b.r * (n > 99 ? .5 : .62)); else if (b.key === 'iHome' && (boatsWaiting(P) || houseWaiting(P))) spr(ctx, 'gift', b.x + b.r * .75, b.y - b.r * .35 + Math.sin(G.T * 4) * 2, b.r / 95);
+      else if (post && (b.key === 'bMap' || b.key === PLACES.find(p => p[1] === post.place)[0])) badge(ctx, 'letter', b.x + b.r * .72, b.y - b.r * .6, b.r * .44);
   }
   drawDock(ctx) {
     const { x, y } = DOCK, T = G.T, P = this.P; ctx.fillStyle = '#7a4e33'; for (const d of [40, 88, 136]) for (const e of [-27, 27]) ctx.fillRect(x + e - 5, y + d - 6, 10, 34);

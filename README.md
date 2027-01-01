@@ -54,6 +54,8 @@ Konzept, Lernstufen, Datenmodell, UI- und UX-Leitfaden und Technik stehen in [do
 | `js/way.js` | Wasserwege: Das Boot fährt um Inseln herum |
 | `js/wild.js`, `js/wildart.js` | Wilde Tiere, die frei über ihre Insel laufen, und ihre Zeichnungen |
 | `js/atlas.js` | Landkarte mit allen Orten |
+| `js/post.js` | Welcher Freund an einem neuen Tag Post hat |
+| `js/album.js` | Postkarten groß und im Album |
 | `js/far.js` | Zeichnungen der fernen Länder |
 | `js/sea.js` | Tauchfahrt und Unterwasserstation |
 | `js/park.js` | Geräte auf dem Spielplatz |
