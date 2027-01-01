@@ -243,5 +243,5 @@ Neue Namen dürfen keinen dieser Namen wiederverwenden. Auch der Anfang `s` ist 
 
 - Name, Alter und Fortschritt bleiben auf dem Gerät. Das Spiel schickt sie nirgendwohin.
 - Es gibt kein Konto, keine Werbung, keine Statistik und keine fremden Skripte oder Schriften.
-- Beim Laden des Spiels sieht der Webserver wie bei jeder Webseite die Anfrage, hier GitHub Pages.
+- Beim Laden des Spiels sieht der Webserver wie bei jeder Webseite die Anfrage, hier Cloudflare. Unter der alten Adresse ist es GitHub Pages.
 - Eltern können jeden Platz einzeln löschen.
