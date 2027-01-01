@@ -1,5 +1,6 @@
 // Die offene Welt: Inseln, Laufen, Segeln, Entdecken und Schmücken.
-import { doneAt, kindAt, moved } from './next.js';
+import { GROUPS, doneAt, kindAt, live, moved } from './next.js';
+import { HIGH, SITES as BUILT, drawSite } from './sites.js';
 import { play } from './tasks.js';
 import { drawFox, item, loadItem, num, rod, rodColor, rr, spr } from './art.js';
 import { sfx } from './audio.js';
@@ -33,7 +34,7 @@ import { save } from './store.js';
 import { inside, waterways, wob } from './way.js';
 
 /** Aussehen der Hindernisse. Am Einschnitt und an der Felswand passt jeweils nur ein Teil davon, sonst bleibt das Aussehen, das dort zu Hause ist. */
-const DRAW = { bridge: 'drawBridge', steps: 'drawSteps', magic: 'drawSteps', pattern: 'drawSteps', gate: 'drawGate', lift: 'drawLift', wings: 'drawWings', drum: 'drawDrum', stairs: 'drawStairs', shapes: 'drawPath', water: 'drawRaft', dive: 'drawBalloon', clock: 'drawClock' }, WALLS = ['gate', 'stairs', 'shapes', 'clock'];
+const DRAW = { bridge: 'drawBridge', steps: 'drawSteps', magic: 'drawSteps', pattern: 'drawSteps', gate: 'drawGate', lift: 'drawLift', wings: 'drawWings', drum: 'drawDrum', stairs: 'drawStairs', shapes: 'drawPath', water: 'drawRaft', dive: 'drawBalloon', clock: 'drawClock' }, WALLS = GROUPS.wall;
 const TAU = Math.PI * 2, WW = 8700, WH = 4400;
 const rng = s => () => ((s = Math.imul(s ^ s >>> 15, 2246822519) + 0x6d2b79f5 | 0) >>> 0) / 4294967296;
 export const ISLES = [...BASE];
@@ -65,15 +66,17 @@ const route = waterways(ISLES);
 for (const b of BRIDGES) b.m = { x: (b.p.x + b.q.x) / 2, y: (b.p.y + b.q.y) / 2 };
 /** Abstand eines Tipps von der Brücke. */
 const off = (b, x, y) => { const dx = b.q.x - b.p.x, dy = b.q.y - b.p.y, k = clamp(((x - b.p.x) * dx + (y - b.p.y) * dy) / (dx * dx + dy * dy), 0, 1); return Math.hypot(x - b.p.x - k * dx, y - b.p.y - k * dy); };
-for (const b of BRIDGES) b.way = true;
-const BEDS = [[-235, -120], [-10, -150], [225, -110], [-225, 90], [15, 60], [245, 95]].map(([x, y], n) => ({ id: 'd' + n, by: 'garden', place: 'garden', x: isle.garden.x + x, y: isle.garden.y + y }));
+for (const b of BRIDGES) { b.way = true; b.set = !b.region ? 'span' : WALLS.includes(b.by) ? 'wall' : 'river'; }
+const BEDS = [[-235, -120], [-10, -150], [225, -110], [-225, 90], [15, 60], [245, 95]].map(([x, y], n) => ({ id: 'd' + n, set: 'bed', by: 'garden', place: 'garden', x: isle.garden.x + x, y: isle.garden.y + y }));
 /** So blüht ein Beet, das mit einer anderen Aufgabe als dem Säen gewonnen wurde. */
 const BLOOM = [[3, 4], [2, 5], [3, 5], [4, 4]];
-const PALS = FRIENDS.filter(f => f.at).map(f => ({ ...f, x: isle[f.at].x + f.x, y: isle[f.at].y + f.y, seed: f.x }));
+/** Bauwerke in Weltkoordinaten: Sie stehen immer fertig da und rufen nur, wenn eine passende Aufgabe dran ist. */
+const SITES = BUILT.map(o => ({ ...o, x: isle[o.at].x + o.x, y: isle[o.at].y + o.y }));
+const PALS = FRIENDS.filter(f => f.at).map(f => ({ ...f, set: 'pal', x: isle[f.at].x + f.x, y: isle[f.at].y + f.y, seed: f.x }));
 /** Geräte auf dem Spielplatz. */
 const PLAY = Object.fromEntries(RIDES.map(r => [r.k, { ...r, x: isle.play.x + r.x, y: isle.play.y + r.y }]));
 /** Hier fehlt manchmal ein Stück Schiene, und dafür gibt es eine Aufgabe. */
-const TRACK = { id: 'coaster', by: 'bridge', place: 'play' };
+const TRACK = { id: 'coaster', set: 'span', by: 'bridge', place: 'play' };
 let chairs = null; // Geräte, auf denen heute Tiere sitzen
 let today = null; // Besuch auf dem Spielplatz, bleibt bis der Fuchs die Insel verlässt
 /** Geschenke sind selten, deshalb gibt es diese früheren Kisten und Fässer nicht mehr. Ihre Namen bleiben frei, weil alte Spielstände sie kennen. */
@@ -91,7 +94,7 @@ const SUB = { x: 1400, y: 1950 };
 const ROOM = [[100, 150], [165, 160], [200, 185], [220, 270], [285, 330], [285, 330]];
 const hidden = (n, x, y) => { const [w, h] = ROOM[n]; return Math.abs(x) < w && y > -75 - h && y < -45; };
 const PLANTS = [];
-{ const r = rng(77), taken = [...BEDS.map(b => [b.x, b.y, 125]), ...PALS.flatMap(b => [[b.x, b.y, 105], [b.x + 80, b.y + 45, 45]]), ...Object.values(PLAY).flatMap(b => b.clear.map(([x, y, d]) => [b.x + x, b.y + y, d])), ...CHESTS.map(b => [b.x, b.y, 65]), ...BRIDGES.flatMap(b => [[b.pi.x, b.pi.y + 30, 100], [b.qi.x, b.qi.y, 60], [(b.p.x + b.q.x) / 2, (b.p.y + b.q.y) / 2, 70]]), ...ISLES.flatMap(i => (i.region?.marks || []).map(m => [m.x, m.y, m.r])), [HOUSE.x, HOUSE.y - 15, 150], [DOOR.x, DOOR.y - 35, 110], [DOCK.x, DOCK.y, 90]];
+{ const r = rng(77), taken = [...BEDS.map(b => [b.x, b.y, 125]), ...SITES.flatMap(b => [[b.x, b.y - 10, b.clear], [b.x, b.y + 70, b.clear * .8]]), ...PALS.flatMap(b => [[b.x, b.y, 105], [b.x + 80, b.y + 45, 45]]), ...Object.values(PLAY).flatMap(b => b.clear.map(([x, y, d]) => [b.x + x, b.y + y, d])), ...CHESTS.map(b => [b.x, b.y, 65]), ...BRIDGES.flatMap(b => [[b.pi.x, b.pi.y + 30, 100], [b.qi.x, b.qi.y, 60], [(b.p.x + b.q.x) / 2, (b.p.y + b.q.y) / 2, 70]]), ...ISLES.flatMap(i => (i.region?.marks || []).map(m => [m.x, m.y, m.r])), [HOUSE.x, HOUSE.y - 15, 150], [DOOR.x, DOOR.y - 35, 110], [DOCK.x, DOCK.y, 90]];
   for (const i of ISLES) for (const [kinds, n, gap] of [[i.trees, i.n, 58], [i.small || ['fl0', 'fl1', 'fl2', 'fl4', 'rock'], i.id === 'bay' ? 4 : Math.ceil(i.n * 1.1), 30]]) for (let k = 0, t = 0; k < n && t < 300; t++) {
     const a = r() * TAU, q = i.id === 'home' ? .66 + r() * .2 : Math.sqrt(r()) * .8, x = i.x + Math.cos(a) * i.rx * q, y = i.y + Math.sin(a) * i.ry * q;
     if (i.region?.gap(x, y, 34)) continue;
@@ -100,7 +103,7 @@ const PLANTS = [];
   for (const [k, x, y] of GREEN) PLANTS.push({ k, x: isle.play.x + x, y: isle.play.y + y, s: 1, t: -9, big: k.startsWith('tree') }); }
 
 /** Freie Tiere je Insel. Sie bleiben, wo sie sind, solange das Spiel läuft. Über Schluchten und Felswände laufen sie nicht. */
-const HERDS_AT = {}, wildAt = id => HERDS_AT[id] ||= herd(id, isle[id], ...room(id)), room = id => { const i = isle[id], g = i.region, near = g.links.flatMap(l => [l.pi, l.qi, l.m]), pals = PALS.filter(p => p.at === id); return [(x, y) => inside(i, x, y, .8) && !g.gap(x, y, 30) && near.every(p => Math.hypot(p.x - x, p.y - y) > 62) && pals.every(p => Math.hypot(p.x - x, p.y - y) > 95) && g.marks.every(m => Math.hypot(m.x - x, m.y - y) > m.r * .7), (x, y) => g.zone(x, y)]; };
+const HERDS_AT = {}, wildAt = id => HERDS_AT[id] ||= herd(id, isle[id], ...room(id)), room = id => { const i = isle[id], g = i.region, near = g.links.flatMap(l => [l.pi, l.qi, l.m]), pals = PALS.filter(p => p.at === id); return [(x, y) => inside(i, x, y, .8) && !g.gap(x, y, 30) && near.every(p => Math.hypot(p.x - x, p.y - y) > 62) && pals.every(p => Math.hypot(p.x - x, p.y - y) > 95) && SITES.every(p => Math.hypot(p.x - x, p.y - y) > p.clear + 15) && g.marks.every(m => Math.hypot(m.x - x, m.y - y) > m.r * .7), (x, y) => g.zone(x, y)]; };
 /** Bäume, in denen Koalas sitzen: die nächsten am Strand zuerst, damit sie gleich zu sehen sind. */
 const KOALAS = Object.entries(CLIMB).flatMap(([id, n]) => { const got = []; for (const p of PLANTS.filter(p => p.k === 'gum' && inside(isle[id], p.x, p.y)).sort((a, b) => a.x - b.x)) if (got.length < n && got.every(q => Math.hypot(q.x - p.x, q.y - p.y) > 90)) got.push(p); return got; });
 export class World extends Scene {
@@ -154,7 +157,7 @@ export class World extends Scene {
   style(b) { const k = this.built(b) || this.snap?.b === b && !this.snap.hit ? this.P.made[b.id] : this.reach(b) && this.task(b); return b.region && DRAW[k] && WALLS.includes(k) === WALLS.includes(b.by) ? k : b.by; }
   built(b) { return !!this.P.bridges[b.id] && this.P.broken !== b.id; }
   /** Gibt es an diesem Ort gerade keine offene Aufgabe? Dann geht dort etwas kaputt, damit die Lieblingsinsel nie ausgespielt ist. */
-  dry() { const h = this.here(); return !!h && BRIDGES.some(b => b.place === h && this.P.bridges[b.id]) && h !== 'home' && !this.spots().some(s => !s.quiet && s.b.place === h && s.kind !== 'chest'); }
+  dry() { const h = this.here(); return !!h && BRIDGES.some(b => b.place === h && this.P.bridges[b.id]) && h !== 'home' && !this.spots().some(s => !s.quiet && s.b.place === h && s.kind !== 'chest' && s.kind !== 'site'); }
   /** Ab und zu springt der Delfin durch eine fertige Brücke, in großen Landschaften weht ein Wirbelwind. Tore bleiben offen. Es ist immer höchstens eine kaputt, und nie die direkt beim Fuchs. */
   wear(dt) {
     const P = this.P, f = this.f, done = BRIDGES.filter(b => P.bridges[b.id]), n = Object.values(P.skills).reduce((a, s) => a + s.solved, 0);
@@ -171,10 +174,16 @@ export class World extends Scene {
   reach(b) { const l = this.linked('low'), f = this.linked(this.comp(this.f.x, this.f.y)); return [l, f].some(z => z.has(b.ca) || z.has(b.cb)); }
   /** Hindernis als Ziel, von der Seite aus, die der Fuchs gerade erreicht. */
   spotOf(b) { const c = this.comp(this.f.x, this.f.y), l = this.linked(c), e = c !== b.ca && (c === b.cb || !l.has(b.ca) && l.has(b.cb)) ? b.qi : b.pi; return { kind: 'bridge', b, x: e.x, y: e.y, cx: b.m.x, cy: b.m.y, r: 70 }; }
+  /** Die Bauwerke am Ort des Fuchses, die gerade gebraucht werden und ohne neue Aufgabe erreichbar sind. Volle Beete zählen mit. */
+  calls() {
+    const P = this.P, h = this.here(); if (this.callT === G.T && this.callAt === h) return this.on; this.callT = G.T; this.callAt = h; if (!h) return this.on = new Set();
+    const l = this.linked(this.comp(this.f.x, this.f.y)), own = SITES.filter(o => o.place === h && l.has(this.comp(o.x, o.y))); return this.on = live(P, h === 'garden' && BEDS.every(b => P.beds[b.id]) ? [...own, ...BEDS] : own);
+  }
   spots() {
     const P = this.P, s = [];
     for (const b of BRIDGES) if (this.reach(b) && !this.built(b)) s.push(this.spotOf(b));
-    const full = BEDS.every(b => P.beds[b.id]); for (const b of BEDS) s.push({ kind: 'bed', b, x: b.x, y: b.y + 70, cx: b.x, cy: b.y, r: 95, quiet: P.beds[b.id] && !full });
+    const full = BEDS.every(b => P.beds[b.id]), on = this.calls(); for (const b of BEDS) s.push({ kind: 'bed', b, x: b.x, y: b.y + 70, cx: b.x, cy: b.y, r: 95, quiet: P.beds[b.id] && !(full && on.has(b.id)) });
+    for (const b of SITES) s.push({ kind: 'site', b, x: b.x - (b.set === 'tower' ? 62 : 0), y: b.y + (b.set === 'tower' ? 22 : b.set === 'well' ? 46 : 72), cx: b.x, cy: b.y - (b.set === 'tower' ? 75 : b.set === 'well' ? 45 : 0), r: b.set === 'well' ? 65 : 85, quiet: !on.has(b.id) });
     for (const f of PALS) s.push({ kind: 'friend', b: f, x: f.x + 80, y: f.y + 45, cx: f.x, cy: f.y - 30, r: 80, quiet: !hasWish(P, f) });
     for (const q of Object.values(PLAY)) s.push({ kind: 'play', b: q, x: q.x + q.stand[0], y: q.y + q.stand[1], cx: q.x + q.hit[0], cy: q.y + q.hit[1], r: q.hit[2], quiet: !(q.k === 'saw' || q.k === 'coaster' && !runs(P)) });
     for (const p of this.pals) if (this.asking(p)) s.push({ kind: 'ask', b: p, x: p.x + 74, y: p.y + 16, cx: p.x, cy: p.y - 30, r: 60 });
@@ -263,6 +272,7 @@ export class World extends Scene {
     const P = this.P, sx = this.sx(this.f.x), sy = this.sy(this.f.y) - 40, back = after => () => { const w = new World(this.back); after?.(w); return w; };
     if (s.kind === 'bridge') { const kind = this.task(s.b), far = this.comp(this.f.x, this.f.y) === s.b.cb; go(() => play(kind, s.b.place, r => go(back(w => { if (r) { w.cross(s.b, far); } })), r => { P.bridges[s.b.id] = r; P.made[s.b.id] = kind; doneAt(P, s.b.id); if (P.broken === s.b.id) P.broken = null; }, { gift: s.b.reward && !P.bridges[s.b.id] ? s.b.reward : null }), sx, sy); }
     else if (s.kind === 'bed') { const kind = this.task(s.b); go(() => play(kind, 'garden', () => go(back()), r => { P.beds[s.b.id] = kind === 'garden' ? r : BLOOM[Math.floor(Math.random() * BLOOM.length)]; doneAt(P, s.b.id); }), sx, sy); }
+    else if (s.kind === 'site') { const o = s.b, kind = this.task(o); this.keep(); go(() => play(kind, o.place, () => go(back()), () => doneAt(P, o.id)), sx, sy); }
     else if (s.kind === 'ask') { const p = s.b, kind = this.task(p); this.keep(); go(() => play(kind, 'play', r => go(back(w => { if (r) { const q = w.pals.find(q => q.k === p.k) || p; q.x = p.x; q.y = p.y; w.hello(p.k, q.x, q.y); } })), () => { P.asked[p.id] = total(P); doneAt(P, p.id); if (known(P, p.k)) greeted(P, p.k); }, { pal: p.k }), sx, sy); }
     else if (s.kind === 'friend') this.meetFriend(s.b, back, sx, sy);
     else if (s.kind === 'play') { if (s.b.k === 'saw') { const pal = this.pals.find(p => p.on === 'saw')?.k || today[0]; go(() => new Seesaw(() => go(back()), () => {}, pal), sx, sy); } else if (s.b.k === 'coaster') {
@@ -284,7 +294,7 @@ export class World extends Scene {
   hello(k, x, y) { this.joy[k] = 1.6; this.mood = 'joy'; sfx.pet(); burst(this.sx(x), this.sy(y) - 60, 9, { key: 'heart', s: .5, v: 150, g: -50 }); this.wait(1500).then(() => { this.mood = 'smile'; }); }
   openBook() { this.keep(); const back = () => new World(this.back); go(() => new Book(back, f => { const w = back(), p = PALS.find(p => p.k === f.k); if (!p) { if (f.place === 'sea') w.goSpot(w.subSpot()); else w.visitSpace(f.place); return w; } w.goSpot({ kind: 'friend', b: p, x: p.x + 80, y: p.y + 45 }); return w; }), G.left + 40, G.top + 100); }
   /** Zufällige Freunde kommen auf den Spielplatz: die ersten an die Geräte, die letzten zwei stehen auf der Wiese und bitten manchmal um Hilfe. */
-  meet(list) { if (list && chairs) { today = list; } else { today = visitors(this.P); chairs = ['saw', ...SEATS.filter(k => k !== 'saw').map(k => [Math.random(), k]).sort((a, b) => a[0] - b[0]).map(a => a[1]).slice(0, Math.max(0, today.length - 3))]; } const seats = chairs; this.pals = today.map((k, i) => { const slot = i - seats.length, x = isle.play.x + ([110, 240][slot] ?? -90 + i * 52), y = isle.play.y + 80 + i % 2 * 26; return { k, on: seats[i], id: slot >= 0 && slot < 2 ? 'ask' + slot : null, place: 'play', x, y, tx: x, ty: y, w: i, hop: 0 }; }); }
+  meet(list) { if (list && chairs) { today = list; } else { today = visitors(this.P); chairs = ['saw', ...SEATS.filter(k => k !== 'saw').map(k => [Math.random(), k]).sort((a, b) => a[0] - b[0]).map(a => a[1]).slice(0, Math.max(0, today.length - 3))]; } const seats = chairs; this.pals = today.map((k, i) => { const slot = i - seats.length, x = isle.play.x + ([110, 240][slot] ?? -90 + i * 52), y = isle.play.y + 80 + i % 2 * 26; return { k, on: seats[i], id: slot >= 0 && slot < 2 ? 'ask' + slot : null, set: 'pal', place: 'play', x, y, tx: x, ty: y, w: i, hop: 0 }; }); }
   async openChest(c) { if (this.P.chests[c.id]) return; this.P.chests[c.id] = true; this.mood = 'joy'; const key = await giveItem(c.gift); burst(this.sx(c.x), this.sy(c.y) - 30, 26); sfx.win(); await this.wait(500); await this.reveal(key); this.mood = 'smile'; }
 
   /** Am Steg: ein neues Fahrzeug auspacken, sonst im Hafen eines aussuchen. */
@@ -361,7 +371,7 @@ export class World extends Scene {
     if (this.atHome && !this.path.length && !this.grow && (Math.abs(X - HOUSE.x) < ROOM[hutOf(this.P)][0] - 25 && Y < HOUSE.y && Y > HOUSE.y - ROOM[hutOf(this.P)][1])) { sfx.tap(); return this.openHouses(); }
     if (Math.hypot(this.f.x - X, this.f.y - 60 - Y) < 45 && !this.path.length) { this.hopT = G.T; sfx.hop(); return; }
     const s = this.spots().filter(s => Math.hypot((s.cx ?? s.x) - X, (s.cy ?? s.y) - Y) < s.r).sort((a, b) => Math.hypot((a.cx ?? a.x) - X, (a.cy ?? a.y) - Y) - Math.hypot((b.cx ?? b.x) - X, (b.cy ?? b.y) - Y))[0];
-    if (s) { sfx.tap(); if (s.quiet && s.kind === 'bed') { this.travel(s.x, s.y); burst(x, y, 6, { key: 'bflyA', s: .5, v: 120, g: -80 }); } else this.goSpot(s); return; }
+    if (s) { sfx.tap(); if (s.quiet && s.kind === 'site' && s.b.set !== 'bed') { this.travel(s.x, s.y); if (s.b.set === 'tower') { sfx.ding(); burst(x, y, 7, { key: 'spark', s: .5, v: 130, g: 0 }); } else { sfx.splash(); burst(x, y, 9, { cols: ['#fff', '#bfeaf5'], v: 150, life: .7 }); } } else if (s.quiet && (s.kind === 'bed' || s.kind === 'site')) { this.travel(s.x, s.y); burst(x, y, 6, { key: 'bflyA', s: .5, v: 120, g: -80 }); } else this.goSpot(s); return; }
     const ko = KOALAS.find(p => Math.hypot(p.x - X, p.y - 62 * p.s - Y) < 34); if (ko) { ko.t = G.T; ko.wake = G.T; sfx.pet(); burst(x, y - 20, 5, { key: 'heart', s: .45, v: 130, g: -40 }); return; }
     for (const id in HERDS) if (inside(isle[id], X, Y, 1.1) && petWild(wildAt(id), X, Y, x, y)) return;
     const t = PLANTS.find(p => Math.abs(p.x - X) < (p.big ? 40 : 20) && Y < p.y + 8 && Y > p.y - (p.big ? 115 : 40) * p.s); if (t) { t.t = G.T; sfx.leaf(); burst(x, y, 7, { cols: t.k === 'tree3' ? ['#f0a23c', '#e8733c'] : ['#5fbf6d', '#3fa564', '#ff8fb1'], v: 120, life: .9 }); }
@@ -421,6 +431,7 @@ export class World extends Scene {
     for (const w of this.wake || []) { const L = w.k === 'fire' ? .55 : 1.1; if (w.t > L) continue; ctx.globalAlpha = (1 - w.t / L) * (w.k === 'foam' ? .7 : .85); ctx.fillStyle = w.k === 'fire' ? w.t < .16 ? '#ffe27a' : '#ff914d' : '#fff'; ctx.beginPath(); if (w.k === 'fire') ctx.arc(w.x, w.y + (w.down ? w.t * 110 : 0), 15 - w.t * 18, 0, TAU); else if (w.k === 'smoke') ctx.arc(w.x, w.y - w.t * 60, 9 + w.t * 16, 0, TAU); else ctx.ellipse(w.x, w.y, 10 + w.t * 26, 4 + w.t * 7, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; }
     const L = [], put = (y, d) => L.push([y, d]);
     for (const b of BEDS) if (vis(b.x, b.y, 150)) this.drawBed(ctx, b, P.beds[b.id]);
+    { const on = this.calls(); for (const o of SITES) if (vis(o.x, o.y, 220)) { const i = isle[o.at].region?.look.river; (o.set === 'bed' || o.set === 'pond' ? (y, d) => d() : put)(o.y, () => drawSite(ctx, o.set, o.x, o.y, 1, T, on.has(o.id) && !this.deco ? this.task(o) : null, i)); } }
     for (const p of PLANTS) if (vis(p.x, p.y, p.wide ? 320 : 130)) put(p.y, () => { const q = T - p.t; spr(ctx, p.k, p.x, p.y, p.s, { rot: q < .7 ? Math.sin(q * 22) * .09 * (1 - q / .7) : 0, alpha: (p.big || p.wide) && p.y > this.f.y && p.y < this.f.y + (p.wide ? 230 : 125) && Math.abs(p.x - this.f.x) < (p.wide || 62) ? .4 : 1 }); });
     if (vis(HOUSE.x, HOUSE.y, 440)) put(HOUSE.y, () => { const g = this.grow, q = g ? g.t < .9 ? 1 + Math.sin(g.t * 30) * .03 * g.t - g.t * .1 : 1 + Math.sin(Math.min((g.t - .9) * 5, Math.PI)) * .14 : 1, f = this.f; spr(ctx, 'house' + hutOf(P), HOUSE.x, HOUSE.y, 1.35 * q, { alpha: hidden(hutOf(P), f.x - isle.home.x, f.y - isle.home.y) && f.y < HOUSE.y ? .45 : 1 }); });
     if (vis(DOCK.x, DOCK.y, 260)) this.drawDock(ctx);
@@ -583,7 +594,7 @@ export class World extends Scene {
     const T = G.T, x = s.cx ?? s.x, y = s.cy ?? s.y, bob = Math.sin(T * 3) * 7; if (s.kind === 'friend' || s.kind === 'ask') return;
     if (s.kind === 'play') { ctx.save(); ctx.translate(x - 48, y - (s.b.k === 'saw' ? 92 : 60) + bob); rr(ctx, -12, -14, 120, 56, 20); ctx.fillStyle = '#fffaf0'; ctx.fill(); ctx.beginPath(); ctx.moveTo(38, 40); ctx.lineTo(58, 40); ctx.lineTo(48, 56); ctx.fill(); this.sign(ctx, s.b.k === 'saw' ? 'gate' : this.task(TRACK)); ctx.restore(); return; }
     if (s.kind === 'bridge') { const k = (T * .8) % 1; ctx.strokeStyle = `rgba(255,255,255,${1 - k})`; ctx.lineWidth = 7; ctx.beginPath(); ctx.ellipse(x, y, 28 + k * 42, 16 + k * 24, 0, 0, TAU); ctx.stroke(); ctx.save(); ctx.translate(x - 48, y - 104 + bob); rr(ctx, -12, -14, 120, 56, 20); ctx.fillStyle = '#fffaf0'; ctx.fill(); ctx.beginPath(); ctx.moveTo(38, 40); ctx.lineTo(58, 40); ctx.lineTo(48, 56); ctx.fill(); this.sign(ctx, this.task(s.b)); ctx.restore(); }
-    else if (s.kind === 'bed') { ctx.save(); ctx.translate(x - 48, y - 40 + bob); rr(ctx, -12, -14, 120, 56, 20); ctx.fillStyle = '#fffaf0'; ctx.fill(); ctx.beginPath(); ctx.moveTo(38, 40); ctx.lineTo(58, 40); ctx.lineTo(48, 56); ctx.fill(); this.sign(ctx, this.task(s.b)); ctx.restore(); }
+    else if (s.kind === 'bed' || s.kind === 'site') { ctx.save(); ctx.translate(x - 48, (s.kind === 'site' ? s.b.y - HIGH[s.b.set] - 42 : y - 40) + bob); rr(ctx, -12, -14, 120, 56, 20); ctx.fillStyle = '#fffaf0'; ctx.fill(); ctx.beginPath(); ctx.moveTo(38, 40); ctx.lineTo(58, 40); ctx.lineTo(48, 56); ctx.fill(); this.sign(ctx, this.task(s.b)); ctx.restore(); }
     else for (let i = 0; i < 3; i++) { const a = T * 1.6 + i * 2.1; ctx.fillStyle = `rgba(255,244,160,${.5 + .5 * Math.sin(T * 5 + i * 2)})`; ctx.beginPath(); ctx.arc(x + Math.cos(a) * 56, y - 14 + Math.sin(a) * 38, 6, 0, TAU); ctx.fill(); }
   }
   drawTray(ctx) {

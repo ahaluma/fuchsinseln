@@ -165,7 +165,7 @@ Eltern können alle drei Plätze übertragen. Der Code ist der Spielstand als JS
 
 Die Bereiche einer Insel berechnet `region()` aus dem, was Einschnitte und Wände trennen. Sie stehen nicht im Spielstand und dürfen sich ändern, die `id` eines Hindernisses nicht. `x` zählt vom Anleger ins Landesinnere, alle Maße gehen von der Inselmitte aus.
 
-`by` ist die Art der Aufgabe, die dort zu Hause ist. Welche wirklich wartet, wählt `kindAt()` in `js/next.js`. Möglich sind `bridge`, `steps`, `gate`, `lift`, `magic`, `wings`, `drum`, `stairs`, `pattern` oder `shapes`. `gate`, `stairs` und `shapes` stehen an einer Wand, die anderen in einem Einschnitt. Eine andere Aufgabe übernimmt ihr eigenes Aussehen nur, wenn sie zur selben Gruppe gehört. In der Waldkette bleibt es immer eine Brücke.
+`by` ist die Art der Aufgabe, die dort zu Hause ist. Welche wirklich wartet, wählt `kindAt()` in `js/next.js` aus der Gruppe der Stelle (`GROUPS`): `river` für Einschnitte, `wall` für Felswände. Möglich sind `bridge`, `steps`, `gate`, `lift`, `magic`, `wings`, `drum`, `stairs`, `pattern` oder `shapes`. `gate`, `stairs` und `shapes` stehen an einer Wand, die anderen in einem Einschnitt. Eine andere Aufgabe übernimmt ihr eigenes Aussehen nur, wenn sie zur selben Gruppe gehört. In der Waldkette bleibt es immer eine Brücke.
 
 ### Brückenketten (`LANDS` in `js/lands.js`)
 
@@ -184,11 +184,22 @@ Die Bereiche einer Insel berechnet `region()` aus dem, was Einschnitte und Wänd
 | `k` | Name des Tieres, Bild in `PETS` in `js/art.js`. `FOLK` sind alle Tiere und der Roboter |
 | `at`, `x`, `y` | Insel und Abstand zu ihrer Mitte |
 | `place` | Ort in Navigation und Freundebuch. Der Roboter hat `space`, der Krake `sea`, beide haben keine Insel in `at` |
-| `by` | Art der Aufgabe, die bei diesem Tier zu Hause ist |
+| `by` | Art der Aufgabe, die bei diesem Tier zu Hause ist, aus der Gruppe `pal` |
 | `gift` | Andenken für die erste Hilfe |
-| `always` | Hat immer einen Wunsch, gilt für die drei Tiere der Tierbucht |
+| `always` | Hat schon nach drei weiteren Aufgaben wieder einen Wunsch, gilt für die drei Tiere der Tierbucht |
 
 Nach einem erfüllten Wunsch hat ein Freund nach vier weiteren gelösten Aufgaben wieder einen.
+
+### Bauwerke (`SITES` in `js/sites.js`)
+
+| Feld | Bedeutung |
+| --- | --- |
+| `place`, `at` | Ort in der Navigation und Insel |
+| `set` | `bed`, `pond`, `well` oder `tower`: Aussehen und Gruppe der Aufgaben aus `GROUPS` in `js/next.js` |
+| `x`, `y` | Abstand zur Inselmitte |
+| `id` | Insel und Bauwerk, zum Beispiel `bay-well`. Steht nur unter `jobs` im Spielstand, solange dort eine Aufgabe wartet |
+
+`live()` in `js/next.js` entscheidet, welche Bauwerke gerade rufen. Die Stationen nennen ihre Bauwerke in `sites`.
 
 ### Namen im Spielstand
 
@@ -210,7 +221,7 @@ Neue Namen dürfen keinen dieser Namen wiederverwenden. Auch der Anfang `s` ist 
 
 | Name | Bedeutung |
 | --- | --- |
-| `PARTS` | Teile der Station und ihre Aufgabe: `panel` mit `shapes`, `tower` mit `stairs` |
+| `PARTS` | Teile der Station und ihre Aufgabe: `panel` mit `shapes`, `tower` mit `stairs`, je mit ihrer Gruppe aus `js/next.js` |
 | `AGAIN` | Nach so vielen gelösten Aufgaben braucht ein Teil wieder Hilfe, derzeit 6. Steht in `js/station.js` und gilt für beide Stationen |
 | `canFly()` | Fliegen geht nur mit `rocket` in `bag` |
 
@@ -218,7 +229,7 @@ Neue Namen dürfen keinen dieser Namen wiederverwenden. Auch der Anfang `s` ist 
 
 | Name | Bedeutung |
 | --- | --- |
-| `PARTS` | Teile der Station und ihre Aufgabe: `door` mit `gate`, `crane` mit `lift` |
+| `PARTS` | Teile der Station und ihre Aufgabe: `door` mit `gate`, `crane` mit `lift`, je mit ihrer Gruppe aus `js/next.js` |
 
 ### Spielplatz (`js/park.js`)
 

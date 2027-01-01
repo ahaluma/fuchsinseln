@@ -28,7 +28,8 @@ Konzept, Lernstufen, Datenmodell, UI- und UX-Leitfaden und Technik stehen in [do
 | `js/store.js` | Spielstand laden, prüfen und speichern |
 | `js/math.js` | Aufgaben, Stufen und Anpassung der Schwierigkeit |
 | `js/practice.js` | Aufgaben nicht gleich wiederholen, gelernte Stufen nach einigen Tagen zurückholen |
-| `js/next.js` | Wählt für jeden Ort die Aufgabe, die nach dem Lernstand als Nächstes dran ist |
+| `js/next.js` | Wählt für jede Stelle aus den passenden Aufgaben die, die nach dem Lernstand als Nächstes dran ist |
+| `js/sites.js` | Bauwerke an jedem Ort: Beete, Teiche mit Brücke, Brunnen und Türme |
 | `js/tasks.js` | Startet jede Art von Aufgabe in der Kulisse eines Ortes |
 | `js/puzzles.js` | Brücke, Garten, Tiere |
 | `js/world.js` | Inselwelt, Wege, Schmücken |

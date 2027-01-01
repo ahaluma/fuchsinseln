@@ -56,7 +56,7 @@ const I = (id, x, y, rx, ry, top, o = {}) => ({ id, x, y, rx, ry, top, ...o });
 export const BASE = [
   I('home', 2400, 1900, 760, 560, '#86d17a', { trees: ['tree', 'tree2'], n: 12 }),
   I('wood', 1400, 1080, 235, 175, '#5fbb74', { trees: ['pine'], n: 7 }),
-  I('play', 4870, 2935, 720, 460, '#a9dd86', { n: 0 }),
+  I('play', 4870, 2935, 780, 505, '#a9dd86', { n: 0 }),
   I('desert', 950, 3800, 760, 455, '#f5cd80', { n: 26, trees: LOOKS.wueste.trees, small: LOOKS.wueste.small, rim: LOOKS.wueste.rim, wall: LOOKS.wueste.wall }),
   I('snow', 3610, 3690, 790, 465, '#f4fafd', { trees: ['snowpine'], n: 26, small: LOOKS.schnee.small, rim: LOOKS.schnee.rim, wall: LOOKS.schnee.wall }),
   I('jungle', 5600, 1950, 780, 460, '#3da866', { n: 30, trees: LOOKS.regenwald.trees, small: LOOKS.regenwald.small, rim: LOOKS.regenwald.rim, wall: LOOKS.regenwald.wall }),
@@ -65,7 +65,7 @@ export const BASE = [
   I('dino', 7650, 900, 780, 465, '#6fb866', { n: 26, trees: LOOKS.urzeit.trees, small: LOOKS.urzeit.small, rim: LOOKS.urzeit.rim, wall: LOOKS.urzeit.wall }),
   I('aussie', 7600, 2090, 770, 455, '#e58f58', { n: 17, trees: LOOKS.outback.trees, small: LOOKS.outback.small, rim: LOOKS.outback.rim, wall: LOOKS.outback.wall }),
   I('savanna', 6950, 3330, 780, 460, '#e6bd55', { n: 22, trees: LOOKS.savanne.trees, small: LOOKS.savanne.small, rim: LOOKS.savanne.rim, wall: LOOKS.savanne.wall }),
-  I('garden', 3880, 1240, 500, 350, '#a4db7d', { trees: ['tree', 'tree2'], n: 7 }), I('bay', 950, 2780, 480, 330, '#f3e2a0', { trees: ['palm'], n: 8 }),
+  I('garden', 3880, 1240, 590, 410, '#a4db7d', { trees: ['tree', 'tree2'], n: 7 }), I('bay', 950, 2780, 480, 330, '#f3e2a0', { trees: ['palm'], n: 8 }),
   I('i0', 330, 1620, 150, 110, '#f3e2a0', { trees: ['palm'], n: 2 }), I('i1', 2250, 3180, 160, 115, '#a4db7d', { trees: ['tree3'], n: 3 }), I('i2', 3750, 2850, 210, 150, '#8cc9a1', { trees: ['pine', 'palm'], n: 5 }), I('i3', 4550, 2150, 150, 115, '#f3e2a0', { trees: ['palm'], n: 3 }), I('i4', 4300, 380, 160, 115, '#c9b8ea', { trees: ['tree3'], n: 3 }),
 ];
 

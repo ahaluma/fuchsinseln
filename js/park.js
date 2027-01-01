@@ -105,4 +105,4 @@ export const RIDES = [
 /** Auf diesen Geräten kann ein Tierfreund sitzen. Die Wippe kommt zuerst, dort spielt er mit. */
 export const SEATS = RIDES.filter(r => r.k !== 'coaster').map(r => r.k);
 /** Bäume und Blumen am Rand der Insel, Abstand zur Mitte. */
-export const GREEN = [['tree', -590, 120], ['tree2', 600, 130], ['tree2', -545, -190], ['tree', 555, -190], ['tree', 455, 250], ['fl0', -320, 285], ['fl1', 300, 290], ['fl2', 250, 100], ['fl4', -530, 60], ['fl1', 160, 110], ['fl0', 590, 30], ['fl2', -20, 110]];
+export const GREEN = [['tree', -260, 385], ['tree2', -90, 425], ['tree2', -545, -190], ['tree', 555, -190], ['tree', 130, 430], ['fl0', -320, 285], ['fl1', 200, 400], ['fl2', 250, 100], ['fl4', -530, 60], ['fl1', 160, 110], ['fl0', 590, 30], ['fl2', -20, 110]];
