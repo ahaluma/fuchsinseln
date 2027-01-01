@@ -6,8 +6,8 @@ import { Flight, astronaut, rocket, starsky } from './space.js';
 import { Station } from './station.js';
 
 const TAU = Math.PI * 2, INK = '#24405a';
-/** Teile auf dem Mars und die Aufgabe, die dort zu Hause ist. Welche gerade wartet, entscheidet js/next.js. */
-export const PARTS = { rover: 'steps', dome: 'garden', dish: 'wings' };
+/** Teile auf dem Mars und die Aufgabe, die dort zu Hause ist, und ihre Gruppe aus js/next.js. */
+export const PARTS = { rover: ['steps', 'rover'], dome: ['garden', 'bed'], dish: ['wings', 'dish'] };
 
 /** Flug zum Mars. Der Planet kommt näher, auf dem Rückweg wird er kleiner. */
 export class MarsFlight extends Flight {
@@ -20,9 +20,9 @@ export class MarsFlight extends Flight {
 export class Mars extends Station {
   constructor(home, sign, from) {
     super({
-      mem: 'mars', pal: 'alien', parts: PARTS, ship: 'rocket', Trip: MarsFlight, left: ['alien', 'dish'], high: { dome: 158, rover: 150, dish: 150, alien: 150 },
-      tall: { rocket: [.2, .91], alien: [.78, .91], rover: [.46, .73], dome: [.26, .53], dish: [.77, .57] },
-      wide: { rocket: [.13, .9], dome: [.32, .72], rover: [.5, .95], alien: [.69, .8], dish: [.88, .93] },
+      mem: 'mars', pal: 'alien', parts: PARTS, sites: ['pond', 'well', 'tower'], look: { bank: '#8f3f28', water: '#5f2a1c' }, ship: 'rocket', Trip: MarsFlight, left: ['alien', 'dish'], high: { dome: 158, rover: 150, dish: 150, alien: 150 },
+      tall: { rocket: [.2, .91], alien: [.78, .91], rover: [.46, .73], dome: [.26, .53], dish: [.77, .57], pond: [.5, .96], well: [.14, .72], tower: [.5, .54] },
+      wide: { rocket: [.13, .9], dome: [.32, .72], rover: [.5, .95], alien: [.69, .8], dish: [.88, .93], pond: [.33, .91], well: [.14, .6], tower: [.45, .6] },
     }, home, sign, from); this.dust = { t: 2 };
   }
   /** Der kleine Wirbelwind zerstäubt beim Antippen. */
@@ -35,7 +35,7 @@ export class Mars extends Station {
     ctx.fillStyle = '#b4573f'; ctx.beginPath(); ctx.moveTo(0, top + 50); ctx.lineTo(0, top - 26 * s); ctx.quadraticCurveTo(W * .12, top - 40 * s, W * .24, top - 6 * s); ctx.lineTo(W * .4, top - 92 * s); ctx.lineTo(W * .52, top - 92 * s); ctx.lineTo(W * .74, top - 10 * s); ctx.quadraticCurveTo(W * .88, top - 60 * s, W, top - 30 * s); ctx.lineTo(W, top + 50); ctx.fill();
     ctx.fillStyle = '#d9754c'; ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, top); for (let x = 0; x <= W + 20; x += 20) ctx.lineTo(x, top + Math.sin(x * .012 + 1) * 12 * s); ctx.lineTo(W, H); ctx.fill();
     for (const [a, b, q] of [[.08, .5, 34], [.55, .5, 26], [.93, .7, 40], [.1, .74, 28], [.6, .85, 30], [.42, .97, 44]]) { ctx.beginPath(); ctx.ellipse(W * a, H * b, q * s, q * s * .34, 0, 0, TAU); ctx.fillStyle = '#c05f3b'; ctx.fill(); ctx.beginPath(); ctx.ellipse(W * a, H * b + 4 * s, q * s * .8, q * s * .22, 0, 0, TAU); ctx.fillStyle = '#a94f30'; ctx.fill(); }
-    this.dome(ctx); this.dish(ctx); this.rover(ctx); const p = this.at('rocket'); ctx.beginPath(); ctx.ellipse(p.x, p.y + 4 * s, 60 * s, 16 * s, 0, 0, TAU); ctx.fillStyle = '#8f3f28'; ctx.fill(); rocket(ctx, p.x, p.y, 1.05 * s, 0, false);
+    this.sites_(ctx); this.dome(ctx); this.dish(ctx); this.rover(ctx); const p = this.at('rocket'); ctx.beginPath(); ctx.ellipse(p.x, p.y + 4 * s, 60 * s, 16 * s, 0, 0, TAU); ctx.fillStyle = '#8f3f28'; ctx.fill(); rocket(ctx, p.x, p.y, 1.05 * s, 0, false);
     const o = this.at('alien'), hop = this.joy ? Math.abs(Math.sin(T * 8)) * 16 * s : 0; spr(ctx, `alien-${this.joy ? 'joy' : 'smile'}`, o.x, o.y - hop, .78 * s, { sy: 1 + Math.sin(T * 2.6) * .012 });
     const d = this.dust; if (d.x !== undefined) spr(ctx, 'whirl', d.x, d.y, .8 * s, { flip: Math.cos(T * 14) });
     this.bubbles_(ctx); astronaut(ctx, this); this.point(ctx);

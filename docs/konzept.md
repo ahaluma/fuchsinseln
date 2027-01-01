@@ -30,14 +30,14 @@ Fuchsinseln ist ein offenes Insel-Abenteuer, in dem Mathematik das Werkzeug zum 
 
 ## Orte
 
-Kein Ort hat feste Aufgaben. Die Tabelle nennt, was dort zu Hause ist. Welche Aufgabe wirklich wartet, entscheidet der Lernstand, siehe [Aufgaben wandern](#aufgaben-wandern).
+Die Tabelle nennt, was es an jedem Ort gibt. Welche Aufgabe wo warten kann, steht unter [Aufgaben an ihrem Ort](#aufgaben-an-ihrem-ort). Dazu kommen überall Beete und Brunnen, oft auch Teiche und Türme.
 
 | Ort | Was es dort gibt |
 | --- | --- |
 | Heimatinsel | Haus und viel freie Fläche für gesammelte Sachen |
 | Wald | Brückenkette über kleine hohe Inseln, am Ende ein Heißluftballon |
 | Blumengarten | Sechs Beete |
-| Tierbucht | Drei Tiere, die immer einen Wunsch haben, zu Hause ist dort das Teilen von Kirschen |
+| Tierbucht | Drei Tiere, die besonders oft einen Wunsch haben, zu Hause ist dort das Teilen von Kirschen |
 | Schneelandschaft | Zugbrücke, Zaubermaschine, Brücke, Hüpfsteine, Felsentor und Treppe, am Ende ein Iglu |
 | Wüste | Brücken, Hüpfsteine mit Zahlen und mit Mustern, Loch im Weg, Felsentor und Treppe |
 | Regenwald | Schmetterling, Trommel, Brücke, Zaubermaschine, Felsentor und Treppe, am Ende ein Baumhaus |
@@ -48,21 +48,35 @@ Kein Ort hat feste Aufgaben. Die Tabelle nennt, was dort zu Hause ist. Welche Au
 | Savanne | Affenbrotbaum und goldenes Gras, Löwe und Elefant. Frei: Löwen, Zebras, Giraffen, Nashörner und ein Elefant |
 | Berge in Nepal | Schneeberge, Stupa und Gebetsfahnen, Yak und Roter Panda |
 | Mars | Marsauto, Gewächshaus und Antenne, dazu der Marsfreund |
-| Raumstation | Sonnensegel mit Formen, Funkturm mit Treppe, Roboter mit Waage |
+| Raumstation | Sonnensegel mit Formen, Funkturm mit Treppe, Roboter mit Marktstand |
 
 Dazu kommen fünf kleine Inseln mit Truhen und schwimmende Fässer im Meer.
 
 Schnee, Wüste und Regenwald sind je **eine große, zusammenhängende Insel**. Schluchten, Flüsse und Felswände teilen sie in Bereiche. Jede der sieben Landschaften hat einen eigenen Grundriss, damit Kinder sie wiedererkennen: in der Wüste eine Oase in einem runden Graben, im Schnee ein Fluss, der sich gabelt, im Regenwald zwei Flüsse, die sich kreuzen, auf der Dinosaurierinsel ein Ring aus Lava um den Vulkan, in Australien eine Flussschlinge um den roten Felsen, in der Savanne zwei schräge Flüsse und in Nepal Terrassen mit einem Wasserfall. Brücken sind dort nur eine Art, weiterzukommen, und keine eigene Landschaft.
 
-## Aufgaben wandern
+## Aufgaben an ihrem Ort
 
-Kinder haben Lieblingsinseln und bleiben gern dort. Damit sie trotzdem alles üben, kommen die Aufgaben zu ihnen. Jeder Ort fragt beim Betreten: Was ist für dieses Kind als Nächstes dran?
+Jede Stelle hat eine feste Gruppe von Aufgaben, die zu ihr passt. Innerhalb der Gruppe entscheidet der Lernstand. So steht nie eine Brückenaufgabe auf einem Beet oder eine Trommel an einer Waldbrücke.
 
+| Stelle | Aufgaben |
+| --- | --- |
+| Beet | Säen, Schmetterling |
+| Fluss und Schlucht | Brücke, Zugbrücke, Hüpfsteine, Muster, Zaubermaschine, Wasserwerk, Ballon und Taucher, Trommel, Schmetterling |
+| Felswand | Felsentor, Treppe, Formen, Uhrenturm |
+| Waldbrücken und Achterbahn | Brücke, Zugbrücke |
+| Tierfreunde | Teilen, Marktstand, Fischfang, Glücksbeutel, Trommel |
+| Teich mit kleiner Brücke | Brücke, Zugbrücke, Hüpfsteine, Muster, Zaubermaschine, Ballon und Taucher |
+| Brunnen | Wasserwerk |
+| Turm mit Treppe, Tor, Fenster und Uhr | Treppe, Felsentor, Formen, Uhrenturm |
+
+Kinder haben Lieblingsinseln und bleiben gern dort. Damit sie trotzdem alles üben, stehen **Bauwerke** an jedem Ort außer der Heimatinsel: Beete auch im Schnee und im Weltraum, Teiche, Brunnen und Türme auch im Garten und auf dem Spielplatz.
+
+- **Fester Teil der Insel:** Ein Bauwerk steht immer fertig da. Ein Tipp darauf macht dann nur ein wenig Freude, mit Schmetterlingen, Wasser oder Funken.
+- **Nur wenn es dran ist:** Gehört eine passende Aufgabe zu den dringendsten des Kindes, fehlt am Bauwerk etwas, und eine Sprechblase lädt ein. Höchstens drei rufen an einem Ort gleichzeitig. Nach der Aufgabe ist es wieder ganz.
 - **Was zählt:** Eine Aufgabe kommt eher, wenn das Kind in ihr weiter zurückliegt als in den anderen, wenn sie lange nicht dran war oder wenn eine gelernte Stufe wiederholt werden soll.
-- **Charakter der Orte:** Was an einem Ort zu Hause ist, hat dort einen kleinen Vorsprung.
 - **Verlässliche Zeichen:** Die Sprechblase zeigt immer die Aufgabe, die wirklich kommt. Sie wechselt erst, wenn das Kind sie gelöst oder den Ort verlassen hat. Nebeneinander stehen möglichst verschiedene Zeichen.
-- **Nie ausgespielt:** Ist an einem Ort alles gelöst, geht dort nach etwa zwölf ruhigen Sekunden etwas kaputt.
-- **Ausnahmen:** Säen, Teilen und Bezahlen stehen nie an einem Hindernis, sondern bei Tieren, Beeten und Stationen. Die Wippe bleibt eine Waage, und die allererste Aufgabe ist immer eine Brücke. Auf der Heimatinsel gibt es außer der Brücke zum Nachbarn keine Aufgaben.
+- **Nie ausgespielt:** An fast jedem Ort ruft immer mindestens ein Bauwerk. Ist sonst alles gelöst, geht dort nach etwa zwölf ruhigen Sekunden etwas kaputt.
+- **Ausnahmen:** Die Wippe bleibt eine Waage, und die allererste Aufgabe ist immer eine Brücke. Auf der Heimatinsel gibt es außer der Brücke zum Nachbarn keine Aufgaben.
 
 ## Aufgaben
 

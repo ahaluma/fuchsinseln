@@ -24,6 +24,8 @@ flowchart LR
   world --> friends[friends.js<br>Tierfreunde]
   world --> next[next.js<br>Was ist als Nächstes dran?]
   station --> next
+  world --> sites[sites.js<br>Beete, Teiche, Brunnen, Türme]
+  station --> sites
   next --> math
   next --> practice
   tasks --> math[math.js, forms.js<br>Aufgaben und Stufen]
@@ -82,6 +84,8 @@ npm test    # Tests mit dem eingebauten Testlauf von Node
 | `test/luck.test.js` | Genau ein Beutel und eine Karte sind richtig, jeder Beutel lässt sich passend füllen |
 | `test/space.test.js` | Rakete für jedes Kind, Reparaturen der Station, Spielstand vom Mars |
 | `test/lands.test.js` | Inseln überdecken sich nicht, jeder Bereich, jedes Tier und jede Truhe ist erreichbar, kein Grundriss gleicht einem anderen |
+| `test/next.test.js` | Jede Stelle stellt nur passende Aufgaben, und auf jeder Lieblingsinsel kommen trotzdem alle vor |
+| `test/sites.test.js` | Bauwerke stehen ganz auf ihrer Insel und verdecken nichts |
 | `test/park.test.js` | Geräte auf dem Spielplatz und Schienen der Achterbahn |
 | `test/sea.test.js` | Unterwasserstation und ihr Spielstand |
 | `test/friends.test.js` | Heimat, Andenken, Herzen und Besucher auf dem Spielplatz |
@@ -122,6 +126,7 @@ Vor dem Zusammenführen:
 
 | Vorhaben | Wo |
 | --- | --- |
+| Neues Bauwerk | Eintrag in `AT` in `js/sites.js`, für eine neue Art auch `KIND`, `HIGH` und `DRAW` dort und eine Gruppe in `GROUPS` in `js/next.js` |
 | Neuer Tierfreund | `FRIENDS` in `js/friends.js`, Bild in `PETS` und seine Zeichnung in `js/art.js` |
 | Neues Fahrzeug, neue Hausstufe oder neues Sternbild | `BOATS`, `HOUSES` und `SHAPES` in `js/stars.js`, Fahrzeuge immer ans Ende, Zeichnungen in `FLEET` in `js/fleet.js` und `HOUSE` in `js/art.js`, Platzbedarf des Hauses in `ROOM` in `js/world.js`, Grenzen in `clean()` in `js/store.js` |
 | Neue Kleidung | Stelle in `WEAR` und Platz in `GIFTS` in `js/gifts.js`, Zeichnung in `HAT` oder `ACC` in `js/art.js` |

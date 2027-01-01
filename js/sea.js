@@ -6,8 +6,8 @@ import { air } from './obstacles.js';
 import { Station, running } from './station.js';
 
 const TAU = Math.PI * 2, INK = '#24405a', FISH = ['#ff914d', '#ffd23f', '#ff7fa8', '#7ed957', '#b06be0'];
-/** Teile der Station und die Aufgabe, die dort zu Hause ist. Welche gerade wartet, entscheidet js/next.js. */
-export const PARTS = { door: 'gate', crane: 'lift' };
+/** Teile der Station und die Aufgabe, die dort zu Hause ist, und ihre Gruppe aus js/next.js. */
+export const PARTS = { door: ['gate', 'lock'], crane: ['lift', 'crane'] };
 /** Läuft das Teil gerade? */
 export const works = (P, k) => running(P, P.sea, k);
 
@@ -54,13 +54,13 @@ export class Dive extends Scene {
 export class Sea extends Station {
   constructor(home, sign, from) {
     super({
-      mem: 'sea', pal: 'octopus', parts: PARTS, ship: 'sub', Trip: Dive, left: ['octopus', 'crane'], high: { door: 168, crane: 196 },
-      tall: { sub: [.22, .89], octopus: [.76, .9], door: [.26, .56], crane: [.77, .59], hub: [.5, .73] },
-      wide: { sub: [.13, .9], door: [.32, .62], hub: [.5, .8], octopus: [.67, .93], crane: [.86, .8] },
+      mem: 'sea', pal: 'octopus', parts: PARTS, sites: ['bed', 'pond', 'tower'], look: { bank: '#b98a52', water: '#0f4a80' }, ship: 'sub', Trip: Dive, left: ['octopus', 'crane'], high: { door: 168, crane: 196 },
+      tall: { sub: [.22, .89], octopus: [.76, .9], door: [.26, .56], crane: [.77, .59], hub: [.5, .73], bed: [.16, .73], pond: [.5, .93], tower: [.52, .57] },
+      wide: { sub: [.13, .9], door: [.32, .62], hub: [.5, .8], octopus: [.67, .93], crane: [.86, .8], bed: [.33, .88], pond: [.14, .58], tower: [.62, .6] },
     }, home, sign, from);
     this.school = Array.from({ length: 6 }, (_, i) => ({ x: Math.random(), y: .13 + i * .055, f: i % 2 ? 1 : -1, v: .035 + i % 3 * .014, c: FISH[i % 5], s: .85 + i % 3 * .2, dash: 0 })); this.shell = 0;
   }
-  clam() { const { W, H } = G; return H > W ? { x: W * .5, y: H * .965 } : { x: W * .4, y: H * .97 }; }
+  clam() { const { W, H } = G; return H > W ? { x: W * .87, y: H * .76 } : { x: W * .53, y: H * .97 }; }
   /** Fische flitzen davon, die Muschel zeigt kurz ihre Perle. */
   toy(x, y) {
     const s = size(), q = this.school.find(q => Math.hypot(q.x * G.W - x, q.y * G.H - y) < 38 * s + 6); if (q) { q.dash = 1; sfx.pet(); burst(x, y, 9, { cols: ['#fff', '#bfeaf5'], v: 150, g: -90, life: .8 }); return true; }
@@ -74,9 +74,9 @@ export class Sea extends Station {
     const floor = H * (tall ? .5 : .56); for (const [o, c] of [[-26, '#2a6d92'], [0, '#e3c88f'], [60, '#f0d9a0']]) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, H); for (let x = 0; x <= W + 20; x += 20) ctx.lineTo(x, floor + o * s + Math.sin(x * .011 + o) * 13 * s); ctx.lineTo(W + 20, H); ctx.fill(); }
     for (const [k, x, y, z] of [['weed', .04, .1, 1.1], ['coral', .95, .08, .95], ['weed', .57, .03, .9], ['coral', .08, .36, .8], ['weed', .97, .42, .9]]) spr(ctx, k, W * x, floor + (H - floor) * y + 24 * s, z * s, { rot: k === 'weed' ? Math.sin(T * 1.2 + x * 9) * .07 : 0 });
     for (const q of this.school) fish(ctx, q.x * W, q.y * H + Math.sin(T * 1.6 + q.y * 40) * 7, q.s * s, q.c, q.f);
-    const hub = this.at('hub'), hy = hub.y - 24 * s; for (const [w, col] of [[30, '#3b7f9e'], [20, '#d6f1f7']]) { ctx.strokeStyle = col; ctx.lineWidth = w * s; ctx.lineCap = 'round'; for (const k of this.spots) { const p = this.at(k); ctx.beginPath(); ctx.moveTo(hub.x, hy); ctx.lineTo(p.x, p.y + 4 * s); ctx.stroke(); } }
-    for (const k of this.spots) { const p = this.at(k); ctx.beginPath(); ctx.ellipse(p.x, p.y + 9 * s, 66 * s, 19 * s, 0, 0, TAU); ctx.fillStyle = '#3b7f9e'; ctx.fill(); ctx.beginPath(); ctx.ellipse(p.x, p.y + 3 * s, 66 * s, 18 * s, 0, 0, TAU); ctx.fillStyle = '#e4f6fa'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke(); }
-    this.dome(ctx, hub, all); this.door(ctx); this.crane(ctx); const b = this.at('sub'); submarine(ctx, b.x, b.y - 32 * s + Math.sin(T * 1.5) * 3 * s, .78 * s, false); this.muschel(ctx);
+    const hub = this.at('hub'), hy = hub.y - 24 * s; for (const [w, col] of [[30, '#3b7f9e'], [20, '#d6f1f7']]) { ctx.strokeStyle = col; ctx.lineWidth = w * s; ctx.lineCap = 'round'; for (const k of this.spots.filter(k => !this.cfg.sites.includes(k))) { const p = this.at(k); ctx.beginPath(); ctx.moveTo(hub.x, hy); ctx.lineTo(p.x, p.y + 4 * s); ctx.stroke(); } }
+    for (const k of this.spots.filter(k => !this.cfg.sites.includes(k))) { const p = this.at(k); ctx.beginPath(); ctx.ellipse(p.x, p.y + 9 * s, 66 * s, 19 * s, 0, 0, TAU); ctx.fillStyle = '#3b7f9e'; ctx.fill(); ctx.beginPath(); ctx.ellipse(p.x, p.y + 3 * s, 66 * s, 18 * s, 0, 0, TAU); ctx.fillStyle = '#e4f6fa'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke(); }
+    this.sites_(ctx); this.dome(ctx, hub, all); this.door(ctx); this.crane(ctx); const b = this.at('sub'); submarine(ctx, b.x, b.y - 32 * s + Math.sin(T * 1.5) * 3 * s, .78 * s, false); this.muschel(ctx);
     const o = this.at('octopus'), hop = this.joy ? Math.abs(Math.sin(T * 8)) * 16 * s : 0; spr(ctx, `octopus-${this.joy ? 'joy' : 'smile'}`, o.x, o.y - hop, .78 * s, { sy: 1 + Math.sin(T * 2.2) * .03 }); air(ctx); this.bubbles_(ctx);
     // Taucherhelm aus Messing mit rundem Glas, dazu kleine Blasen.
     this.floating(ctx, s => {

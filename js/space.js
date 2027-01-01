@@ -8,8 +8,8 @@ import { hutOf } from './stars.js';
 
 export { AGAIN };
 const TAU = Math.PI * 2, INK = '#24405a';
-/** Teile der Station und die Aufgabe, die dort zu Hause ist. Welche gerade wartet, entscheidet js/next.js. */
-export const PARTS = { panel: 'shapes', tower: 'stairs' };
+/** Teile der Station und die Aufgabe, die dort zu Hause ist, und ihre Gruppe aus js/next.js. */
+export const PARTS = { panel: ['shapes', 'panel'], tower: ['stairs', 'mast'] };
 /** Läuft das Teil gerade? */
 export const works = (P, k) => running(P, P.space, k);
 
@@ -61,9 +61,9 @@ export function astronaut(ctx, q) {
 export class Space extends Station {
   constructor(home, sign, from) {
     super({
-      mem: 'space', pal: 'robot', parts: PARTS, ship: 'rocket', Trip: Flight, left: ['robot', 'tower'], high: { panel: 176, tower: 188 },
-      tall: { rocket: [.2, .88], robot: [.76, .88], panel: [.27, .52], tower: [.76, .55], hub: [.5, .71] },
-      wide: { rocket: [.12, .86], panel: [.33, .54], hub: [.5, .74], robot: [.66, .9], tower: [.85, .74] },
+      mem: 'space', pal: 'robot', parts: PARTS, sites: ['bed', 'pond', 'well'], look: { bank: '#7f87b5', water: '#1b2450' }, ship: 'rocket', Trip: Flight, left: ['robot', 'tower'], high: { panel: 176, tower: 188 },
+      tall: { rocket: [.2, .88], robot: [.76, .88], panel: [.27, .52], tower: [.76, .55], hub: [.5, .71], bed: [.5, .93], pond: [.17, .7], well: [.87, .7] },
+      wide: { rocket: [.12, .86], panel: [.33, .54], hub: [.5, .74], robot: [.66, .9], tower: [.85, .74], bed: [.33, .88], pond: [.14, .5], well: [.74, .53] },
     }, home, sign, from); this.comet = { t: 2 };
   }
   toy(x, y) { const c = this.comet; if (c.x === undefined || Math.hypot(c.x - x, c.y - y) >= 46) return false; sfx.ding(); burst(c.x, c.y, 16, { key: 'spark', s: .7, v: 220, g: 0 }); c.t = 0; c.x = undefined; return true; }
@@ -77,7 +77,7 @@ export class Space extends Station {
     for (const k of ['rocket', 'robot', 'panel', 'tower']) { const p = this.at(k); ctx.beginPath(); ctx.ellipse(p.x, p.y + 9 * s, 66 * s, 19 * s, 0, 0, TAU); ctx.fillStyle = '#7f87b5'; ctx.fill(); ctx.beginPath(); ctx.ellipse(p.x, p.y + 3 * s, 66 * s, 18 * s, 0, 0, TAU); ctx.fillStyle = '#eef1fb'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke(); }
     ctx.beginPath(); ctx.arc(hub.x, hy, 62 * s, 0, TAU); ctx.fillStyle = '#eef1fb'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke(); ctx.beginPath(); ctx.arc(hub.x, hy, 36 * s, 0, TAU); ctx.fillStyle = all ? '#ffe27a' : '#53609c'; ctx.fill(); ctx.stroke();
     for (let i = 0; i < 10; i++) { const a = i / 10 * TAU, on = all && Math.floor(T * 4 + i) % 3; ctx.beginPath(); ctx.arc(hub.x + Math.cos(a) * 49 * s, hy + Math.sin(a) * 49 * s, 4.5 * s, 0, TAU); ctx.fillStyle = on ? ['#ff6b5e', '#7ed957', '#3f8efc'][i % 3] : '#aab2d6'; ctx.fill(); }
-    this.panel(ctx); this.tower(ctx); const r = this.at('rocket'); rocket(ctx, r.x, r.y, 1.05 * s, 0, false);
+    this.sites_(ctx); this.panel(ctx); this.tower(ctx); const r = this.at('rocket'); rocket(ctx, r.x, r.y, 1.05 * s, 0, false);
     const o = this.at('robot'), hop = this.joy ? Math.abs(Math.sin(T * 8)) * 16 * s : 0; spr(ctx, `robot-${this.joy ? 'joy' : 'smile'}`, o.x, o.y - hop, .72 * s, { sy: 1 + Math.sin(T * 2.6) * .012 });
     this.bubbles_(ctx);
     astronaut(ctx, this);
