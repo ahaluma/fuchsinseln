@@ -5,8 +5,8 @@ import { AGES, MAX, START, ready } from './math.js';
 import { due, today } from './practice.js';
 
 export const KINDS = Object.keys(MAX);
-/** Arten für Hindernisse, die einen Weg versperren. Säen, Teilen und Bezahlen passen nur zu Tieren, Beeten und Stationen. */
-export const WAYS = KINDS.filter(k => !['garden', 'animals', 'market'].includes(k));
+/** Arten für Hindernisse, die einen Weg versperren. Säen, Teilen, Bezahlen, Fischfang und Glücksbeutel passen nur zu Tieren, Beeten und Stationen. */
+export const WAYS = KINDS.filter(k => !['garden', 'animals', 'market', 'chart', 'luck'].includes(k));
 /** So viele zuletzt gelöste Arten merkt sich das Spiel. */
 export const TRAIL = 36;
 const solved = P => Object.values(P.skills).reduce((a, s) => a + s.solved, 0);

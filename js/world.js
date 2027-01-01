@@ -11,6 +11,8 @@ import { Coaster } from './coaster.js';
 import { Seesaw } from './obstacles.js';
 import { formPath, mini } from './shapes.js';
 import { coin } from './market.js';
+import { fish } from './chart.js';
+import { marble } from './luck.js';
 import { dial } from './clock.js';
 import { balloon } from './dive.js';
 import { frac, raft } from './water.js';
@@ -528,6 +530,8 @@ export class World extends Scene {
   sign(ctx, by) {
     if (by === 'garden') return spr(ctx, 'sack', 48, 36, .46); if (by === 'animals') { for (const [x, y] of [[26, 22], [48, 16], [70, 22]]) spr(ctx, 'cherry', x, y, 1.15); return; }
     if (by === 'market') { spr(ctx, 'apple', 24, 18, .8); coin(ctx, 1, 70, 15, 18); return; }
+    if (by === 'chart') { ctx.lineWidth = 2.5; ctx.strokeStyle = '#24405a'; for (const [x, n, c] of [[2, 1, '#ffd23f'], [17, 3, '#ff6b5e'], [32, 2, '#3f8efc']]) for (let i = 0; i < n; i++) { rr(ctx, x, 21 - i * 10, 13, 10, 2.5); ctx.fillStyle = c; ctx.fill(); ctx.stroke(); } fish(ctx, 74, 15, .62, 0); return; }
+    if (by === 'luck') { marble(ctx, 0, 14, 16, 12); marble(ctx, 1, 42, 16, 12); num(ctx, '?', 74, 16, 26); return; }
     if (by === 'clock') { dial(ctx, 26, 15, 19, 180); num(ctx, '3:00', 74, 16, 19); return; }
     if (by === 'dive') { ctx.lineWidth = 3; ctx.strokeStyle = '#24405a'; ctx.beginPath(); ctx.moveTo(48, -4); ctx.lineTo(48, 34); for (const y of [1, 15, 29]) { ctx.moveTo(42, y); ctx.lineTo(54, y); } ctx.stroke(); ctx.strokeStyle = '#35b0c6'; ctx.lineWidth = 4; ctx.beginPath(); for (let x = 0; x <= 34; x += 2) ctx.lineTo(x, 21 + Math.sin(x * .5) * 2); ctx.stroke(); spr(ctx, 'balloon', 17, 18, .17); num(ctx, '1', 74, 3, 17); num(ctx, '−1', 74, 26, 17); return; }
     if (by === 'water') { rr(ctx, 2, 4, 58, 23, 8); ctx.fillStyle = '#eef8fb'; ctx.fill(); ctx.save(); ctx.clip(); ctx.fillStyle = '#35b0c6'; ctx.fillRect(2, 4, 29, 23); ctx.restore(); rr(ctx, 2, 4, 58, 23, 8); ctx.lineWidth = 3; ctx.strokeStyle = '#24405a'; ctx.stroke(); ctx.beginPath(); ctx.moveTo(31, 5); ctx.lineTo(31, 26); ctx.stroke(); frac(ctx, 1, 2, 80, 15, 17); return; }
