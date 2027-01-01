@@ -38,12 +38,14 @@ export const FRIENDS = [
   // Wohnt in der Unterwasserstation in js/sea.js.
   { k: 'octopus', place: 'sea', by: 'drum', gift: 'pearl' },
 ];
+/** Symbol, Himmel und Boden jeder Heimat, im Freundebuch und auf Postkarten. */
+export const PAGE = { bay: ['iAnimals', '#bfe8f5', '#f3e2a0'], garden: ['iGarden', '#bfe8f5', '#a4db7d'], wood: ['iWood', '#cdeedd', '#5fbb74'], snow: ['iSnow', '#a9cbef', '#f4fafd'], jungle: ['iJungle', '#bdeedd', '#3da866'], desert: ['iDesert', '#ffe3b0', '#efbd6b'], dino: ['iDino', '#bfe8d8', '#6fb866'], aussie: ['iAussie', '#ffd9a0', '#e58f58'], savanna: ['iSavanna', '#ffcf8a', '#e6bd55'], nepal: ['iNepal', '#a9d4f5', '#82c974'], mars: ['iMars', '#6b3a62', '#d9754c'], space: ['iSpace', '#3d4a94', '#b9bfdf'], sea: ['iSea', '#4fb3d4', '#f0d9a0'] };
 export const HEARTS = 5;
 export const total = P => Object.values(P.skills).reduce((a, s) => a + s.solved, 0);
 export const known = (P, k) => P.friends.includes(k);
 export const hearts = (P, k) => known(P, k) ? Math.min(HEARTS, P.hearts[k] || 1) : 0;
-/** Unbekannte Tiere brauchen Hilfe. Freunde haben erst nach ein paar anderen Aufgaben wieder einen Wunsch. */
-export const hasWish = (P, f) => f.always || !known(P, f.k) || total(P) >= (P.wish[f.k] || 0);
+/** Unbekannte Tiere brauchen Hilfe. Freunde haben erst nach ein paar anderen Aufgaben wieder einen Wunsch, oder wenn sie Post haben. */
+export const hasWish = (P, f) => f.always || !known(P, f.k) || P.post.from === f.k || total(P) >= (P.wish[f.k] || 0);
 /** Nach einer erfüllten Bitte: Aus einem Unbekannten wird ein Freund, sonst wächst die Freundschaft. */
 export function helped(P, k) { P.hearts[k] = Math.min(HEARTS, hearts(P, k) + 1); if (!known(P, k)) P.friends.push(k); P.met[k] = total(P); P.wish[k] = total(P) + 4; }
 /** Ein Besuch ohne Wunsch gibt ein Herz, wenn das Kind seit dem letzten Mal etwas gelöst hat. */

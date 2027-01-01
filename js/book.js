@@ -1,14 +1,16 @@
 // Freundebuch: ein Bild pro Tierfreund, Herzen für die Freundschaft, unbekannte Tiere als Schatten. Ein Tipp führt hin.
 import { rr, spr } from './art.js';
 import { sfx } from './audio.js';
-import { FRIENDS, HEARTS, hasWish, hearts, known } from './friends.js';
+import { FRIENDS, HEARTS, PAGE, hasWish, hearts, known } from './friends.js';
 import { G, Scene, go } from './core.js';
+import { Album } from './album.js';
+import { badge } from './atlas.js';
 
-const PAGE = { bay: ['iAnimals', '#bfe8f5', '#f3e2a0'], garden: ['iGarden', '#bfe8f5', '#a4db7d'], wood: ['iWood', '#cdeedd', '#5fbb74'], snow: ['iSnow', '#a9cbef', '#f4fafd'], jungle: ['iJungle', '#bdeedd', '#3da866'], desert: ['iDesert', '#ffe3b0', '#efbd6b'], dino: ['iDino', '#bfe8d8', '#6fb866'], aussie: ['iAussie', '#ffd9a0', '#e58f58'], savanna: ['iSavanna', '#ffcf8a', '#e6bd55'], nepal: ['iNepal', '#a9d4f5', '#82c974'], mars: ['iMars', '#6b3a62', '#d9754c'], space: ['iSpace', '#3d4a94', '#b9bfdf'], sea: ['iSea', '#4fb3d4', '#f0d9a0'] };
 export class Book extends Scene {
   /** `visit` bekommt das angetippte Tier. */
   constructor(back, visit) { super(); this.back = back; this.visit = visit; }
-  buttons() { return [this.corner('bBack', () => go(this.back))]; }
+  /** Rechts oben geht es zu den Postkarten. */
+  buttons() { return [this.corner('bBack', () => go(this.back)), this.corner('bPost', () => go(() => new Album(() => new Book(this.back, this.visit))), true)]; }
   cards() {
     const { W, H } = G, n = FRIENDS.length, x0 = G.left + 16, y0 = G.top + this.btnR() * 2 + 24, w = W - x0 - G.right - 16, h = H - y0 - G.bottom - 16; let best = { s: 0 };
     for (let c = 2; c <= n; c++) { const rows = Math.ceil(n / c), s = Math.min(w / c, h / rows / 1.24); if (s > best.s) best = { s, c, rows }; }
@@ -26,7 +28,7 @@ export class Book extends Scene {
       spr(ctx, k ? `${f.k}-${this.on === f.k ? 'joy' : 'smile'}` : `${f.k}-shadow`, x + w / 2, y + h * .76 - hop, s * .82, { sy: 1 + Math.sin(T * 2.6 + x) * .015 });
       const n = hearts(P, f.k); if (k) for (let i = 0; i < HEARTS; i++) spr(ctx, 'heart', x + w / 2 + (i - (HEARTS - 1) / 2) * 25 * s, y + h * .94, .62 * s, { alpha: i < n ? 1 : .22 });
       ctx.lineWidth = 3.5; ctx.strokeStyle = k ? '#24405a' : 'rgba(36,64,90,.35)'; rr(ctx, x, y, w, h, 18 * s + 4); ctx.stroke(); spr(ctx, icon, x + 24 * s, y + 24 * s, .4 * s);
-      if (k && !f.always && hasWish(P, f)) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x + w - 24 * s, y + 24 * s, 17 * s, 0, Math.PI * 2); ctx.fill(); spr(ctx, 'gift', x + w - 24 * s, y + 35 * s + Math.sin(T * 4) * 2, .3 * s); } ctx.restore();
+      if (P.post.from === f.k) badge(ctx, 'letter', x + w - 24 * s, y + 24 * s, 19 * s); else if (k && !f.always && hasWish(P, f)) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x + w - 24 * s, y + 24 * s, 17 * s, 0, Math.PI * 2); ctx.fill(); spr(ctx, 'gift', x + w - 24 * s, y + 35 * s + Math.sin(T * 4) * 2, .3 * s); } ctx.restore();
     }
   }
 }

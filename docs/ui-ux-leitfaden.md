@@ -25,7 +25,9 @@ Der Maßstab ist ein Kind, das noch nicht liest und das Gerät allein in der Han
 | Häuser | Alle sechs Häuser auf einen Blick, noch fehlende als Schatten, beim nächsten die Zahl der Sterne | Öffnet sich mit einem Tipp auf das Haus. Ein Tipp stellt ein Haus auf. Zurück oben links |
 | Raumstation | Fuchs mit Helm, Station, Erde mit den Inseln | Zuhause oben links |
 | Mars | Fuchs mit Helm, Marsauto, Gewächshaus, Antenne, Marsfreund | Zuhause oben links |
-| Landkarte | Alle Orte als große Symbole, der Fuchs steht am jetzigen Ort. Als Raketenwahl nur Raumstation und Mars | Zurück oben links |
+| Landkarte | Alle Inseln in ihrer wirklichen Lage zueinander, etwas auseinandergerückt, damit sich nichts überdeckt. Raumstation und Mars stehen im dunklen Feld neben dem Zurück-Knopf. Der Fuchs steht am jetzigen Ort. Als Raketenwahl nur Raumstation und Mars | Zurück oben links |
+| Postkarte | Eine Karte groß, darunter drei kleine Felder für die Karten dieses Tiers | Ein Tipp blättert weiter oder führt zurück |
+| Album | Eine Postkarte pro Tier, gestrichelt mit Schatten, was noch fehlt | Öffnet sich im Freundebuch oben rechts. Zurück oben links |
 | Hafen | Alle Fahrzeuge auf einen Blick, noch fehlende als Schatten, beim nächsten die Zahl der Sterne | Ein Tipp wählt aus und führt zurück auf die Insel. Zurück oben links |
 | Nachthimmel | Sternbilder, Zahl der Sterne, nächste Belohnung als Schatten | Zurück oben links, Pfeile unten. Ein Tipp zählt ein Sternbild von 1 bis 10 vor |
 | Geschenk | Großes Bild mit Strahlen, nach Aufgaben ein dunkles Zehnerfeld mit Sternen. Auf dem fünften und zehnten Platz liegt darin ein kleines Paket, dort gibt es das nächste Geschenk. Dazwischen erscheint nur das Zehnerfeld. Wächst ein Gegenstand, steht links daneben sein helles Zehnerfeld. Seltenes kommt zuerst als goldenes Paket | Tippen oder kurz warten schließt es |
@@ -55,7 +57,10 @@ In der Welt fliegt das Glühwürmchen nach einer Pause in Richtung eines Ziels.
 | Sprechblase mit Bild | Welche Aufgabe hier wartet |
 | Blinkende Stelle | Hier kann der Fuchs jetzt etwas tun |
 | Schatten im Freundebuch | Dieses Tier kennt das Kind noch nicht |
-| Kleines Geschenk auf einer Karte | Dieser Freund hat einen Wunsch |
+| Kleines Geschenk auf einer Karte oder an einem Ort der Landkarte | Hier hat ein Freund einen Wunsch |
+| Brief | Hier hat ein Freund Post. Er steht am Tier, im Freundebuch, am Ort und am Knopf der Landkarte |
+| Kleine Truhe an einem Ort der Landkarte | Dort liegt noch eine Truhe |
+| Grüner Ring auf der Landkarte | So viele Wege sind dort geschafft |
 | Kleines Geschenk am Haus-Symbol | Zu Hause wartet ein neues Fahrzeug oder das Haus wächst |
 | Grüner Haken | Fertig, jetzt prüfen |
 | Punkte neben Ziffern | Zum Abzählen auf den ersten Stufen |
@@ -64,7 +69,8 @@ Ein Zeichen behält überall dieselbe Bedeutung. Der Haken kommt nur dort vor, w
 
 ### Navigation
 
-- Symbole am Bildrand stehen für **Orte**, nie für Arten von Hindernissen. Es stehen höchstens die sieben nächsten Orte dort, Zuhause immer. Alle 15 Orte zeigt die Landkarte hinter dem grünen Knopf (`js/atlas.js`). Zur Rakete führt ein Symbol nur auf der Heimatinsel.
+- Symbole am Bildrand stehen für **Orte**, nie für Arten von Hindernissen. Es stehen höchstens die sieben nächsten Orte dort, im Hochformat höchstens drei, Zuhause und ein Ort mit Post immer. Im Hochformat verschwindet ein Symbol, das ein offenes Hindernis verdecken würde, solange der Fuchs steht. Alle 15 Orte zeigt die Landkarte hinter dem grünen Knopf (`js/atlas.js`). Zur Rakete führt ein Symbol nur auf der Heimatinsel.
+- Auf der Landkarte steht an jedem Ort höchstens ein Zeichen, das wichtigste zuerst: Post, Neues zu Hause, Truhe, Wunsch. Ein Ort mit Post führt direkt zum Tier. Bis fünf Jahre sind nur sechs Orte groß, die anderen kleiner, aber offen.
 - Sie erscheinen in der Richtung des Ortes, sobald er nicht im Bild ist. Der Ort, an dem der Fuchs gerade ist, fehlt.
 - Ein Tipp genügt. In Wald, Schnee, Wüste und Regenwald hält der Fuchs vor dem nächsten offenen Hindernis.
 - Symbole dürfen sich nicht überdecken, auch nicht bei 320 × 568.
@@ -197,7 +203,7 @@ Bei Stäben und Blöcken stimmt die Länge immer genau: Block 3 ist dreimal so l
 
 - Ein Tipp auf das Eltern-Symbol zeigt eine Malaufgabe mit Zahlen von 3 bis 9, wie in slides&ice. Erst die richtige Antwort öffnet den Bereich. Nach einer falschen kommt eine neue Aufgabe, „Zurück“ führt zum Startbild. Die Frage kommt bei jedem Öffnen.
 - Die Antwort tippt man auf eigenen Zifferntasten, weil die Tastatur des Handys die Seite verdecken würde.
-- Oben steht zugeklappt „So funktioniert das Spiel“ mit kurzen Hinweisen zu wandernden Aufgaben, Sternen, Geschenken, Schmücken und Kleidung, Freunden, Landkarte, fernen Ländern, Raumstation und Mars, Unterwasserstation, Spielplatz, Hilfe, kniffligen Aufgaben, Marktstand, Wasserwerk, Ballon und Taucher, Uhrenturm, Fischfang, Glücksbeutel, übrigen Teilen, kaputten Wegen und Blumenfeld. Ändert sich eine dieser Regeln, ändert sich auch der Hinweis (`guideText` in `js/i18n.js`).
+- Oben steht zugeklappt „So funktioniert das Spiel“ mit kurzen Hinweisen zu wandernden Aufgaben, Sternen, Geschenken, Schmücken und Kleidung, Freunden, Landkarte, Post, fernen Ländern, Raumstation und Mars, Unterwasserstation, Spielplatz, Hilfe, kniffligen Aufgaben, Marktstand, Wasserwerk, Ballon und Taucher, Uhrenturm, Fischfang, Glücksbeutel, übrigen Teilen, kaputten Wegen und Blumenfeld. Ändert sich eine dieser Regeln, ändert sich auch der Hinweis (`guideText` in `js/i18n.js`).
 - Im Profil gibt es nur zwei Eingaben: Name und Alter. Darunter steht zugeklappt der Lernstand, nur zum Ansehen und erst, wenn der Platz belegt ist.
 - „Selbst spielen“ startet das Spiel für Eltern als Gast, wie in slides&ice. Nichts davon wird gespeichert. Zurück geht es zum Startbild, damit der Elternbereich nicht offen steht, wenn danach ein Kind das Gerät nimmt.
 - Danach kommen Sprache, Ziffern, Ton, Sicherung, Anleitung zum Home-Bildschirm, Hinweis zu neuen Versionen, Löschen und ganz unten Links zur Seite des Spiels, zum Impressum und zum Datenschutz auf ahaluma.org.
