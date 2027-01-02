@@ -5,7 +5,7 @@ import { cleanPost, newPost } from './post.js';
 import { cleanPractice } from './practice.js';
 // Spielstand: drei Plätze, nur auf diesem Gerät.
 const KEY = 'fuchsinseln.v1';
-export const fresh = i => ({ name: '', age: null, look: cleanLook({}, i), skills: { bridge: newSkill(), garden: newSkill(), animals: newSkill(), steps: newSkill(), gate: newSkill(), lift: newSkill(), magic: newSkill(), wings: newSkill(), drum: newSkill(), stairs: newSkill(), pattern: newSkill(), shapes: newSkill(), market: newSkill(), water: newSkill(), dive: newSkill(), clock: newSkill(), chart: newSkill(), luck: newSkill() }, practice: {}, jobs: {}, trail: [], at: null, asked: {}, bridges: {}, made: {}, broken: null, lastBroken: null, brokeAt: 0, beds: {}, chests: {}, guests: {}, friends: [], hearts: {}, met: {}, wish: {}, space: {}, sea: {}, mars: {}, castle: {}, coaster: null, post: newPost(), bag: { rocket: 1 }, pad: false, home: [], gifts: 0, grown: {}, grew: false, since: 0, boats: 1, boat: 0, house: 0, hut: null, pos: null, map: 6, steps: 4, played: false });
+export const fresh = i => ({ name: '', age: null, look: cleanLook({}, i), skills: { bridge: newSkill(), garden: newSkill(), animals: newSkill(), steps: newSkill(), gate: newSkill(), lift: newSkill(), magic: newSkill(), wings: newSkill(), drum: newSkill(), stairs: newSkill(), pattern: newSkill(), shapes: newSkill(), market: newSkill(), water: newSkill(), dive: newSkill(), clock: newSkill(), chart: newSkill(), luck: newSkill(), sort: newSkill(), glance: newSkill(), birds: newSkill(), knock: newSkill(), more: newSkill(), cubes: newSkill(), views: newSkill() }, practice: {}, jobs: {}, trail: [], at: null, asked: {}, bridges: {}, made: {}, broken: null, lastBroken: null, brokeAt: 0, beds: {}, chests: {}, guests: {}, friends: [], hearts: {}, met: {}, wish: {}, space: {}, sea: {}, mars: {}, castle: {}, coaster: null, post: newPost(), bag: { rocket: 1 }, pad: false, home: [], gifts: 0, grown: {}, grew: false, since: 0, boats: 1, boat: 0, house: 0, hut: null, pos: null, map: 7, steps: 4, played: false });
 export const store = { sound: true, lang: null, digits: null, slots: [fresh(0), fresh(1), fresh(2)] };
 const isObj = o => o && typeof o === 'object' && !Array.isArray(o);
 function clean(raw, i) {
@@ -13,7 +13,7 @@ function clean(raw, i) {
   for (const k of Object.keys(f)) if (raw[k] !== undefined && (Array.isArray(f[k]) ? Array.isArray(raw[k]) : isObj(f[k]) ? isObj(raw[k]) : true)) f[k] = raw[k];
   for (const k of Object.keys(fresh(i).skills)) { const s = { ...newSkill(), ...(isObj(f.skills[k]) ? f.skills[k] : {}) }; for (const q in s) s[q] = Number.isFinite(s[q]) ? s[q] : 0; f.skills[k] = s; }
   f.name = typeof f.name === 'string' ? f.name.slice(0, 14) : ''; if (!AGES.includes(f.age)) f.age = null;
-  if (raw.map !== 6) { f.pos = null; f.broken = null; f.map = 6; } // Die Inseln sehen anders aus als früher, zuletzt haben die großen Landschaften eigene Grundrisse bekommen.
+  if (raw.map !== 7) { f.pos = null; f.broken = null; f.map = 7; } // Die Inseln liegen anders als früher, zuletzt wurden aus dem Wald zwei Landschaften.
   if (!f.bridges[f.broken]) f.broken = null; if (!Number.isFinite(f.brokeAt)) f.brokeAt = 0;
   // Neue Arten von Aufgaben beginnen in alten Spielständen auf der Stufe, die zum Alter passt.
   for (const k of added) if (f.age) f.skills[k] = forAge(f.skills, f.age)[k] || f.skills[k];

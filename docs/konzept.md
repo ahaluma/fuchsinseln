@@ -35,7 +35,8 @@ Die Tabelle nennt, was es an jedem Ort gibt. Welche Aufgabe wo warten kann, steh
 | Ort | Was es dort gibt |
 | --- | --- |
 | Heimatinsel | Haus und viel freie Fläche für gesammelte Sachen |
-| Wald | Brückenkette über kleine hohe Inseln, am Ende ein Heißluftballon |
+| Waldinsel (Vorschule) | Fünf eigene Spiele: Sortieren, Glühwürmchen, Vogelbaum, Specht, Mehr oder weniger. Dazu die Eule und eine Kette von vier Brückeninseln nach Westen |
+| Bauinsel (Grundschule) | Zwei eigene Spiele: Würfelhaus und Ansichten. Dazu der Bär und eine Kette von vier Brückeninseln nach Osten, am Ende ein Heißluftballon |
 | Blumengarten | Sechs Beete |
 | Tierbucht | Drei Tiere, die besonders oft einen Wunsch haben, zu Hause ist dort das Teilen von Kirschen |
 | Schneelandschaft | Zugbrücke, Zaubermaschine, Brücke, Hüpfsteine, Felsentor und Treppe, am Ende ein Iglu |
@@ -54,6 +55,12 @@ Dazu kommen fünf kleine Inseln mit Truhen und schwimmende Fässer im Meer.
 
 Schnee, Wüste und Regenwald sind je **eine große, zusammenhängende Insel**. Schluchten, Flüsse und Felswände teilen sie in Bereiche. Jede der sieben Landschaften hat einen eigenen Grundriss, damit Kinder sie wiedererkennen: in der Wüste eine Oase in einem runden Graben, im Schnee ein Fluss, der sich gabelt, im Regenwald zwei Flüsse, die sich kreuzen, auf der Dinosaurierinsel ein Ring aus Lava um den Vulkan, in Australien eine Flussschlinge um den roten Felsen, in der Savanne zwei schräge Flüsse und in Nepal Terrassen mit einem Wasserfall. Brücken sind dort nur eine Art, weiterzukommen, und keine eigene Landschaft.
 
+## Zwei Insellandschaften
+
+Aus der früheren Brückenkette im Wald sind zwei Landschaften geworden: eine für Vorschulkinder ab der Waldinsel, eine für Grundschulkinder ab der Bauinsel. Beide sind mit dem Boot direkt erreichbar und stehen allen Kindern offen. Nach dem Alter im Profil ist die passende auf der Landkarte größer: bis 5 die Waldinsel, ab 7 die Bauinsel, mit 6 beide.
+
+Die Spiele stammen aus Fuchshafen und sind im Aufbau von Fuchsinseln neu gebaut. Auf den Brückeninseln dahinter stehen vorerst Beet, Brunnen, Teich und Turm. Geplant sind dort nach und nach Igelinsel, Strandinsel, Eisinsel und Spiegelinsel im Westen sowie Kisteninsel, Bahninsel, Krakeninsel und Wasserinsel im Osten.
+
 ## Aufgaben an ihrem Ort
 
 Jede Stelle hat eine feste Gruppe von Aufgaben, die zu ihr passt. Innerhalb der Gruppe entscheidet der Lernstand. So steht nie eine Brückenaufgabe auf einem Beet oder eine Trommel an einer Waldbrücke.
@@ -68,6 +75,7 @@ Jede Stelle hat eine feste Gruppe von Aufgaben, die zu ihr passt. Innerhalb der 
 | Teich mit kleiner Brücke | Brücke, Zugbrücke, Hüpfsteine, Muster, Zaubermaschine, Ballon und Taucher |
 | Brunnen | Wasserwerk |
 | Turm mit Treppe, Tor, Fenster und Uhr | Treppe, Felsentor, Formen, Uhrenturm |
+| Plätze auf Waldinsel und Bauinsel | Immer dasselbe eigene Spiel. Es wartet jederzeit und ändert nicht, was an anderen Orten dran ist |
 
 Kinder haben Lieblingsinseln und bleiben gern dort. Damit sie trotzdem alles üben, stehen **Bauwerke** an jedem Ort außer der Heimatinsel: Beete auch im Schnee und im Weltraum, Teiche, Brunnen und Türme auch im Garten und auf dem Spielplatz.
 

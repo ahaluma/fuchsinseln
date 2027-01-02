@@ -1,10 +1,12 @@
 // Welche Aufgabe kommt wo? Jede Stelle hat eine Gruppe von Aufgaben, die zu ihr passt: Am Beet wird gesät, am Fluss gebaut.
 // Innerhalb der Gruppe wählt der Lernstand, was als Nächstes dran ist.
 // Beete, Teiche, Brunnen und Türme (js/sites.js) stehen an jedem Ort. So übt ein Kind alles, auch wenn es immer auf seiner Lieblingsinsel bleibt.
-import { AGES, MAX, START, ready } from './math.js';
+import { AGES, ISLE, MAX, START, ready } from './math.js';
 import { due, today } from './practice.js';
 
-export const KINDS = Object.keys(MAX);
+/** Arten, die überall vorkommen. Die eigenen Spiele einer Insel (ISLE) gehören nicht dazu: Sie stehen nur dort und warten immer. */
+export const KINDS = Object.keys(MAX).filter(k => !ISLE.includes(k));
+const own = o => ISLE.includes(o.set);
 /** Welche Aufgaben zu welcher Stelle passen. Jede Stelle nennt ihre Gruppe in `set`. */
 export const GROUPS = {
   bed: ['garden', 'wings'],
@@ -18,6 +20,8 @@ export const GROUPS = {
   tower: ['stairs', 'gate', 'shapes', 'clock'],
   // Teile der Stationen
   panel: ['shapes', 'pattern'], mast: ['stairs', 'clock'], lock: ['gate', 'clock', 'shapes'], crane: ['lift'], rover: ['steps', 'magic'], dish: ['wings'],
+  // Eigene Spiele der Waldinsel und der Bauinsel
+  ...Object.fromEntries(ISLE.map(k => [k, [k]])),
 };
 /** Ein Bauwerk wird gebraucht, wenn eine seiner Aufgaben zu den dringendsten gehört: TOP Arten kommen infrage, höchstens LIVE Bauwerke je Ort rufen gleichzeitig. */
 export const TOP = 7, LIVE = 3;
@@ -46,7 +50,8 @@ const job = (P, o) => { const k = P.jobs[o.id]?.k; return k && GROUPS[o.set].inc
  * Welche der Bauwerke an einem Ort gerade gebraucht werden. Die anderen stehen fertig da und gehören einfach zur Insel.
  * Was hier schon an einer anderen Stelle wartet, braucht kein Bauwerk. Eines ruft immer, damit es überall etwas zu tun gibt.
  */
-export function live(P, sites) {
+export function live(P, all) {
+  const sites = all.filter(o => !own(o)); if (sites.length < all.length) return new Set(P.skills.bridge.solved ? [...all.filter(own).map(o => o.id), ...live(P, sites)] : []);
   const on = new Set(sites.filter(o => job(P, o)).map(o => o.id)); if (!sites.length || !P.skills.bridge.solved) return on;
   const need = needs(P), order = Object.keys(need).sort((a, b) => need[b] - need[a]), place = sites[0].place, taken = new Set(Object.values(P.jobs).filter(j => j.at === place).map(j => j.k));
   for (const [n, k] of order.entries()) {
@@ -60,6 +65,7 @@ export function live(P, sites) {
  * o: id, place = Ort in der Navigation, set = Gruppe aus GROUPS, by = was dort zu Hause ist, way = versperrt einen Weg
  */
 export function kindAt(P, o, r = Math.random) {
+  if (own(o)) return o.set;
   if (o.by === 'bridge' && o.way && !P.skills.bridge.solved) return 'bridge'; // Der Anfang des Spiels ist immer eine Brücke.
   const old = job(P, o); if (old) return old;
   const need = needs(P), here = Object.entries(P.jobs).filter(([id, j]) => id !== o.id && j.at === o.place).map(([, j]) => j.k);
@@ -70,8 +76,8 @@ export function kindAt(P, o, r = Math.random) {
 }
 /** Nach einer gelösten Aufgabe: Der Ort ist frei und bekommt beim nächsten Mal eine neue. */
 export function doneAt(P, id) { delete P.jobs[id]; }
-/** Merkt sich die zuletzt gelösten Arten. */
-export function trail(P, kind) { P.trail = [...P.trail, kind].slice(-TRAIL); }
+/** Merkt sich die zuletzt gelösten Arten. Die eigenen Spiele einer Insel zählen nicht, sonst gälte nach ihnen alles andere als lange her. */
+export function trail(P, kind) { if (KINDS.includes(kind)) P.trail = [...P.trail, kind].slice(-TRAIL); }
 /** Kommt das Kind an einen anderen Ort, wird für den alten Ort und für länger nicht besuchte neu ausgewählt. */
 export function moved(P, place) {
   if (!place || place === P.at) return; const n = solved(P);

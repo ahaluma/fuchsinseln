@@ -55,7 +55,8 @@ const I = (id, x, y, rx, ry, top, o = {}) => ({ id, x, y, rx, ry, top, ...o });
 /** Inseln, die der Fuchs mit dem Boot erreicht. */
 export const BASE = [
   I('home', 2400, 1900, 760, 560, '#86d17a', { trees: ['tree', 'tree2'], n: 12 }),
-  I('wood', 1400, 1080, 235, 175, '#5fbb74', { trees: ['pine'], n: 7 }),
+  // Waldinsel: Anfang der Inseln für Vorschulkinder. Bauinsel: Anfang der Inseln für Grundschulkinder. Siehe LANDS.
+  I('wood', 1400, 1080, 400, 245, '#5fbb74', { trees: ['pine'], n: 5 }), I('lern', 1290, 450, 270, 195, '#8fce7f', { trees: ['tree', 'tree2'], n: 5 }),
   I('play', 4870, 2935, 780, 505, '#a9dd86', { n: 0 }),
   I('desert', 950, 3800, 760, 455, '#f5cd80', { n: 26, trees: LOOKS.wueste.trees, small: LOOKS.wueste.small, rim: LOOKS.wueste.rim, wall: LOOKS.wueste.wall }),
   I('snow', 3610, 3690, 790, 465, '#f4fafd', { trees: ['snowpine'], n: 26, small: LOOKS.schnee.small, rim: LOOKS.schnee.rim, wall: LOOKS.schnee.wall }),
@@ -79,10 +80,13 @@ export const BASE = [
  */
 export const LANDS = [
   { id: 'b', start: 'home', look: 'wald', path: [{ x: 1020, y: 60, rx: 130, ry: 105, top: '#9adb80', trees: ['tree2'], n: 2 }] },
-  { id: 'b', first: 1, start: 'wood', look: 'wald', reward: 'balloon', path: [
-    { x: -490, y: -50, rx: 175, ry: 128, top: '#4fb06c', trees: ['pine'] }, { x: -920, y: -230, rx: 165, ry: 128, top: '#4fb06c', trees: ['pine', 'tree'] }, { x: -980, y: -685, top: '#4fb06c', trees: ['tree3'] },
-    { x: -550, y: -760, ry: 122, top: '#6cc27a', trees: ['tree3', 'pine'] }, { x: -110, y: -630, rx: 175, top: '#4fb06c', trees: ['pine'] }, { x: 320, y: -770, ry: 122, top: '#6cc27a', trees: ['tree', 'tree2'] },
-    { x: 730, y: -580, top: '#4fb06c', trees: ['pine', 'tree3'] }, { x: 1170, y: -740, rx: 190, ry: 145, top: '#b7a4e0', trees: ['tree3'], n: 3 }] },
+  // Inseln für Vorschulkinder, von der Waldinsel aus.
+  { id: 'b', first: 1, start: 'wood', look: 'wald', path: [
+    { x: -665, y: -50, rx: 175, ry: 128, top: '#4fb06c', trees: ['pine'] }, { x: -1085, y: -230, rx: 165, ry: 128, top: '#4fb06c', trees: ['pine', 'tree'] }, { x: -1110, y: -685, top: '#4fb06c', trees: ['tree3'] },
+    { x: -680, y: -760, ry: 122, top: '#6cc27a', trees: ['tree3', 'pine'] }] },
+  // Inseln für Grundschulkinder, von der Bauinsel aus. Die frühere Brücke b5 dazwischen gibt es nicht mehr, ihr Name bleibt frei.
+  { id: 'b', first: 6, start: 'lern', look: 'wald', reward: 'balloon', path: [
+    { x: 510, y: -140, ry: 122, top: '#6cc27a', trees: ['tree', 'tree2'] }, { x: 920, y: 50, top: '#4fb06c', trees: ['pine', 'tree3'] }, { x: 1350, y: -110, rx: 190, ry: 145, top: '#b7a4e0', trees: ['tree3'], n: 3 }, { x: 1830, y: 20, top: '#4fb06c', trees: ['pine', 'tree'] }] },
 ];
 
 /** Baut aus einem Eintrag die Inseln und Brücken. `from` ist die Startinsel mit x und y. */

@@ -3,7 +3,9 @@ export const int = (r, a, b) => a + Math.floor(r() * (b - a + 1));
 export const pick = (r, a) => a[Math.floor(r() * a.length)];
 export const shuffle = (r, a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = int(r, 0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-export const MAX = { bridge: 16, garden: 11, animals: 6, steps: 11, gate: 17, lift: 12, magic: 17, wings: 9, drum: 9, stairs: 11, pattern: 7, shapes: 7, market: 9, water: 9, dive: 9, clock: 8, chart: 7, luck: 6 };
+export const MAX = { bridge: 16, garden: 11, animals: 6, steps: 11, gate: 17, lift: 12, magic: 17, wings: 9, drum: 9, stairs: 11, pattern: 7, shapes: 7, market: 9, water: 9, dive: 9, clock: 8, chart: 7, luck: 6, sort: 4, glance: 4, birds: 4, knock: 4, more: 4, cubes: 4, views: 4 };
+/** Eigene Spiele der Waldinsel und der Bauinsel, siehe js/isletasks.js. */
+export const ISLE = ['sort', 'glance', 'birds', 'knock', 'more', 'cubes', 'views'];
 
 /** Findet Stäbe, deren Summe genau `goal` ergibt, oder null. */
 export function subset(rods, goal) {
@@ -439,7 +441,7 @@ export function record(skill, kind, misses, helped = false, age = null) {
 export const giveUp = skill => ({ ...skill, l: Math.max(0, skill.l - 1), streak: 0, quit: (skill.quit || 0) + 1 });
 
 export const AGES = [4, 5, 6, 7, 8, 9, 10, 11, 12];
-export const START = { bridge: [0, 0, 2, 6, 10, 12, 13, 14, 14], garden: [0, 0, 2, 4, 7, 8, 10, 11, 11], animals: [0, 0, 1, 2, 3, 4, 5, 6, 6], steps: [0, 0, 2, 4, 6, 8, 9, 10, 11], gate: [0, 0, 2, 4, 7, 9, 11, 13, 15], lift: [0, 0, 2, 4, 6, 8, 9, 10, 11], magic: [0, 0, 2, 3, 5, 9, 10, 12, 16], wings: [0, 0, 1, 3, 4, 5, 6, 8, 9], drum: [0, 0, 1, 3, 4, 6, 7, 8, 9], stairs: [0, 0, 2, 5, 6, 8, 9, 10, 11], pattern: [0, 0, 1, 3, 4, 5, 6, 7, 7], shapes: [0, 0, 1, 2, 4, 5, 6, 7, 7], market: [0, 0, 0, 2, 4, 6, 7, 8, 8], water: [0, 0, 0, 0, 1, 2, 4, 6, 8], dive: [0, 0, 0, 1, 2, 4, 5, 6, 8], clock: [0, 0, 0, 1, 3, 5, 6, 7, 7], chart: [0, 0, 0, 1, 2, 4, 5, 6, 6], luck: [0, 0, 0, 0, 0, 1, 3, 4, 5] };
+export const START = { bridge: [0, 0, 2, 6, 10, 12, 13, 14, 14], garden: [0, 0, 2, 4, 7, 8, 10, 11, 11], animals: [0, 0, 1, 2, 3, 4, 5, 6, 6], steps: [0, 0, 2, 4, 6, 8, 9, 10, 11], gate: [0, 0, 2, 4, 7, 9, 11, 13, 15], lift: [0, 0, 2, 4, 6, 8, 9, 10, 11], magic: [0, 0, 2, 3, 5, 9, 10, 12, 16], wings: [0, 0, 1, 3, 4, 5, 6, 8, 9], drum: [0, 0, 1, 3, 4, 6, 7, 8, 9], stairs: [0, 0, 2, 5, 6, 8, 9, 10, 11], pattern: [0, 0, 1, 3, 4, 5, 6, 7, 7], shapes: [0, 0, 1, 2, 4, 5, 6, 7, 7], market: [0, 0, 0, 2, 4, 6, 7, 8, 8], water: [0, 0, 0, 0, 1, 2, 4, 6, 8], dive: [0, 0, 0, 1, 2, 4, 5, 6, 8], clock: [0, 0, 0, 1, 3, 5, 6, 7, 7], chart: [0, 0, 0, 1, 2, 4, 5, 6, 6], luck: [0, 0, 0, 0, 0, 1, 3, 4, 5], sort: [0, 1, 2, 3, 4, 4, 4, 4, 4], glance: [0, 1, 2, 3, 3, 4, 4, 4, 4], birds: [0, 1, 2, 2, 3, 4, 4, 4, 4], knock: [0, 1, 2, 3, 4, 4, 4, 4, 4], more: [0, 1, 2, 3, 3, 4, 4, 4, 4], cubes: [0, 0, 0, 1, 1, 2, 3, 3, 4], views: [0, 0, 0, 1, 1, 2, 3, 3, 4] };
 /** Arten, die nicht von Anfang an kommen: ab diesem Alter oder sobald eine andere Art (`after`) Stufe `l` erreicht hat. */
 export const LATER = { magic: { age: 6, after: 'steps', l: 4 }, market: { age: 6, after: 'gate', l: 4 }, water: { age: 7, after: 'garden', l: 4 }, dive: { age: 7, after: 'steps', l: 6 }, clock: { age: 6, after: 'steps', l: 5 }, chart: { age: 6, after: 'drum', l: 3 }, luck: { age: 8, after: 'water', l: 2 } };
 /** Darf diese Art schon kommen? Wer dort bereits weiter ist, behält sie. */

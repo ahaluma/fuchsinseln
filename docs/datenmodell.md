@@ -74,7 +74,7 @@ Der ganze Spielstand liegt als ein JSON-Objekt in `localStorage` unter dem Schl�
 | `house` | 0 bis 5 | Höchste Stufe des Hauses, die das Kind schon gesehen hat |
 | `hut` | Zahl unter `house` oder `null` | Ausgesuchtes kleineres Haus. `null` bedeutet das größte |
 | `pos` | `{ x, y }` oder `null` | Letzter Standort. `null` bedeutet vor dem Haus |
-| `map` | 6 | Fassung der Weltkarte |
+| `map` | 7 | Fassung der Weltkarte |
 | `steps` | 4 | Fassung der Stufen |
 | `guests` | Objekt | Altes Feld aus der ersten Version, wird nicht mehr benutzt |
 
@@ -120,7 +120,7 @@ Das Beispiel ist gekürzt. Fehlende Felder ergänzt das Spiel beim Laden.
 | Erkennung | Was passiert |
 | --- | --- |
 | Eine Aufgabe fehlt in `skills` | Sie beginnt auf der Stufe, die zum Alter passt, ohne Alter auf 0 |
-| `map` ist nicht 6 | `pos` und `broken` werden geleert, weil Inseln oder Felswände anders liegen |
+| `map` ist nicht 7 | `pos` und `broken` werden geleert, weil Inseln oder Felswände anders liegen |
 | `steps` ist nicht 2, 3 oder 4 | Die alte Brückenstufe wird umgerechnet. Bis 6 Jahre beginnt sie neu nach Alter |
 | `steps` ist nicht 3 oder 4 | Die Stufen von Waage und Zaubermaschine werden auf die Zählung mit den neuen Stufen umgerechnet |
 | `steps` ist nicht 4 | Die Stufe des Gartens wird mit `olderGarden()` umgerechnet. Wer bei gleichen Reihen war, beginnt etwas früher. Ein noch nicht gespielter Garten beginnt nach Alter |
@@ -195,7 +195,7 @@ Nach einem erfüllten Wunsch hat ein Freund nach vier weiteren gelösten Aufgabe
 | Feld | Bedeutung |
 | --- | --- |
 | `place`, `at` | Ort in der Navigation und Insel |
-| `set` | `bed`, `pond`, `well` oder `tower`: Aussehen und Gruppe der Aufgaben aus `GROUPS` in `js/next.js` |
+| `set` | `bed`, `pond`, `well`, `tower` oder ein eigenes Inselspiel (`ISLE` in `js/math.js`): Aussehen und Gruppe der Aufgaben aus `GROUPS` in `js/next.js` |
 | `x`, `y` | Abstand zur Inselmitte |
 | `id` | Insel und Bauwerk, zum Beispiel `bay-well`. Steht nur unter `jobs` im Spielstand, solange dort eine Aufgabe wartet |
 
@@ -205,7 +205,9 @@ Nach einem erfüllten Wunsch hat ein Freund nach vier weiteren gelösten Aufgabe
 
 | Muster | Gehört zu |
 | --- | --- |
-| `b0` bis `b8` | Brücken im Wald und die einzelne Brücke an der Heimatinsel |
+| `b0` | Die einzelne Brücke an der Heimatinsel |
+| `b1` bis `b4` | Brücken ab der Waldinsel |
+| `b6` bis `b9` | Brücken ab der Bauinsel. `b5` verband früher beide Teile und bleibt frei, `b9` ist neu |
 | `w0` bis `w6` | Hindernisse in der Wüste |
 | `n0` bis `n7` | Hindernisse im Schnee |
 | `r0` bis `r7` | Hindernisse im Regenwald |

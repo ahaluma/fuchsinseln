@@ -10,6 +10,10 @@ import { FRIENDS, asks, greeted, hasWish, helped, known, total, visitors } from 
 import { GREEN, RIDES, SEATS, runs } from './park.js';
 import { Coaster } from './coaster.js';
 import { Seesaw } from './obstacles.js';
+import { ISLE } from './math.js';
+import { BRICKS, house } from './blocks.js';
+import { plank } from './grove.js';
+import { INK, at as put, dot, oval } from './pen.js';
 import { formPath, mini } from './shapes.js';
 import { coin } from './market.js';
 import { fish } from './chart.js';
@@ -39,7 +43,7 @@ const TAU = Math.PI * 2, WW = 8700, WH = 4400;
 const rng = s => () => ((s = Math.imul(s ^ s >>> 15, 2246822519) + 0x6d2b79f5 | 0) >>> 0) / 4294967296;
 export const ISLES = [...BASE];
 /** Orte der Navigation und zu welchem Ort jede Insel gehört. */
-const PLACES = [['iHome', 'home'], ['iWood', 'wood'], ['iGarden', 'garden'], ['iSnow', 'snow'], ['iDesert', 'desert'], ['iJungle', 'jungle'], ['iAnimals', 'bay'], ['iPlay', 'play'], ['iNepal', 'nepal'], ['iDino', 'dino'], ['iAussie', 'aussie'], ['iSavanna', 'savanna']];
+const PLACES = [['iHome', 'home'], ['iWood', 'wood'], ['iLern', 'lern'], ['iGarden', 'garden'], ['iSnow', 'snow'], ['iDesert', 'desert'], ['iJungle', 'jungle'], ['iAnimals', 'bay'], ['iPlay', 'play'], ['iNepal', 'nepal'], ['iDino', 'dino'], ['iAussie', 'aussie'], ['iSavanna', 'savanna']];
 /** Ziele der Rakete und alle Orte auf der Landkarte. */
 const SKY = [['iSpace', 'space'], ['iMars', 'mars']], MAP = [...PLACES, ['iSea', 'sea'], ...SKY];
 /** So viele Orte stehen höchstens am Bildrand, die nächsten zuerst. Im Hochformat sind es weniger, weil die Symbole dort sonst Aufgaben verdecken. Alle anderen zeigt die Landkarte. */
@@ -71,7 +75,11 @@ const BEDS = [[-235, -120], [-10, -150], [225, -110], [-225, 90], [15, 60], [245
 /** So blüht ein Beet, das mit einer anderen Aufgabe als dem Säen gewonnen wurde. */
 const BLOOM = [[3, 4], [2, 5], [3, 5], [4, 4]];
 /** Bauwerke in Weltkoordinaten: Sie stehen immer fertig da und rufen nur, wenn eine passende Aufgabe dran ist. */
-const SITES = BUILT.map(o => ({ ...o, x: isle[o.at].x + o.x, y: isle[o.at].y + o.y }));
+const SITES = BUILT.map(o => ({ ...o, x: isle[o.at].x + o.x, y: isle[o.at].y + o.y, own: ISLE.includes(o.by) }));
+/** Inseln mit eigenen Spielen. Dort kommt der Fuchs in der Mitte an, wo alle Spiele zu sehen sind. */
+const GAMES = { wood: [0, 30], lern: [10, 90] };
+/** Passende Landschaft nach dem Alter: Bis fünf ist die Bauinsel auf der Landkarte kleiner, ab sieben die Waldinsel. Offen sind immer beide. */
+const less = (id, age) => !!age && (id === 'lern' ? age <= LITTLE : id === 'wood' && age >= LITTLE + 2);
 const PALS = FRIENDS.filter(f => f.at).map(f => ({ ...f, set: 'pal', x: isle[f.at].x + f.x, y: isle[f.at].y + f.y, seed: f.x }));
 /** Geräte auf dem Spielplatz. */
 const PLAY = Object.fromEntries(RIDES.map(r => [r.k, { ...r, x: isle.play.x + r.x, y: isle.play.y + r.y }]));
@@ -94,7 +102,7 @@ const SUB = { x: 1400, y: 1950 };
 const ROOM = [[100, 150], [165, 160], [200, 185], [220, 270], [285, 330], [285, 330]];
 const hidden = (n, x, y) => { const [w, h] = ROOM[n]; return Math.abs(x) < w && y > -75 - h && y < -45; };
 const PLANTS = [];
-{ const r = rng(77), taken = [...BEDS.map(b => [b.x, b.y, 125]), ...SITES.flatMap(b => [[b.x, b.y - 10, b.clear], [b.x, b.y + 70, b.clear * .8]]), ...PALS.flatMap(b => [[b.x, b.y, 105], [b.x + 80, b.y + 45, 45]]), ...Object.values(PLAY).flatMap(b => b.clear.map(([x, y, d]) => [b.x + x, b.y + y, d])), ...CHESTS.map(b => [b.x, b.y, 65]), ...BRIDGES.flatMap(b => [[b.pi.x, b.pi.y + 30, 100], [b.qi.x, b.qi.y, 60], [(b.p.x + b.q.x) / 2, (b.p.y + b.q.y) / 2, 70]]), ...ISLES.flatMap(i => (i.region?.marks || []).map(m => [m.x, m.y, m.r])), [HOUSE.x, HOUSE.y - 15, 150], [DOOR.x, DOOR.y - 35, 110], [DOCK.x, DOCK.y, 90]];
+{ const r = rng(77), taken = [...BEDS.map(b => [b.x, b.y, 125]), ...SITES.flatMap(b => [[b.x, b.y - 10, b.clear], [b.x, b.y + 70, b.clear * .8]]), ...PALS.flatMap(b => [[b.x, b.y, 105], [b.x + 80, b.y + 45, 45]]), ...Object.values(PLAY).flatMap(b => b.clear.map(([x, y, d]) => [b.x + x, b.y + y, d])), ...CHESTS.map(b => [b.x, b.y, 65]), ...BRIDGES.flatMap(b => [[b.pi.x, b.pi.y + 30, 100], [b.qi.x, b.qi.y, 60], [(b.p.x + b.q.x) / 2, (b.p.y + b.q.y) / 2, 70]]), ...ISLES.flatMap(i => (i.region?.marks || []).map(m => [m.x, m.y, m.r])), ...Object.entries(GAMES).map(([id, [x, y]]) => [isle[id].x + x, isle[id].y + y + 30, 120]), [HOUSE.x, HOUSE.y - 15, 150], [DOOR.x, DOOR.y - 35, 110], [DOCK.x, DOCK.y, 90]];
   for (const i of ISLES) for (const [kinds, n, gap] of [[i.trees, i.n, 58], [i.small || ['fl0', 'fl1', 'fl2', 'fl4', 'rock'], i.id === 'bay' ? 4 : Math.ceil(i.n * 1.1), 30]]) for (let k = 0, t = 0; k < n && t < 300; t++) {
     const a = r() * TAU, q = i.id === 'home' ? .66 + r() * .2 : Math.sqrt(r()) * .8, x = i.x + Math.cos(a) * i.rx * q, y = i.y + Math.sin(a) * i.ry * q;
     if (i.region?.gap(x, y, 34)) continue;
@@ -138,10 +146,10 @@ export class World extends Scene {
   }
   /** Angaben für die Landkarte: Lage und Umriss der Inseln, geschaffte Wege und Zeichen. */
   mapData() {
-    const P = this.P, f = this.f, at = id => id === 'sea' ? SUB : isle[id], land = MAP.map(m => m[1]).filter(at), far = id => id === 'home' || id === this.here() || this.signAt(id) === 'letter' ? 0 : Math.hypot(at(id).x - f.x, at(id).y - f.y), few = P.age && P.age <= LITTLE && [...land].sort((a, b) => far(a) - far(b)).slice(0, FEW);
+    const P = this.P, f = this.f, at = id => id === 'sea' ? SUB : isle[id], land = MAP.map(m => m[1]).filter(id => at(id) && !less(id, P.age)), far = id => id === 'home' || id === this.here() || this.signAt(id) === 'letter' ? 0 : Math.hypot(at(id).x - f.x, at(id).y - f.y), few = P.age && P.age <= LITTLE && [...land].sort((a, b) => far(a) - far(b)).slice(0, FEW);
     return Object.fromEntries(MAP.map(([, id]) => {
       const i = at(id), own = BRIDGES.filter(b => b.place === id), ways = id === 'garden' ? [BEDS.filter(b => P.beds[b.id]).length, BEDS.length] : [own.filter(b => this.built(b)).length, own.length];
-      return [id, i ? { x: i.x / WW, y: i.y / WH, pts: i.pts?.map(([x, y]) => [x / i.rx, y / i.ry]), top: i.top, ways, sign: this.signAt(id), small: !!few && !few.includes(id) } : { small: !!few }];
+      return [id, i ? { x: i.x / WW, y: i.y / WH, pts: i.pts?.map(([x, y]) => [x / i.rx, y / i.ry]), top: i.top, ways, sign: this.signAt(id), small: less(id, P.age) || !!few && !few.includes(id) } : { small: !!few }];
     }));
   }
   openHouses() { this.keep(); go(() => new Houses(() => { const w = new World(this.back); w.makeRoom(); save(); return w; }), this.sx(HOUSE.x), this.sy(HOUSE.y) - 40); }
@@ -183,7 +191,7 @@ export class World extends Scene {
     const P = this.P, s = [];
     for (const b of BRIDGES) if (this.reach(b) && !this.built(b)) s.push(this.spotOf(b));
     const full = BEDS.every(b => P.beds[b.id]), on = this.calls(); for (const b of BEDS) s.push({ kind: 'bed', b, x: b.x, y: b.y + 70, cx: b.x, cy: b.y, r: 95, quiet: P.beds[b.id] && !(full && on.has(b.id)) });
-    for (const b of SITES) s.push({ kind: 'site', b, x: b.x - (b.set === 'tower' ? 62 : 0), y: b.y + (b.set === 'tower' ? 22 : b.set === 'well' ? 46 : 72), cx: b.x, cy: b.y - (b.set === 'tower' ? 75 : b.set === 'well' ? 45 : 0), r: b.set === 'well' ? 65 : 85, quiet: !on.has(b.id) });
+    for (const b of SITES) s.push({ kind: 'site', b, x: b.x - (b.set === 'tower' ? 62 : 0), y: b.y + (b.set === 'tower' ? 22 : b.set === 'well' ? 46 : b.own ? 34 : 72), cx: b.x, cy: b.y - (b.set === 'tower' ? 75 : b.set === 'well' ? 45 : b.own ? 35 : 0), r: b.set === 'well' ? 65 : 85, quiet: !on.has(b.id) });
     for (const f of PALS) s.push({ kind: 'friend', b: f, x: f.x + 80, y: f.y + 45, cx: f.x, cy: f.y - 30, r: 80, quiet: !hasWish(P, f) });
     for (const q of Object.values(PLAY)) s.push({ kind: 'play', b: q, x: q.x + q.stand[0], y: q.y + q.stand[1], cx: q.x + q.hit[0], cy: q.y + q.hit[1], r: q.hit[2], quiet: !(q.k === 'saw' || q.k === 'coaster' && !runs(P)) });
     for (const p of this.pals) if (this.asking(p)) s.push({ kind: 'ask', b: p, x: p.x + 74, y: p.y + 16, cx: p.x, cy: p.y - 30, r: 60 });
@@ -199,7 +207,7 @@ export class World extends Scene {
   here() { return HOME_OF[isleAt(this.f.x, this.f.y)?.id]; }
   /** Wohin ein Symbol führt: in Brücken- und Hindernislandschaften vor die nächste offene Stelle. */
   arrive(id) {
-    const i = isle[id], post = waiting(this.P), pal = post?.place === id && PALS.find(p => p.k === post.k); if (pal) return { x: pal.x + 80, y: pal.y + 45 }; if (id === 'home') return DOOR; if (id === 'garden') return { x: i.x, y: i.y + 215 }; if (id === 'bay') return { x: i.x, y: i.y + 210 }; if (id === 'play') return { x: i.x + 40, y: i.y + 100 };
+    const i = isle[id], post = waiting(this.P), pal = post?.place === id && PALS.find(p => p.k === post.k); if (pal) return { x: pal.x + 80, y: pal.y + 45 }; if (id === 'home') return DOOR; if (id === 'garden') return { x: i.x, y: i.y + 215 }; if (id === 'bay') return { x: i.x, y: i.y + 210 }; if (id === 'play') return { x: i.x + 40, y: i.y + 100 }; if (GAMES[id] && this.P.skills.bridge.solved) return { x: i.x + GAMES[id][0] - (G.H > G.W ? 25 : 0), y: i.y + GAMES[id][1] };
     const b = BRIDGES.find(b => b.place === id && !this.built(b) && this.reach(b)); return b ? this.spotOf(b) : i.region ? i.region.links[0].pi : i;
   }
   /** Navigation: Symbole für Orte, die gerade nicht zu sehen sind, am Bildrand in ihrer Richtung. */
@@ -571,6 +579,13 @@ export class World extends Scene {
     if (by === 'wings') { ctx.save(); ctx.translate(48, 15); for (const d of [-1, 1]) { ctx.beginPath(); ctx.moveTo(0, -5); ctx.bezierCurveTo(d * 10, -24, d * 40, -20, d * 34, -1); ctx.bezierCurveTo(d * 38, 17, d * 12, 22, 0, 7); if (d < 0) { ctx.fillStyle = '#cdb9f2'; ctx.fill(); } else ctx.setLineDash([5, 4]); ctx.lineWidth = 3; ctx.strokeStyle = '#6b4fb0'; ctx.stroke(); ctx.setLineDash([]); } rr(ctx, -4, -14, 8, 30, 4); ctx.fillStyle = '#24405a'; ctx.fill(); ctx.restore(); return; }
     if (by === 'stairs') { ctx.lineWidth = 2.5; for (const [k, v] of [[0, 4], [1, 3], [2, 2], [3, 1]]) { rr(ctx, 78 - v * 18, 22 - k * 9, v * 18, 9, 2.5); if (k === 1) { ctx.setLineDash([4, 3]); ctx.strokeStyle = '#6b4fb0'; ctx.stroke(); ctx.setLineDash([]); continue; } ctx.fillStyle = rodColor(v); ctx.fill(); ctx.strokeStyle = '#24405a'; ctx.stroke(); } return; }
     if (by === 'drum') { rr(ctx, 2, 6, 40, 24, 8); ctx.fillStyle = '#3f8efc'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#24405a'; ctx.stroke(); ctx.beginPath(); ctx.ellipse(22, 6, 21, 7, 0, 0, TAU); ctx.fillStyle = '#fff4dc'; ctx.fill(); ctx.stroke(); ctx.lineCap = 'round'; ctx.lineWidth = 4; for (const [i, q] of [[0, 9], [1, 16], [2, 23]]) { ctx.beginPath(); ctx.arc(46, 15, q, -.7, .7); ctx.strokeStyle = `rgba(255,107,94,${1 - i * .25})`; ctx.stroke(); } return; }
+    if (by === 'sort') { mini(ctx, 'circle', 20, 14, 15, '#ff6b5e'); mini(ctx, 'triangle', 70, 14, 17, '#3f8efc'); return; }
+    if (by === 'glance') { oval(ctx, 48, 14, 27, 16, '#fff', 3.5); dot(ctx, 48, 14, 10, INK); dot(ctx, 52, 10, 3.5, '#fff'); return; }
+    if (by === 'birds') { spr(ctx, 'bird', 26, 33, .6); num(ctx, '+', 62, 8, 22); num(ctx, '−', 62, 24, 22); return; }
+    if (by === 'knock') { spr(ctx, 'bird', 22, 33, .6); ctx.lineCap = 'round'; ctx.lineWidth = 4.5; ctx.strokeStyle = INK; for (const q of [9, 18, 27]) { ctx.beginPath(); ctx.arc(46, 15, q, -.75, .75); ctx.stroke(); } return; }
+    if (by === 'more') { put(ctx, 48, 13, () => { plank(ctx, 42, .22); ctx.rotate(.22); for (const x of [-28, 20, 34]) dot(ctx, x, -9, 6.5, '#e8435a', 2); }); return; }
+    if (by === 'cubes') { put(ctx, 46, 25, () => house(ctx, [[2, 1]], 15, { floor: false, line: 2 })); return; }
+    if (by === 'views') { oval(ctx, 22, 14, 21, 13, '#fff', 3.5); dot(ctx, 22, 14, 8, '#3f8efc'); dot(ctx, 22, 14, 4, INK); [2, 1].forEach((n, i) => { for (let z = 0; z < n; z++) { rr(ctx, 56 + i * 15, 15 - z * 15, 15, 15, 2); ctx.fillStyle = BRICKS[z][0]; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = INK; ctx.stroke(); } }); return; }
     if (by === 'pattern') { for (const [k, f, c] of [[0, 'circle', '#ff6b5e'], [1, 'square', '#3f8efc'], [2, 'circle', '#ff6b5e'], [3, 'square', null]]) mini(ctx, f, 9 + k * 26, 14, 12, c, c ? null : [4, 3]); return; }
     if (by === 'shapes') { mini(ctx, 'triangle', 22, 14, 19, null, [5, 4]); mini(ctx, 'triangle', 72, 14, 19, '#ffd23f'); return; }
     if (by === 'magic') { for (const x of [0, 70]) { rr(ctx, x, 1, 26, 28, 8); ctx.fillStyle = '#ffd98a'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#a85f38'; ctx.stroke(); num(ctx, x ? '2' : '1', x + 13, 15, 19); } rr(ctx, 32, -2, 32, 33, 9); ctx.fillStyle = '#8d6fd1'; ctx.fill(); ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(43, 7); ctx.lineTo(53, 15); ctx.lineTo(43, 23); ctx.stroke(); return; }

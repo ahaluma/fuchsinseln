@@ -1,16 +1,24 @@
 // Bauwerke: Beete, Teiche mit Brücke, Brunnen und Türme mit Treppe. Sie stehen an jedem Ort fertig da und gehören zur Insel.
+// Auf der Waldinsel und der Bauinsel stehen dazu die Plätze ihrer eigenen Spiele, sie laden immer ein.
 // Erst wenn eine passende Aufgabe dran ist (`live` in js/next.js), fehlt daran etwas, und eine Sprechblase lädt ein.
 import { rr, spr } from './art.js';
+import { hammer, house, skyline } from './blocks.js';
+import { glow, plank } from './grove.js';
+import { PAPER, at, box, dot, oval, poly, stroke } from './pen.js';
 
 const TAU = Math.PI * 2, INK = '#24405a';
 /** Aufgabe, die an einem Bauwerk zu Hause ist, und Platz ringsum ohne Pflanzen. */
-const KIND = { bed: ['garden', 100], pond: ['bridge', 105], well: ['water', 65], tower: ['stairs', 75] };
+const KIND = { bed: ['garden', 100], pond: ['bridge', 105], well: ['water', 65], tower: ['stairs', 75], sort: ['sort', 85], glance: ['glance', 85], birds: ['birds', 75], knock: ['knock', 70], more: ['more', 85], cubes: ['cubes', 85], views: ['views', 75] };
 /** Ort, Insel, Bauwerk und Abstand zur Inselmitte. */
 const AT = [
   ['garden', 'garden', 'pond', 430, -30], ['garden', 'garden', 'tower', -460, -120], ['garden', 'garden', 'well', -420, 125],
   ['bay', 'bay', 'bed', -260, 150], ['bay', 'bay', 'pond', -90, -230], ['bay', 'bay', 'tower', 110, -210], ['bay', 'bay', 'well', 250, 120],
   ['play', 'play', 'bed', 560, 165], ['play', 'play', 'pond', 330, 295], ['play', 'play', 'tower', -610, 115], ['play', 'play', 'well', 670, 35],
-  ['wood', 'wood', 'pond', -65, 65], ['wood', 'p-b1', 'well', -5, 32], ['wood', 'p-b2', 'tower', -55, 32], ['wood', 'p-b3', 'bed', -30, -25], ['wood', 'p-b6', 'tower', 10, -62],
+  // Eigene Spiele der Waldinsel und der Bauinsel
+  ['wood', 'wood', 'sort', -255, 98], ['wood', 'wood', 'glance', -145, -85], ['wood', 'wood', 'more', 130, -85], ['wood', 'wood', 'knock', -110, 110], ['wood', 'wood', 'birds', 125, 115],
+  ['lern', 'lern', 'cubes', -120, 15], ['lern', 'lern', 'views', 30, -60],
+  ['wood', 'p-b1', 'well', -5, 32], ['wood', 'p-b2', 'tower', -55, 32], ['wood', 'p-b3', 'bed', -30, -25], ['wood', 'p-b4', 'pond', -10, 10],
+  ['lern', 'p-b6', 'tower', 10, -52], ['lern', 'p-b7', 'bed', 5, -5], ['lern', 'p-b8', 'well', 0, 20], ['lern', 'p-b9', 'pond', 5, 5],
   ['snow', 'snow', 'bed', -590, -185], ['snow', 'snow', 'well', -390, -275], ['desert', 'desert', 'bed', -430, 245], ['desert', 'desert', 'well', 590, -75],
   ['jungle', 'jungle', 'bed', -320, 0], ['jungle', 'jungle', 'well', -580, -150], ['dino', 'dino', 'bed', -460, -255], ['dino', 'dino', 'well', 460, -255],
   ['aussie', 'aussie', 'bed', 290, 215], ['aussie', 'aussie', 'well', -510, -195], ['savanna', 'savanna', 'bed', -480, -190], ['savanna', 'savanna', 'well', -530, 210],
@@ -19,7 +27,7 @@ const AT = [
 /** Alle Bauwerke der Inselwelt. Die `id` entsteht aus Insel und Bauwerk und steht nur unter `jobs` im Spielstand. */
 export const SITES = AT.map(([place, at, set, x, y]) => ({ id: `${at}-${set}`, place, at, set, by: KIND[set][0], clear: KIND[set][1], x, y }));
 /** Höhe der Sprechblase über dem Fußpunkt. */
-export const HIGH = { bed: 78, pond: 82, well: 128, tower: 206 };
+export const HIGH = { bed: 78, pond: 82, well: 128, tower: 206, sort: 84, glance: 86, birds: 128, knock: 128, more: 92, cubes: 104, views: 126 };
 
 const gap = (ctx, path) => { ctx.save(); ctx.setLineDash([7, 6]); ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; path(); ctx.fillStyle = 'rgba(20,40,60,.35)'; ctx.fill(); ctx.stroke(); ctx.restore(); };
 const full = (ctx, col, path, w = 3.5) => { path(); ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = w; ctx.stroke(); };
@@ -53,6 +61,20 @@ const DRAW = {
     const door = () => { ctx.beginPath(); ctx.moveTo(-15, 4); ctx.lineTo(-15, -32); ctx.arc(0, -32, 15, Math.PI, 0); ctx.lineTo(15, 4); ctx.closePath(); }; if (kind === 'gate') gap(ctx, door); else { full(ctx, '#a85f38', door); ctx.beginPath(); ctx.arc(8, -18, 2.5, 0, TAU); ctx.fillStyle = '#ffd23f'; ctx.fill(); }
     for (let k = 0; k < 4; k++) { const step = () => rr(ctx, 34 + k * 14, -48 + k * 13, 15, 52 - k * 13, 3); if (kind === 'stairs' && k === 1) gap(ctx, step); else full(ctx, ['#ff914d', '#ffd23f', '#7ed957', '#3f8efc'][k], step, 3); }
   },
+  /** Zwei Körbe mit Obst. */
+  sort(ctx) { for (const [x, k] of [[-38, 'apple'], [38, 'pear']]) { for (const d of [-14, 12]) spr(ctx, k, x + d, -40, .6); poly(ctx, '#d9a066', 3.5, [x - 34, -36], [x + 34, -36], [x + 27, 6], [x - 27, 6]); stroke(ctx, 3, '#b97f45', [x - 29, -17], [x + 29, -17]); } },
+  /** Höhle mit Glühwürmchen. */
+  glance(ctx, T) { oval(ctx, 0, -28, 84, 42, '#8a94a8', 3.5); oval(ctx, 0, -22, 58, 32, '#22345c', 3.5); for (const [x, y] of [[-26, -28], [5, -12], [29, -32]]) glow(ctx, x + Math.sin(T * 1.7 + x) * 3, y, 6); },
+  /** Vogelbaum. */
+  birds(ctx, T) { spr(ctx, 'tree2', 0, 4, 1.1); spr(ctx, 'bird', -24, -58 - Math.max(0, Math.sin(T * 2.2)) * 3, .62); spr(ctx, 'bird', 24, -44, .62, { flip: -1 }); },
+  /** Baumstamm mit Specht. */
+  knock(ctx, T) { const k = Math.sin(T * 1.1) > .2 ? Math.max(0, Math.sin(T * 16)) : 0; poly(ctx, '#a0744b', 3.5, [-8, -112], [34, -112], [42, 4], [-18, 4]); oval(ctx, 13, -112, 21, 7, '#e0b27c', 3); dot(ctx, 4, -62, 10, '#5f3f26', 3); at(ctx, -36 + k * 8, -34, () => spr(ctx, 'bird', 0, 0, .9), 1, k * .15); },
+  /** Wippe mit Äpfeln. */
+  more(ctx, T) { at(ctx, 0, -24, () => { const a = .13 + Math.sin(T * 1.3) * .03; plank(ctx, 78, a); ctx.rotate(a); for (const x of [-52, 40, 62]) spr(ctx, 'apple', x, -19, .62); }); },
+  /** Baustelle mit Würfelhaus. */
+  cubes(ctx) { at(ctx, 0, -18, () => house(ctx, [[2, 1], [1, 0]], 32)); at(ctx, 62, -2, () => hammer(ctx), .6); },
+  /** Tafel mit einem Umriss. */
+  views(ctx) { for (const x of [-42, 42]) stroke(ctx, 8, '#a0744b', [x, 4], [x * .82, -108]); box(ctx, -58, -112, 116, 80, 9, PAPER, 4); at(ctx, 0, -71, () => skyline(ctx, [3, 1, 2], 80, 58, true)); },
 };
 /** Zeichnet ein Bauwerk mit dem Fußpunkt bei x und y. `kind` ist die Aufgabe, die dort wartet, sonst null. `look` färbt den Teich. */
 export function drawSite(ctx, set, x, y, s, T, kind, look) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round'; DRAW[set](ctx, T, kind, look); ctx.restore(); }
