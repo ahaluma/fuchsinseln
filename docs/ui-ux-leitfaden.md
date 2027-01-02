@@ -17,7 +17,7 @@ Der Maßstab ist ein Kind, das noch nicht liest und das Gerät allein in der Han
 | --- | --- | --- |
 | Startbild | Name des Spiels mit Untertitel, drei Füchse auf Inseln, darunter die Namen | Eltern-Symbol (Groß und Klein, wie in Yantra) oben rechts |
 | Inselwelt | Fuchs, Orte, Tiere, Hindernisse | Zurück, Freundebuch und Sterne oben links, Orte am Rand, Tasche, Kleiderschrank und weite Ansicht unten rechts auf der Heimatinsel |
-| Aufgabe | Szene oben, Auswahl in einem hellen Feld unten | Haus oben links |
+| Aufgabe | Szene oben, Auswahl in einem hellen Feld unten. Bei einigen Inselspielen tippt das Kind direkt auf die Szene | Haus oben links |
 | Schmücken | Heimatinsel mit Tasche unten | Haken oben rechts, weite Ansicht oben links, Pfeile zum Blättern |
 | Kleiderschrank | Großer Fuchs im Spiegel, daneben alle Kleidung, noch nicht gefundene als Schatten | Ein Tipp zieht an, ein zweiter aus. Zurück oben links |
 | Freundebuch | Eine Karte pro Tier mit Herzen | Zurück oben links |
@@ -70,9 +70,9 @@ Ein Zeichen behält überall dieselbe Bedeutung. Der Haken kommt nur dort vor, w
 ### Navigation
 
 - Symbole am Bildrand stehen für **Orte**, nie für Arten von Hindernissen. Es stehen höchstens die sieben nächsten Orte dort, im Hochformat höchstens drei, Zuhause und ein Ort mit Post immer. Im Hochformat verschwindet ein Symbol, das ein offenes Hindernis verdecken würde, solange der Fuchs steht. Alle 16 Orte zeigt die Landkarte hinter dem grünen Knopf (`js/atlas.js`). Zur Rakete führt ein Symbol nur auf der Heimatinsel.
-- Auf der Landkarte steht an jedem Ort höchstens ein Zeichen, das wichtigste zuerst: Post, Neues zu Hause, Truhe, Wunsch. Ein Ort mit Post führt direkt zum Tier. Bis fünf Jahre sind nur sechs Orte groß, die anderen kleiner, aber offen.
+- Auf der Landkarte steht an jedem Ort höchstens ein Zeichen, das wichtigste zuerst: Post, Neues zu Hause, Truhe, Wunsch. Ein Ort mit Post führt direkt zum Tier. Bis fünf Jahre sind nur sechs Orte groß, die anderen kleiner, aber offen. Die Bauinsel ist bis fünf Jahre klein, die Waldinsel ab sieben.
 - Sie erscheinen in der Richtung des Ortes, sobald er nicht im Bild ist. Der Ort, an dem der Fuchs gerade ist, fehlt.
-- Ein Tipp genügt. In Wald, Schnee, Wüste und Regenwald hält der Fuchs vor dem nächsten offenen Hindernis.
+- Ein Tipp genügt. In den beiden Insellandschaften und in allen großen Landschaften hält der Fuchs vor dem nächsten offenen Hindernis.
 - Symbole dürfen sich nicht überdecken, auch nicht bei 320 × 568.
 - Ein Tipp auf ein Hindernis führt immer genau dorthin.
 - Offene und gelöste Hindernisse müssen sich auf den ersten Blick unterscheiden.
@@ -108,7 +108,7 @@ Ein Zeichen behält überall dieselbe Bedeutung. Der Haken kommt nur dort vor, w
 - Der Stundenzeiger ist kurz und rot, der Minutenzeiger lang und blau. Die Pfeile tragen Farbe und Form ihres Zeigers, der Unterschied hängt also nicht nur an der Farbe.
 - Ein Finger im inneren Kreis bewegt die Stunden, im äußeren Ring die Minuten. Wer einen Zeiger direkt anfasst, bewegt diesen.
 - Nach einem Fehlversuch steht unter der Uhr, welche Zeit sie gerade zeigt, und außen erscheinen die Minuten.
-- `h` und `min` sind die einzigen Buchstaben, weil sie in allen drei Sprachen gleich sind.
+- `h` und `min` sind hier die einzigen Buchstaben, weil sie in allen drei Sprachen gleich sind.
 
 ### Fischfang
 
@@ -132,6 +132,17 @@ Ein Zeichen behält überall dieselbe Bedeutung. Der Haken kommt nur dort vor, w
 - Ein Tipp auf den weißen Punkt ist genau ein Schritt, auch wenn der Finger etwas rutscht. Beim Ziehen folgt die Ecke des Beets dem Finger.
 - Auf den Stufen, auf denen die Samen sofort ins Beet wandern, ändert ein Tipp auf gesäte Felder nichts.
 - In der ersten halben Sekunde nach dem Öffnen zählt kein Tipp, damit niemand unbemerkt Samen legt.
+
+### Eigene Inselspiele
+
+- Jedes Spiel hat einen festen Platz auf seiner Insel. Seine Sprechblase ist immer da, weil das Spiel immer wartet.
+- Quer steht der Fuchs links und ein Tier als Gastgeber rechts, dazwischen ist die Bühne. Hochkant stehen beide unter der Bühne.
+- Die Auswahl liegt unten, als Karten oder Tasten. Eine Zahl tippt das Kind auf Zifferntasten, quer in einer Reihe und hochkant in zweien. Die Aufgabe steht dann auf einem Schild oben.
+- Eine falsche Karte wird blass und lässt sich nicht noch einmal wählen.
+- Ist etwas nur kurz zu sehen oder zu hören, wiederholt es ein Tipp, so oft das Kind möchte.
+- Was richtig war, bleibt nach einem Fehlversuch möglichst stehen, zum Beispiel Ziffern beim schriftlichen Rechnen oder Pfeile auf dem Weg zum Eisladen.
+- Gibt es mehrere Lösungen, zählt jede. Sind alle gesucht, zeigen leere Punkte oder Felder, wie viele noch fehlen.
+- Auf Schildern stehen nur Ziffern, Rechenzeichen und Einheiten wie `cm`, `ml` oder `kg`.
 
 ## Gestaltung
 
@@ -205,11 +216,11 @@ Bei Stäben und Blöcken stimmt die Länge immer genau: Block 3 ist dreimal so l
 
 - Ein Tipp auf das Eltern-Symbol zeigt eine Malaufgabe mit Zahlen von 3 bis 9, wie in slides&ice. Erst die richtige Antwort öffnet den Bereich. Nach einer falschen kommt eine neue Aufgabe, „Zurück“ führt zum Startbild. Die Frage kommt bei jedem Öffnen.
 - Die Antwort tippt man auf eigenen Zifferntasten, weil die Tastatur des Handys die Seite verdecken würde.
-- Oben steht zugeklappt „So funktioniert das Spiel“ mit kurzen Hinweisen zu passenden Aufgaben an jedem Ort, Sternen, Geschenken, Schmücken und Kleidung, Freunden, Landkarte, Post, fernen Ländern, Raumstation und Mars, Unterwasserstation, Spielplatz, Hilfe, kniffligen Aufgaben, Marktstand, Wasserwerk, Ballon und Taucher, Uhrenturm, Fischfang, Glücksbeutel, übrigen Teilen, kaputten Wegen und Blumenfeld. Ändert sich eine dieser Regeln, ändert sich auch der Hinweis (`guideText` in `js/i18n.js`).
+- Oben steht zugeklappt „So funktioniert das Spiel“ mit kurzen Hinweisen zu passenden Aufgaben an jedem Ort, den zehn Inseln mit eigenen Spielen, Haus und Fahrzeugen, Sternen, Geschenken, Schmücken und Kleidung, Freunden, Landkarte, Post, fernen Ländern, Raumstation und Mars, Unterwasserstation, Spielplatz, Hilfe, kniffligen Aufgaben, Marktstand, Wasserwerk, Ballon und Taucher, Uhrenturm, Fischfang, Glücksbeutel, übrigen Teilen, kaputten Wegen und Blumenfeld. Ändert sich eine dieser Regeln, ändert sich auch der Hinweis (`guideText` in `js/i18n.js`).
 - Im Profil gibt es nur zwei Eingaben: Name und Alter. Darunter steht zugeklappt der Lernstand, nur zum Ansehen und erst, wenn der Platz belegt ist.
 - „Selbst spielen“ startet das Spiel für Eltern als Gast, wie in slides&ice. Nichts davon wird gespeichert. Zurück geht es zum Startbild, damit der Elternbereich nicht offen steht, wenn danach ein Kind das Gerät nimmt.
 - Danach kommen Sprache, Ziffern, Ton, Sicherung, Anleitung zum Home-Bildschirm, Hinweis zu neuen Versionen, Löschen und ganz unten Links zur Seite des Spiels, zum Impressum und zum Datenschutz auf ahaluma.org.
-- Im Lernstand stehen keine Orte, weil jede Aufgabe überall vorkommen kann.
+- Im Lernstand stehen keine Orte, weil die meisten Aufgaben überall vorkommen. Wo die eigenen Inselspiele stehen, sagen die Hinweise oben.
 - Beim Hinweis zu neuen Versionen steht die Nummer der Version auf diesem Gerät.
 - Texte sind kurz und sagen, was passiert. Jeder Text braucht eine deutsche, englische und nepalische Fassung.
 - Löschen fragt einmal nach.
