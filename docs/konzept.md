@@ -35,10 +35,10 @@ Die Tabelle nennt, was es an jedem Ort gibt. Welche Aufgabe wo warten kann, steh
 | Ort | Was es dort gibt |
 | --- | --- |
 | Heimatinsel | Haus und viel freie Fläche für gesammelte Sachen |
-| Waldinsel (Vorschule) | Fünf eigene Spiele: Sortieren, Glühwürmchen, Vogelbaum, Specht, Mehr oder weniger. Dazu die Eule und eine Kette von vier Brückeninseln nach Westen |
+| Waldinsel (Vorschule) | Fünf eigene Spiele: Sortieren, Glühwürmchen, Vogelbaum, Specht, Mehr oder weniger. Dazu die Eule und vier Brückeninseln im Westen mit sieben Brücken |
 | Igelinsel (Vorschule) | Erste Brückeninsel nach der Waldinsel mit vier eigenen Spielen: Kaninchen füttern, Stimmt das?, Kartenpaare, Gleiches Bild |
 | Strandinsel (Vorschule) | Zweite Brückeninsel nach der Waldinsel mit drei eigenen Spielen: Strandplan, Brettertreppe, Der wievielte Frosch? |
-| Bauinsel (Grundschule) | Zwei eigene Spiele: Würfelhaus und Ansichten. Dazu der Bär und eine Kette von vier Brückeninseln nach Osten, am Ende ein Heißluftballon |
+| Bauinsel (Grundschule) | Zwei eigene Spiele: Würfelhaus und Ansichten. Dazu der Bär und vier Brückeninseln im Osten mit sechs Brücken, für die letzte der Kette gibt es einen Heißluftballon |
 | Kisteninsel (Grundschule) | Erste Brückeninsel nach der Bauinsel mit drei eigenen Spielen: Kistenschiff, Große Zahlen, Schriftlich rechnen |
 | Bahninsel (Grundschule) | Zweite Brückeninsel nach der Bauinsel mit zwei eigenen Spielen: Gleise nach Maß, Rundkurs |
 | Blumengarten | Sechs Beete |
@@ -62,6 +62,8 @@ Schnee, Wüste und Regenwald sind je **eine große, zusammenhängende Insel**. S
 ## Zwei Insellandschaften
 
 Aus der früheren Brückenkette im Wald sind zwei Landschaften geworden: eine für Vorschulkinder ab der Waldinsel, eine für Grundschulkinder ab der Bauinsel. Beide sind mit dem Boot direkt erreichbar und stehen allen Kindern offen. Nach dem Alter im Profil ist die passende auf der Landkarte größer: bis 5 die Waldinsel, ab 7 die Bauinsel, mit 6 beide.
+
+Zusätzliche Brücken verbinden die Brückeninseln zu Rundwegen. So führt zu fast jeder Insel mehr als ein Weg, und das Kind entscheidet selbst, welche Brücke es als Nächstes baut. Zwischen den beiden Landschaften gibt es keine Brücke.
 
 Die Spiele stammen aus Fuchshafen und sind im Aufbau von Fuchsinseln neu gebaut. Auf den Brückeninseln dahinter stehen vorerst Beet, Brunnen, Teich und Turm. Geplant sind dort nach und nach Eisinsel und Spiegelinsel im Westen sowie Krakeninsel und Wasserinsel im Osten.
 
