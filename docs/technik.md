@@ -19,7 +19,7 @@ flowchart LR
   space --> station[station.js<br>Schweben, Reparieren, Freund]
   sea --> station
   station --> tasks
-  world --> tasks[tasks.js mit<br>puzzles, obstacles,<br>machines, jungle,<br>stairs, shapes, market, water, dive, clock, chart, luck]
+  world --> tasks[tasks.js mit<br>puzzles, obstacles,<br>machines, jungle,<br>stairs, shapes, market, water, dive, clock, chart, luck,<br>grove, build]
   world --> lands[lands.js<br>Inseln und Landschaften]
   world --> friends[friends.js<br>Tierfreunde]
   world --> next[next.js<br>Was ist als Nächstes dran?]
@@ -80,6 +80,7 @@ npm test    # Tests mit dem eingebauten Testlauf von Node
 | `test/dive.test.js` | Jedes Ziel liegt auf einem Strich, Minus und Komma werden richtig geschrieben, Kommastufen rechnen ganzzahlig |
 | `test/clock.test.js` | Jede Zeit lässt sich mit den Zeigern einstellen, Zeiten und Dauern werden richtig geschrieben |
 | `test/chart.test.js` | Jedes Säulenbild lässt sich bauen, Unterschied, Gesamtzahl und Mittelwert stimmen |
+| `test/isletasks.test.js` | Eigene Inselspiele: jede Aufgabe ist lösbar, genau eine Karte stimmt, kein Turm ist verdeckt |
 | `test/post.test.js` | Höchstens eine Postkarte am Tag, Post wartet beliebig lange, auf der Landkarte überdeckt sich nichts |
 | `test/luck.test.js` | Genau ein Beutel und eine Karte sind richtig, jeder Beutel lässt sich passend füllen |
 | `test/space.test.js` | Rakete für jedes Kind, Reparaturen der Station, Spielstand vom Mars |
@@ -127,6 +128,7 @@ Vor dem Zusammenführen:
 | Vorhaben | Wo |
 | --- | --- |
 | Neues Bauwerk | Eintrag in `AT` in `js/sites.js`, für eine neue Art auch `KIND`, `HIGH` und `DRAW` dort und eine Gruppe in `GROUPS` in `js/next.js` |
+| Neues eigenes Inselspiel | Art in `ISLE`, `MAX` und `START` in `js/math.js`, Erzeuger und Prüfer in `js/isletasks.js`, Szene in `js/grove.js` oder `js/build.js`, Eintrag in `TASKS` in `js/tasks.js` und in `skills` in `js/store.js`, Platz in `js/sites.js`, Zeichen in `sign()` in `js/world.js`, Texte in `js/i18n.js` |
 | Neuer Tierfreund | `FRIENDS` in `js/friends.js`, Bild in `PETS` und seine Zeichnung in `js/art.js` |
 | Neues Fahrzeug, neue Hausstufe oder neues Sternbild | `BOATS`, `HOUSES` und `SHAPES` in `js/stars.js`, Fahrzeuge immer ans Ende, Zeichnungen in `FLEET` in `js/fleet.js` und `HOUSE` in `js/art.js`, Platzbedarf des Hauses in `ROOM` in `js/world.js`, Grenzen in `clean()` in `js/store.js` |
 | Neue Kleidung | Stelle in `WEAR` und Platz in `GIFTS` in `js/gifts.js`, Zeichnung in `HAT` oder `ACC` in `js/art.js` |

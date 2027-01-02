@@ -69,7 +69,7 @@ Ein Zeichen behält überall dieselbe Bedeutung. Der Haken kommt nur dort vor, w
 
 ### Navigation
 
-- Symbole am Bildrand stehen für **Orte**, nie für Arten von Hindernissen. Es stehen höchstens die sieben nächsten Orte dort, im Hochformat höchstens drei, Zuhause und ein Ort mit Post immer. Im Hochformat verschwindet ein Symbol, das ein offenes Hindernis verdecken würde, solange der Fuchs steht. Alle 15 Orte zeigt die Landkarte hinter dem grünen Knopf (`js/atlas.js`). Zur Rakete führt ein Symbol nur auf der Heimatinsel.
+- Symbole am Bildrand stehen für **Orte**, nie für Arten von Hindernissen. Es stehen höchstens die sieben nächsten Orte dort, im Hochformat höchstens drei, Zuhause und ein Ort mit Post immer. Im Hochformat verschwindet ein Symbol, das ein offenes Hindernis verdecken würde, solange der Fuchs steht. Alle 16 Orte zeigt die Landkarte hinter dem grünen Knopf (`js/atlas.js`). Zur Rakete führt ein Symbol nur auf der Heimatinsel.
 - Auf der Landkarte steht an jedem Ort höchstens ein Zeichen, das wichtigste zuerst: Post, Neues zu Hause, Truhe, Wunsch. Ein Ort mit Post führt direkt zum Tier. Bis fünf Jahre sind nur sechs Orte groß, die anderen kleiner, aber offen.
 - Sie erscheinen in der Richtung des Ortes, sobald er nicht im Bild ist. Der Ort, an dem der Fuchs gerade ist, fehlt.
 - Ein Tipp genügt. In Wald, Schnee, Wüste und Regenwald hält der Fuchs vor dem nächsten offenen Hindernis.

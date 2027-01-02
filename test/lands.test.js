@@ -8,9 +8,9 @@ const built = LANDS.map(l => ({ l, ...bridgeLand(l, BASE.find(i => i.id === l.st
 const wob = (i, a) => 1 + .055 * Math.sin(3 * a + i.x) + .035 * Math.sin(5 * a + i.y);
 const edge = i => Array.from({ length: 90 }, (_, n) => { const a = n / 90 * Math.PI * 2, w = wob(i, a); return [i.x + Math.cos(a) * i.rx * w, i.y + Math.sin(a) * i.ry * w]; });
 const gap = (a, b) => { let d = Infinity; for (const [x, y] of edge(a)) for (const [X, Y] of edge(b)) d = Math.min(d, Math.hypot(x - X, y - Y)); return d; };
-test('Namen der Inseln und Brücken sind eindeutig, alte Brücken heißen weiter b0 bis b8', () => {
+test('Namen der Inseln und Brücken sind eindeutig, alte Brücken behalten ihren Namen, b5 bleibt frei', () => {
   const ids = built.flatMap(b => b.bridges.map(q => q.id)); assert.equal(new Set(ids).size, ids.length); assert.equal(Object.keys(byId).length, all.length);
-  assert.deepEqual(ids.filter(i => i[0] === 'b'), ['b0', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8']);
+  assert.deepEqual(ids.filter(i => i[0] === 'b'), ['b0', 'b1', 'b2', 'b3', 'b4', 'b6', 'b7', 'b8', 'b9']);
   for (const l of LANDS) assert.ok(LOOKS[l.look] && BASE.some(i => i.id === l.start));
 });
 test('Inseln überdecken sich nicht und Brücken haben eine brauchbare Länge', () => {

@@ -25,7 +25,7 @@ test('gespeicherte Post wird geprüft, eine falsch gestellte Uhr sperrt sie nich
   apply({ slots: [{ friends: ['bear'], post: { day: 5, from: 'bear', got: { owl: 2 } } }, {}, {}] }); assert.deepEqual(store.slots[0].post, { day: 5, from: 'bear', got: { owl: 2 } });
 });
 test('auf der Landkarte verdeckt kein Ort einen anderen, und die Himmelsrichtungen stimmen', () => {
-  const at = { home: [2400, 1900], wood: [1400, 1080], garden: [3880, 1240], snow: [3610, 3690], desert: [950, 3800], jungle: [5600, 1950], bay: [950, 2780], play: [4870, 2935], nepal: [5850, 610], dino: [7650, 900], aussie: [7600, 2090], savanna: [6950, 3330], sea: [1400, 1950] }, ids = Object.keys(at), pts = ids.map(k => ({ x: at[k][0] / 8700, y: at[k][1] / 4400 }));
+  const at = { home: [2400, 1900], wood: [1400, 1080], lern: [1290, 450], garden: [3880, 1240], snow: [3610, 3690], desert: [950, 3800], jungle: [5600, 1950], bay: [950, 2780], play: [4870, 2935], nepal: [5850, 610], dino: [7650, 900], aussie: [7600, 2090], savanna: [6950, 3330], sea: [1400, 1950] }, ids = Object.keys(at), pts = ids.map(k => ({ x: at[k][0] / 8700, y: at[k][1] / 4400 }));
   for (const [w, h, min] of [[292, 470, 20], [362, 740, 24], [740, 360, 24], [1060, 790, 40]]) {
     const { r, at: q } = spread(pts, w, h); assert.ok(r >= min, `${w}×${h}: ${r}`);
     for (let i = 0; i < q.length; i++) for (let j = 0; j < i; j++) { assert.ok(Math.hypot(q[i].x - q[j].x, q[i].y - q[j].y) > r * 2.5); if (pts[i].x - pts[j].x > .25) assert.ok(q[i].x > q[j].x, `${ids[i]} östlich von ${ids[j]}`); if (pts[i].y - pts[j].y > .3) assert.ok(q[i].y > q[j].y, `${ids[i]} südlich von ${ids[j]}`); }

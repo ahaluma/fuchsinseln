@@ -50,6 +50,13 @@ Diese Zuordnung ist eine Einschätzung und kein geprüfter Lehrplan.
 | Uhrenturm | – | – | 1 | 2 | 4 | 6 | 7 | 8 | 8 |
 | Fischfang | – | – | 1 | 2 | 3 | 5 | 6 | 7 | 7 |
 | Glücksbeutel | – | – | – | – | 1 | 2 | 4 | 5 | 6 |
+| Sortieren | 1 | 2 | 3 | 4 | 5 | 5 | 5 | 5 | 5 |
+| Glühwürmchen | 1 | 2 | 3 | 4 | 4 | 5 | 5 | 5 | 5 |
+| Vogelbaum | 1 | 2 | 3 | 3 | 4 | 5 | 5 | 5 | 5 |
+| Specht | 1 | 2 | 3 | 4 | 5 | 5 | 5 | 5 | 5 |
+| Mehr oder weniger | 1 | 2 | 3 | 4 | 4 | 5 | 5 | 5 | 5 |
+| Würfelhaus | 1 | 1 | 1 | 2 | 2 | 3 | 4 | 4 | 5 |
+| Ansichten | 1 | 1 | 1 | 2 | 2 | 3 | 4 | 4 | 5 |
 
 Ohne Altersangabe beginnt eine neue Aufgabe etwas leichter als das, was das Kind bei anderen Aufgaben schon kann.
 
@@ -349,3 +356,73 @@ Er kommt erst, wenn das Kind mindestens 8 ist oder im Wasserwerk Stufe 3 erreich
 7. Beutel passend zum Bruch füllen
 
 Auf Stufe 3 liegen die meisten gesuchten Kugeln nie im besten Beutel, Zählen allein reicht also nicht. Auf den Stufen 4 und 7 ist jeder Beutel richtig, dessen Verhältnis stimmt. Mit 12 Jahren beginnt das Kind auf Stufe 6 und hat noch eine Stufe vor sich.
+
+### Sortieren (`sort`)
+
+Nur auf der Waldinsel. Ein Ding passt immer in genau einen Korb.
+
+1. Nach Art, zwei Körbe
+2. Nach Farbe, drei Körbe
+3. Nach Form, die Farbe ist egal
+4. Nach Größe
+5. Nach Form und Farbe zugleich
+
+### Glühwürmchen (`glance`)
+
+Nur auf der Waldinsel. Die Glühwürmchen sind nur kurz zu sehen. Ein Tipp auf die Höhle zeigt sie noch einmal.
+
+1. Bis 3 sehen, ohne zu zählen
+2. Bis 5, anders angeordnet
+3. Würfelbilder bis 6
+4. Fünf und noch einige
+5. Zehn und noch einige
+
+### Vogelbaum (`birds`)
+
+Nur auf der Waldinsel. Ein Tipp auf den Baum erzählt alles noch einmal.
+
+1. Einer kommt dazu
+2. Einer mehr oder weniger
+3. Bis 9, hinter Blättern
+4. Verdoppeln
+5. Zwei Schritte bis 15
+
+### Specht (`knock`)
+
+Nur auf der Waldinsel. Ein Tipp auf den Specht lässt ihn noch einmal klopfen.
+
+1. Bis 3 hören
+2. Bis 5 hören
+3. Bis 7 hören, mit Ziffern
+4. Bis 10 hören
+5. Zwei Gruppen zusammenzählen
+
+### Mehr oder weniger (`more`)
+
+Nur auf der Waldinsel. Auf Stufe 4 liegt eine Seite weiter auseinander, obwohl die Zahl gleich sein kann.
+
+1. Deutlich mehr oder weniger
+2. Nur einer Unterschied
+3. Bis 9
+4. Die Menge bleibt gleich, auch wenn sie anders liegt
+5. Summen vergleichen
+
+### Würfelhaus (`cubes`)
+
+Nur auf der Bauinsel. Das Bild zeigt jedes Stockwerk in einer eigenen Farbe, sie zählt mit. Beim Zahlenplan ist die Farbe egal. Kein Turm ist im Bild verdeckt.
+
+1. Kleines Haus nach Bild
+2. Zwei Stockwerke nach Bild
+3. Größeres Haus nach Bild
+4. Nach Zahlenplan von oben
+5. Größeres Haus nach Zahlenplan
+
+### Ansichten (`views`)
+
+Nur auf der Bauinsel. Der Fuchs steht dort, von wo das Haus zu sehen ist.
+
+1. Kleines Haus von vorne
+2. Größeres Haus, zwei Blickrichtungen
+3. Haus auf neun Feldern
+4. Einfarbig, auf neun Feldern
+5. Einfarbig, mit ähnlichen Umrissen

@@ -15,8 +15,8 @@ export const FRIENDS = [
   { k: 'chick', at: 'bay', place: 'bay', x: 240, y: -50, by: 'market', gift: 'sandcastle', always: true },
   { k: 'bunny', at: 'garden', place: 'garden', x: -110, y: 225, by: 'animals', gift: 'sunflower' },
   { k: 'mouse', at: 'garden', place: 'garden', x: 150, y: 215, by: 'market', gift: 'hive' },
-  { k: 'bear', at: 'wood', place: 'wood', x: 95, y: 20, by: 'animals', gift: 'pine' },
-  { k: 'owl', at: 'p-b8', place: 'wood', x: 30, y: 0, by: 'luck', gift: 'birdhouse' },
+  { k: 'bear', at: 'lern', place: 'lern', x: 130, y: 45, by: 'animals', gift: 'pine' },
+  { k: 'owl', at: 'wood', place: 'wood', x: 260, y: 15, by: 'luck', gift: 'birdhouse' },
   { k: 'penguin', at: 'snow', place: 'snow', x: -585, y: 60, by: 'chart', gift: 'snowpine' },
   { k: 'seal', at: 'snow', place: 'snow', x: 300, y: -210, by: 'chart', gift: 'sled' },
   { k: 'turtle', at: 'desert', place: 'desert', x: 470, y: 60, by: 'animals', gift: 'cactus' },
@@ -39,7 +39,7 @@ export const FRIENDS = [
   { k: 'octopus', place: 'sea', by: 'drum', gift: 'pearl' },
 ];
 /** Symbol, Himmel und Boden jeder Heimat, im Freundebuch und auf Postkarten. */
-export const PAGE = { bay: ['iAnimals', '#bfe8f5', '#f3e2a0'], garden: ['iGarden', '#bfe8f5', '#a4db7d'], wood: ['iWood', '#cdeedd', '#5fbb74'], snow: ['iSnow', '#a9cbef', '#f4fafd'], jungle: ['iJungle', '#bdeedd', '#3da866'], desert: ['iDesert', '#ffe3b0', '#efbd6b'], dino: ['iDino', '#bfe8d8', '#6fb866'], aussie: ['iAussie', '#ffd9a0', '#e58f58'], savanna: ['iSavanna', '#ffcf8a', '#e6bd55'], nepal: ['iNepal', '#a9d4f5', '#82c974'], mars: ['iMars', '#6b3a62', '#d9754c'], space: ['iSpace', '#3d4a94', '#b9bfdf'], sea: ['iSea', '#4fb3d4', '#f0d9a0'] };
+export const PAGE = { bay: ['iAnimals', '#bfe8f5', '#f3e2a0'], garden: ['iGarden', '#bfe8f5', '#a4db7d'], wood: ['iWood', '#cdeedd', '#5fbb74'], lern: ['iLern', '#d6ecf8', '#8fce7f'], snow: ['iSnow', '#a9cbef', '#f4fafd'], jungle: ['iJungle', '#bdeedd', '#3da866'], desert: ['iDesert', '#ffe3b0', '#efbd6b'], dino: ['iDino', '#bfe8d8', '#6fb866'], aussie: ['iAussie', '#ffd9a0', '#e58f58'], savanna: ['iSavanna', '#ffcf8a', '#e6bd55'], nepal: ['iNepal', '#a9d4f5', '#82c974'], mars: ['iMars', '#6b3a62', '#d9754c'], space: ['iSpace', '#3d4a94', '#b9bfdf'], sea: ['iSea', '#4fb3d4', '#f0d9a0'] };
 export const HEARTS = 5;
 export const total = P => Object.values(P.skills).reduce((a, s) => a + s.solved, 0);
 export const known = (P, k) => P.friends.includes(k);
