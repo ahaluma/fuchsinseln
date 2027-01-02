@@ -496,3 +496,53 @@ Nur auf der Kisteninsel. Das Kind tippt die Ziffern von den Einern an. Nach eine
 3. Minus mit Übertrag
 4. Mal mit einer Ziffer
 5. Plus und Minus bis zu einer Million
+
+### Strandplan (`plan`)
+
+Nur auf der Strandinsel. Das Kind zieht jedes Ding auf sein Feld oder tippt erst das Ding und dann das Feld an. Auf der letzten Stufe ist der Plan nur kurz zu sehen, ein Tipp darauf zeigt ihn noch einmal.
+
+1. In einer Reihe
+2. Vier Felder
+3. Sechs Felder
+4. Neun Felder
+5. Neun Felder aus dem Kopf
+
+### Brettertreppe (`order`)
+
+Nur auf der Strandinsel. Das Kind tippt die Bretter der Reihe nach an. Gestrichelt ist zu sehen, ob die Treppe hinauf oder hinunter führt.
+
+1. Drei Bretter
+2. Vier Bretter
+3. Fünf Bretter, auch von groß nach klein
+4. Fünf ähnliche Bretter
+5. Zahlen bis 20 ordnen
+
+### Der wievielte Frosch? (`rank`)
+
+Nur auf der Strandinsel. Gezählt wird ab der Fahne. Nach einem Fehlversuch zählt das Spiel vor, auf welchem Platz der angetippte Frosch sitzt. Im Hochformat sitzt eine lange Reihe schräg am Hang.
+
+1. Bis zum Dritten, mit Bild
+2. Bis zum Fünften, mit Bild
+3. Mit Zahl, von links und rechts
+4. Vom Vierten bis zum Achten
+5. Bis zum Neunten in langer Reihe
+
+### Gleise nach Maß (`track`)
+
+Nur auf der Bahninsel. Am Maßband passt genau ein Stück. Ab Stufe 3 gibt es jedes Stück beliebig oft, und jede Zusammenstellung mit der richtigen Länge zählt. Ein Tipp auf die Strecke nimmt das letzte Stück zurück.
+
+1. Am Maßband ablesen
+2. Ablesen, wenn das Maßband nicht bei 0 beginnt
+3. Meter und Zentimeter
+4. Dezimeter und Kilometer umrechnen
+5. Längen mit Komma
+
+### Rundkurs (`loop`)
+
+Nur auf der Bahninsel. Das Kind zieht ein Rechteck auf. Die Zahl der Schienen ist der Umfang, die gelben Felder sind die Fläche. Jedes passende Rechteck zählt. Ab Stufe 3 sieht das Kind seine eigenen Zahlen erst nach einem Fehlversuch.
+
+1. Umfang 8 oder 10
+2. Umfang 12 oder 14
+3. Umfang und Fläche bis 9
+4. Umfang und Fläche bis 16
+5. Die größte Fläche bei gleichem Umfang

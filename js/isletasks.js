@@ -1,4 +1,4 @@
-// Aufgaben der Inseln mit eigenen Spielen: Waldinsel und Igelinsel (Vorschule), Bauinsel und Kisteninsel (Grundschule).
+// Aufgaben der Inseln mit eigenen Spielen: Waldinsel, Igelinsel und Strandinsel (Vorschule), Bauinsel, Kisteninsel und Bahninsel (Grundschule).
 // Jede Aufgabe entsteht rückwärts: zuerst die Lösung (`sol`), daraus die Aufgabe. Der Prüfer `right` kennt `sol` nicht und nimmt jede Antwort an, die stimmt.
 // Kennt weder Bild noch Ton. Jede Art hat fünf Stufen, im Code 0 bis 4.
 import { int, shuffle } from './math.js';
@@ -109,6 +109,30 @@ export function column(level, r = Math.random) {
   for (;;) { const top = level === 4, g = top ? int(r, 10000, 999999) : int(r, 210, 999), b = top ? int(r, 1000, g - 1000) : int(r, 101, g - 101), a = g - b, u = carries(a, b); if (a < 100 || (level ? !u : u)) continue; return level === 2 || top && r() < .5 ? { a: g, b, op: '−', sol: a } : { a, b, op: '+', sol: g }; }
 }
 
+/* ---------- Strandinsel ---------- */
+/** Nach Plan legen. plan: je Feld das Ding 0 bis 3 oder null, items: die Dinge in der Auswahl, hide: Der Plan ist nur kurz zu sehen. sol: je Ding sein Feld. */
+export function plan(level, r = Math.random) {
+  const [w, h, n] = [[3, 1, 2], [2, 2, 3], [3, 2, 4], [3, 3, 5], [3, 3, 5]][level], sol = shuffle(r, Array.from({ length: w * h }, (_, i) => i)).slice(0, n), items = level < 3 ? shuffle(r, [0, 1, 2, 3]).slice(0, n) : Array.from({ length: n }, () => int(r, 0, 3)), plan = Array(w * h).fill(null); sol.forEach((p, i) => { plan[p] = items[i]; }); return { w, h, plan, items, hide: level === 4, sol };
+}
+/** Der Größe nach ordnen. v: die Bretter durcheinander, down: von groß nach klein, nums: Es sind nur Zahlen zu sehen. */
+export function order(level, r = Math.random) {
+  const n = [3, 4, 5, 5, 6][level], down = level > 1 && r() < .5, from = (a, k) => Array.from({ length: k }, (_, i) => a + i), sol = shuffle(r, [[2, 5, 8], [1, 3, 5, 7, 9], from(2, 7), from(3, 8), from(2, 19)][level]).slice(0, n).sort((a, b) => down ? b - a : a - b); for (;;) { const v = shuffle(r, sol); if (String(v) !== String(sol)) return { v, down, nums: level === 4, sol }; }
+}
+/** Der Erste bis Neunte von n Fröschen, gezählt ab der Fahne. front: wo sie steht, card: Ein Bild zeigt die Reihe. sol: Platz von links, ab 0. */
+export function rank(level, r = Math.random) { const n = [3, 5, 6, 8, 10][level], p = int(r, level > 2 ? 4 : 1, level > 3 ? 9 : n), front = level > 1 ? pick(r, ['left', 'right']) : 'left'; return { n, p, front, card: level < 2, sol: front === 'left' ? p - 1 : n - p }; }
+
+/* ---------- Bahninsel ---------- */
+const BITS = { cm: [50, 20, 10], dm: [10, 5, 1], km: [1000, 500, 100], kmk: [1000, 500, 100], mk: [100, 50, 5], mm: [10, 5, 1] };
+/** Gleise nach Maß. n: Länge der Lücke in der kleinsten Einheit, pieces: Stücke zur Auswahl, jedes beliebig oft. Mit `from` liegt ein Maßband daneben, das dort beginnt, und genau ein Stück passt. */
+export function track(level, r = Math.random) {
+  if (level < 2) { const sol = int(r, 2, level ? 6 : 9), from = level ? int(r, 1, 10 - sol) : 0, near = shuffle(r, [sol - 1, sol + 1, sol + 2]).filter(v => v > 0 && v <= 10), wrong = [...new Set([...(level ? [from + sol] : []), ...near])].slice(0, 2); return { n: sol, from, unit: 'm', pieces: [sol, ...wrong].sort((a, b) => a - b), sol: [sol] }; }
+  const unit = pick(r, [['cm'], ['dm', 'km'], ['kmk', 'mk', 'mm']][level - 2]), pieces = BITS[unit]; for (;;) { const z = [int(r, unit === 'cm' ? 0 : 1, 3), int(r, 0, 1), int(r, 0, 4)]; if (!z[1] && !z[2] || sum(z) < 2 || sum(z) > 7) continue; const sol = z.flatMap((k, i) => Array(k).fill(pieces[i])); return { n: sum(sol), unit, pieces, sol }; }
+}
+/** Rundkurs: ein Rechteck aus genau n Schienen. area: so viele Felder soll es umschließen, most: möglichst viele. Die Antwort sind Breite und Höhe. */
+export function loop(level, r = Math.random) {
+  const n = pick(r, [[8, 10], [12, 14], [10, 12], [14, 16], [12, 14, 16]][level]), half = n / 2, b = level === 4 ? Math.floor(half / 2) : int(r, 1, Math.floor(half / 2)), sol = [half - b, b]; return { n, ...((level === 2 || level === 3) && { area: sol[0] * sol[1] }), ...(level === 4 && { most: true }), sol };
+}
+
 /** Stimmt die Antwort? Gerechnet wird nur aus der Aufgabe, nie aus `sol`. */
 export const RIGHT = {
   sort: (t, a) => a.length === t.items.length && a.every((i, j) => !!t.baskets[i] && fits(t.baskets[i], t.items[j])),
@@ -122,5 +146,8 @@ export const RIGHT = {
   pairs: (t, a) => a.length === t.rounds.length && t.rounds.every((q, i) => [q.a, q.b].every(d => d.some(b => b.k === a[i]))),
   cargo: (t, n) => n === (t.mode === 'fill' ? t.goal : t.mode === 'join' ? t.a + t.b : t.b), place: (t, n) => n === (t.round ? Math.floor(t.n / t.round + .5) * t.round : sum(t.parts.map(([v, k]) => v * k))),
   column: (t, n) => n === (t.op === '+' ? t.a + t.b : t.op === '−' ? t.a - t.b : t.a * t.b),
+  plan: (t, a) => a.length === t.items.length && new Set(a).size === a.length && a.every((p, i) => t.plan[p] === t.items[i]), order: (t, a) => a.length === t.v.length && a.every((x, i) => t.v.includes(x) && (!i || (t.down ? x < a[i - 1] : x > a[i - 1]))),
+  rank: (t, i) => (t.front === 'left' ? i + 1 : t.n - i) === t.p, track: (t, a) => a.every(v => t.pieces.includes(v)) && sum(a) === t.n,
+  loop: (t, [a, b]) => a > 0 && b > 0 && 2 * (a + b) === t.n && (!t.area || a * b === t.area) && (!t.most || Math.abs(a - b) < 2),
 };
-export const MAKE = { sort, glance, birds, knock, more, cubes, views, feed, check, memory, pairs, cargo, place, column };
+export const MAKE = { sort, glance, birds, knock, more, cubes, views, feed, check, memory, pairs, cargo, place, column, plan, order, rank, track, loop };

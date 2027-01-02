@@ -18,9 +18,9 @@ export const big = n => String(n).replace(/\B(?=(\d{3})+$)/g, ' ');
 /** Schiffscontainer mit seinem Wert, Mitte bei x und y. */
 export function container(ctx, x, y, w, h, v) { box(ctx, x - w / 2, y - h / 2, w, h, 7, VALUE[v], 4); for (let i = 1; i < 6; i++) stroke(ctx, 2, 'rgba(36,64,90,.22)', [x - w / 2 + w * i / 6, y - h / 2 + 5], [x - w / 2 + w * i / 6, y + h / 2 - 5]); const t = big(v), f = Math.min(h * .5, w * .84 / (t.length * .58)); box(ctx, x - t.length * f * .31 - 5, y - f * .66, t.length * f * .62 + 10, f * 1.32, 6, PAPER); num(ctx, t, x, y, f); }
 
-/** Gerüst der Kisteninsel: unten Tasten, oben ein Schild mit der Frage. */
-class Dock extends Stage {
-  constructor(kind, ...a) { super(kind, 'penguin', ...a); this.typed = []; this.bad = 0; this.L = this.layout(); }
+/** Gerüst der Kisteninsel und des Rundkurses: unten Tasten, oben ein Schild mit der Frage. */
+export class Dock extends Stage {
+  constructor(kind, host, ...a) { super(kind, host, ...a); this.typed = []; this.bad = 0; this.L = this.layout(); }
   get keys() { return [1, 2, 3, 4, 5, ...(G.H > G.W ? ['del', 6, 7, 8, 9, 0, 'ok'] : [6, 7, 8, 9, 0, 'del', 'ok'])]; }
   /** Zifferntasten stehen quer in einer Reihe, hoch in zwei. Andere Tasten sind größer. */
   layout() {
@@ -63,7 +63,7 @@ class Dock extends Stage {
 const PW = 92, CW = 23, QP = 61, QC = 20, HULL = 58;
 export class Cargo extends Dock {
   constructor(...a) {
-    super('cargo', ...a); const t = this.task, ze = n => ({ z: Math.floor(n / 10), e: n % 10 }); this.deck = ze(t.mode === 'fill' ? t.start : t.a); this.quay = t.mode === 'join' ? ze(t.b) : { z: 0, e: 0 }; this.fly = []; this.flash = this.tilt = this.lean = 0; this.L = this.layout();
+    super('cargo', 'penguin', ...a); const t = this.task, ze = n => ({ z: Math.floor(n / 10), e: n % 10 }); this.deck = ze(t.mode === 'fill' ? t.start : t.a); this.quay = t.mode === 'join' ? ze(t.b) : { z: 0, e: 0 }; this.fly = []; this.flash = this.tilt = this.lean = 0; this.L = this.layout();
   }
   get keys() { const m = this.task?.mode; return m === 'fill' ? [...(this.task.tens ? ['ten'] : []), 'one', 'ok'] : m === 'give' ? ['open', 'ok'] : super.keys; }
   /** Quer stehen Kai und Schiff nebeneinander, hoch liegt das Schiff hinter dem Kai. */
@@ -131,7 +131,7 @@ export class Cargo extends Dock {
 
 /* ---------- Große Zahlen: aus Containern lesen und runden ---------- */
 export class Place extends Dock {
-  constructor(...a) { super('place', ...a); }
+  constructor(...a) { super('place', 'penguin', ...a); }
   get most() { return 7; }
   goal() { return this.task.sol; }
   draw(ctx) {
@@ -152,7 +152,7 @@ export class Place extends Dock {
 
 /* ---------- Schriftlich rechnen: untereinander, von den Einern an ---------- */
 export class Column extends Dock {
-  constructor(...a) { super('column', ...a); this.red = 9; }
+  constructor(...a) { super('column', 'penguin', ...a); this.red = 9; }
   get most() { return 7; }
   goal() { const { a, b, op } = this.task; return op === '+' ? a + b : op === '−' ? a - b : a * b; }
   get answer() { return Number([...this.typed].reverse().join('')); }

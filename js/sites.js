@@ -1,16 +1,18 @@
 // Bauwerke: Beete, Teiche mit Brücke, Brunnen und Türme mit Treppe. Sie stehen an jedem Ort fertig da und gehören zur Insel.
-// Auf Waldinsel, Igelinsel, Bauinsel und Kisteninsel stehen dazu die Plätze ihrer eigenen Spiele, sie laden immer ein.
+// Auf Wald-, Igel-, Strand-, Bau-, Kisten- und Bahninsel stehen dazu die Plätze ihrer eigenen Spiele, sie laden immer ein.
 // Erst wenn eine passende Aufgabe dran ist (`live` in js/next.js), fehlt daran etwas, und eine Sprechblase lädt ein.
 import { num, rr, spr } from './art.js';
 import { hammer, house, skyline } from './blocks.js';
 import { glow, plank } from './grove.js';
 import { carrots, hog, tick } from './hedge.js';
 import { container, crate, pallet } from './pier.js';
+import { loco, rail } from './rail.js';
+import { find, flag } from './shore.js';
 import { PAPER, at, box, dot, oval, poly, stroke } from './pen.js';
 
 const TAU = Math.PI * 2, INK = '#24405a';
 /** Aufgabe, die an einem Bauwerk zu Hause ist, und Platz ringsum ohne Pflanzen. */
-const KIND = { bed: ['garden', 100], pond: ['bridge', 105], well: ['water', 65], tower: ['stairs', 75], sort: ['sort', 85], glance: ['glance', 85], birds: ['birds', 75], knock: ['knock', 70], more: ['more', 85], cubes: ['cubes', 85], views: ['views', 75], feed: ['feed', 80], check: ['check', 80], memory: ['memory', 75], pairs: ['pairs', 75], cargo: ['cargo', 85], place: ['place', 80], column: ['column', 70] };
+const KIND = { bed: ['garden', 100], pond: ['bridge', 105], well: ['water', 65], tower: ['stairs', 75], sort: ['sort', 85], glance: ['glance', 85], birds: ['birds', 75], knock: ['knock', 70], more: ['more', 85], cubes: ['cubes', 85], views: ['views', 75], feed: ['feed', 80], check: ['check', 80], memory: ['memory', 75], pairs: ['pairs', 75], cargo: ['cargo', 85], place: ['place', 80], column: ['column', 70], plan: ['plan', 80], order: ['order', 75], rank: ['rank', 85], track: ['track', 95], loop: ['loop', 80] };
 /** Ort, Insel, Bauwerk und Abstand zur Inselmitte. */
 const AT = [
   ['garden', 'garden', 'pond', 430, -30], ['garden', 'garden', 'tower', -460, -120], ['garden', 'garden', 'well', -420, 125],
@@ -22,8 +24,11 @@ const AT = [
   // Igelinsel und Kisteninsel
   ['wood', 'p-b1', 'feed', -165, -65], ['wood', 'p-b1', 'check', 75, -95], ['wood', 'p-b1', 'memory', -85, 110], ['wood', 'p-b1', 'pairs', 145, 90],
   ['lern', 'p-b6', 'cargo', -135, -20], ['lern', 'p-b6', 'place', 140, -40], ['lern', 'p-b6', 'column', 15, 105],
-  ['wood', 'p-b2', 'tower', -75, 22], ['wood', 'p-b2', 'well', 72, 20], ['wood', 'p-b3', 'bed', -30, -25], ['wood', 'p-b4', 'pond', -10, 10],
-  ['lern', 'p-b7', 'bed', 5, -5], ['lern', 'p-b8', 'tower', -85, 20], ['lern', 'p-b8', 'well', 75, 25], ['lern', 'p-b9', 'pond', 5, 5],
+  // Strandinsel und Bahninsel
+  ['wood', 'p-b2', 'plan', -115, -25], ['wood', 'p-b2', 'order', 110, -40], ['wood', 'p-b2', 'rank', 42, 95],
+  ['lern', 'p-b7', 'track', -95, -20], ['lern', 'p-b7', 'loop', 95, 45],
+  ['wood', 'p-b3', 'bed', -65, 10], ['wood', 'p-b3', 'well', 78, 15], ['wood', 'p-b4', 'pond', -78, 15], ['wood', 'p-b4', 'tower', 112, 5],
+  ['lern', 'p-b8', 'tower', -160, 15], ['lern', 'p-b8', 'well', -25, 45], ['lern', 'p-b8', 'bed', 125, 5], ['lern', 'p-b9', 'pond', 5, 5],
   ['snow', 'snow', 'bed', -590, -185], ['snow', 'snow', 'well', -390, -275], ['desert', 'desert', 'bed', -430, 245], ['desert', 'desert', 'well', 590, -75],
   ['jungle', 'jungle', 'bed', -320, 0], ['jungle', 'jungle', 'well', -580, -150], ['dino', 'dino', 'bed', -460, -255], ['dino', 'dino', 'well', 460, -255],
   ['aussie', 'aussie', 'bed', 290, 215], ['aussie', 'aussie', 'well', -510, -195], ['savanna', 'savanna', 'bed', -480, -190], ['savanna', 'savanna', 'well', -530, 210],
@@ -32,7 +37,7 @@ const AT = [
 /** Alle Bauwerke der Inselwelt. Die `id` entsteht aus Insel und Bauwerk und steht nur unter `jobs` im Spielstand. */
 export const SITES = AT.map(([place, at, set, x, y]) => ({ id: `${at}-${set}`, place, at, set, by: KIND[set][0], clear: KIND[set][1], x, y }));
 /** Höhe der Sprechblase über dem Fußpunkt. */
-export const HIGH = { bed: 78, pond: 82, well: 128, tower: 206, sort: 84, glance: 86, birds: 128, knock: 128, more: 92, cubes: 104, views: 126, feed: 92, check: 100, memory: 92, pairs: 92, cargo: 128, place: 92, column: 126 };
+export const HIGH = { bed: 78, pond: 82, well: 128, tower: 206, sort: 84, glance: 86, birds: 128, knock: 128, more: 92, cubes: 104, views: 126, feed: 92, check: 100, memory: 92, pairs: 92, cargo: 128, place: 92, column: 126, plan: 78, order: 104, rank: 84, track: 84, loop: 100 };
 
 const gap = (ctx, path) => { ctx.save(); ctx.setLineDash([7, 6]); ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; path(); ctx.fillStyle = 'rgba(20,40,60,.35)'; ctx.fill(); ctx.stroke(); ctx.restore(); };
 const full = (ctx, col, path, w = 3.5) => { path(); ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = w; ctx.stroke(); };
@@ -94,6 +99,16 @@ const DRAW = {
   place(ctx) { container(ctx, -37, -17, 70, 38, 100); container(ctx, 37, -17, 70, 38, 10); container(ctx, 0, -57, 74, 38, 1000); },
   /** Tafel mit einer Rechnung. */
   column(ctx) { for (const x of [-38, 38]) stroke(ctx, 8, '#a0744b', [x, 4], [x * .5, -104]); box(ctx, -52, -108, 104, 84, 9, '#35506b', 5); for (const [t, y, c] of [['34', -93, PAPER], ['+ 25', -71, PAPER], ['59', -42, '#ffe27a']]) num(ctx, t, 36, y, 22, c, 'right'); stroke(ctx, 3, PAPER, [-36, -57], [38, -57]); },
+  /** Felder im Sand mit Strandsachen. */
+  plan(ctx) { for (let i = 0; i < 3; i++) box(ctx, -69 + i * 47, -44, 44, 44, 8, '#fbeec9', 3); at(ctx, -47, -22, () => find(ctx, 0, 15)); at(ctx, 47, -22, () => find(ctx, 2, 14)); },
+  /** Treppe aus Brettern. */
+  order(ctx) { [24, 46, 68, 90].forEach((h, i) => box(ctx, -66 + i * 33, 2 - h, 31, h, 5, ['#ff9ad0', '#ffd23f', '#7ed957', '#3f8efc'][i], 3.5)); },
+  /** Frösche hinter der Fahne. */
+  rank(ctx, T) { flag(ctx, -62, 2, .8, -1); [0, 1, 2].forEach(i => spr(ctx, 'frog-smile', -36 + i * 46, 2 - Math.max(0, Math.sin(T * 3 + i)) * 5, .42)); },
+  /** Gleis mit Lücke, davor wartet die Lok. */
+  track(ctx, T) { for (const x of [-92, 36]) { box(ctx, x, -12, 56, 16, 4, '#b98a5e', 3); rail(ctx, x, -22, 56, 20); } rail(ctx, -32, -40 - Math.sin(T * 2) * 4, 64, 20); at(ctx, -64, -21, () => loco(ctx), .58); },
+  /** Kleiner Rundkurs. */
+  loop(ctx, T) { const p = [[-58, 0], [58, 0], [58, -56], [-58, -56], [-58, 0]]; box(ctx, -70, -68, 140, 80, 12, '#b7dc8c', 3.5); stroke(ctx, 12, '#a5673f', ...p); stroke(ctx, 6, '#eef4f8', ...p); at(ctx, Math.sin(T * .8) * 40, -53, () => loco(ctx), .5); },
 };
 /** Zeichnet ein Bauwerk mit dem Fußpunkt bei x und y. `kind` ist die Aufgabe, die dort wartet, sonst null. `look` färbt den Teich. */
 export function drawSite(ctx, set, x, y, s, T, kind, look) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round'; DRAW[set](ctx, T, kind, look); ctx.restore(); }
