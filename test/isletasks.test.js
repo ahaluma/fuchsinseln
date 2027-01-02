@@ -34,3 +34,15 @@ test('große Zahlen und schriftliches Rechnen bleiben im Zahlenraum der Stufe', 
   const most = [99, 999, 9999, 999999, 999999]; each('place', (t, l) => { assert.ok(t.sol > 9 && t.sol <= most[l], `${l} ${t.sol}`); if (t.round) assert.ok(t.n !== t.sol && t.sol % t.round === 0 && Math.abs(t.n - t.sol) <= t.round / 2); });
   each('column', (t, l) => { assert.equal(t.op, l < 2 ? '+' : l === 2 ? '−' : l === 3 ? '·' : t.op); assert.ok(t.sol > 99 && t.sol <= (l > 3 ? 999999 : l > 2 ? 8991 : 999)); if (l < 2) assert.equal(String(t.a).split('').some((d, i) => +d + +String(t.b)[i] > 9), l === 1); });
 });
+test('Strandplan: Jedes Ding hat ein Feld, und ein vertauschtes zählt nur bei gleichen Dingen', () => each('plan', (t, l) => {
+  assert.equal(t.plan.filter(k => k !== null).length, t.items.length); assert.equal(t.plan.length, t.w * t.h); const a = [...t.sol]; [a[0], a[1]] = [a[1], a[0]]; assert.equal(RIGHT.plan(t, a), t.items[0] === t.items[1], `${l}`); assert.ok(!RIGHT.plan(t, t.sol.map(() => t.sol[0])));
+}));
+test('Brettertreppe: lauter verschiedene Bretter, nie schon geordnet', () => each('order', (t, l) => { assert.equal(new Set(t.v).size, [3, 4, 5, 5, 6][l]); assert.ok(!RIGHT.order(t, t.v) && !RIGHT.order(t, [...t.sol].reverse())); assert.ok(Math.max(...t.v) <= (l > 3 ? 20 : 10)); }));
+test('genau ein Frosch sitzt auf dem gesuchten Platz', () => each('rank', t => { assert.equal(Array.from({ length: t.n }, (_, i) => i).filter(i => RIGHT.rank(t, i)).length, 1); assert.ok(t.p >= 1 && t.p <= Math.min(9, t.n)); }));
+test('Gleise: Am Maßband passt genau ein Stück, sonst führt das größte passende immer zum Ziel', () => each('track', (t, l) => {
+  if (l < 2) { assert.equal(t.pieces.length, 3); assert.equal(new Set(t.pieces).size, 3); assert.equal(t.pieces.filter(v => RIGHT.track(t, [v])).length, 1); assert.ok(l ? t.from > 0 && t.from + t.n <= 10 && t.pieces.includes(t.from + t.n) : !t.from); return; }
+  let left = t.n; const a = []; while (left > 0) { const v = Math.max(...t.pieces.filter(v => v <= left)); assert.ok(v > 0); a.push(v); left -= v; } assert.ok(RIGHT.track(t, a) && a.length < 9);
+}));
+test('Rundkurs: Die Lösung passt aufs Feld, und bei gleicher Länge zählt auch die Fläche', () => each('loop', (t, l) => {
+  const [a, b] = t.sol, half = t.n / 2, all = Array.from({ length: half - 1 }, (_, i) => [i + 1, half - 1 - i]), good = all.filter(r => RIGHT.loop(t, r)); assert.ok(a <= half - 1 && b <= Math.floor(t.n / 4) && t.n <= 16); if (l < 2) assert.equal(good.length, all.length); else { assert.ok(good.length && good.length <= 2); if (t.area) assert.ok(good.every(([x, y]) => x * y === t.area)); else assert.equal(good[0][0] * good[0][1], Math.max(...all.map(([x, y]) => x * y))); }
+}));

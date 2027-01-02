@@ -15,7 +15,9 @@ import { BRICKS, house } from './blocks.js';
 import { plank } from './grove.js';
 import { tick } from './hedge.js';
 import { container, crate, pallet } from './pier.js';
-import { INK, PAPER, at as put, dot, oval } from './pen.js';
+import { rail } from './rail.js';
+import { find, medal } from './shore.js';
+import { INK, PAPER, at as put, box, dot, oval } from './pen.js';
 import { formPath, mini } from './shapes.js';
 import { coin } from './market.js';
 import { fish } from './chart.js';
@@ -595,6 +597,11 @@ export class World extends Scene {
     if (by === 'cargo') { pallet(ctx, 0, 30, 56); crate(ctx, 66, 30, 24); return; }
     if (by === 'place') { container(ctx, 48, 14, 84, 32, 1000); return; }
     if (by === 'column') { num(ctx, '34', 64, 2, 19, INK, 'right'); num(ctx, '+ 25', 64, 21, 19, INK, 'right'); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.beginPath(); ctx.moveTo(18, 33); ctx.lineTo(70, 33); ctx.stroke(); return; }
+    if (by === 'plan') { for (const [x, k] of [[24, 0], [72, 1]]) { box(ctx, x - 19, -5, 38, 38, 7, '#fbeec9', 2.5); put(ctx, x, 14, () => find(ctx, k, 13)); } return; }
+    if (by === 'order') { [12, 22, 33].forEach((h, i) => box(ctx, 18 + i * 21, 32 - h, 19, h, 4, ['#ff9ad0', '#7ed957', '#3f8efc'][i], 2.5)); return; }
+    if (by === 'rank') { spr(ctx, 'frog-smile', 26, 33, .33); medal(ctx, 72, 9, 15, 3); return; }
+    if (by === 'track') { box(ctx, 4, 16, 88, 18, 4, '#ffe27a', 2.5); ctx.lineWidth = 2.5; ctx.strokeStyle = INK; ctx.beginPath(); for (let i = 1; i < 8; i++) { ctx.moveTo(4 + i * 11, 17); ctx.lineTo(4 + i * 11, i % 2 ? 22 : 26); } ctx.stroke(); rail(ctx, 15, -5, 55, 17); return; }
+    if (by === 'loop') { ctx.lineJoin = 'round'; for (const [w, c] of [[9, '#a5673f'], [4, '#eef4f8']]) { ctx.lineWidth = w; ctx.strokeStyle = c; ctx.strokeRect(14, 0, 46, 28); } num(ctx, '?', 80, 15, 26); return; }
     if (by === 'pattern') { for (const [k, f, c] of [[0, 'circle', '#ff6b5e'], [1, 'square', '#3f8efc'], [2, 'circle', '#ff6b5e'], [3, 'square', null]]) mini(ctx, f, 9 + k * 26, 14, 12, c, c ? null : [4, 3]); return; }
     if (by === 'shapes') { mini(ctx, 'triangle', 22, 14, 19, null, [5, 4]); mini(ctx, 'triangle', 72, 14, 19, '#ffd23f'); return; }
     if (by === 'magic') { for (const x of [0, 70]) { rr(ctx, x, 1, 26, 28, 8); ctx.fillStyle = '#ffd98a'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#a85f38'; ctx.stroke(); num(ctx, x ? '2' : '1', x + 13, 15, 19); } rr(ctx, 32, -2, 32, 33, 9); ctx.fillStyle = '#8d6fd1'; ctx.fill(); ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(43, 7); ctx.lineTo(53, 15); ctx.lineTo(43, 23); ctx.stroke(); return; }

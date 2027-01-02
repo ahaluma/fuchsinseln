@@ -72,7 +72,7 @@ test('kaputte Angaben im Spielstand fallen weg', () => {
   assert.deepEqual(f.jobs, { b: { k: 'gate', at: 'snow', n: 1 } }); assert.deepEqual(f.made, { n1: 'drum' }); assert.equal(f.trail.length, TRAIL); assert.equal(f.at, null); assert.deepEqual(f.asked, { ask0: 3 });
 });
 test('eigene Spiele einer Insel warten immer und ändern nicht, was anderswo dran ist', () => {
-  const P = kid(5), sites = sitesAt('wood'), own = sites.filter(o => ISLE.includes(o.set)); assert.equal(own.length, 9); assert.equal(sitesAt('lern').filter(o => ISLE.includes(o.set)).length, 5); assert.deepEqual([...own, ...sitesAt('lern').filter(o => ISLE.includes(o.set))].map(o => o.set).sort(), [...ISLE].sort());
+  const P = kid(5), sites = sitesAt('wood'), own = sites.filter(o => ISLE.includes(o.set)); assert.equal(own.length, 12); assert.equal(sitesAt('lern').filter(o => ISLE.includes(o.set)).length, 7); assert.deepEqual([...own, ...sitesAt('lern').filter(o => ISLE.includes(o.set))].map(o => o.set).sort(), [...ISLE].sort());
   const on = live(P, sites); for (const o of own) { assert.ok(on.has(o.id)); assert.equal(kindAt(P, o), o.by); assert.equal(P.jobs[o.id], undefined); } const before = [...P.trail]; for (const k of ISLE) trail(P, k); assert.deepEqual(P.trail, before);
   P.skills.bridge.solved = 0; assert.equal(live(P, sites).size, 0); for (const k of ISLE) assert.ok(!KINDS.includes(k)); for (const p of PLACES) if (p !== 'wood' && p !== 'lern') assert.ok(sitesAt(p).every(o => !ISLE.includes(o.by)));
 });
