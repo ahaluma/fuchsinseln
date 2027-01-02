@@ -30,9 +30,11 @@ Konzept, Lernstufen, Datenmodell, UI- und UX-Leitfaden und Technik stehen in [do
 | `js/practice.js` | Aufgaben nicht gleich wiederholen, gelernte Stufen nach einigen Tagen zurückholen |
 | `js/next.js` | Wählt für jede Stelle aus den passenden Aufgaben die, die nach dem Lernstand als Nächstes dran ist |
 | `js/sites.js` | Bauwerke an jedem Ort: Beete, Teiche mit Brücke, Brunnen und Türme, dazu die Plätze der eigenen Inselspiele |
-| `js/isletasks.js` | Aufgaben und Prüfer der eigenen Spiele auf Waldinsel und Bauinsel |
+| `js/isletasks.js` | Aufgaben und Prüfer der eigenen Spiele auf Waldinsel, Igelinsel, Bauinsel und Kisteninsel |
 | `js/grove.js` | Waldinsel: Sortieren, Glühwürmchen, Vogelbaum, Specht, Mehr oder weniger |
 | `js/build.js` | Bauinsel: Würfelhaus und Ansichten |
+| `js/hedge.js` | Igelinsel: Kaninchen füttern, Stimmt das?, Kartenpaare, Gleiches Bild |
+| `js/pier.js` | Kisteninsel: Kistenschiff, Große Zahlen, Schriftlich rechnen |
 | `js/blocks.js`, `js/pen.js` | Würfel im Schrägbild und kleine Zeichenhelfer |
 | `js/tasks.js` | Startet jede Art von Aufgabe in der Kulisse eines Ortes |
 | `js/puzzles.js` | Brücke, Garten, Tiere |

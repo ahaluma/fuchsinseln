@@ -11,10 +11,10 @@ import { formPath } from './shapes.js';
 const sum = a => a.reduce((x, v) => x + v, 0);
 /** Punkte wie auf dem Würfel, ab 7 in Fünferreihen. Mitte 0,0, Platz -1 bis 1. */
 const DICE = [[], [[0, 0]], [[-.5, -.5], [.5, .5]], [[-.6, -.6], [0, 0], [.6, .6]], [[-.5, -.5], [.5, -.5], [-.5, .5], [.5, .5]], [[-.6, -.6], [.6, -.6], [0, 0], [-.6, .6], [.6, .6]], [[-.5, -.65], [.5, -.65], [-.5, 0], [.5, 0], [-.5, .65], [.5, .65]]];
-const pips = n => DICE[n] || Array.from({ length: n }, (_, i) => [(i % 5 - 2) * .42, (Math.floor(i / 5) - (Math.ceil(n / 5) - 1) / 2) * .46]);
+export const pips = n => DICE[n] || Array.from({ length: n }, (_, i) => [(i % 5 - 2) * .42, (Math.floor(i / 5) - (Math.ceil(n / 5) - 1) / 2) * .46]);
 
 /** Gerüst der Inselspiele: Der Fuchs steht links, der Gastgeber rechts, dazwischen ist die Bühne. */
-class Stage extends Obstacle {
+export class Stage extends Obstacle {
   constructor(kind, host, ...a) { super(kind, ...a); this.host = host; this.clock = 0; this.task = this.fresh(MAKE[kind]); this.count = -1; this.tap = -9; }
   /** Bühne über dem Boden bei gy. Im Hochformat stehen Fuchs und Gastgeber darunter. */
   stage(ty) {
@@ -32,7 +32,8 @@ class Stage extends Obstacle {
   }
   /** Kleine Tafel mit der Rechnung, sobald die Aufgabe gelöst ist: über dem Gastgeber, im Hochformat oben. */
   board(ctx, t) { const { cx, px, gy, s, tall } = this.L, f = Math.max(22, 30 * s), w = digits(t).length * f * .6 + f, x = tall ? cx + this.btnR() : Math.min(px, G.W - G.right - w / 2 - 8), y = tall ? G.top + 14 : gy - 104 * s - f * 1.5; box(ctx, x - w / 2, y, w, f * 1.5, 14, PAPER, 4); num(ctx, t, x, y + f * .75, f); }
-  drawCast(ctx) { const { px, gy, s } = this.L, joy = this.happy ? Math.abs(Math.sin(G.T * 8)) * 12 * s : 0; spr(ctx, `${this.host}-${this.happy ? 'joy' : 'smile'}`, px, gy - joy, .78 * s, { sy: 1 + Math.sin(G.T * 2.6) * .015 }); this.drawFox(ctx); }
+  drawCast(ctx) { const { px, gy, s } = this.L, joy = this.happy ? Math.abs(Math.sin(G.T * 8)) * 12 * s : 0; this.drawHost(ctx, this.happy ? 'joy' : 'smile', px, gy - joy, .78 * s); this.drawFox(ctx); }
+  drawHost(ctx, mood, x, y, s) { spr(ctx, `${this.host}-${mood}`, x, y, s, { sy: 1 + Math.sin(G.T * 2.6) * .015 }); }
 }
 /** Spiele mit drei Karten zur Auswahl. Was nicht stimmt, wird blass. */
 export class Pick extends Stage {

@@ -13,7 +13,9 @@ import { Seesaw } from './obstacles.js';
 import { ISLE } from './math.js';
 import { BRICKS, house } from './blocks.js';
 import { plank } from './grove.js';
-import { INK, at as put, dot, oval } from './pen.js';
+import { tick } from './hedge.js';
+import { container, crate, pallet } from './pier.js';
+import { INK, PAPER, at as put, dot, oval } from './pen.js';
 import { formPath, mini } from './shapes.js';
 import { coin } from './market.js';
 import { fish } from './chart.js';
@@ -586,6 +588,13 @@ export class World extends Scene {
     if (by === 'more') { put(ctx, 48, 13, () => { plank(ctx, 42, .22); ctx.rotate(.22); for (const x of [-28, 20, 34]) dot(ctx, x, -9, 6.5, '#e8435a', 2); }); return; }
     if (by === 'cubes') { put(ctx, 46, 25, () => house(ctx, [[2, 1]], 15, { floor: false, line: 2 })); return; }
     if (by === 'views') { oval(ctx, 22, 14, 21, 13, '#fff', 3.5); dot(ctx, 22, 14, 8, '#3f8efc'); dot(ctx, 22, 14, 4, INK); [2, 1].forEach((n, i) => { for (let z = 0; z < n; z++) { rr(ctx, 56 + i * 15, 15 - z * 15, 15, 15, 2); ctx.fillStyle = BRICKS[z][0]; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = INK; ctx.stroke(); } }); return; }
+    if (by === 'feed') { spr(ctx, 'bunny-smile', 26, 33, .3); spr(ctx, 'carrot', 68, 22, .8); return; }
+    if (by === 'check') { spr(ctx, 'carrot', 14, 22, .7); put(ctx, 46, 14, () => tick(ctx, 14)); num(ctx, '?', 78, 15, 28); return; }
+    if (by === 'memory') { for (const x of [26, 70]) { rr(ctx, x - 13, -4, 26, 36, 6); ctx.fillStyle = PAPER; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke(); spr(ctx, 'apple', x, 18, .42); } return; }
+    if (by === 'pairs') { for (const [x, k] of [[24, 'carrot'], [72, 'pear']]) { dot(ctx, x, 14, 20, '#fffdf5', 3); spr(ctx, 'cherry', x + 7, 19, .6); spr(ctx, k, x - 8, 14, .27); } return; }
+    if (by === 'cargo') { pallet(ctx, 0, 30, 56); crate(ctx, 66, 30, 24); return; }
+    if (by === 'place') { container(ctx, 48, 14, 84, 32, 1000); return; }
+    if (by === 'column') { num(ctx, '34', 64, 2, 19, INK, 'right'); num(ctx, '+ 25', 64, 21, 19, INK, 'right'); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.beginPath(); ctx.moveTo(18, 33); ctx.lineTo(70, 33); ctx.stroke(); return; }
     if (by === 'pattern') { for (const [k, f, c] of [[0, 'circle', '#ff6b5e'], [1, 'square', '#3f8efc'], [2, 'circle', '#ff6b5e'], [3, 'square', null]]) mini(ctx, f, 9 + k * 26, 14, 12, c, c ? null : [4, 3]); return; }
     if (by === 'shapes') { mini(ctx, 'triangle', 22, 14, 19, null, [5, 4]); mini(ctx, 'triangle', 72, 14, 19, '#ffd23f'); return; }
     if (by === 'magic') { for (const x of [0, 70]) { rr(ctx, x, 1, 26, 28, 8); ctx.fillStyle = '#ffd98a'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#a85f38'; ctx.stroke(); num(ctx, x ? '2' : '1', x + 13, 15, 19); } rr(ctx, 32, -2, 32, 33, 9); ctx.fillStyle = '#8d6fd1'; ctx.fill(); ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(43, 7); ctx.lineTo(53, 15); ctx.lineTo(43, 23); ctx.stroke(); return; }
