@@ -38,9 +38,11 @@ Die Tabelle nennt, was es an jedem Ort gibt. Welche Aufgabe wo warten kann, steh
 | Waldinsel (Vorschule) | Fünf eigene Spiele: Sortieren, Glühwürmchen, Vogelbaum, Specht, Mehr oder weniger. Dazu die Eule und vier Brückeninseln im Westen mit sieben Brücken |
 | Igelinsel (Vorschule) | Erste Brückeninsel nach der Waldinsel mit vier eigenen Spielen: Kaninchen füttern, Stimmt das?, Kartenpaare, Gleiches Bild |
 | Strandinsel (Vorschule) | Zweite Brückeninsel nach der Waldinsel mit drei eigenen Spielen: Strandplan, Brettertreppe, Der wievielte Frosch? |
+| Eisinsel (Vorschule) | Dritte Brückeninsel nach der Waldinsel mit zwei eigenen Spielen: Weg zum Eisladen, Eisbecher |
 | Bauinsel (Grundschule) | Zwei eigene Spiele: Würfelhaus und Ansichten. Dazu der Bär und vier Brückeninseln im Osten mit sechs Brücken, für die letzte der Kette gibt es einen Heißluftballon |
 | Kisteninsel (Grundschule) | Erste Brückeninsel nach der Bauinsel mit drei eigenen Spielen: Kistenschiff, Große Zahlen, Schriftlich rechnen |
 | Bahninsel (Grundschule) | Zweite Brückeninsel nach der Bauinsel mit zwei eigenen Spielen: Gleise nach Maß, Rundkurs |
+| Krakeninsel (Grundschule) | Dritte Brückeninsel nach der Bauinsel mit zwei eigenen Spielen: Perlen nehmen, Zwei Würfel |
 | Blumengarten | Sechs Beete |
 | Tierbucht | Drei Tiere, die besonders oft einen Wunsch haben, zu Hause ist dort das Teilen von Kirschen |
 | Schneelandschaft | Zugbrücke, Zaubermaschine, Brücke, Hüpfsteine, Felsentor und Treppe, am Ende ein Iglu |
@@ -65,7 +67,7 @@ Aus der früheren Brückenkette im Wald sind zwei Landschaften geworden: eine f�
 
 Zusätzliche Brücken verbinden die Brückeninseln zu Rundwegen. So führt zu fast jeder Insel mehr als ein Weg, und das Kind entscheidet selbst, welche Brücke es als Nächstes baut. Zwischen den beiden Landschaften gibt es keine Brücke.
 
-Die Spiele stammen aus Fuchshafen und sind im Aufbau von Fuchsinseln neu gebaut. Auf den Brückeninseln dahinter stehen vorerst Beet, Brunnen, Teich und Turm. Geplant sind dort nach und nach Eisinsel und Spiegelinsel im Westen sowie Krakeninsel und Wasserinsel im Osten.
+Die Spiele stammen aus Fuchshafen und sind im Aufbau von Fuchsinseln neu gebaut. Auf der letzten Brückeninsel jeder Landschaft stehen vorerst Beet, Teich und Turm, ein Brunnen steht auf der Eisinsel und der Krakeninsel. Geplant sind dort noch die Spiegelinsel im Westen und die Wasserinsel im Osten.
 
 ## Aufgaben an ihrem Ort
 
@@ -81,7 +83,7 @@ Jede Stelle hat eine feste Gruppe von Aufgaben, die zu ihr passt. Innerhalb der 
 | Teich mit kleiner Brücke | Brücke, Zugbrücke, Hüpfsteine, Muster, Zaubermaschine, Ballon und Taucher |
 | Brunnen | Wasserwerk |
 | Turm mit Treppe, Tor, Fenster und Uhr | Treppe, Felsentor, Formen, Uhrenturm |
-| Plätze auf Wald-, Igel-, Strand-, Bau-, Kisten- und Bahninsel | Immer dasselbe eigene Spiel. Es wartet jederzeit und ändert nicht, was an anderen Orten dran ist |
+| Plätze der eigenen Spiele auf Wald-, Igel-, Strand-, Eis-, Bau-, Kisten-, Bahn- und Krakeninsel | Immer dasselbe eigene Spiel. Es wartet jederzeit und ändert nicht, was an anderen Orten dran ist |
 
 Kinder haben Lieblingsinseln und bleiben gern dort. Damit sie trotzdem alles üben, stehen **Bauwerke** an jedem Ort außer der Heimatinsel: Beete auch im Schnee und im Weltraum, Teiche, Brunnen und Türme auch im Garten und auf dem Spielplatz.
 

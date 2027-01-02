@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ISLE, MAX } from '../js/math.js';
-import { MAKE, RIGHT, fits } from '../js/isletasks.js';
+import { MAKE, RIGHT, fits, pearls, shortest, ways } from '../js/isletasks.js';
 import { cellAt, iso } from '../js/blocks.js';
 
 const each = (kind, f) => { for (let l = 0; l <= MAX[kind]; l++) for (let i = 0; i < 1500; i++) f(MAKE[kind](l), l); }, sum = a => a.reduce((x, v) => x + v, 0);
@@ -46,3 +46,9 @@ test('Gleise: Am Maßband passt genau ein Stück, sonst führt das größte pass
 test('Rundkurs: Die Lösung passt aufs Feld, und bei gleicher Länge zählt auch die Fläche', () => each('loop', (t, l) => {
   const [a, b] = t.sol, half = t.n / 2, all = Array.from({ length: half - 1 }, (_, i) => [i + 1, half - 1 - i]), good = all.filter(r => RIGHT.loop(t, r)); assert.ok(a <= half - 1 && b <= Math.floor(t.n / 4) && t.n <= 16); if (l < 2) assert.equal(good.length, all.length); else { assert.ok(good.length && good.length <= 2); if (t.area) assert.ok(good.every(([x, y]) => x * y === t.area)); else assert.equal(good[0][0] * good[0][1], Math.max(...all.map(([x, y]) => x * y))); }
 }));
+test('Weg zum Eisladen: Es gibt einen Weg, und auf der letzten Stufe zählt nur der kürzeste', () => each('route', (t, l) => {
+  const best = shortest(t); assert.ok(best && best.length <= t.max && RIGHT.route(t, best)); if (l === 4) assert.equal(t.max, best.length); assert.ok(!RIGHT.route(t, best.slice(0, -1))); assert.ok(!t.holes.some(h => [t.start, t.goal, ...t.balls].some(p => p[0] === h[0] && p[1] === h[1])));
+}));
+test('Eisbecher: Reihenfolge zählt nach Karte, in Zahlen nur die Anzahl', () => each('scoop', (t, l) => { const back = [...t.sol].reverse(); assert.equal(RIGHT.scoop(t, back), l === 4 || String(back) === String(t.sol)); assert.ok(!RIGHT.scoop(t, t.sol.slice(1)) && t.n <= 7); if (l === 4) assert.ok(t.k > 0 && t.k < t.n); }));
+test('Perlen nehmen: Wer beginnt, hat immer einen sicheren Zug, und damit gewinnt das Kind gegen jede Antwort', () => each('nim', t => { assert.ok(pearls(t.n, t.k) > 0); for (let x = 1; x <= t.k; x++) { let left = t.n; const a = []; for (;;) { const v = pearls(left, t.k); assert.ok(v > 0); a.push(v); left -= v; if (!left) break; const o = Math.min(x, left); a.push(o); left -= o; assert.ok(left > 0); } assert.ok(RIGHT.nim(t, a)); } }));
+test('Zwei Würfel: erst mit allen Möglichkeiten fertig, und keine zählt doppelt', () => each('dice', t => { const w = ways(t); assert.ok(w.length >= 2 && w.length <= 6); assert.ok(!RIGHT.dice(t, w.slice(1)) && !RIGHT.dice(t, [...w.slice(1), w[1]])); }));

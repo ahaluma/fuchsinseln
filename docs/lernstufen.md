@@ -546,3 +546,43 @@ Nur auf der Bahninsel. Das Kind zieht ein Rechteck auf. Die Zahl der Schienen is
 3. Umfang und Fläche bis 9
 4. Umfang und Fläche bis 16
 5. Die größte Fläche bei gleichem Umfang
+
+### Weg zum Eisladen (`route`)
+
+Nur auf der Eisinsel. Auf den Stufen 1 und 2 ist jeder Pfeil gleich ein Schritt. Ab Stufe 3 legt das Kind erst alle Pfeile und tippt dann auf den Haken. Nach einem Fehler bleiben die richtigen Pfeile davor stehen. Jeder passende Weg zählt, auf Stufe 5 nur einer, der nicht länger als der kürzeste ist.
+
+1. Schritt für Schritt auf kleinem Feld
+2. Schritt für Schritt auf größerem Feld
+3. Den ganzen Weg vorher planen, mit Löchern
+4. Unterwegs eine Kugel einsammeln
+5. Der kürzeste Weg mit zwei Kugeln
+
+### Eisbecher (`scoop`)
+
+Nur auf der Eisinsel. Gefüllt wird von unten nach oben. Auf Stufe 4 ist die Karte nur kurz zu sehen, ein Tipp darauf zeigt sie noch einmal. Auf Stufe 5 zählt nur, wie viele Kugeln es sind und wie viele von einer Sorte.
+
+1. Zwei Kugeln nach Karte
+2. Drei Kugeln nach Karte
+3. Vier Kugeln nach Karte
+4. Aus dem Kopf
+5. Ein Teil und das Ganze in Zahlen
+
+### Perlen nehmen (`nim`)
+
+Nur auf der Krakeninsel. Kind und Krake nehmen abwechselnd Perlen, das Kind beginnt. Wer die letzte nimmt, gewinnt. Das Kind kann immer gewinnen. Nach einer verlorenen Runde liegen die Perlen in Gruppen, an denen sich der Trick entdecken lässt: dem Kraken immer volle Gruppen übrig lassen.
+
+1. Eine oder zwei Perlen, der Krake spielt zufällig
+2. Eine oder zwei Perlen, der Krake passt auf
+3. Bis zu drei Perlen
+4. Bis zu drei Perlen, lange Reihe
+5. Bis zu vier Perlen, lange Reihe
+
+### Zwei Würfel (`dice`)
+
+Nur auf der Krakeninsel. Ein Tipp auf einen Würfel zeigt das nächste Auge. Leere Felder zeigen, wie viele Möglichkeiten noch fehlen. Rot 1 und Blau 3 ist etwas anderes als Rot 3 und Blau 1.
+
+1. Alle Würfe mit Summe 3 oder 4
+2. Alle Würfe mit Summe 5 oder 9
+3. Alle Würfe mit Summe 6 oder 8
+4. Alle Würfe mit Summe 7
+5. Malaufgaben mit zwei Würfeln

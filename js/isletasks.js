@@ -1,4 +1,4 @@
-// Aufgaben der Inseln mit eigenen Spielen: Waldinsel, Igelinsel und Strandinsel (Vorschule), Bauinsel, Kisteninsel und Bahninsel (Grundschule).
+// Aufgaben der Inseln mit eigenen Spielen: Wald-, Igel-, Strand- und Eisinsel (Vorschule), Bau-, Kisten-, Bahn- und Krakeninsel (Grundschule).
 // Jede Aufgabe entsteht rückwärts: zuerst die Lösung (`sol`), daraus die Aufgabe. Der Prüfer `right` kennt `sol` nicht und nimmt jede Antwort an, die stimmt.
 // Kennt weder Bild noch Ton. Jede Art hat fünf Stufen, im Code 0 bis 4.
 import { int, shuffle } from './math.js';
@@ -133,6 +133,42 @@ export function loop(level, r = Math.random) {
   const n = pick(r, [[8, 10], [12, 14], [10, 12], [14, 16], [12, 14, 16]][level]), half = n / 2, b = level === 4 ? Math.floor(half / 2) : int(r, 1, Math.floor(half / 2)), sol = [half - b, b]; return { n, ...((level === 2 || level === 3) && { area: sol[0] * sol[1] }), ...(level === 4 && { most: true }), sol };
 }
 
+/* ---------- Eisinsel ---------- */
+export const DIR = { l: [-1, 0], u: [0, -1], d: [0, 1], r: [1, 0] };
+const find = (a, x, y) => a.findIndex(p => p[0] === x && p[1] === y);
+/** Läuft Schritte ab. end: Platz, got: eingesammelte Kugeln, stop: 'edge' oder 'hole', wenn Schritt i nicht weitergeht. */
+export function trip(t, steps) { let [x, y] = t.start, i = 0; const got = new Set(); for (const d of steps) { const a = x + DIR[d][0], b = y + DIR[d][1]; if (a < 0 || b < 0 || a >= t.w || b >= t.h) return { end: [x, y], got, stop: 'edge', i }; x = a; y = b; if (find(t.holes, x, y) >= 0) return { end: [x, y], got, stop: 'hole', i }; const k = find(t.balls, x, y); if (k >= 0) got.add(k); i++; } return { end: [x, y], got, i }; }
+/** Kürzester Weg über alle übrigen Kugeln zum Ziel. */
+export function shortest(t, from = t.start, have = new Set()) {
+  const key = (x, y, g) => `${x},${y},${[...g].sort()}`, todo = [{ p: from, g: new Set(have), s: [] }], seen = new Set([key(...from, have)]);
+  for (const q of todo) { if (q.p[0] === t.goal[0] && q.p[1] === t.goal[1] && q.g.size === t.balls.length) return q.s; for (const d in DIR) { const x = q.p[0] + DIR[d][0], y = q.p[1] + DIR[d][1]; if (x < 0 || y < 0 || x >= t.w || y >= t.h || find(t.holes, x, y) >= 0) continue; const g = new Set(q.g), k = find(t.balls, x, y); if (k >= 0) g.add(k); const n = key(x, y, g); if (!seen.has(n)) { seen.add(n); todo.push({ p: [x, y], g, s: [...q.s, d] }); } } }
+  return null;
+}
+/** Weg zum Eisladen. Zuerst entsteht ein Weg ohne Kreuzung, dann kommen Löcher und Kugeln dazu. live: Jeder Tipp ist ein Schritt, max: so viele Schritte sind erlaubt. */
+export function route(level, r = Math.random) {
+  const [w, h, n, holes, balls] = [[3, 2, 2, 0, 0], [4, 3, 4, 0, 0], [4, 3, 4, 3, 0], [5, 3, 5, 3, 1], [5, 4, 6, 4, 2]][level];
+  for (;;) {
+    const p = [[int(r, 0, w - 1), int(r, 0, h - 1)]], sol = []; while (sol.length < n) { const [x, y] = p.at(-1), d = shuffle(r, Object.keys(DIR)).find(d => { const a = x + DIR[d][0], b = y + DIR[d][1]; return a >= 0 && b >= 0 && a < w && b < h && find(p, a, b) < 0; }); if (!d) break; sol.push(d); p.push([x + DIR[d][0], y + DIR[d][1]]); } if (sol.length < n) continue;
+    const free = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (find(p, x, y) < 0) free.push([x, y]);
+    const t = { w, h, start: p[0], goal: p.at(-1), holes: shuffle(r, free).slice(0, holes), balls: shuffle(r, p.slice(1, -1)).slice(0, balls), live: level < 2, max: 12 }, best = shortest(t); if (best.length < Math.min(n, 2 + level)) continue; if (level === 4) t.max = best.length; return { ...t, sol: level === 4 ? best : sol };
+  }
+}
+/** Eisbecher. card: Sorten von unten nach oben, show: 'card', 'flash' (nur kurz) oder 'count'. Dann zählt nur: n Kugeln, davon k von der Sorte c. */
+export function scoop(level, r = Math.random) {
+  const n = [2, 3, 4, int(r, 4, 5), int(r, 5, 7)][level]; if (level === 4) { const c = int(r, 0, 3), k = int(r, 2, n - 2); return { n, c, k, show: 'count', sol: [...Array(k).fill(c), ...Array(n - k).fill((c + 1) % 4)] }; }
+  const sol = Array.from({ length: n }, () => int(r, 0, level ? 3 : 2)); return { n, card: [...sol], show: level === 3 ? 'flash' : 'card', sol };
+}
+
+/* ---------- Krakeninsel ---------- */
+/** Perlen nehmen: abwechselnd 1 bis k, das Kind beginnt, wer die letzte nimmt, gewinnt. Vom letzten Zug aus rückwärts gebaut. clever: Der Krake nutzt jeden Fehler. sol: alle Züge. */
+export function nim(level, r = Math.random) { const k = [2, 2, 3, 3, 4][level], rounds = pick(r, [[1, 2], [2, 3], [1, 2], [2, 3, 4], [3, 4]][level]), sol = [int(r, 1, k)]; for (let i = 0; i < rounds; i++) { const x = int(r, 1, k); sol.unshift(k + 1 - x, x); } return { n: sum(sol), k, clever: level > 0, sol }; }
+/** Sicherer Zug: Danach bleibt ein Vielfaches von k + 1 übrig. Gibt es keinen, 0. */
+export const pearls = (rest, k) => rest % (k + 1);
+/** Alle Möglichkeiten, mit dem roten und dem blauen Würfel n zu erreichen, als Ziffernpaare. */
+export const ways = ({ n, op }) => Array.from({ length: 36 }, (_, i) => [Math.floor(i / 6) + 1, i % 6 + 1]).filter(([a, b]) => (op === '×' ? a * b : a + b) === n).map(p => p.join(''));
+/** Zwei Würfel: alle Möglichkeiten für n finden, auf der letzten Stufe mit Mal. */
+export function dice(level, r = Math.random) { const t = { n: pick(r, [[3, 4], [5, 9], [6, 8], [7], [4, 6, 12]][level]), op: level === 4 ? '×' : '+' }; return { ...t, sol: shuffle(r, ways(t)) }; }
+
 /** Stimmt die Antwort? Gerechnet wird nur aus der Aufgabe, nie aus `sol`. */
 export const RIGHT = {
   sort: (t, a) => a.length === t.items.length && a.every((i, j) => !!t.baskets[i] && fits(t.baskets[i], t.items[j])),
@@ -149,5 +185,9 @@ export const RIGHT = {
   plan: (t, a) => a.length === t.items.length && new Set(a).size === a.length && a.every((p, i) => t.plan[p] === t.items[i]), order: (t, a) => a.length === t.v.length && a.every((x, i) => t.v.includes(x) && (!i || (t.down ? x < a[i - 1] : x > a[i - 1]))),
   rank: (t, i) => (t.front === 'left' ? i + 1 : t.n - i) === t.p, track: (t, a) => a.every(v => t.pieces.includes(v)) && sum(a) === t.n,
   loop: (t, [a, b]) => a > 0 && b > 0 && 2 * (a + b) === t.n && (!t.area || a * b === t.area) && (!t.most || Math.abs(a - b) < 2),
+  route: (t, a) => { const e = trip(t, a); return !e.stop && a.length <= t.max && e.end[0] === t.goal[0] && e.end[1] === t.goal[1] && e.got.size === t.balls.length; },
+  scoop: (t, a) => a.length === t.n && (t.card ? a.every((v, i) => v === t.card[i]) : a.filter(v => v === t.c).length === t.k),
+  nim: (t, a) => a.length % 2 === 1 && a.every(v => v >= 1 && v <= t.k) && sum(a) === t.n,
+  dice: (t, a) => new Set(a).size === a.length && a.length === ways(t).length && a.every(k => (t.op === '×' ? k[0] * k[1] : Number(k[0]) + Number(k[1])) === t.n),
 };
-export const MAKE = { sort, glance, birds, knock, more, cubes, views, feed, check, memory, pairs, cargo, place, column, plan, order, rank, track, loop };
+export const MAKE = { sort, glance, birds, knock, more, cubes, views, feed, check, memory, pairs, cargo, place, column, plan, order, rank, track, loop, route, scoop, nim, dice };
