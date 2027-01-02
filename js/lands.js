@@ -82,11 +82,13 @@ export const LANDS = [
   { id: 'b', start: 'home', look: 'wald', path: [{ x: 1020, y: 60, rx: 130, ry: 105, top: '#9adb80', trees: ['tree2'], n: 2 }] },
   // Inseln für Vorschulkinder, von der Waldinsel aus.
   { id: 'b', first: 1, start: 'wood', look: 'wald', path: [
-    { x: -665, y: -50, rx: 175, ry: 128, top: '#4fb06c', trees: ['pine'] }, { x: -1085, y: -230, rx: 165, ry: 128, top: '#4fb06c', trees: ['pine', 'tree'] }, { x: -1110, y: -685, top: '#4fb06c', trees: ['tree3'] },
+    // Igelinsel mit eigenen Spielen
+    { x: -815, y: -5, rx: 300, ry: 225, top: '#7fcf7a', trees: ['tree', 'tree2'], n: 4 }, { x: -1070, y: -390, rx: 165, ry: 128, top: '#4fb06c', trees: ['pine', 'tree'] }, { x: -1110, y: -750, top: '#4fb06c', trees: ['tree3'] },
     { x: -680, y: -760, ry: 122, top: '#6cc27a', trees: ['tree3', 'pine'] }] },
   // Inseln für Grundschulkinder, von der Bauinsel aus. Die frühere Brücke b5 dazwischen gibt es nicht mehr, ihr Name bleibt frei.
   { id: 'b', first: 6, start: 'lern', look: 'wald', reward: 'balloon', path: [
-    { x: 510, y: -140, ry: 122, top: '#6cc27a', trees: ['tree', 'tree2'] }, { x: 920, y: 50, top: '#4fb06c', trees: ['pine', 'tree3'] }, { x: 1350, y: -110, rx: 190, ry: 145, top: '#b7a4e0', trees: ['tree3'], n: 3 }, { x: 1830, y: 20, top: '#4fb06c', trees: ['pine', 'tree'] }] },
+    // Kisteninsel mit eigenen Spielen
+    { x: 625, y: -110, rx: 270, ry: 190, top: '#d9cf96', trees: ['tree3'], n: 3 }, { x: 1140, y: 50, top: '#4fb06c', trees: ['pine', 'tree3'] }, { x: 1590, y: -110, rx: 190, ry: 145, top: '#b7a4e0', trees: ['tree3'], n: 3 }, { x: 2040, y: 20, top: '#4fb06c', trees: ['pine', 'tree'] }] },
 ];
 
 /** Baut aus einem Eintrag die Inseln und Brücken. `from` ist die Startinsel mit x und y. */

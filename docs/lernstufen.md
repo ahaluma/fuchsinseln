@@ -426,3 +426,73 @@ Nur auf der Bauinsel. Der Fuchs steht dort, von wo das Haus zu sehen ist.
 3. Haus auf neun Feldern
 4. Einfarbig, auf neun Feldern
 5. Einfarbig, mit ähnlichen Umrissen
+
+### Kaninchen füttern (`feed`)
+
+Nur auf der Igelinsel. Ab Stufe 4 sind die Kaninchen erst nach dem Haken zu sehen, vorher zählt die Zahl auf dem Schild.
+
+1. Jedem Kaninchen eine Möhre, bis 3
+2. Bis 6 zählen
+3. Die Anzahl im Kopf behalten
+4. Nach Ziffern von 4 bis 9
+5. Ergänzen bis 10
+
+### Stimmt das? (`check`)
+
+Nur auf der Igelinsel. Der Igel hat schon Möhren geholt. Stimmt die Zahl, genügt der Haken, sonst ändert das Kind sie.
+
+1. Prüfen bis 3, alles zu sehen
+2. Prüfen bis 6, alles zu sehen
+3. Die Anzahl im Kopf behalten
+4. Mit einer Zahl auf dem Schild
+5. Mit einer Rechnung auf dem Schild
+
+### Kartenpaare (`memory`)
+
+Nur auf der Igelinsel. Kind und Igel decken abwechselnd auf. Der Igel vergisst mit Absicht vieles. Leichter wird es, wenn das Kind oft nicht mehr weiß, wo eine schon gesehene Karte lag. Hat der Igel mehr Paare, zählt die Aufgabe nicht für die nächste Stufe.
+
+1. Drei Bildpaare
+2. Vier Bildpaare
+3. Sechs Bildpaare
+4. Zahlen und Punkte bis 6
+5. Zahlen und Punkte bis 10
+
+### Gleiches Bild (`pairs`)
+
+Nur auf der Igelinsel. Drei Runden. Auf beiden Scheiben ist immer genau ein Bild gleich.
+
+1. Drei Bilder je Scheibe
+2. Vier Bilder je Scheibe
+3. Fünf Bilder, gedreht
+4. Sechs Bilder, gedreht
+5. Sieben Bilder, gedreht
+
+### Kistenschiff (`cargo`)
+
+Nur auf der Kisteninsel. Zehn lose Kisten werden von selbst zu einer Palette. Ein Tipp auf die Ladung nimmt etwas zurück oder gibt es heraus.
+
+1. Zehn Kisten bündeln, bis 16
+2. Paletten und Kisten laden, bis 67
+3. Zwei Ladungen ohne Übertrag
+4. Zwei Ladungen mit Übertrag
+5. Herausgeben und eine Palette öffnen
+
+### Große Zahlen (`place`)
+
+Nur auf der Kisteninsel. Beim Runden zeigt der Zahlenstrahl nach einem Fehlversuch die Nachbarn und die Stelle der Zahl.
+
+1. Zehner und Einer
+2. Bis 1 000, auch durcheinander
+3. Bis 10 000, auch durcheinander
+4. Bis zu einer Million
+5. Auf Zehner, Hunderter und Tausender runden
+
+### Schriftlich rechnen (`column`)
+
+Nur auf der Kisteninsel. Das Kind tippt die Ziffern von den Einern an. Nach einem Fehlversuch bleiben die richtigen stehen. Kleine rote Ziffern merken sich den Übertrag.
+
+1. Plus ohne Übertrag
+2. Plus mit Übertrag
+3. Minus mit Übertrag
+4. Mal mit einer Ziffer
+5. Plus und Minus bis zu einer Million

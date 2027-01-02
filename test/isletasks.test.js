@@ -16,3 +16,21 @@ test('im Bild des Würfelhauses ist kein Turm verdeckt, und falsche Farben oder 
   for (let y = 0; y < t.d; y++) for (let x = 0; x < t.w; x++) { const n = t.h[y][x]; assert.ok(n <= t.top && (!y || n <= t.h[y - 1][x]) && (!x || n <= t.h[y][x - 1])); const [X, Y] = iso(x, y, n, t.w, t.d, 40); assert.deepEqual(cellAt(t.h, 40, X, Y), [x, y], `${l}`); }
   const a = t.sol.map(r => r.map(c => [...c])); a[0][0].pop(); assert.ok(!RIGHT.cubes(t, a)); const b = t.sol.map(r => r.map(c => c.map(() => 0))); assert.equal(RIGHT.cubes(t, b), t.cols < 2);
 }));
+test('Möhren: Es passt immer in die Kiste, und beim Prüfen stimmt die Vorgabe mal und mal nicht', () => {
+  const top = [3, 6, 5, 9, 10], right = [0, 0]; for (const k of ['feed', 'check']) each(k, (t, l) => { assert.ok(t.n >= 1 && t.n <= top[l] && t.start >= 0 && t.start <= 10, `${k} ${l}`); if (k === 'feed') assert.ok(t.start < t.n); else right[+(t.start === t.n)]++; if (t.parts) assert.equal(sum(t.parts), t.n); });
+  assert.ok(right.every(n => n > 1000), String(right));
+});
+test('Kartenpaare gehen auf, und halbe oder doppelte Antworten zählen nicht', () => each('memory', (t, l) => {
+  assert.equal(t.cards.length, [6, 8, 12, 12, 16][l]); for (const c of t.cards) { const m = t.cards.filter(q => q.k === c.k); assert.equal(m.length, 2); if (l > 2) assert.notEqual(m[0].art, m[1].art); } assert.ok(!RIGHT.memory(t, t.sol.slice(1))); assert.ok(!RIGHT.memory(t, t.sol.map(() => t.sol[0])));
+}));
+test('auf beiden Scheiben ist genau ein Bild gleich, und die Bilder überdecken sich nicht', () => {
+  const size = [.38, .34, .3, .27, .25]; each('pairs', (t, l) => { assert.equal(t.rounds.length, 3); for (const { a, b } of t.rounds) { assert.equal(a.length, l + 3); assert.equal(a.filter(q => b.some(o => o.k === q.k)).length, 1); for (const d of [a, b]) for (const q of d) { assert.ok(Math.hypot(q.x, q.y) + size[l] < 1); for (const o of d) if (o !== q) assert.ok(Math.hypot(q.x - o.x, q.y - o.y) > size[l] * 1.9); } } });
+});
+test('Kistenschiff: Die Ladung passt an Bord, Übertrag gibt es erst ab Stufe 4', () => each('cargo', (t, l) => {
+  if (t.mode === 'fill') return assert.ok(t.start < t.goal && t.goal <= 67 && t.goal % 10 && (t.tens || t.goal < 20)); assert.equal(t.mode === 'join' ? t.a + t.b : t.a - t.b, t.goal); assert.ok(t.a > 0 && t.b > 0 && t.goal > 0 && t.b < 50);
+  if (t.mode === 'join') assert.equal(t.a % 10 + t.b % 10 > 9, l === 3); else assert.ok(t.a % 10 < t.b % 10 && t.a < 60);
+}));
+test('große Zahlen und schriftliches Rechnen bleiben im Zahlenraum der Stufe', () => {
+  const most = [99, 999, 9999, 999999, 999999]; each('place', (t, l) => { assert.ok(t.sol > 9 && t.sol <= most[l], `${l} ${t.sol}`); if (t.round) assert.ok(t.n !== t.sol && t.sol % t.round === 0 && Math.abs(t.n - t.sol) <= t.round / 2); });
+  each('column', (t, l) => { assert.equal(t.op, l < 2 ? '+' : l === 2 ? '−' : l === 3 ? '·' : t.op); assert.ok(t.sol > 99 && t.sol <= (l > 3 ? 999999 : l > 2 ? 8991 : 999)); if (l < 2) assert.equal(String(t.a).split('').some((d, i) => +d + +String(t.b)[i] > 9), l === 1); });
+});

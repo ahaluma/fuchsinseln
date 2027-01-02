@@ -36,7 +36,9 @@ Die Tabelle nennt, was es an jedem Ort gibt. Welche Aufgabe wo warten kann, steh
 | --- | --- |
 | Heimatinsel | Haus und viel freie Fläche für gesammelte Sachen |
 | Waldinsel (Vorschule) | Fünf eigene Spiele: Sortieren, Glühwürmchen, Vogelbaum, Specht, Mehr oder weniger. Dazu die Eule und eine Kette von vier Brückeninseln nach Westen |
+| Igelinsel (Vorschule) | Erste Brückeninsel nach der Waldinsel mit vier eigenen Spielen: Kaninchen füttern, Stimmt das?, Kartenpaare, Gleiches Bild |
 | Bauinsel (Grundschule) | Zwei eigene Spiele: Würfelhaus und Ansichten. Dazu der Bär und eine Kette von vier Brückeninseln nach Osten, am Ende ein Heißluftballon |
+| Kisteninsel (Grundschule) | Erste Brückeninsel nach der Bauinsel mit drei eigenen Spielen: Kistenschiff, Große Zahlen, Schriftlich rechnen |
 | Blumengarten | Sechs Beete |
 | Tierbucht | Drei Tiere, die besonders oft einen Wunsch haben, zu Hause ist dort das Teilen von Kirschen |
 | Schneelandschaft | Zugbrücke, Zaubermaschine, Brücke, Hüpfsteine, Felsentor und Treppe, am Ende ein Iglu |
@@ -75,7 +77,7 @@ Jede Stelle hat eine feste Gruppe von Aufgaben, die zu ihr passt. Innerhalb der 
 | Teich mit kleiner Brücke | Brücke, Zugbrücke, Hüpfsteine, Muster, Zaubermaschine, Ballon und Taucher |
 | Brunnen | Wasserwerk |
 | Turm mit Treppe, Tor, Fenster und Uhr | Treppe, Felsentor, Formen, Uhrenturm |
-| Plätze auf Waldinsel und Bauinsel | Immer dasselbe eigene Spiel. Es wartet jederzeit und ändert nicht, was an anderen Orten dran ist |
+| Plätze auf Waldinsel, Igelinsel, Bauinsel und Kisteninsel | Immer dasselbe eigene Spiel. Es wartet jederzeit und ändert nicht, was an anderen Orten dran ist |
 
 Kinder haben Lieblingsinseln und bleiben gern dort. Damit sie trotzdem alles üben, stehen **Bauwerke** an jedem Ort außer der Heimatinsel: Beete auch im Schnee und im Weltraum, Teiche, Brunnen und Türme auch im Garten und auf dem Spielplatz.
 

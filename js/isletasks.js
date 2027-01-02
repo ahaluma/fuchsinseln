@@ -1,4 +1,4 @@
-// Aufgaben der Inseln mit eigenen Spielen: Waldinsel (Vorschule) und Bauinsel (Grundschule).
+// Aufgaben der Inseln mit eigenen Spielen: Waldinsel und Igelinsel (Vorschule), Bauinsel und Kisteninsel (Grundschule).
 // Jede Aufgabe entsteht rückwärts: zuerst die Lösung (`sol`), daraus die Aufgabe. Der Prüfer `right` kennt `sol` nicht und nimmt jede Antwort an, die stimmt.
 // Kennt weder Bild noch Ton. Jede Art hat fünf Stufen, im Code 0 bis 4.
 import { int, shuffle } from './math.js';
@@ -63,6 +63,52 @@ export function views(level, r = Math.random) {
   }
 }
 
+/* ---------- Igelinsel ---------- */
+/** Kaninchen: jedem eine Möhre. show: here = alle zu sehen, brief = nur kurz, num = nur die Zahl am Schild. start: so viele Möhren liegen schon da. */
+export function feed(level, r = Math.random) { const sol = int(r, ...[[1, 3], [3, 6], [2, 5], [4, 9], [6, 10]][level]); return { n: sol, start: level === 4 ? int(r, 2, sol - 1) : 0, show: ['here', 'here', 'brief', 'num', 'num'][level], sol }; }
+/** Stimmt das? `start` Möhren liegen schon da. Das Kind ändert nur, wenn es nicht passt. parts: Auf dem Schild steht eine Rechnung. */
+export function check(level, r = Math.random) { const sol = int(r, ...[[2, 3], [4, 6], [3, 5], [4, 9], [5, 9]][level]), a = int(r, 1, sol - 1); return { n: sol, start: Math.max(1, Math.min(10, sol + pick(r, level < 3 ? [-1, 0, 1] : [-2, -1, 0, 0, 1, 2]))), show: ['here', 'here', 'brief', 'num', 'num'][level], ...(level === 4 && { parts: [a, sol - a] }), sol }; }
+/** Bilder auf den Karten, Namen aus js/art.js. */
+export const PICS = ['apple', 'pear', 'cherry', 'melon', 'carrot', 'teddy', 'kite', 'umbrella', 'rocket', 'balloon', 'sandcastle', 'birdhouse', 'bird', 'lighthouse', 'igloo', 'fl0'];
+/** Kartenpaare: gleiche Bilder, später Zahl und Punkte. sol: die Paare als Nummern der Karten. */
+export function memory(level, r = Math.random) {
+  const n = [3, 4, 6, 6, 8][level], nums = level > 2, keys = nums ? shuffle(r, Array.from({ length: level > 3 ? 10 : 6 }, (_, i) => i + 1)).slice(0, n) : shuffle(r, PICS).slice(0, n);
+  const cards = shuffle(r, keys.flatMap(k => nums ? [{ k, art: 'num' }, { k, art: 'dots' }] : [{ k }, { k }])); return { cards, sol: keys.map(k => cards.flatMap((c, i) => c.k === k ? [i] : [])) };
+}
+/** Plätze auf einer Scheibe: ein Ring, ab sechs Bildern dazu eines in der Mitte. */
+const RING = n => { const m = n > 5 ? n - 1 : n, q = n < 4 ? .5 : n < 6 ? .58 : .66; return [...Array.from({ length: m }, (_, i) => [Math.sin(i / m * Math.PI * 2) * q, -Math.cos(i / m * Math.PI * 2) * q]), ...(n > 5 ? [[0, 0]] : [])]; };
+/** Gleiches Bild: drei Runden mit je zwei Scheiben a und b. Genau ein Bild ist auf beiden. */
+export function pairs(level, r = Math.random) {
+  const n = level + 3, rounds = [], sol = []; while (sol.length < 3) {
+    const p = shuffle(r, PICS); if (sol.includes(p[0])) continue; const disc = list => { const o = shuffle(r, RING(n)); return list.map((k, i) => ({ k, x: o[i][0], y: o[i][1], s: level > 1 ? .8 + r() * .2 : 1, r: level > 1 ? r() * 1.2 - .6 : 0 })); };
+    rounds.push({ a: disc([p[0], ...p.slice(1, n)]), b: disc([p[0], ...p.slice(n, 2 * n - 1)]) }); sol.push(p[0]);
+  } return { rounds, sol };
+}
+
+/* ---------- Kisteninsel ---------- */
+/** Kistenschiff. mode: fill = laden, bis `goal` Kisten an Bord sind, join = a liegt an Bord und b kommt dazu, give = von a Kisten b herausgeben. tens: Es gibt ganze Paletten zu zehn. sol ist die gesuchte Anzahl. */
+export function cargo(level, r = Math.random) {
+  if (!level) { const goal = int(r, 11, 16); return { mode: 'fill', goal, start: goal - int(r, 3, 6), tens: false, sol: goal }; } if (level === 1) { const goal = int(r, 2, 6) * 10 + int(r, 1, 7); return { mode: 'fill', goal, start: 0, tens: true, sol: goal }; }
+  // Zuerst die Summe, dann zwei Ladungen daraus, auf Stufe 4 mit Übertrag.
+  if (level < 4) { const c = level - 2, z = int(r, 2, 7), e = c ? int(r, 1, 8) : int(r, 2, 9), a = int(r, Math.max(1, z - 3 - c), Math.min(4, z - 1)) * 10 + (c ? int(r, Math.max(4, e + 1), 9) : int(r, 1, Math.min(6, e - 1))), goal = z * 10 + e; return { mode: 'join', a, b: goal - a, goal, sol: goal }; }
+  // Die Einer zusammen sind über zehn. Eine Palette muss also geöffnet werden.
+  const z = int(r, 0, 2), e = int(r, 2, 9), b = z * 10 + e, goal = int(r, z ? 0 : 1, 4 - z) * 10 + int(r, 11 - e, Math.min(9, 15 - e)); return { mode: 'give', a: b + goal, b, goal, sol: b };
+}
+/** Große Zahlen. parts: [Wert, Anzahl] je Stellenwert, auf der letzten Stufe n auf `round` runden. */
+export function place(level, r = Math.random) {
+  if (level === 4) { const round = pick(r, [10, 100, 1000]), k = String(round).length + int(r, 1, 2), sol = int(r, 10 ** (k - 1) / round + 1, 10 ** k / round - 1) * round; for (;;) { const n = sol + int(r, -round / 2, round / 2 - 1); if (n !== sol) return { n, round, sol }; } }
+  for (;;) {
+    const len = [2, 3, 4, int(r, 5, 6)][level], z = Array.from({ length: len }, (_, i) => int(r, i ? 0 : 1, 9)); if (z.filter(Boolean).length < 2 || (level === 1 || level === 2) && !z.includes(0) && r() < .6) continue;
+    const parts = z.map((v, i) => [10 ** (len - 1 - i), v]).filter(t => t[1]); return { parts: level ? shuffle(r, parts) : parts, sol: Number(z.join('')) };
+  }
+}
+const carries = (a, b) => { let c = 0, n = 0; while (a || b) { c = a % 10 + b % 10 + c > 9 ? 1 : 0; n += c; a = Math.floor(a / 10); b = Math.floor(b / 10); } return n; };
+/** Schriftlich rechnen. Plus und Minus zerlegen ein Ergebnis, beim Malnehmen stehen beide Faktoren zuerst fest. */
+export function column(level, r = Math.random) {
+  if (level === 3) { const b = int(r, 2, 9), a = int(r, 102, 999); return { a, b, op: '·', sol: a * b }; }
+  for (;;) { const top = level === 4, g = top ? int(r, 10000, 999999) : int(r, 210, 999), b = top ? int(r, 1000, g - 1000) : int(r, 101, g - 101), a = g - b, u = carries(a, b); if (a < 100 || (level ? !u : u)) continue; return level === 2 || top && r() < .5 ? { a: g, b, op: '−', sol: a } : { a, b, op: '+', sol: g }; }
+}
+
 /** Stimmt die Antwort? Gerechnet wird nur aus der Aufgabe, nie aus `sol`. */
 export const RIGHT = {
   sort: (t, a) => a.length === t.items.length && a.every((i, j) => !!t.baskets[i] && fits(t.baskets[i], t.items[j])),
@@ -70,5 +116,11 @@ export const RIGHT = {
   /** a: je Feld die Farben von unten nach oben. Zeigt das Bild verschiedene Farben, zählen sie mit. */
   cubes: (t, a) => t.h.every((row, y) => row.every((n, x) => a[y][x].length === n && (t.cols < 2 || a[y][x].every((c, z) => c === z % 3)))),
   views: (t, a) => String(a) === String(outlineOf(t.h, t.side)),
+  feed: (t, n) => n === t.n, check: (t, n) => n === (t.parts ? sum(t.parts) : t.n),
+  /** a: gefundene Paare. Alle Karten müssen vergeben sein, jede nur einmal. */
+  memory: (t, a) => new Set(a.flat()).size === t.cards.length && a.length * 2 === t.cards.length && a.every(([i, j]) => i !== j && t.cards[i].k === t.cards[j].k),
+  pairs: (t, a) => a.length === t.rounds.length && t.rounds.every((q, i) => [q.a, q.b].every(d => d.some(b => b.k === a[i]))),
+  cargo: (t, n) => n === (t.mode === 'fill' ? t.goal : t.mode === 'join' ? t.a + t.b : t.b), place: (t, n) => n === (t.round ? Math.floor(t.n / t.round + .5) * t.round : sum(t.parts.map(([v, k]) => v * k))),
+  column: (t, n) => n === (t.op === '+' ? t.a + t.b : t.op === '−' ? t.a - t.b : t.a * t.b),
 };
-export const MAKE = { sort, glance, birds, knock, more, cubes, views };
+export const MAKE = { sort, glance, birds, knock, more, cubes, views, feed, check, memory, pairs, cargo, place, column };

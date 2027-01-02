@@ -18,14 +18,15 @@ const sitesAt = place => STATION[place] ? STATION[place][1].map(set => ({ id: `$
 function stay(place, age, n, like) {
   let seed = 7; const r = () => (seed = seed * 16807 % 2147483647) / 2147483647; // Fester Zufall, damit der Test immer gleich ausgeht.
   const P = kid(age), ways = (ROWS[place] || REGIONS.find(r => r.isle === place)?.obstacles || []).map(o => ({ set: WALL.includes(o.by) ? 'wall' : 'river', ...o, place, way: true })), sites = sitesAt(place), count = {}, built = new Set(); moved(P, place);
-  for (let i = 0; i < n; i++) {
+  // Die eigenen Spiele einer Insel zählen nicht mit: Sie kommen dazu und ersetzen keine der anderen Arten.
+  for (let i = 0, common = 0; common < n; i++) {
     let c = ways.filter(o => !built.has(o.id)).slice(0, 2); if (ways.length && !c.length) { const b = ways[i % ways.length]; built.delete(b.id); c = [b]; }
     const beds = place === 'garden' ? Array.from({ length: 6 }, (_, k) => ({ id: 'd' + k, set: 'bed', by: 'garden', place })) : [], open = beds.filter(b => !built.has(b.id)); c.push(...open);
     if (place === 'play') for (const id of ['ask0', 'ask1']) if (asks(P, id)) c.push({ id, set: 'pal', place });
     for (const [id, [by, set]] of Object.entries(STATION[place]?.[0] || {})) c.push({ id, by, set, place }); for (const f of FRIENDS) if (f.place === place && hasWish(P, f)) c.push({ ...f, id: f.k, set: 'pal', pal: 1 });
     for (const o of c) kindAt(P, o, r); { const all = open.length ? sites : [...sites, ...beds], on = live(P, all); assert.ok([...on].filter(id => !ISLE.some(k => id.endsWith('-' + k))).length <= LIVE); c.push(...all.filter(o => on.has(o.id))); }
     const kinds = c.map(o => kindAt(P, o, r)), j = kinds.includes(like) ? kinds.indexOf(like) : i % c.length, o = c[j], k = kinds[j];
-    P.skills[k] = record(P.skills[k], k, i % 7 === 6 ? 2 : 0, false, age); trail(P, k); doneAt(P, o.id); if (o.pal) helped(P, o.id); else if (place === 'play') P.asked[o.id] = total(P); else if (ways.includes(o) || o.id.match(/^d\d$/)) built.add(o.id); count[k] = (count[k] || 0) + 1;
+    P.skills[k] = (ISLE.includes(k) || common++, record)(P.skills[k], k, i % 7 === 6 ? 2 : 0, false, age); trail(P, k); doneAt(P, o.id); if (o.pal) helped(P, o.id); else if (place === 'play') P.asked[o.id] = total(P); else if (ways.includes(o) || o.id.match(/^d\d$/)) built.add(o.id); count[k] = (count[k] || 0) + 1;
   }
   return count;
 }
@@ -71,7 +72,7 @@ test('kaputte Angaben im Spielstand fallen weg', () => {
   assert.deepEqual(f.jobs, { b: { k: 'gate', at: 'snow', n: 1 } }); assert.deepEqual(f.made, { n1: 'drum' }); assert.equal(f.trail.length, TRAIL); assert.equal(f.at, null); assert.deepEqual(f.asked, { ask0: 3 });
 });
 test('eigene Spiele einer Insel warten immer und ändern nicht, was anderswo dran ist', () => {
-  const P = kid(5), sites = sitesAt('wood'), own = sites.filter(o => ISLE.includes(o.set)); assert.equal(own.length, 5); assert.equal(sitesAt('lern').filter(o => ISLE.includes(o.set)).length, 2);
+  const P = kid(5), sites = sitesAt('wood'), own = sites.filter(o => ISLE.includes(o.set)); assert.equal(own.length, 9); assert.equal(sitesAt('lern').filter(o => ISLE.includes(o.set)).length, 5); assert.deepEqual([...own, ...sitesAt('lern').filter(o => ISLE.includes(o.set))].map(o => o.set).sort(), [...ISLE].sort());
   const on = live(P, sites); for (const o of own) { assert.ok(on.has(o.id)); assert.equal(kindAt(P, o), o.by); assert.equal(P.jobs[o.id], undefined); } const before = [...P.trail]; for (const k of ISLE) trail(P, k); assert.deepEqual(P.trail, before);
   P.skills.bridge.solved = 0; assert.equal(live(P, sites).size, 0); for (const k of ISLE) assert.ok(!KINDS.includes(k)); for (const p of PLACES) if (p !== 'wood' && p !== 'lern') assert.ok(sitesAt(p).every(o => !ISLE.includes(o.by)));
 });
