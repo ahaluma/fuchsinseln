@@ -1,6 +1,6 @@
 # Fuchsinseln: Mathe entdecken
 
-Ein Mathe-Abenteuer für Kinder von etwa 5 bis 12 Jahren. Ein Fuchs erkundet eine offene Inselwelt. Das Kind baut Brücken, legt Blumenbeete an und verteilt Kirschen gerecht. Im Spiel gibt es keinen erklärenden Text, keine Werbung, kein Konto und keine Uhr.
+Ein Mathe-Abenteuer für Kinder von etwa 4 bis 12 Jahren. Ein Fuchs erkundet eine offene Inselwelt. Das Kind baut Brücken, legt Blumenbeete an und verteilt Kirschen gerecht. Im Spiel gibt es keinen erklärenden Text, keine Werbung, kein Konto und keine Uhr.
 
 Im Internet: <https://fuchsinseln.ahaluma.org>
 
@@ -30,13 +30,15 @@ Konzept, Lernstufen, Datenmodell, UI- und UX-Leitfaden und Technik stehen in [do
 | `js/practice.js` | Aufgaben nicht gleich wiederholen, gelernte Stufen nach einigen Tagen zurückholen |
 | `js/next.js` | Wählt für jede Stelle aus den passenden Aufgaben die, die nach dem Lernstand als Nächstes dran ist |
 | `js/sites.js` | Bauwerke an jedem Ort: Beete, Teiche mit Brücke, Brunnen und Türme, dazu die Plätze der eigenen Inselspiele |
-| `js/isletasks.js` | Aufgaben und Prüfer der eigenen Spiele auf Wald-, Igel-, Strand-, Bau-, Kisten- und Bahninsel |
+| `js/isletasks.js` | Aufgaben und Prüfer der eigenen Spiele auf Wald-, Igel-, Strand-, Eis-, Bau-, Kisten-, Bahn- und Krakeninsel |
 | `js/grove.js` | Waldinsel: Sortieren, Glühwürmchen, Vogelbaum, Specht, Mehr oder weniger |
 | `js/build.js` | Bauinsel: Würfelhaus und Ansichten |
 | `js/hedge.js` | Igelinsel: Kaninchen füttern, Stimmt das?, Kartenpaare, Gleiches Bild |
 | `js/pier.js` | Kisteninsel: Kistenschiff, Große Zahlen, Schriftlich rechnen |
 | `js/shore.js` | Strandinsel: Strandplan, Brettertreppe, Der wievielte Frosch? |
 | `js/rail.js` | Bahninsel: Gleise nach Maß, Rundkurs |
+| `js/ice.js` | Eisinsel: Weg zum Eisladen, Eisbecher |
+| `js/reef.js` | Krakeninsel: Perlen nehmen, Zwei Würfel |
 | `js/blocks.js`, `js/pen.js` | Würfel im Schrägbild und kleine Zeichenhelfer |
 | `js/tasks.js` | Startet jede Art von Aufgabe in der Kulisse eines Ortes |
 | `js/puzzles.js` | Brücke, Garten, Tiere |

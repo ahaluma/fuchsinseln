@@ -6,7 +6,7 @@ import { Stage } from './grove.js';
 import { RIGHT } from './isletasks.js';
 import { INK, PAPER, at, box, dot, oval, poly, stroke } from './pen.js';
 
-const BEACH = { sky: ['#6fc8f2', '#e2f5f5'], hills: ['#5cc3d6', '#35b0c6'], cliff: '#e5c98a', line: '#cfae6b', grass: '#f2dca6', trees: ['palm', 'palm', 'palm', 'palm'] };
+export const BEACH = { sky: ['#6fc8f2', '#e2f5f5'], hills: ['#5cc3d6', '#35b0c6'], cliff: '#e5c98a', line: '#cfae6b', grass: '#f2dca6', trees: ['palm', 'palm', 'palm', 'palm'] };
 /** Strandsachen, Mitte 0,0: Seestern, Muschel, Ball, Eimer. Jede hat ihre eigene Form, nicht nur eine eigene Farbe. */
 export function find(ctx, k, r) {
   const l = Math.max(2, r * .1);

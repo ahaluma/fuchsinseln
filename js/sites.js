@@ -1,34 +1,38 @@
 // Bauwerke: Beete, Teiche mit Brücke, Brunnen und Türme mit Treppe. Sie stehen an jedem Ort fertig da und gehören zur Insel.
-// Auf Wald-, Igel-, Strand-, Bau-, Kisten- und Bahninsel stehen dazu die Plätze ihrer eigenen Spiele, sie laden immer ein.
+// Auf Wald-, Igel-, Strand-, Eis-, Bau-, Kisten-, Bahn- und Krakeninsel stehen dazu die Plätze ihrer eigenen Spiele, sie laden immer ein.
 // Erst wenn eine passende Aufgabe dran ist (`live` in js/next.js), fehlt daran etwas, und eine Sprechblase lädt ein.
 import { num, rr, spr } from './art.js';
 import { hammer, house, skyline } from './blocks.js';
 import { glow, plank } from './grove.js';
 import { carrots, hog, tick } from './hedge.js';
 import { container, crate, pallet } from './pier.js';
+import { scoop, shop, tower } from './ice.js';
 import { loco, rail } from './rail.js';
+import { die, pearl } from './reef.js';
 import { find, flag } from './shore.js';
 import { PAPER, at, box, dot, oval, poly, stroke } from './pen.js';
 
 const TAU = Math.PI * 2, INK = '#24405a';
 /** Aufgabe, die an einem Bauwerk zu Hause ist, und Platz ringsum ohne Pflanzen. */
-const KIND = { bed: ['garden', 100], pond: ['bridge', 105], well: ['water', 65], tower: ['stairs', 75], sort: ['sort', 85], glance: ['glance', 85], birds: ['birds', 75], knock: ['knock', 70], more: ['more', 85], cubes: ['cubes', 85], views: ['views', 75], feed: ['feed', 80], check: ['check', 80], memory: ['memory', 75], pairs: ['pairs', 75], cargo: ['cargo', 85], place: ['place', 80], column: ['column', 70], plan: ['plan', 80], order: ['order', 75], rank: ['rank', 85], track: ['track', 95], loop: ['loop', 80] };
+const KIND = { bed: ['garden', 100], pond: ['bridge', 105], well: ['water', 65], tower: ['stairs', 75], sort: ['sort', 85], glance: ['glance', 85], birds: ['birds', 75], knock: ['knock', 70], more: ['more', 85], cubes: ['cubes', 85], views: ['views', 75], feed: ['feed', 80], check: ['check', 80], memory: ['memory', 75], pairs: ['pairs', 75], cargo: ['cargo', 85], place: ['place', 80], column: ['column', 70], plan: ['plan', 80], order: ['order', 75], rank: ['rank', 85], track: ['track', 95], loop: ['loop', 80], route: ['route', 75], scoop: ['scoop', 85], nim: ['nim', 80], dice: ['dice', 70] };
 /** Ort, Insel, Bauwerk und Abstand zur Inselmitte. */
 const AT = [
   ['garden', 'garden', 'pond', 430, -30], ['garden', 'garden', 'tower', -460, -120], ['garden', 'garden', 'well', -420, 125],
   ['bay', 'bay', 'bed', -260, 150], ['bay', 'bay', 'pond', -90, -230], ['bay', 'bay', 'tower', 110, -210], ['bay', 'bay', 'well', 250, 120],
   ['play', 'play', 'bed', 560, 165], ['play', 'play', 'pond', 330, 295], ['play', 'play', 'tower', -610, 115], ['play', 'play', 'well', 670, 35],
   // Eigene Spiele der Waldinsel und der Bauinsel
-  ['wood', 'wood', 'sort', -255, 98], ['wood', 'wood', 'glance', -127, -76], ['wood', 'wood', 'more', 130, -85], ['wood', 'wood', 'knock', -110, 110], ['wood', 'wood', 'birds', 125, 115],
+  ['wood', 'wood', 'sort', -255, 98], ['wood', 'wood', 'glance', -129, -77], ['wood', 'wood', 'more', 130, -85], ['wood', 'wood', 'knock', -110, 110], ['wood', 'wood', 'birds', 125, 115],
   ['lern', 'lern', 'cubes', -120, 15], ['lern', 'lern', 'views', 30, -60],
   // Igelinsel und Kisteninsel
-  ['wood', 'p-b1', 'feed', -163, -68], ['wood', 'p-b1', 'check', 45, -92], ['wood', 'p-b1', 'memory', -85, 110], ['wood', 'p-b1', 'pairs', 139, 91],
-  ['lern', 'p-b6', 'cargo', -131, -19], ['lern', 'p-b6', 'place', 136, -33], ['lern', 'p-b6', 'column', 12, 103],
+  ['wood', 'p-b1', 'feed', -162, -63], ['wood', 'p-b1', 'check', 36, -96], ['wood', 'p-b1', 'memory', -85, 117], ['wood', 'p-b1', 'pairs', 144, 74],
+  ['lern', 'p-b6', 'cargo', -128, -20], ['lern', 'p-b6', 'place', 128, -32], ['lern', 'p-b6', 'column', 7, 97],
   // Strandinsel und Bahninsel
-  ['wood', 'p-b2', 'plan', -118, -30], ['wood', 'p-b2', 'order', 71, -56], ['wood', 'p-b2', 'rank', -2, 74],
-  ['lern', 'p-b7', 'track', -106, -11], ['lern', 'p-b7', 'loop', 96, 47],
-  ['wood', 'p-b3', 'bed', -70, -5], ['wood', 'p-b3', 'well', 79, 23], ['wood', 'p-b4', 'pond', -62, 15], ['wood', 'p-b4', 'tower', 91, -9],
-  ['lern', 'p-b8', 'tower', -133, 21], ['lern', 'p-b8', 'well', -5, -22], ['lern', 'p-b8', 'bed', 127, 9], ['lern', 'p-b9', 'pond', 5, -3],
+  ['wood', 'p-b2', 'plan', -116, -29], ['wood', 'p-b2', 'order', 70, -56], ['wood', 'p-b2', 'rank', 4, 74],
+  ['lern', 'p-b7', 'track', -104, 22], ['lern', 'p-b7', 'loop', 91, 45],
+  // Eisinsel, dahinter die Insel mit den übrigen Bauwerken
+  ['wood', 'p-b3', 'route', -96, -57], ['wood', 'p-b3', 'scoop', 82, -32], ['wood', 'p-b3', 'well', -30, 74], ['wood', 'p-b4', 'pond', -90, 45], ['wood', 'p-b4', 'tower', 115, 3], ['wood', 'p-b4', 'bed', -62, -80],
+  // Krakeninsel, dahinter die Insel mit den übrigen Bauwerken
+  ['lern', 'p-b8', 'nim', -115, -19], ['lern', 'p-b8', 'dice', 108, -30], ['lern', 'p-b8', 'well', -2, 84], ['lern', 'p-b9', 'pond', -69, 52], ['lern', 'p-b9', 'tower', 98, 22], ['lern', 'p-b9', 'bed', -17, -74],
   ['snow', 'snow', 'bed', -590, -185], ['snow', 'snow', 'well', -390, -275], ['desert', 'desert', 'bed', -430, 245], ['desert', 'desert', 'well', 590, -75],
   ['jungle', 'jungle', 'bed', -320, 0], ['jungle', 'jungle', 'well', -580, -150], ['dino', 'dino', 'bed', -460, -255], ['dino', 'dino', 'well', 460, -255],
   ['aussie', 'aussie', 'bed', 290, 215], ['aussie', 'aussie', 'well', -510, -195], ['savanna', 'savanna', 'bed', -480, -190], ['savanna', 'savanna', 'well', -530, 210],
@@ -37,7 +41,7 @@ const AT = [
 /** Alle Bauwerke der Inselwelt. Die `id` entsteht aus Insel und Bauwerk und steht nur unter `jobs` im Spielstand. */
 export const SITES = AT.map(([place, at, set, x, y]) => ({ id: `${at}-${set}`, place, at, set, by: KIND[set][0], clear: KIND[set][1], x, y }));
 /** Höhe der Sprechblase über dem Fußpunkt. */
-export const HIGH = { bed: 78, pond: 82, well: 128, tower: 206, sort: 84, glance: 86, birds: 128, knock: 128, more: 92, cubes: 104, views: 126, feed: 92, check: 100, memory: 92, pairs: 92, cargo: 128, place: 92, column: 126, plan: 78, order: 104, rank: 84, track: 84, loop: 100 };
+export const HIGH = { bed: 78, pond: 82, well: 128, tower: 206, sort: 84, glance: 86, birds: 128, knock: 128, more: 92, cubes: 104, views: 126, feed: 92, check: 100, memory: 92, pairs: 92, cargo: 128, place: 92, column: 126, plan: 78, order: 104, rank: 84, track: 84, loop: 100, route: 150, scoop: 128, nim: 84, dice: 92 };
 
 const gap = (ctx, path) => { ctx.save(); ctx.setLineDash([7, 6]); ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; path(); ctx.fillStyle = 'rgba(20,40,60,.35)'; ctx.fill(); ctx.stroke(); ctx.restore(); };
 const full = (ctx, col, path, w = 3.5) => { path(); ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = w; ctx.stroke(); };
@@ -107,6 +111,14 @@ const DRAW = {
   rank(ctx, T) { flag(ctx, -62, 2, .8, -1); [0, 1, 2].forEach(i => spr(ctx, 'frog-smile', -36 + i * 46, 2 - Math.max(0, Math.sin(T * 3 + i)) * 5, .42)); },
   /** Gleis mit Lücke, davor wartet die Lok. */
   track(ctx, T) { for (const x of [-92, 36]) { box(ctx, x, -12, 56, 16, 4, '#b98a5e', 3); rail(ctx, x, -22, 56, 20); } rail(ctx, -32, -40 - Math.sin(T * 2) * 4, 64, 20); at(ctx, -64, -21, () => loco(ctx), .58); },
+  /** Eisladen am Ende einer Spur aus Schollen. */
+  route(ctx) { shop(ctx, 22, 0, 1.1); for (const [x, y] of [[-62, 2], [-38, -14]]) box(ctx, x - 14, y - 12, 28, 14, 5, '#cfe9f5', 2.5); },
+  /** Theke mit zwei Eisbechern. */
+  scoop(ctx) { box(ctx, -64, -44, 128, 46, 8, '#ffb3d2', 4); box(ctx, -71, -54, 142, 14, 6, PAPER, 3); tower(ctx, [0, 2], -30, -52, 28, 12); tower(ctx, [3, 1, 0], 30, -52, 28, 12); },
+  /** Muschelteller mit Perlen, die goldene ist die letzte. */
+  nim(ctx, T) { oval(ctx, 0, -14, 66, 24, '#dfc384', 4); [-42, -21, 0, 21, 42].forEach((x, i) => pearl(ctx, x, -18 - Math.max(0, Math.sin(T * 2 + i)) * 4, 10, i ? '#ff9ad0' : '#ffc933')); },
+  /** Zwei Würfel. */
+  dice(ctx, T) { die(ctx, 3, -27, -22 - Math.max(0, Math.sin(T * 2)) * 4, 22, 0); die(ctx, 5, 29, -22 - Math.max(0, Math.sin(T * 2 + 2)) * 4, 22, 1); },
   /** Kleiner Rundkurs. */
   loop(ctx, T) { const p = [[-58, 0], [58, 0], [58, -56], [-58, -56], [-58, 0]]; box(ctx, -70, -68, 140, 80, 12, '#b7dc8c', 3.5); stroke(ctx, 12, '#a5673f', ...p); stroke(ctx, 6, '#eef4f8', ...p); at(ctx, Math.sin(T * .8) * 40, -53, () => loco(ctx), .5); },
 };

@@ -15,7 +15,9 @@ import { BRICKS, house } from './blocks.js';
 import { plank } from './grove.js';
 import { tick } from './hedge.js';
 import { container, crate, pallet } from './pier.js';
+import { arrow, tower } from './ice.js';
 import { rail } from './rail.js';
+import { die, pearl } from './reef.js';
 import { find, medal } from './shore.js';
 import { INK, PAPER, at as put, box, dot, oval } from './pen.js';
 import { formPath, mini } from './shapes.js';
@@ -93,7 +95,7 @@ let chairs = null; // Geräte, auf denen heute Tiere sitzen
 let today = null; // Besuch auf dem Spielplatz, bleibt bis der Fuchs die Insel verlässt
 /** Geschenke sind selten, deshalb gibt es diese früheren Kisten und Fässer nicht mehr. Ihre Namen bleiben frei, weil alte Spielstände sie kennen. */
 const NO_GIFT = ['c0', 'c1', 'c2', 'c3', 'f0', 'f2', 'f3', 'f4'];
-const CHESTS = [['i0', 10, 20], ['i1', -10, 25], ['i2', 20, 30], ['i3', 0, 20], ['i4', 0, 25]].map(([i, x, y], n) => ({ id: 'c' + n, x: isle[i].x + x, y: isle[i].y + y })).concat([[3180, 2520], [3300, 520], [1330, 1800], [2950, 1000], [300, 3200]].map(([x, y], n) => ({ id: 'f' + n, x, y, float: 1 })), ISLES.flatMap(i => i.region?.chests || [])).filter(c => !NO_GIFT.includes(c.id));
+const CHESTS = [['i0', 10, 20], ['i1', -10, 25], ['i2', 20, 30], ['i3', 0, 20], ['i4', 0, 25]].map(([i, x, y], n) => ({ id: 'c' + n, x: isle[i].x + x, y: isle[i].y + y })).concat([[3180, 2520], [3380, 480], [1330, 1800], [2950, 1000], [300, 3200]].map(([x, y], n) => ({ id: 'f' + n, x, y, float: 1 })), ISLES.flatMap(i => i.region?.chests || [])).filter(c => !NO_GIFT.includes(c.id));
 // Haus und Platz davor. Die Mitte der Heimatinsel bleibt frei für gesammelte Sachen, Bäume wachsen nur am Rand.
 const HOUSE = { x: isle.home.x, y: isle.home.y - 75 }, DOOR = { x: isle.home.x, y: isle.home.y + 85 };
 /** Steg am Südufer der Heimatinsel: Hier liegen neue Boote, und ein Tipp wechselt das Boot. */
@@ -603,6 +605,10 @@ export class World extends Scene {
     if (by === 'rank') { spr(ctx, 'frog-smile', 26, 33, .33); medal(ctx, 72, 9, 15, 3); return; }
     if (by === 'track') { box(ctx, 4, 16, 88, 18, 4, '#ffe27a', 2.5); ctx.lineWidth = 2.5; ctx.strokeStyle = INK; ctx.beginPath(); for (let i = 1; i < 8; i++) { ctx.moveTo(4 + i * 11, 17); ctx.lineTo(4 + i * 11, i % 2 ? 22 : 26); } ctx.stroke(); rail(ctx, 15, -5, 55, 17); return; }
     if (by === 'loop') { ctx.lineJoin = 'round'; for (const [w, c] of [[9, '#a5673f'], [4, '#eef4f8']]) { ctx.lineWidth = w; ctx.strokeStyle = c; ctx.strokeRect(14, 0, 46, 28); } num(ctx, '?', 80, 15, 26); return; }
+    if (by === 'route') { arrow(ctx, 'r', 28, 14, 24); arrow(ctx, 'u', 68, 14, 24); return; }
+    if (by === 'scoop') { tower(ctx, [0, 3], 30, 34, 16, 8); tower(ctx, [1, 2], 66, 34, 16, 8); return; }
+    if (by === 'nim') { [0, 1, 2, 3].forEach(i => pearl(ctx, 15 + i * 22, 14, 9.5, i ? '#ff9ad0' : '#ffc933')); return; }
+    if (by === 'dice') { die(ctx, 2, 26, 14, 15, 0); die(ctx, 4, 70, 14, 15, 1); return; }
     if (by === 'pattern') { for (const [k, f, c] of [[0, 'circle', '#ff6b5e'], [1, 'square', '#3f8efc'], [2, 'circle', '#ff6b5e'], [3, 'square', null]]) mini(ctx, f, 9 + k * 26, 14, 12, c, c ? null : [4, 3]); return; }
     if (by === 'shapes') { mini(ctx, 'triangle', 22, 14, 19, null, [5, 4]); mini(ctx, 'triangle', 72, 14, 19, '#ffd23f'); return; }
     if (by === 'magic') { for (const x of [0, 70]) { rr(ctx, x, 1, 26, 28, 8); ctx.fillStyle = '#ffd98a'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#a85f38'; ctx.stroke(); num(ctx, x ? '2' : '1', x + 13, 15, 19); } rr(ctx, 32, -2, 32, 33, 9); ctx.fillStyle = '#8d6fd1'; ctx.fill(); ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(43, 7); ctx.lineTo(53, 15); ctx.lineTo(43, 23); ctx.stroke(); return; }

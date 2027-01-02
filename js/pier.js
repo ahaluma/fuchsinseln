@@ -21,6 +21,8 @@ export function container(ctx, x, y, w, h, v) { box(ctx, x - w / 2, y - h / 2, w
 /** Gerüst der Kisteninsel und des Rundkurses: unten Tasten, oben ein Schild mit der Frage. */
 export class Dock extends Stage {
   constructor(kind, host, ...a) { super(kind, host, ...a); this.typed = []; this.bad = 0; this.L = this.layout(); }
+  /** Andere Landschaft als die Waldwiese. Der Hintergrund wird dafür neu gemalt. */
+  dress(look) { this.look = look; this.bgKey = null; this.L = this.layout(); }
   get keys() { return [1, 2, 3, 4, 5, ...(G.H > G.W ? ['del', 6, 7, 8, 9, 0, 'ok'] : [6, 7, 8, 9, 0, 'del', 'ok'])]; }
   /** Zifferntasten stehen quer in einer Reihe, hoch in zwei. Andere Tasten sind größer. */
   layout() {
