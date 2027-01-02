@@ -18,6 +18,8 @@ import { container, crate, pallet } from './pier.js';
 import { arrow, tower } from './ice.js';
 import { rail } from './rail.js';
 import { die, pearl } from './reef.js';
+import { glass, weight } from './lake.js';
+import { folded, rule, shape } from './mirror.js';
 import { find, medal } from './shore.js';
 import { INK, PAPER, at as put, box, dot, oval } from './pen.js';
 import { formPath, mini } from './shapes.js';
@@ -608,6 +610,12 @@ export class World extends Scene {
     if (by === 'route') { arrow(ctx, 'r', 28, 14, 24); arrow(ctx, 'u', 68, 14, 24); return; }
     if (by === 'scoop') { tower(ctx, [0, 3], 30, 34, 16, 8); tower(ctx, [1, 2], 66, 34, 16, 8); return; }
     if (by === 'nim') { [0, 1, 2, 3].forEach(i => pearl(ctx, 15 + i * 22, 14, 9.5, i ? '#ff9ad0' : '#ffc933')); return; }
+    if (by === 'turn') { put(ctx, 12, 15, () => shape(ctx, 'triangle', 13, '#ff6b5e', 2.5)); ctx.lineWidth = 3; box(ctx, 30, -3, 36, 36, 8, '#b9a2e6', 3); put(ctx, 48, 15, () => rule(ctx, { c: 1 }, 12)); put(ctx, 85, 15, () => shape(ctx, 'triangle', 13, '#3f8efc', 2.5)); return; }
+    if (by === 'corners') { put(ctx, 26, 14, () => { shape(ctx, 'square', 21, '#ffc933', 3); for (const x of [-16, 16]) for (const y of [-16, 16]) dot(ctx, x, y, 4.5, '#ff6b5e', 2); }); num(ctx, '4', 70, 15, 28); return; }
+    if (by === 'fold') { put(ctx, 48, 14, () => { folded(ctx, [[-.95, -.6], [.95, -.6], [.95, .6], [-.95, .6]], 26, 90, .7); ctx.setLineDash([5, 4]); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.beginPath(); ctx.moveTo(0, -20); ctx.lineTo(0, 20); ctx.stroke(); ctx.setLineDash([]); }); return; }
+    if (by === 'jug') { glass(ctx, 24, 33, 28, 36, .7, true); num(ctx, '½ l', 72, 15, 22); return; }
+    if (by === 'weigh') { weight(ctx, 24, 32, 32); num(ctx, 'kg', 72, 15, 24); return; }
+    if (by === 'pour') { glass(ctx, 20, 33, 24, 37, .8, false, '#3f8efc'); glass(ctx, 76, 33, 22, 27, .3, false, '#ff914d'); ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.strokeStyle = INK; ctx.beginPath(); ctx.moveTo(40, 10); ctx.lineTo(56, 10); ctx.moveTo(50, 4); ctx.lineTo(57, 10); ctx.lineTo(50, 16); ctx.stroke(); return; }
     if (by === 'dice') { die(ctx, 2, 26, 14, 15, 0); die(ctx, 4, 70, 14, 15, 1); return; }
     if (by === 'pattern') { for (const [k, f, c] of [[0, 'circle', '#ff6b5e'], [1, 'square', '#3f8efc'], [2, 'circle', '#ff6b5e'], [3, 'square', null]]) mini(ctx, f, 9 + k * 26, 14, 12, c, c ? null : [4, 3]); return; }
     if (by === 'shapes') { mini(ctx, 'triangle', 22, 14, 19, null, [5, 4]); mini(ctx, 'triangle', 72, 14, 19, '#ffd23f'); return; }

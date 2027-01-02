@@ -169,6 +169,59 @@ export const ways = ({ n, op }) => Array.from({ length: 36 }, (_, i) => [Math.fl
 /** Zwei Würfel: alle Möglichkeiten für n finden, auf der letzten Stufe mit Mal. */
 export function dice(level, r = Math.random) { const t = { n: pick(r, [[3, 4], [5, 9], [6, 8], [7], [4, 6, 12]][level]), op: level === 4 ? '×' : '+' }; return { ...t, sol: shuffle(r, ways(t)) }; }
 
+/* ---------- Spiegelinsel ---------- */
+/** Was die Maschinen m der Reihe nach aus einem Ding machen. Jede ändert ein Merkmal: c Farbe, k Form, g Größe. */
+export const remake = (d, m) => m.reduce((d, x) => ({ ...d, ...x }), d);
+const same = (a, b) => a.c === b.c && a.k === b.k && a.g === b.g;
+/** Dinge verwandeln. Entweder wird gefragt, was herauskommt (`out` ist null), oder welche Maschine fehlt (null in `m`). */
+export function turn(level, r = Math.random) {
+  const C = [0, 1, 2, 3], K = ['circle', 'square', 'triangle', 'star'], other = (key, d) => key === 'c' ? { c: pick(r, C.filter(v => v !== d.c)) } : key === 'k' ? { k: pick(r, K.filter(v => v !== d.k)) } : { g: 2 - d.g };
+  const from = { c: pick(r, C), k: pick(r, K), g: level ? pick(r, [0, 2]) : 2 }, keys = shuffle(r, ['c', 'k', 'g']), m = [['c'], [pick(r, ['k', 'g'])], keys.slice(0, 2), keys.slice(0, 1), keys.slice(0, 2)][level].map(k => other(k, from)), out = remake(from, m);
+  if (level < 3) { const wrong = [from, ...m.slice(1).map((_, i) => remake(from, [m[i]])), ...['c', 'k', 'g'].map(k => ({ ...out, ...other(k, out) }))].filter((d, i, a) => !same(d, out) && a.findIndex(e => same(d, e)) === i); return { from, m, out: null, choices: shuffle(r, [out, ...wrong.slice(0, 2)]), sol: out }; }
+  const i = int(r, 0, m.length - 1), sol = m[i], t = { from, m: m.map((x, j) => j === i ? null : x), out, sol }, list = [sol]; while (list.length < 3) { const x = other(list.length < 2 && !('g' in sol) ? Object.keys(sol)[0] : pick(r, ['c', 'k']), list.length < 2 ? out : from); if (!list.some(y => JSON.stringify(x) === JSON.stringify(y)) && !RIGHT.turn(t, x)) list.push(x); }
+  return { ...t, choices: shuffle(r, list) };
+}
+/** Formen zum Fangen: Zahl der Ecken und der rechten Winkel. */
+export const FORM = { circle: [0, 0], triangle: [3, 0], halfsquare: [3, 1], square: [4, 4], rectangle: [4, 4], rhombus: [4, 0], trapezoid: [4, 0], pentagon: [5, 0], hexagon: [6, 0] };
+export const suits = (w, k) => w.k ? k === w.k : w.n ? FORM[k][0] === w.n : FORM[k][1] > 0;
+/** Formen fangen. want: dieselbe Form k, n Ecken oder ein rechter Winkel. sol: Nummern der passenden Formen. */
+export function corners(level, r = Math.random) {
+  const all = [['circle', 'triangle', 'square'], ['circle', 'triangle', 'square', 'rectangle', 'hexagon'], ['triangle', 'halfsquare', 'square', 'rectangle', 'rhombus', 'circle'], Object.keys(FORM), Object.keys(FORM)][level], want = level < 2 ? { k: pick(r, ['circle', 'triangle', 'square']) } : level < 4 ? { n: pick(r, level > 2 ? [3, 4, 5, 6] : [3, 4]) } : { right: true };
+  const fit = k => suits(want, k), draw = (n, list) => Array.from({ length: n }, () => pick(r, list)), yes = all.filter(fit), no = all.filter(k => !fit(k)), list = shuffle(r, [...draw([2, 3, 3, 4, 4][level], yes), ...draw([3, 4, 5, 4, 5][level], no)]).map(k => ({ k, rot: level ? int(r, 0, 7) * 22.5 : 0, s: level ? pick(r, [.75, .88, 1]) : 1, c: int(r, 0, 5) }));
+  return { want, list, sol: list.flatMap((f, i) => fit(f.k) ? [i] : []) };
+}
+const ring = (n, k, from) => Array.from({ length: n }, (_, i) => { const a = (from + i * 360 / n) * Math.PI / 180; return [Math.cos(a) * k, Math.sin(a) * k]; });
+/** Figuren zum Falten als Ecken, Mitte 0,0, y nach unten. Dazu die Linien zur Auswahl in Grad. */
+const SHEETS = [
+  [{ p: [[-.55, -.7], [.55, -.7], [.95, .7], [-.95, .7]], w: [0, 90] }, { p: [[0, -.95], [.65, -.25], [0, .95], [-.65, -.25]], w: [0, 90] }, { p: [[0, -.95], [.8, -.2], [.8, .8], [-.8, .8], [-.8, -.2]], w: [0, 90] }],
+  [{ p: [[-.9, -.55], [.9, -.55], [.9, .55], [-.9, .55]], w: [0, 31, 90, 149] }, { p: [[0, -.95], [.6, 0], [0, .95], [-.6, 0]], w: [0, 45, 90, 135] }],
+  [{ p: ring(3, 1, -90), w: [0, 30, 60, 90, 120, 150] }, { p: ring(3, 1, 90), w: [0, 30, 60, 90, 120, 150] }],
+  [{ p: ring(4, 1, 45), w: [0, 22, 45, 68, 90, 112, 135, 158] }, { p: ring(4, 1, 0), w: [0, 22, 45, 68, 90, 112, 135, 158] }],
+  [{ p: ring(5, 1, -90), w: [0, 18, 36, 54, 90, 126, 144, 162] }, { p: ring(10, 1, -90).map(([x, y], i) => i % 2 ? [x * .5, y * .5] : [x, y]), w: [0, 18, 36, 54, 90, 126, 144, 162] }, { p: ring(6, 1, 0), w: [0, 15, 30, 60, 90, 105, 120, 150] }],
+];
+/** Liegt die Figur nach dem Falten an dieser Linie durch die Mitte genau auf sich selbst? */
+export const folds = (p, deg) => { const a = deg * Math.PI / 90, c = Math.cos(a), s = Math.sin(a); return p.every(([x, y]) => p.some(([u, v]) => Math.hypot(u - (x * c + y * s), v - (x * s - y * c)) < .01)); };
+/** Falten: alle Linien finden, an denen beide Hälften genau aufeinander liegen. */
+export function fold(level, r = Math.random) { const t = pick(r, SHEETS[level]); return { ...t, sol: t.w.filter(w => folds(t.p, w)) }; }
+
+/* ---------- Wasserinsel ---------- */
+/** Einheit, Stücke und wie viele davon die Lösung höchstens hat. Gerechnet wird in ganzen Zahlen, die Namen stehen in js/lake.js. */
+const MEASURE = {
+  jug: [[['l', [5, 2, 1], [1, 1, 1]]], [['half', [100, 50], [3, 3]]], [['ml', [1000, 500, 100], [2, 1, 3]]], [['quarter', [100, 50, 25], [2, 1, 1]]], [['litre', [1000, 500, 100], [2, 1, 3]], ['cup', [500, 100, 50], [1, 3, 1]]]],
+  weigh: [[['kg', [5, 2, 1], [1, 1, 1]]], [['kg', [10, 5, 1], [2, 1, 3]]], [['g', [500, 100, 50], [1, 3, 1]]], [['kilo', [1000, 500, 50], [2, 1, 3]]], [['kilos', [1000, 500, 100], [2, 1, 3]], ['tons', [1000, 500, 100], [2, 1, 3]]]],
+};
+const measure = (kind, level, r) => { const [unit, pieces, most] = pick(r, MEASURE[kind][level]); for (;;) { const sol = pieces.flatMap((v, i) => Array(int(r, 0, most[i])).fill(v)); if (sol.length > 1 && sol.length < 7 && new Set(sol).size > 1) return { n: sum(sol), unit, pieces, sol }; } };
+/** Krug bis zum Strich füllen. Jedes Stück aus `pieces` gibt es beliebig oft. */
+export const jug = (level, r = Math.random) => measure('jug', level, r);
+/** Waage ins Gleichgewicht bringen. sacks: Gewicht der Säcke auf der anderen Seite, auf Stufe 2 sind es zwei. */
+export function weigh(level, r = Math.random) { const t = measure('weigh', level, r), a = int(r, 1, t.n - 1); return { ...t, sacks: level === 1 ? [a, t.n - a] : [t.n] }; }
+/** Ein Handgriff mit den Krügen: fa und fb füllen, ea und eb leeren, ab und ba umgießen. */
+export function tip({ a, b }, [x, y], k) { const q = k === 'ab' ? Math.min(x, b - y) : k === 'ba' ? Math.min(y, a - x) : 0; return { fa: [a, y], fb: [x, b], ea: [0, y], eb: [x, 0], ab: [x - q, y + q], ba: [x + q, y - q] }[k]; }
+/** Kürzester Weg vom Stand s, bis in einem Krug genau z Liter sind. */
+export function pourWay(t, s = [0, 0]) { const todo = [[s, []]], seen = new Set([String(s)]); for (const [p, w] of todo) { if (p.includes(t.z)) return w; for (const k of ['fa', 'fb', 'ab', 'ba', 'ea', 'eb']) { const n = tip(t, p, k); if (!seen.has(String(n))) { seen.add(String(n)); todo.push([n, [...w, k]]); } } } return null; }
+/** Umfüllen: zwei Krüge ohne Striche mit a und b Litern, gesucht sind z Liter. Mit jeder Stufe braucht es mehr Handgriffe. */
+export function pour(level, r = Math.random) { const [a, b, z] = pick(r, [[[3, 2, 1], [5, 3, 2], [5, 4, 1], [7, 4, 3]], [[4, 3, 2], [5, 3, 1], [5, 4, 3], [7, 5, 3]], [[5, 3, 4], [7, 5, 4], [8, 5, 6]], [[7, 4, 5], [7, 3, 5], [7, 5, 1]], [[7, 5, 6], [8, 3, 4], [8, 5, 4]]][level]), t = { a, b, z }; return { ...t, sol: pourWay(t) }; }
+
 /** Stimmt die Antwort? Gerechnet wird nur aus der Aufgabe, nie aus `sol`. */
 export const RIGHT = {
   sort: (t, a) => a.length === t.items.length && a.every((i, j) => !!t.baskets[i] && fits(t.baskets[i], t.items[j])),
@@ -189,5 +242,10 @@ export const RIGHT = {
   scoop: (t, a) => a.length === t.n && (t.card ? a.every((v, i) => v === t.card[i]) : a.filter(v => v === t.c).length === t.k),
   nim: (t, a) => a.length % 2 === 1 && a.every(v => v >= 1 && v <= t.k) && sum(a) === t.n,
   dice: (t, a) => new Set(a).size === a.length && a.length === ways(t).length && a.every(k => (t.op === '×' ? k[0] * k[1] : Number(k[0]) + Number(k[1])) === t.n),
+  turn: (t, a) => same(remake(t.from, t.out ? t.m.map(x => x || a) : t.m), t.out || a), corners: (t, a) => t.list.every((f, i) => suits(t.want, f.k) === a.includes(i)),
+  /** a: gefundene Linien in Grad. Fertig ist es erst mit allen. */
+  fold: (t, a) => t.w.every(w => folds(t.p, w) === a.includes(w)),
+  jug: (t, a) => a.every(v => t.pieces.includes(v)) && sum(a) === t.n, weigh: (t, a) => a.every(v => t.pieces.includes(v)) && sum(a) === sum(t.sacks),
+  pour: (t, a) => a.reduce((s, k) => tip(t, s, k), [0, 0]).includes(t.z),
 };
-export const MAKE = { sort, glance, birds, knock, more, cubes, views, feed, check, memory, pairs, cargo, place, column, plan, order, rank, track, loop, route, scoop, nim, dice };
+export const MAKE = { sort, glance, birds, knock, more, cubes, views, feed, check, memory, pairs, cargo, place, column, plan, order, rank, track, loop, route, scoop, nim, dice, turn, corners, fold, jug, weigh, pour };

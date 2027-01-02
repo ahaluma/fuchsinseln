@@ -84,16 +84,16 @@ export const LANDS = [
   // Inseln für Vorschulkinder, von der Waldinsel aus.
   { id: 'b', first: 1, start: 'wood', look: 'wald', path: [
     // Igelinsel mit eigenen Spielen
-    { x: -859, y: 114, rx: 300, ry: 225, top: '#7fcf7a', trees: ['tree', 'tree2'], n: 4 }, // Strandinsel mit eigenen Spielen
-    { x: -1101, y: -468, rx: 255, ry: 185, top: '#f3e2a0', trees: ['palm'], n: 3 }, // Eisinsel mit eigenen Spielen
-    { x: -637, y: -865, rx: 230, ry: 165, top: '#f4fafd', trees: ['snowpine'], n: 3, small: LOOKS.schnee.small, wall: LOOKS.schnee.wall, rim: LOOKS.schnee.rim },
-    { x: -578, y: -335, rx: 215, ry: 150, top: '#6cc27a', trees: ['tree3', 'pine'] }],
+    { x: -916, y: 93, rx: 300, ry: 225, top: '#7fcf7a', trees: ['tree', 'tree2'], n: 4 }, // Strandinsel mit eigenen Spielen
+    { x: -1107, y: -524, rx: 255, ry: 185, top: '#f3e2a0', trees: ['palm'], n: 3 }, // Eisinsel mit eigenen Spielen
+    { x: -662, y: -859, rx: 230, ry: 165, top: '#f4fafd', trees: ['snowpine'], n: 3, small: LOOKS.schnee.small, wall: LOOKS.schnee.wall, rim: LOOKS.schnee.rim },
+    { x: -596, y: -369, rx: 242, ry: 178, top: '#cbb6ec', trees: ['tree3'], n: 3 }],
     more: [['b10', 'p-b1', 'p-b4'], ['b11', 'p-b2', 'p-b4'], ['b12', 'wood', 'p-b4']] },
   // Inseln für Grundschulkinder, von der Bauinsel aus. Die frühere Brücke b5 dazwischen gibt es nicht mehr, ihr Name bleibt frei.
   { id: 'b', first: 6, start: 'lern', look: 'wald', reward: 'balloon', path: [
     // Kisteninsel mit eigenen Spielen
-    { x: 615, y: -140, rx: 270, ry: 190, top: '#d9cf96', trees: ['tree3'], n: 3 }, // Bahninsel mit eigenen Spielen
-    { x: 1044, y: 243, rx: 240, ry: 175, top: '#9ed68f', trees: ['pine', 'tree3'], n: 3 }, { x: 1340, y: -193, rx: 255, ry: 175, top: '#b7a4e0', trees: ['tree3'], n: 3 }, { x: 1697, y: 185, rx: 215, ry: 150, top: '#4fb06c', trees: ['pine', 'tree'] }],
+    { x: 635, y: -200, rx: 270, ry: 190, top: '#d9cf96', trees: ['tree3'], n: 3 }, // Bahninsel mit eigenen Spielen
+    { x: 993, y: 228, rx: 240, ry: 175, top: '#9ed68f', trees: ['pine', 'tree3'], n: 3 }, { x: 1338, y: -214, rx: 255, ry: 175, top: '#b7a4e0', trees: ['tree3'], n: 3 }, { x: 1636, y: 265, rx: 280, ry: 200, top: '#8fdcc4', trees: ['tree2', 'palm'], n: 3 }],
     more: [['b13', 'p-b6', 'p-b8'], ['b14', 'p-b7', 'p-b9']] },
 ];
 

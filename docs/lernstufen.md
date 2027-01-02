@@ -57,6 +57,28 @@ Diese Zuordnung ist eine Einschätzung und kein geprüfter Lehrplan.
 | Mehr oder weniger | 1 | 2 | 3 | 4 | 4 | 5 | 5 | 5 | 5 |
 | Würfelhaus | 1 | 1 | 1 | 2 | 2 | 3 | 4 | 4 | 5 |
 | Ansichten | 1 | 1 | 1 | 2 | 2 | 3 | 4 | 4 | 5 |
+| Kaninchen füttern | 1 | 2 | 3 | 4 | 5 | 5 | 5 | 5 | 5 |
+| Stimmt das? | 1 | 2 | 3 | 4 | 5 | 5 | 5 | 5 | 5 |
+| Kartenpaare | 1 | 2 | 3 | 4 | 5 | 5 | 5 | 5 | 5 |
+| Gleiches Bild | 1 | 2 | 3 | 4 | 4 | 5 | 5 | 5 | 5 |
+| Kistenschiff | 1 | 1 | 1 | 2 | 3 | 5 | 5 | 5 | 5 |
+| Große Zahlen | 1 | 1 | 1 | 1 | 2 | 3 | 4 | 5 | 5 |
+| Schriftlich rechnen | 1 | 1 | 1 | 1 | 1 | 2 | 4 | 5 | 5 |
+| Strandplan | 1 | 2 | 3 | 4 | 4 | 5 | 5 | 5 | 5 |
+| Brettertreppe | 1 | 2 | 3 | 4 | 5 | 5 | 5 | 5 | 5 |
+| Der wievielte Frosch? | 1 | 2 | 3 | 4 | 4 | 5 | 5 | 5 | 5 |
+| Gleise nach Maß | 1 | 1 | 1 | 1 | 2 | 4 | 5 | 5 | 5 |
+| Rundkurs | 1 | 1 | 1 | 2 | 2 | 3 | 4 | 5 | 5 |
+| Weg zum Eisladen | 1 | 2 | 3 | 3 | 4 | 5 | 5 | 5 | 5 |
+| Eisbecher | 1 | 2 | 3 | 4 | 4 | 5 | 5 | 5 | 5 |
+| Perlen nehmen | 1 | 1 | 1 | 2 | 2 | 3 | 4 | 5 | 5 |
+| Zwei Würfel | 1 | 1 | 1 | 2 | 2 | 3 | 4 | 5 | 5 |
+| Dinge verwandeln | 1 | 2 | 3 | 4 | 4 | 5 | 5 | 5 | 5 |
+| Formen fangen | 1 | 2 | 3 | 3 | 4 | 5 | 5 | 5 | 5 |
+| Falten | 1 | 1 | 2 | 3 | 3 | 4 | 5 | 5 | 5 |
+| Krug | 1 | 1 | 1 | 1 | 2 | 3 | 4 | 5 | 5 |
+| Gewichte | 1 | 1 | 1 | 1 | 2 | 3 | 4 | 5 | 5 |
+| Umfüllen | 1 | 1 | 1 | 1 | 2 | 2 | 3 | 4 | 5 |
 
 Ohne Altersangabe beginnt eine neue Aufgabe etwas leichter als das, was das Kind bei anderen Aufgaben schon kann.
 
@@ -586,3 +608,63 @@ Nur auf der Krakeninsel. Ein Tipp auf einen Würfel zeigt das nächste Auge. Lee
 3. Alle Würfe mit Summe 6 oder 8
 4. Alle Würfe mit Summe 7
 5. Malaufgaben mit zwei Würfeln
+
+### Dinge verwandeln (`turn`)
+
+Nur auf der Spiegelinsel. Jede Maschine ändert Farbe, Form oder Größe. Das Kind sagt voraus, was herauskommt, ab Stufe 4 sucht es die fehlende Maschine.
+
+1. Die Farbe ändert sich
+2. Form oder Größe ändert sich
+3. Zwei Maschinen hintereinander
+4. Welche Maschine war es?
+5. Zwei Maschinen, eine ist unbekannt
+
+### Formen fangen (`corners`)
+
+Nur auf der Spiegelinsel. Das Kind tippt alle passenden Formen an. Punkte zeigen, wie viele noch fehlen. An einer falsch getippten Form leuchten die Ecken auf.
+
+1. Dieselbe Form finden
+2. Gedrehte Formen finden
+3. Formen mit 3 oder 4 Ecken
+4. Formen mit 3 bis 6 Ecken
+5. Formen mit rechtem Winkel
+
+### Falten (`fold`)
+
+Nur auf der Spiegelinsel. Das Kind tippt eine Linie an, und die Figur klappt dort um. Passen beide Hälften aufeinander, bleibt die Linie golden. Gesucht sind alle.
+
+1. Die eine Faltlinie finden
+2. Zwei Faltlinien finden
+3. Drei Faltlinien im Dreieck
+4. Vier Faltlinien im Quadrat
+5. Fünf oder sechs Faltlinien
+
+### Krug (`jug`)
+
+Nur auf der Wasserinsel. Das Kind gießt Becher dazu, bis das Wasser genau am Strich steht. Ist es zu viel, kommt der letzte Becher zurück. Höchstens zwölf Becher passen hinein, die Rücktaste nimmt einen weg.
+
+1. Ganze Liter
+2. Ganze und halbe Liter
+3. Liter und Milliliter
+4. Viertel, halbe und drei viertel Liter
+5. Liter mit Komma
+
+### Gewichte (`weigh`)
+
+Nur auf der Wasserinsel. Das Kind legt Gewichte auf, bis die Waage gerade steht. Sonst gilt dasselbe wie beim Krug.
+
+1. Kilogramm bis 8
+2. Zwei Säcke zusammen wiegen
+3. Gramm
+4. Kilogramm und Gramm
+5. Kilogramm und Tonnen mit Komma
+
+### Umfüllen (`pour`)
+
+Nur auf der Wasserinsel. Zwei Krüge ohne Striche lassen sich füllen, leeren und umgießen, bis in einem genau die gesuchte Menge ist. Die Stufe nennt den kürzesten Weg, aber jeder Weg zählt. Wer sehr lange probiert, bekommt Hilfe.
+
+1. Zwei Handgriffe
+2. Vier Handgriffe
+3. Sechs Handgriffe
+4. Acht Handgriffe
+5. Zehn Handgriffe
