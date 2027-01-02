@@ -5,7 +5,7 @@ Fuchsinseln ist ein offenes Insel-Abenteuer, in dem Mathematik das Werkzeug zum 
 ## Ziel und Zielgruppe
 
 - Das Spiel soll **zuerst Spaß machen** und dabei beim Mathelernen helfen.
-- Es richtet sich an Kinder von etwa 5 bis 12 Jahren. Im Profil lässt sich ein Alter von 4 bis 12 Jahren einstellen.
+- Es richtet sich an Kinder von etwa 4 bis 12 Jahren. Im Profil lässt sich genau dieses Alter einstellen.
 - Es läuft im Browser auf Android, iPhone und iPad. Nach dem ersten Laden braucht es kein Internet.
 - Im Spiel gibt es keinen erklärenden Text. Zu sehen sind nur Ziffern, Rechenzeichen und auf dem Startbild der Name des Spiels mit dem Untertitel „Mathe entdecken“ sowie der Name des Kindes. Texte für Erwachsene stehen im Elternbereich, auf Deutsch, Englisch und Nepali.
 
