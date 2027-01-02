@@ -91,4 +91,4 @@ Eine Brückenkette aus kleinen Inseln ist ein Eintrag in `LANDS` in `js/lands.js
 
     { id: 'w', start: 'i3', look: 'schnee', reward: 'tent', path: [{ x: 400, y: 80 }, { x: 800, y: -40 }] }
 
-`x` und `y` sind Abstände zur Startinsel. Verschiebt sich diese, wandert die ganze Landschaft mit. Ein neues Aussehen kommt in `LOOKS`. `npm test` prüft, dass sich nichts überdeckt und jede Brücke eine brauchbare Länge hat.
+`x` und `y` sind Abstände zur Startinsel. Mit `more` kommen Brücken für Rundwege dazu. Verschiebt sich diese, wandert die ganze Landschaft mit. Ein neues Aussehen kommt in `LOOKS`. `npm test` prüft, dass sich nichts überdeckt und jede Brücke eine brauchbare Länge hat.

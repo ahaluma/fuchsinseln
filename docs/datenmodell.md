@@ -74,7 +74,7 @@ Der ganze Spielstand liegt als ein JSON-Objekt in `localStorage` unter dem Schl�
 | `house` | 0 bis 5 | Höchste Stufe des Hauses, die das Kind schon gesehen hat |
 | `hut` | Zahl unter `house` oder `null` | Ausgesuchtes kleineres Haus. `null` bedeutet das größte |
 | `pos` | `{ x, y }` oder `null` | Letzter Standort. `null` bedeutet vor dem Haus |
-| `map` | 9 | Fassung der Weltkarte |
+| `map` | 10 | Fassung der Weltkarte |
 | `steps` | 4 | Fassung der Stufen |
 | `guests` | Objekt | Altes Feld aus der ersten Version, wird nicht mehr benutzt |
 
@@ -120,7 +120,7 @@ Das Beispiel ist gekürzt. Fehlende Felder ergänzt das Spiel beim Laden.
 | Erkennung | Was passiert |
 | --- | --- |
 | Eine Aufgabe fehlt in `skills` | Sie beginnt auf der Stufe, die zum Alter passt, ohne Alter auf 0 |
-| `map` ist nicht 9 | `pos` wird geleert, weil Inseln oder Felswände anders liegen. War `map` auch nicht 7 oder 8, wird dazu `broken` geleert |
+| `map` ist nicht 10 | `pos` wird geleert, weil Inseln oder Felswände anders liegen. War `map` auch nicht 7, 8 oder 9, wird dazu `broken` geleert |
 | `steps` ist nicht 2, 3 oder 4 | Die alte Brückenstufe wird umgerechnet. Bis 6 Jahre beginnt sie neu nach Alter |
 | `steps` ist nicht 3 oder 4 | Die Stufen von Waage und Zaubermaschine werden auf die Zählung mit den neuen Stufen umgerechnet |
 | `steps` ist nicht 4 | Die Stufe des Gartens wird mit `olderGarden()` umgerechnet. Wer bei gleichen Reihen war, beginnt etwas früher. Ein noch nicht gespielter Garten beginnt nach Alter |
@@ -176,6 +176,7 @@ Die Bereiche einer Insel berechnet `region()` aus dem, was Einschnitte und Wänd
 | `look` | Aussehen aus `LOOKS` |
 | `path` | Inseln der Reihe nach, als Abstand zur Startinsel |
 | `reward` | Geschenk für die letzte Brücke |
+| `more` | Zusätzliche Brücken zwischen diesen Inseln, je `[Name, Anfang, Ende]` |
 
 ### Tierfreunde (`FRIENDS` in `js/friends.js`)
 
@@ -207,7 +208,9 @@ Nach einem erfüllten Wunsch hat ein Freund nach vier weiteren gelösten Aufgabe
 | --- | --- |
 | `b0` | Die einzelne Brücke an der Heimatinsel |
 | `b1` bis `b4` | Brücken ab der Waldinsel |
-| `b6` bis `b9` | Brücken ab der Bauinsel. `b5` verband früher beide Teile und bleibt frei, `b9` ist neu |
+| `b6` bis `b9` | Brücken ab der Bauinsel. `b5` verband früher beide Teile und bleibt frei |
+| `b10` bis `b12` | Zusätzliche Brücken ab der Waldinsel, für Rundwege |
+| `b13`, `b14` | Zusätzliche Brücken ab der Bauinsel, für Rundwege |
 | `w0` bis `w6` | Hindernisse in der Wüste |
 | `n0` bis `n7` | Hindernisse im Schnee |
 | `r0` bis `r7` | Hindernisse im Regenwald |

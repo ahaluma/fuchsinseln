@@ -10,13 +10,22 @@ const edge = i => Array.from({ length: 90 }, (_, n) => { const a = n / 90 * Math
 const gap = (a, b) => { let d = Infinity; for (const [x, y] of edge(a)) for (const [X, Y] of edge(b)) d = Math.min(d, Math.hypot(x - X, y - Y)); return d; };
 test('Namen der Inseln und Brücken sind eindeutig, alte Brücken behalten ihren Namen, b5 bleibt frei', () => {
   const ids = built.flatMap(b => b.bridges.map(q => q.id)); assert.equal(new Set(ids).size, ids.length); assert.equal(Object.keys(byId).length, all.length);
-  assert.deepEqual(ids.filter(i => i[0] === 'b'), ['b0', 'b1', 'b2', 'b3', 'b4', 'b6', 'b7', 'b8', 'b9']);
+  assert.deepEqual(ids.filter(i => i[0] === 'b'), ['b0', 'b1', 'b2', 'b3', 'b4', 'b10', 'b11', 'b12', 'b6', 'b7', 'b8', 'b9', 'b13', 'b14']);
   for (const l of LANDS) assert.ok(LOOKS[l.look] && BASE.some(i => i.id === l.start));
 });
 test('Inseln überdecken sich nicht und Brücken haben eine brauchbare Länge', () => {
   for (let a = 0; a < all.length; a++) for (let b = a + 1; b < all.length; b++) assert.ok(gap(all[a], all[b]) > 55, `${all[a].id} ${all[b].id}`);
   for (const q of built.flatMap(b => b.bridges)) { const d = gap(byId[q.a], byId[q.b]); assert.ok(d < 215, `${q.id} ${d}`); }
   for (const i of all) assert.ok(i.x - i.rx * 1.1 > 0 && i.y - i.ry * 1.1 > 0 && i.x + i.rx * 1.1 < 8700 && i.y + i.ry * 1.1 + 62 < 4400, i.id);
+});
+test('Zusätzliche Brücken ergeben Rundwege, kreuzen sich nicht und führen über keine andere Insel', () => {
+  const rim = (i, to) => { const a = Math.atan2((to.y - i.y) / i.ry, (to.x - i.x) / i.rx), w = wob(i, a) * .95; return { x: i.x + Math.cos(a) * i.rx * w, y: i.y + Math.sin(a) * i.ry * w }; }, side = (a, b, c) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+  for (const { l, bridges } of built.filter(b => b.l.more)) {
+    const q = bridges.map(b => ({ ...b, p: rim(byId[b.a], byId[b.b]), q: rim(byId[b.b], byId[b.a]) })); assert.equal(new Set(q.map(b => [b.a, b.b].sort().join())).size, q.length);
+    for (const a of q) { for (const i of all) if (i.id !== a.a && i.id !== a.b) for (let t = 0; t <= 1; t += .1) assert.ok(!inside(i, a.p.x + (a.q.x - a.p.x) * t, a.p.y + (a.q.y - a.p.y) * t, 1.05), `${a.id} ${i.id}`); for (const b of q) if (a !== b) assert.ok(!(side(a.p, a.q, b.p) * side(a.p, a.q, b.q) < 0 && side(b.p, b.q, a.p) * side(b.p, b.q, a.q) < 0), `${a.id} ${b.id}`); }
+    // Fehlt eine zusätzliche oder eine umgangene Brücke, kommt der Fuchs trotzdem überall hin.
+    for (const [id] of l.more) { const seen = new Set([l.start]); for (const k of seen) for (const b of bridges) if (b.id !== id) { if (b.a === k) seen.add(b.b); if (b.b === k) seen.add(b.a); } assert.equal(seen.size, l.path.length + 1); }
+  }
 });
 test('eine Landschaft lässt sich an jede andere Insel hängen', () => {
   const from = { id: 'x', x: 1000, y: 1000 }, { isles, bridges } = bridgeLand({ id: 'q', start: 'x', look: 'schnee', reward: 'igloo', path: [{ x: 470, y: 130 }, { x: 910, y: 40 }] }, from);

@@ -93,7 +93,7 @@ let chairs = null; // Geräte, auf denen heute Tiere sitzen
 let today = null; // Besuch auf dem Spielplatz, bleibt bis der Fuchs die Insel verlässt
 /** Geschenke sind selten, deshalb gibt es diese früheren Kisten und Fässer nicht mehr. Ihre Namen bleiben frei, weil alte Spielstände sie kennen. */
 const NO_GIFT = ['c0', 'c1', 'c2', 'c3', 'f0', 'f2', 'f3', 'f4'];
-const CHESTS = [['i0', 10, 20], ['i1', -10, 25], ['i2', 20, 30], ['i3', 0, 20], ['i4', 0, 25]].map(([i, x, y], n) => ({ id: 'c' + n, x: isle[i].x + x, y: isle[i].y + y })).concat([[3180, 2520], [2950, 700], [1330, 1800], [2950, 1000], [300, 3200]].map(([x, y], n) => ({ id: 'f' + n, x, y, float: 1 })), ISLES.flatMap(i => i.region?.chests || [])).filter(c => !NO_GIFT.includes(c.id));
+const CHESTS = [['i0', 10, 20], ['i1', -10, 25], ['i2', 20, 30], ['i3', 0, 20], ['i4', 0, 25]].map(([i, x, y], n) => ({ id: 'c' + n, x: isle[i].x + x, y: isle[i].y + y })).concat([[3180, 2520], [3300, 520], [1330, 1800], [2950, 1000], [300, 3200]].map(([x, y], n) => ({ id: 'f' + n, x, y, float: 1 })), ISLES.flatMap(i => i.region?.chests || [])).filter(c => !NO_GIFT.includes(c.id));
 // Haus und Platz davor. Die Mitte der Heimatinsel bleibt frei für gesammelte Sachen, Bäume wachsen nur am Rand.
 const HOUSE = { x: isle.home.x, y: isle.home.y - 75 }, DOOR = { x: isle.home.x, y: isle.home.y + 85 };
 /** Steg am Südufer der Heimatinsel: Hier liegen neue Boote, und ein Tipp wechselt das Boot. */
@@ -105,8 +105,9 @@ const SUB = { x: 1400, y: 1950 };
 /** Halbe Breite und Höhe des Hauses je Stufe. Dahinter wäre Aufgestelltes nicht zu sehen. */
 const ROOM = [[100, 150], [165, 160], [200, 185], [220, 270], [285, 330], [285, 330]];
 const hidden = (n, x, y) => { const [w, h] = ROOM[n]; return Math.abs(x) < w && y > -75 - h && y < -45; };
+/** Vor den eigenen Spielen der Brückeninseln bleibt mehr Platz frei, damit kein Baum sie verdeckt. */
 const PLANTS = [];
-{ const r = rng(77), taken = [...BEDS.map(b => [b.x, b.y, 125]), ...SITES.flatMap(b => [[b.x, b.y - 10, b.clear], [b.x, b.y + 70, b.clear * .8]]), ...PALS.flatMap(b => [[b.x, b.y, 105], [b.x + 80, b.y + 45, 45]]), ...Object.values(PLAY).flatMap(b => b.clear.map(([x, y, d]) => [b.x + x, b.y + y, d])), ...CHESTS.map(b => [b.x, b.y, 65]), ...BRIDGES.flatMap(b => [[b.pi.x, b.pi.y + 30, 100], [b.qi.x, b.qi.y, 60], [(b.p.x + b.q.x) / 2, (b.p.y + b.q.y) / 2, 70]]), ...ISLES.flatMap(i => (i.region?.marks || []).map(m => [m.x, m.y, m.r])), ...Object.entries(GAMES).map(([id, [x, y]]) => [isle[id].x + x, isle[id].y + y + 30, 120]), [HOUSE.x, HOUSE.y - 15, 150], [DOOR.x, DOOR.y - 35, 110], [DOCK.x, DOCK.y, 90]];
+{ const r = rng(77), taken = [...BEDS.map(b => [b.x, b.y, 125]), ...SITES.flatMap(b => [[b.x, b.y - 10, b.clear], [b.x, b.y + 70, b.clear * .8], ...(b.own && isle[b.at].high ? [[b.x, b.y + 110, 120]] : [])]), ...PALS.flatMap(b => [[b.x, b.y, 105], [b.x + 80, b.y + 45, 45]]), ...Object.values(PLAY).flatMap(b => b.clear.map(([x, y, d]) => [b.x + x, b.y + y, d])), ...CHESTS.map(b => [b.x, b.y, 65]), ...BRIDGES.flatMap(b => [[b.pi.x, b.pi.y + 30, 100], [b.qi.x, b.qi.y, 60], [(b.p.x + b.q.x) / 2, (b.p.y + b.q.y) / 2, 70]]), ...ISLES.flatMap(i => (i.region?.marks || []).map(m => [m.x, m.y, m.r])), ...Object.entries(GAMES).map(([id, [x, y]]) => [isle[id].x + x, isle[id].y + y + 30, 120]), [HOUSE.x, HOUSE.y - 15, 150], [DOOR.x, DOOR.y - 35, 110], [DOCK.x, DOCK.y, 90]];
   for (const i of ISLES) for (const [kinds, n, gap] of [[i.trees, i.n, 58], [i.small || ['fl0', 'fl1', 'fl2', 'fl4', 'rock'], i.id === 'bay' ? 4 : Math.ceil(i.n * 1.1), 30]]) for (let k = 0, t = 0; k < n && t < 300; t++) {
     const a = r() * TAU, q = i.id === 'home' ? .66 + r() * .2 : Math.sqrt(r()) * .8, x = i.x + Math.cos(a) * i.rx * q, y = i.y + Math.sin(a) * i.ry * q;
     if (i.region?.gap(x, y, 34)) continue;

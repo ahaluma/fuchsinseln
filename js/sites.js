@@ -19,16 +19,16 @@ const AT = [
   ['bay', 'bay', 'bed', -260, 150], ['bay', 'bay', 'pond', -90, -230], ['bay', 'bay', 'tower', 110, -210], ['bay', 'bay', 'well', 250, 120],
   ['play', 'play', 'bed', 560, 165], ['play', 'play', 'pond', 330, 295], ['play', 'play', 'tower', -610, 115], ['play', 'play', 'well', 670, 35],
   // Eigene Spiele der Waldinsel und der Bauinsel
-  ['wood', 'wood', 'sort', -255, 98], ['wood', 'wood', 'glance', -145, -85], ['wood', 'wood', 'more', 130, -85], ['wood', 'wood', 'knock', -110, 110], ['wood', 'wood', 'birds', 125, 115],
+  ['wood', 'wood', 'sort', -255, 98], ['wood', 'wood', 'glance', -127, -76], ['wood', 'wood', 'more', 130, -85], ['wood', 'wood', 'knock', -110, 110], ['wood', 'wood', 'birds', 125, 115],
   ['lern', 'lern', 'cubes', -120, 15], ['lern', 'lern', 'views', 30, -60],
   // Igelinsel und Kisteninsel
-  ['wood', 'p-b1', 'feed', -165, -65], ['wood', 'p-b1', 'check', 75, -95], ['wood', 'p-b1', 'memory', -85, 110], ['wood', 'p-b1', 'pairs', 145, 90],
-  ['lern', 'p-b6', 'cargo', -135, -20], ['lern', 'p-b6', 'place', 140, -40], ['lern', 'p-b6', 'column', 15, 105],
+  ['wood', 'p-b1', 'feed', -163, -68], ['wood', 'p-b1', 'check', 45, -92], ['wood', 'p-b1', 'memory', -85, 110], ['wood', 'p-b1', 'pairs', 139, 91],
+  ['lern', 'p-b6', 'cargo', -131, -19], ['lern', 'p-b6', 'place', 136, -33], ['lern', 'p-b6', 'column', 12, 103],
   // Strandinsel und Bahninsel
-  ['wood', 'p-b2', 'plan', -115, -25], ['wood', 'p-b2', 'order', 110, -40], ['wood', 'p-b2', 'rank', 42, 95],
-  ['lern', 'p-b7', 'track', -95, -20], ['lern', 'p-b7', 'loop', 95, 45],
-  ['wood', 'p-b3', 'bed', -65, 10], ['wood', 'p-b3', 'well', 78, 15], ['wood', 'p-b4', 'pond', -78, 15], ['wood', 'p-b4', 'tower', 112, 5],
-  ['lern', 'p-b8', 'tower', -160, 15], ['lern', 'p-b8', 'well', -25, 45], ['lern', 'p-b8', 'bed', 125, 5], ['lern', 'p-b9', 'pond', 5, 5],
+  ['wood', 'p-b2', 'plan', -118, -30], ['wood', 'p-b2', 'order', 71, -56], ['wood', 'p-b2', 'rank', -2, 74],
+  ['lern', 'p-b7', 'track', -106, -11], ['lern', 'p-b7', 'loop', 96, 47],
+  ['wood', 'p-b3', 'bed', -70, -5], ['wood', 'p-b3', 'well', 79, 23], ['wood', 'p-b4', 'pond', -62, 15], ['wood', 'p-b4', 'tower', 91, -9],
+  ['lern', 'p-b8', 'tower', -133, 21], ['lern', 'p-b8', 'well', -5, -22], ['lern', 'p-b8', 'bed', 127, 9], ['lern', 'p-b9', 'pond', 5, -3],
   ['snow', 'snow', 'bed', -590, -185], ['snow', 'snow', 'well', -390, -275], ['desert', 'desert', 'bed', -430, 245], ['desert', 'desert', 'well', 590, -75],
   ['jungle', 'jungle', 'bed', -320, 0], ['jungle', 'jungle', 'well', -580, -150], ['dino', 'dino', 'bed', -460, -255], ['dino', 'dino', 'well', 460, -255],
   ['aussie', 'aussie', 'bed', 290, 215], ['aussie', 'aussie', 'well', -510, -195], ['savanna', 'savanna', 'bed', -480, -190], ['savanna', 'savanna', 'well', -530, 210],
