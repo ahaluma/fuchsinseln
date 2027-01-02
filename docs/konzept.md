@@ -15,8 +15,8 @@ Fuchsinseln ist ein offenes Insel-Abenteuer, in dem Mathematik das Werkzeug zum 
 2. **Fehler zeigen etwas.** Die Welt macht sichtbar, was nicht passt, und das Kind versucht es sofort noch einmal. Es gibt keine Leben und keine Strafen.
 3. **Keine Uhr.** Keine Aufgabe läuft gegen die Zeit.
 4. **Nichts geht verloren.** Geschenke, Freunde und Herzen bleiben. Eine kaputte Brücke ist eine neue Aufgabe und kein Verlust.
-5. **Die Welt ist offen.** Das Boot fährt von Anfang an zu jeder Insel. Nur innerhalb der Landschaften liegen Hindernisse im Weg.
-6. **Es wird langsam schwerer.** Jüngere Kinder beginnen im Zahlenraum 5, dann folgen 10, 20 und 100.
+5. **Die Welt ist offen.** Das Boot fährt von Anfang an zu jeder Insel. Nur innerhalb der Landschaften und zwischen den Brückeninseln liegen Hindernisse im Weg.
+6. **Es wird langsam schwerer.** Jüngere Kinder beginnen im Zahlenraum 5, dann folgen 10, 20 und 100. Ältere rechnen bis 1000, mit Brüchen und mit Komma, auf der Kisteninsel bis zu einer Million.
 7. **Jede Aufgabe ist lösbar.** Auch ein ungünstiger, aber angenommener Schritt führt nie in eine Sackgasse. Oft liegen mehr Teile bereit, als gebraucht werden.
 8. **Keine Werbung, keine Käufe, kein Konto.** Alle Daten bleiben auf dem Gerät.
 
@@ -80,23 +80,27 @@ Jede Stelle hat eine feste Gruppe von Aufgaben, die zu ihr passt. Innerhalb der 
 | Beet | Säen, Schmetterling |
 | Fluss und Schlucht | Brücke, Zugbrücke, Hüpfsteine, Muster, Zaubermaschine, Wasserwerk, Ballon und Taucher, Trommel, Schmetterling |
 | Felswand | Felsentor, Treppe, Formen, Uhrenturm |
-| Waldbrücken und Achterbahn | Brücke, Zugbrücke |
+| Brücken zwischen den Inseln und Achterbahn | Brücke, Zugbrücke |
 | Tierfreunde | Teilen, Marktstand, Fischfang, Glücksbeutel, Trommel |
 | Teich mit kleiner Brücke | Brücke, Zugbrücke, Hüpfsteine, Muster, Zaubermaschine, Ballon und Taucher |
 | Brunnen | Wasserwerk |
 | Turm mit Treppe, Tor, Fenster und Uhr | Treppe, Felsentor, Formen, Uhrenturm |
 | Plätze der eigenen Spiele auf Wald-, Igel-, Strand-, Eis-, Spiegel-, Bau-, Kisten-, Bahn-, Kraken- und Wasserinsel | Immer dasselbe eigene Spiel. Es wartet jederzeit und ändert nicht, was an anderen Orten dran ist |
 
-Kinder haben Lieblingsinseln und bleiben gern dort. Damit sie trotzdem alles üben, stehen **Bauwerke** an jedem Ort außer der Heimatinsel: Beete auch im Schnee und im Weltraum, Teiche, Brunnen und Türme auch im Garten und auf dem Spielplatz.
+Kinder haben Lieblingsinseln und bleiben gern dort. Damit sie trotzdem alles üben, stehen **Bauwerke** an jedem Ort außer der Heimatinsel: Beete auch im Schnee und im Weltraum, Brunnen in jeder Landschaft, Teiche und Türme im Garten, in der Tierbucht, auf dem Spielplatz und in den beiden Insellandschaften. Dort sind sie auf mehrere Inseln verteilt.
 
 - **Fester Teil der Insel:** Ein Bauwerk steht immer fertig da. Ein Tipp darauf macht dann nur ein wenig Freude, mit Schmetterlingen, Wasser oder Funken.
 - **Nur wenn es dran ist:** Gehört eine passende Aufgabe zu den dringendsten des Kindes, fehlt am Bauwerk etwas, und eine Sprechblase lädt ein. Höchstens drei rufen an einem Ort gleichzeitig. Nach der Aufgabe ist es wieder ganz.
 - **Was zählt:** Eine Aufgabe kommt eher, wenn das Kind in ihr weiter zurückliegt als in den anderen, wenn sie lange nicht dran war oder wenn eine gelernte Stufe wiederholt werden soll.
 - **Verlässliche Zeichen:** Die Sprechblase zeigt immer die Aufgabe, die wirklich kommt. Sie wechselt erst, wenn das Kind sie gelöst oder den Ort verlassen hat. Nebeneinander stehen möglichst verschiedene Zeichen.
-- **Nie ausgespielt:** An fast jedem Ort ruft immer mindestens ein Bauwerk. Ist sonst alles gelöst, geht dort nach etwa zwölf ruhigen Sekunden etwas kaputt.
+- **Nie ausgespielt:** An fast jedem Ort ruft immer mindestens ein Bauwerk. Die eigenen Inselspiele warten sogar immer alle. Ist sonst alles gelöst, geht dort nach etwa zwölf ruhigen Sekunden etwas kaputt.
 - **Ausnahmen:** Die Wippe bleibt eine Waage, und die allererste Aufgabe ist immer eine Brücke. Auf der Heimatinsel gibt es außer der Brücke zum Nachbarn keine Aufgaben.
 
 ## Aufgaben
+
+Es gibt 18 Arten von Aufgaben, die überall vorkommen, und 29 eigene Spiele auf den zehn Inseln der beiden Insellandschaften.
+
+### Überall
 
 | Aufgabe | Was das Kind tut | Was es übt |
 | --- | --- | --- |
@@ -120,6 +124,45 @@ Kinder haben Lieblingsinseln und bleiben gern dort. Damit sie trotzdem alles üb
 | Formen | Den Stein finden, der das Loch im Weg füllt, später mehrere zusammen | Formen vergleichen, drehen und zusammensetzen |
 | Trommel | Schläge nachtrommeln oder ihre Zahl wählen | Zählen, gleiche Gruppen |
 
+### Eigene Spiele der Vorschulinseln
+
+| Insel | Spiel | Was das Kind tut | Was es übt |
+| --- | --- | --- | --- |
+| Waldinsel | Sortieren | Dinge in den passenden Korb legen | Merkmale vergleichen |
+| Waldinsel | Glühwürmchen | Kurz hinschauen und die Menge wählen | Mengen auf einen Blick |
+| Waldinsel | Vogelbaum | Zusehen, wie Vögel kommen und wegfliegen, dann die Zahl wählen | Plus und minus als Geschichte |
+| Waldinsel | Specht | Klopfen zählen | Zählen mit den Ohren |
+| Waldinsel | Mehr oder weniger | Zwei Mengen vergleichen | Vergleichen, gleich viel trotz anderer Lage |
+| Igelinsel | Kaninchen füttern | Jedem Kaninchen eine Möhre holen | Eins zu eins zuordnen, ergänzen bis 10 |
+| Igelinsel | Stimmt das? | Nachsehen, ob der Igel richtig gezählt hat, und es verbessern | Prüfen |
+| Igelinsel | Kartenpaare | Abwechselnd mit dem Igel Karten aufdecken | Merken, Zahl und Menge |
+| Igelinsel | Gleiches Bild | Das eine Bild finden, das auf beiden Scheiben ist | Genau hinsehen |
+| Strandinsel | Strandplan | Strandsachen nach einem Plan legen | Lage im Raum |
+| Strandinsel | Brettertreppe | Bretter der Größe nach antippen | Ordnen |
+| Strandinsel | Der wievielte Frosch? | Den Frosch am gesuchten Platz ab der Fahne antippen | Ordnungszahlen |
+| Eisinsel | Weg zum Eisladen | Einen Weg aus Pfeilen legen | Planen, rechts und links |
+| Eisinsel | Eisbecher | Kugeln nach der Karte stapeln | Reihenfolge, Merken, Teil und Ganzes |
+| Spiegelinsel | Dinge verwandeln | Voraussagen, was die Maschine ändert | Regeln erkennen |
+| Spiegelinsel | Formen fangen | Alle passenden Formen antippen | Ecken und rechte Winkel |
+| Spiegelinsel | Falten | Linien antippen, an denen die Figur umklappt | Symmetrieachsen |
+
+### Eigene Spiele der Grundschulinseln
+
+| Insel | Spiel | Was das Kind tut | Was es übt |
+| --- | --- | --- | --- |
+| Bauinsel | Würfelhaus | Ein Haus nach Bild oder Zahlenplan bauen | Räumliches Vorstellen |
+| Bauinsel | Ansichten | Den Umriss wählen, den der Fuchs sieht | Blickrichtungen |
+| Kisteninsel | Kistenschiff | Paletten und Kisten laden und herausgeben | Zehner und Einer, Übertrag |
+| Kisteninsel | Große Zahlen | Container zu einer Zahl zusammensetzen | Stellenwerte bis zu einer Million, Runden |
+| Kisteninsel | Schriftlich rechnen | Ziffern von den Einern an eintippen | Schriftlich plus, minus und mal |
+| Bahninsel | Gleise nach Maß | Schienen legen, bis die Strecke genau passt | Längen messen und umrechnen |
+| Bahninsel | Rundkurs | Aus einer festen Zahl von Schienen ein Rechteck legen | Umfang und Fläche |
+| Krakeninsel | Perlen nehmen | Abwechselnd mit dem Kraken Perlen nehmen | Vorausdenken, Gewinnstrategie |
+| Krakeninsel | Zwei Würfel | Alle Würfe für eine Zahl finden | Kombinieren, Plus und Einmaleins |
+| Wasserinsel | Krug | Becher eingießen, bis das Wasser am Strich steht | Liter und Milliliter |
+| Wasserinsel | Gewichte | Gewichte auflegen, bis die Waage gerade steht | Gramm, Kilogramm und Tonnen |
+| Wasserinsel | Umfüllen | Mit zwei Krügen ohne Striche abmessen | Planen, plus und minus |
+
 Die einzelnen Stufen stehen unter [Lernstufen](lernstufen.md).
 
 ## Was zum Weiterspielen einlädt
@@ -131,18 +174,18 @@ Die einzelnen Stufen stehen unter [Lernstufen](lernstufen.md).
 - **Spielplatz:** Eine große Insel mit elf Geräten, vor allem zum Spaß. Bei jedem Besuch sind drei bis acht zufällige Tiere da, einige sitzen schon auf den Geräten. Zwei stehen auf der Wiese und haben abwechselnd einen Wunsch. Sterne und Geschenke gibt es nur für Aufgaben, nicht für Fahrten.
 - **Achterbahn:** Zuerst fehlt ein Stück Schiene, dafür löst das Kind eine Aufgabe. Danach fährt es mit bis zu drei Tierfreunden, so oft es möchte. Unterwegs lassen sich zehn Ballons antippen. Aus jedem kommt seine Zahl in der Reihenfolge des Platzens, von 1 bis 10. Verpasste Ballons schaden nicht. Nach acht gelösten Aufgaben fehlt wieder ein Stück.
 - **Unterwasserstation:** Das U-Boot fährt für jedes Kind, ohne Bedingung. Beim Tauchen zieht das Boot an den Tiefen 1 bis 5 vorbei, beim Auftauchen rückwärts. Unten schwimmt der Fuchs, hilft an zwei Teilen und trifft den Kraken. Läuft alles, leuchtet die Kuppel, und ein Wal kommt vorbei. Fische und die Muschel lassen sich antippen, das bringt keine Belohnung. Nach sechs gelösten Aufgaben braucht ein Teil wieder Hilfe.
-- **Raumstation und Mars:** Die Rakete steht wie das erste Boot jedem Kind von Anfang an zur Verfügung. Ein Tipp darauf zeigt beide Ziele, dann folgt der Countdown 3, 2, 1. Auf dem Mars gibt es drei Teile und den Marsfreund, auf der Raumstation: Dort schwebt der Fuchs, repariert zwei Teile und trifft den Roboter. Es gibt keine neuen Aufgabenarten. Nach sechs gelösten Aufgaben braucht ein Teil wieder Hilfe, und auch dann, wenn dort eine Weile nichts mehr zu tun ist. Das gilt für alle drei Stationen, auch unter Wasser.
+- **Raumstation und Mars:** Die Rakete steht wie das erste Boot jedem Kind von Anfang an zur Verfügung. Ein Tipp darauf zeigt beide Ziele, dann folgt der Countdown 3, 2, 1. Auf dem Mars gibt es drei Teile und den Marsfreund. Auf der Raumstation schwebt der Fuchs, repariert zwei Teile und trifft den Roboter. Es gibt keine neuen Aufgabenarten. Nach sechs gelösten Aufgaben braucht ein Teil wieder Hilfe, und auch dann, wenn dort eine Weile nichts mehr zu tun ist. Das gilt für alle drei Stationen, auch unter Wasser.
 - **Sterne:** Jede gelöste Aufgabe bringt einen Stern, egal wie viele Versuche es waren. Zehn Sterne sind ein Sternbild am Nachthimmel. Sterne werden nie ausgegeben oder abgezogen.
 - **Fahrzeuge:** 15 Fahrzeuge warten nacheinander als Geschenk am Steg. Das erste kommt mit 50 Sternen, das zweite mit 150, danach alle 100 Sterne eines, das letzte mit 1450. Die Reihe ist Motorboot, Dampfer, Piratenschiff, Segelboot, Wasserflugzeug, Schwimmauto, Kreuzfahrtschiff, Hubschrauber, Feuerwehrboot, Zeppelin, Luftkissenboot, Düsenflugzeug, Raumgleiter, Mondfähre und Sternenschiff. Was fliegt, schwebt über dem Wasser. Spätere sind meist etwas schneller. Ein Tipp am Steg öffnet den Hafen, dort sucht das Kind eines aus. Fehlende sind Schatten, beim nächsten steht die Zahl der Sterne.
 - **Größere Abstände:** Bis Version 47 waren die Abstände kleiner. Wer dadurch schon mehr hat, behält alles und wartet auf das nächste.
 - **Haus:** Mit 100, 200, 400 und 700 Sternen wächst das Haus von selbst bis zum Schloss, mit 1000 bekommt das Schloss goldene Dächer. Ein Tipp auf das Haus zeigt alle Stufen, und das Kind kann jederzeit ein schon erreichtes Haus aufstellen. Wächst das Haus, steht zuerst das neue da. Aufgestelltes, das dahinter verschwinden würde, rückt zur Seite.
-- **Geschenke:** Geschenke sind selten, damit sie etwas Besonderes bleiben. Jede Aufgabe bringt einen Stern, erst jeder fünfte Stern ein Geschenk. Dazu kommen das Andenken jedes neuen Tierfreundes, das Geschenk für die letzte Waldbrücke und fünf Truhen und Fässer in der ganzen Welt. Jeden Gegenstand gibt es genau einmal. Die ersten fünf Geschenke sind neu. Danach wechseln sich ein neuer Gegenstand und ein Schritt für einen vorhandenen ab. Ist alles gesammelt und prächtig, gibt es Sterne.
+- **Geschenke:** Geschenke sind selten, damit sie etwas Besonderes bleiben. Jede Aufgabe bringt einen Stern, erst jeder fünfte Stern ein Geschenk. Dazu kommen das Andenken jedes neuen Tierfreundes, der Heißluftballon für die Brücke zur Wasserinsel und fünf Truhen und Fässer in der ganzen Welt. Jeden Gegenstand gibt es genau einmal. Die ersten fünf Geschenke sind neu. Danach wechseln sich ein neuer Gegenstand und ein Schritt für einen vorhandenen ab. Ist alles gesammelt und prächtig, gibt es Sterne.
 - **Schönere Gegenstände:** Verdient das Kind einen Gegenstand noch einmal, füllt sich ein Feld in seinem Zehnerfeld. Beim 5. Mal wird er schöner, beim 10. Mal prächtig. Das Spiel lässt immer nur einen Gegenstand wachsen, das Kind muss nichts auswählen. Kleidung wächst nicht.
 - **Seltenes:** Sieben Sachen, zum Beispiel Vulkan, Kristalle und Karussell, stecken in einem goldenen Paket. Spätestens jedes fünfte Geschenk ist so ein Paket, bis das Kind alle sieben hat.
 - **Schmücken:** Geschenke lassen sich auf der Heimatinsel frei aufstellen. Der blaue Knopf zeigt die ganze Insel auf einmal, auch beim Aufstellen. Dabei gibt es keine Aufgabe.
 - **Kleiderschrank:** Siebzehn Geschenke sind Kleidung für Kopf, Augen, Hals und Füße, dazu kommen fünf Schals von Anfang an. An jeder Stelle trägt der Fuchs höchstens eine Sache. Alle Kinder bekommen dieselbe Auswahl, das Profil fragt nicht nach dem Geschlecht.
 - **Üben mit Abstand:** Dieselbe Aufgabe kommt nicht gleich wieder, und gelernte Stufen kehren nach 2, 5 und 10 Tagen kurz zurück. Mehr dazu unter [Lernstufen](lernstufen.md).
-- **Reparaturen:** Ab drei gelösten Hindernissen geht ab und zu eines kaputt, im Wald durch einen Delfin, in den großen Landschaften durch einen Wirbelwind. Es ist immer höchstens eines, nie das direkt beim Fuchs, und Felsentore bleiben offen.
+- **Reparaturen:** Ab drei gelösten Hindernissen geht ab und zu eines kaputt, an den Brücken zwischen den Inseln durch einen Delfin, in den großen Landschaften durch einen Wirbelwind. Es ist immer höchstens eines, nie das direkt beim Fuchs, und Felsentore bleiben offen.
 
 ## Grundlage aus der Recherche
 
@@ -157,4 +200,4 @@ Die einzelnen Stufen stehen unter [Lernstufen](lernstufen.md).
 
 ## Noch nicht enthalten
 
-Alle bisher besprochenen Aufgabenarten sind gebaut.
+Alle bisher besprochenen Aufgabenarten und alle zehn Inseln mit eigenen Spielen sind gebaut. Spiele aus Fuchshafen, die es in Fuchsinseln in ähnlicher Form schon gab, sind mit Absicht nicht dabei, zum Beispiel Markt, Uhr und Beete.

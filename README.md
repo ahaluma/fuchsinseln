@@ -1,6 +1,6 @@
 # Fuchsinseln: Mathe entdecken
 
-Ein Mathe-Abenteuer für Kinder von etwa 4 bis 12 Jahren. Ein Fuchs erkundet eine offene Inselwelt. Das Kind baut Brücken, legt Blumenbeete an und verteilt Kirschen gerecht. Im Spiel gibt es keinen erklärenden Text, keine Werbung, kein Konto und keine Uhr.
+Ein Mathe-Abenteuer für Kinder von etwa 4 bis 12 Jahren. Ein Fuchs erkundet eine offene Inselwelt. Das Kind baut Brücken, legt Blumenbeete an und verteilt Kirschen gerecht. Zwei Landschaften aus je fünf Inseln haben eigene Spiele: eine für Vorschulkinder ab der Waldinsel, eine für Grundschulkinder ab der Bauinsel. Im Spiel gibt es keinen erklärenden Text, keine Werbung, kein Konto und keine Uhr.
 
 Im Internet: <https://fuchsinseln.ahaluma.org>
 
@@ -93,6 +93,10 @@ Eine Landschaft wie die Wüste ist eine Insel in `BASE` und ein Eintrag in `REGI
 
 Eine Brückenkette aus kleinen Inseln ist ein Eintrag in `LANDS` in `js/lands.js`. Sie kann von jeder Insel ausgehen, die das Boot erreicht:
 
-    { id: 'w', start: 'i3', look: 'schnee', reward: 'tent', path: [{ x: 400, y: 80 }, { x: 800, y: -40 }] }
+    { id: 'k', start: 'i3', look: 'schnee', reward: 'tent', path: [{ x: 400, y: 80 }, { x: 800, y: -40 }] }
 
-`x` und `y` sind Abstände zur Startinsel. Mit `more` kommen Brücken für Rundwege dazu. Verschiebt sich diese, wandert die ganze Landschaft mit. Ein neues Aussehen kommt in `LOOKS`. `npm test` prüft, dass sich nichts überdeckt und jede Brücke eine brauchbare Länge hat.
+`x` und `y` sind Abstände zur Startinsel. Verschiebt sich die Startinsel, wandert die ganze Landschaft mit. Mit `more` kommen Brücken für Rundwege dazu, zum Beispiel `more: [['k2', 'i3', 'p-k1']]`. Die Brückeninseln heißen wie ihre Brücke mit `p-` davor. Die `id` darf noch nicht vergeben sein, siehe [Namen im Spielstand](docs/datenmodell.md#namen-im-spielstand). Ein neues Aussehen kommt in `LOOKS`. `npm test` prüft, dass sich nichts überdeckt und jede Brücke eine brauchbare Länge hat.
+
+## Neues Inselspiel
+
+Die Spiele der zehn Inseln stehen in `ISLE` in `js/math.js`, ihre Aufgaben und Prüfer in `js/isletasks.js`. Welche Dateien ein neues Spiel braucht, steht unter [Erweitern](docs/technik.md#erweitern).

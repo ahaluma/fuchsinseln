@@ -1,6 +1,6 @@
 # Lernstufen
 
-Jede Art von Aufgabe hat eine eigene Stufe. Ein Kind kann bei den Brücken weit sein und beim Spiegeln am Anfang stehen. Die Regeln stehen in `js/math.js`, die Aufgaben für Muster und Formen in `js/forms.js`, die Namen der Stufen in `js/i18n.js`.
+Jede Art von Aufgabe hat eine eigene Stufe. Ein Kind kann bei den Brücken weit sein und beim Spiegeln am Anfang stehen. Die Regeln stehen in `js/math.js`, die Aufgaben für Muster und Formen in `js/forms.js`, die der eigenen Inselspiele in `js/isletasks.js`, die Namen der Stufen in `js/i18n.js`.
 
 Hier und im Elternbereich beginnen die Stufen bei 1. Im Code und im Spielstand beginnt die Zählung bei 0, Stufe 1 ist dort also `l: 0`.
 
@@ -85,6 +85,8 @@ Ohne Altersangabe beginnt eine neue Aufgabe etwas leichter als das, was das Kind
 Brücke, Waage, Zugbrücke und Zaubermaschine enden mit Kommastufen. Kein Alter beginnt dort, sie sind Spielraum nach oben. Gerechnet wird in ganzen Zehnteln oder Hundertsteln (`unit`), damit nichts gerundet wird.
 
 ## Alle Stufen
+
+Zuerst kommen die 18 Arten, die überall vorkommen. Ab [Sortieren](#sortieren-sort) folgen die 29 eigenen Spiele der Inseln. Jedes davon hat fünf Stufen, steigt und fällt nach denselben Regeln und wartet immer auf seiner Insel.
 
 Die Wippe auf dem Spielplatz nutzt die Stufe der Waage.
 

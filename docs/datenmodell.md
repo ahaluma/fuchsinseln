@@ -84,7 +84,22 @@ Spielen Eltern selbst, legt `guest()` in `js/store.js` einen Stand nach dem Alte
 
 ### Stand je Aufgabe (`skills[kind]`)
 
-`kind` ist `bridge`, `garden`, `animals`, `steps`, `gate`, `lift`, `magic`, `wings`, `drum`, `stairs`, `pattern`, `shapes`, `market`, `water`, `dive`, `clock`, `chart` oder `luck`.
+`kind` ist `bridge`, `garden`, `animals`, `steps`, `gate`, `lift`, `magic`, `wings`, `drum`, `stairs`, `pattern`, `shapes`, `market`, `water`, `dive`, `clock`, `chart` oder `luck`. Dazu kommen die eigenen Inselspiele aus `ISLE` in `js/math.js`:
+
+| Insel | `kind` |
+| --- | --- |
+| Waldinsel | `sort`, `glance`, `birds`, `knock`, `more` |
+| Igelinsel | `feed`, `check`, `memory`, `pairs` |
+| Strandinsel | `plan`, `order`, `rank` |
+| Eisinsel | `route`, `scoop` |
+| Spiegelinsel | `turn`, `corners`, `fold` |
+| Bauinsel | `cubes`, `views` |
+| Kisteninsel | `cargo`, `place`, `column` |
+| Bahninsel | `track`, `loop` |
+| Krakeninsel | `nim`, `dice` |
+| Wasserinsel | `jug`, `weigh`, `pour` |
+
+Eigene Inselspiele stehen nie in `jobs`, `made` oder `trail`, weil sie immer warten und nicht beeinflussen, was anderswo dran ist.
 
 | Feld | Bedeutung |
 | --- | --- |
@@ -154,7 +169,7 @@ Eltern können alle drei Plätze übertragen. Der Code ist der Spielstand als JS
 
 | Feld | Bedeutung |
 | --- | --- |
-| `id` | Kürzel, Anfang der Namen im Spielstand: `w` Wüste, `n` Schnee, `r` Regenwald |
+| `id` | Kürzel, Anfang der Namen im Spielstand: `w` Wüste, `n` Schnee, `r` Regenwald, `j` Dinosaurierinsel, `a` Australien, `s` Savanne, `h` Nepal |
 | `isle` | Insel aus `BASE` |
 | `look` | Aussehen aus `LOOKS` |
 | `landing` | Seite, an der das Boot anlegt, `west` oder `east` |
@@ -165,7 +180,7 @@ Eltern können alle drei Plätze übertragen. Der Code ist der Spielstand als JS
 
 Die Bereiche einer Insel berechnet `region()` aus dem, was Einschnitte und Wände trennen. Sie stehen nicht im Spielstand und dürfen sich ändern, die `id` eines Hindernisses nicht. `x` zählt vom Anleger ins Landesinnere, alle Maße gehen von der Inselmitte aus.
 
-`by` ist die Art der Aufgabe, die dort zu Hause ist. Welche wirklich wartet, wählt `kindAt()` in `js/next.js` aus der Gruppe der Stelle (`GROUPS`): `river` für Einschnitte, `wall` für Felswände. Möglich sind `bridge`, `steps`, `gate`, `lift`, `magic`, `wings`, `drum`, `stairs`, `pattern` oder `shapes`. `gate`, `stairs` und `shapes` stehen an einer Wand, die anderen in einem Einschnitt. Eine andere Aufgabe übernimmt ihr eigenes Aussehen nur, wenn sie zur selben Gruppe gehört. In der Waldkette bleibt es immer eine Brücke.
+`by` ist die Art der Aufgabe, die dort zu Hause ist. Welche wirklich wartet, wählt `kindAt()` in `js/next.js` aus der Gruppe der Stelle (`GROUPS`): `river` für Einschnitte, `wall` für Felswände. Möglich sind `bridge`, `steps`, `gate`, `lift`, `magic`, `wings`, `drum`, `stairs`, `pattern` oder `shapes`. `gate`, `stairs` und `shapes` stehen an einer Wand, die anderen in einem Einschnitt. Eine andere Aufgabe übernimmt ihr eigenes Aussehen nur, wenn sie zur selben Gruppe gehört. Zwischen den Inseln der Brückenketten (`span`) kommen nur `bridge` und `lift` vor.
 
 ### Brückenketten (`LANDS` in `js/lands.js`)
 
@@ -174,9 +189,16 @@ Die Bereiche einer Insel berechnet `region()` aus dem, was Einschnitte und Wänd
 | `id`, `first` | Zusammen der Name der ersten Brücke, zum Beispiel `b1` |
 | `start` | Insel, von der die Kette ausgeht |
 | `look` | Aussehen aus `LOOKS` |
-| `path` | Inseln der Reihe nach, als Abstand zur Startinsel |
+| `path` | Inseln der Reihe nach, als Abstand zur Startinsel, auf Wunsch mit Größe, Farben und Pflanzen wie in `BASE`. Jede heißt wie ihre Brücke mit `p-` davor, zum Beispiel `p-b1` |
 | `reward` | Geschenk für die letzte Brücke |
 | `more` | Zusätzliche Brücken zwischen diesen Inseln, je `[Name, Anfang, Ende]` |
+
+Die Inseln der beiden Insellandschaften:
+
+| Landschaft | Inseln | Zusätzliche Brücken |
+| --- | --- | --- |
+| Vorschule, `start: 'wood'` | `wood` Waldinsel, `p-b1` Igelinsel, `p-b2` Strandinsel, `p-b3` Eisinsel, `p-b4` Spiegelinsel | `b10` Igel und Spiegel, `b11` Strand und Spiegel, `b12` Wald und Spiegel |
+| Grundschule, `start: 'lern'` | `lern` Bauinsel, `p-b6` Kisteninsel, `p-b7` Bahninsel, `p-b8` Krakeninsel, `p-b9` Wasserinsel | `b13` Kisten und Kraken, `b14` Bahn und Wasser |
 
 ### Tierfreunde (`FRIENDS` in `js/friends.js`)
 
@@ -214,21 +236,31 @@ Nach einem erfüllten Wunsch hat ein Freund nach vier weiteren gelösten Aufgabe
 | `w0` bis `w6` | Hindernisse in der Wüste |
 | `n0` bis `n7` | Hindernisse im Schnee |
 | `r0` bis `r7` | Hindernisse im Regenwald |
+| `j0` bis `j7` | Hindernisse auf der Dinosaurierinsel |
+| `a0` bis `a6` | Hindernisse in Australien |
+| `s0` bis `s7` | Hindernisse in der Savanne |
+| `h0` bis `h7` | Hindernisse in Nepal |
 | `d0` bis `d5` | Beete |
 | `c0` bis `c4`, `f0` bis `f4` | Truhen auf kleinen Inseln, Fässer im Meer |
 | `w-c0`, `n-c0`, `n-c1`, `r-c0`, `r-c1` | Truhen in den großen Landschaften |
 
 Von den Truhen und Fässern gibt es nur noch fünf, `NO_GIFT` in `js/world.js` und die Einträge `chests` legen fest, welche. Die übrigen Namen stehen noch in alten Spielständen.
 
-Neue Namen dürfen keinen dieser Namen wiederverwenden. Auch der Anfang `s` ist vergeben: So hießen die Brücken der früheren Schneeinseln, und sie stehen noch in alten Spielständen.
+Neue Namen dürfen keinen dieser Namen wiederverwenden. Der Anfang `s` ist doppelt belegt: So hießen die Brücken der früheren Schneeinseln, heute gehört er zur Savanne. In sehr alten Spielständen können dort deshalb einzelne Hindernisse schon gelöst sein.
 
 ### Raumstation (`js/space.js`)
 
 | Name | Bedeutung |
 | --- | --- |
 | `PARTS` | Teile der Station und ihre Aufgabe: `panel` mit `shapes`, `tower` mit `stairs`, je mit ihrer Gruppe aus `js/next.js` |
-| `AGAIN` | Nach so vielen gelösten Aufgaben braucht ein Teil wieder Hilfe, derzeit 6. Steht in `js/station.js` und gilt für beide Stationen |
+| `AGAIN` | Nach so vielen gelösten Aufgaben braucht ein Teil wieder Hilfe, derzeit 6. Steht in `js/station.js` und gilt für alle drei Stationen |
 | `canFly()` | Fliegen geht nur mit `rocket` in `bag` |
+
+### Mars (`js/mars.js`)
+
+| Name | Bedeutung |
+| --- | --- |
+| `PARTS` | Teile und ihre Aufgabe: `rover` mit `steps`, `dome` mit `garden`, `dish` mit `wings`, je mit ihrer Gruppe aus `js/next.js` |
 
 ### Unterwasserstation (`js/sea.js`)
 
@@ -248,5 +280,5 @@ Neue Namen dürfen keinen dieser Namen wiederverwenden. Auch der Anfang `s` ist 
 
 - Name, Alter und Fortschritt bleiben auf dem Gerät. Das Spiel schickt sie nirgendwohin.
 - Es gibt kein Konto, keine Werbung, keine Statistik und keine fremden Skripte oder Schriften.
-- Beim Laden des Spiels sieht der Webserver wie bei jeder Webseite die Anfrage, hier GitHub Pages.
+- Beim Laden des Spiels sieht der Webserver wie bei jeder Webseite die Anfrage, hier Cloudflare.
 - Eltern können jeden Platz einzeln löschen.

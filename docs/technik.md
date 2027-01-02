@@ -19,7 +19,9 @@ flowchart LR
   space --> station[station.js<br>Schweben, Reparieren, Freund]
   sea --> station
   station --> tasks
-  world --> tasks[tasks.js mit<br>puzzles, obstacles,<br>machines, jungle,<br>stairs, shapes, market, water, dive, clock, chart, luck,<br>grove, build]
+  world --> tasks[tasks.js mit<br>puzzles, obstacles,<br>machines, jungle,<br>stairs, shapes, market, water, dive, clock, chart, luck]
+  tasks --> isles[Eigene Inselspiele:<br>grove, hedge, shore, ice, mirror,<br>build, pier, rail, reef, lake]
+  isles --> isletasks[isletasks.js<br>Aufgaben und Prüfer]
   world --> lands[lands.js<br>Inseln und Landschaften]
   world --> friends[friends.js<br>Tierfreunde]
   world --> next[next.js<br>Was ist als Nächstes dran?]
@@ -48,9 +50,10 @@ Das Bild zeigt die wichtigsten Verbindungen, nicht jeden Import. Was in welcher 
 - **Szene:** Jeder Bildschirm ist eine Klasse, die von `Scene` in `js/core.js` erbt. `G.scene` ist die aktive Szene, `go()` wechselt sie mit einer runden Blende.
 - **Spielzeit:** `scene.wait(ms)` wartet in Spielzeit. Nach einem Szenenwechsel läuft wartender Code nicht weiter.
 - **Aufgabe:** Jede Aufgabe erbt von `Puzzle` in `js/puzzles.js`, Hindernisse von `Obstacle` in `js/obstacles.js`. `miss()` zählt einen Fehlversuch, `finish()` passt die Stufe an, speichert und zeigt das Geschenk.
+- **Eigene Inselspiele:** Die meisten erben von `Stage` in `js/grove.js`: Fuchs links, Gastgeber rechts, dazwischen die Bühne. Darauf bauen `Pick` (drei Karten zur Auswahl) und `Dock` in `js/pier.js` (Tasten unten, Schild oben) auf. `cubes` und `track` erben direkt von `Obstacle`.
 - **Eingabe sperren:** Mit `busy` nimmt eine Aufgabe keine Berührung an. Stimmt die Lösung, muss `busy` sofort gesetzt sein, noch vor dem ersten `wait()`.
-- **Reine Logik:** `js/math.js` und `js/forms.js` kennen weder Bild noch Ton. Der Zufall kommt als Parameter hinein, damit Tests ihn steuern können.
-- **Wege:** Die Welt ist ein Netz aus Bereichen, verbunden durch gelöste Hindernisse. `travel()` in `js/world.js` sucht den kürzesten Weg und hält vor dem ersten offenen Hindernis.
+- **Reine Logik:** `js/math.js`, `js/forms.js` und `js/isletasks.js` kennen weder Bild noch Ton. Der Zufall kommt als Parameter hinein, damit Tests ihn steuern können.
+- **Wege:** Die Welt ist ein Netz aus Bereichen, verbunden durch gelöste Hindernisse. `travel()` in `js/world.js` sucht den kürzesten Weg und hält vor dem ersten offenen Hindernis. Auch die Brücken zwischen den Inseln gehören dazu, mit Rundwegen.
 - **Töne:** Alle Töne entstehen mit WebAudio. Sie starten erst nach der ersten Berührung, weil Browser das verlangen.
 
 ## Offline-Betrieb
@@ -96,6 +99,8 @@ npm test    # Tests mit dem eingebauten Testlauf von Node
 | `test/store.test.js` | Alte Spielstände behalten ihren Fortschritt |
 | `test/page.test.js` | Alle Dateien aus `js/` stehen in `index.html` und in `sw.js` |
 | `test/way.test.js` | Zwischen allen Inseln gibt es einen Wasserweg ohne großen Umweg, höchstens 32 Inseln |
+| `test/wild.test.js` | Freie Tiere bleiben in ihrem Bereich und laufen nicht über Schluchten |
+| `test/clash.test.js` | Kein Zustand heißt wie eine Funktion für Eingabe oder Szene, aufgestellte Gegenstände stehen still |
 | `test/audio.test.js` | Jeder Ton geht mit jeder Zahl, und ein Fehler beim Ton hält keine Aufgabe an |
 | `test/i18n.test.js` | Alle Sprachen haben dieselben Texte, jede Stufe einen Namen und jede Aufgabe einen Ort |
 
