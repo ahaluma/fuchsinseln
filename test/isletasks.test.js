@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ISLE, MAX } from '../js/math.js';
-import { MAKE, RIGHT, fits, pearls, shortest, ways } from '../js/isletasks.js';
+import { FORM, MAKE, RIGHT, fits, folds, pearls, pourWay, shortest, suits, tip, ways } from '../js/isletasks.js';
 import { cellAt, iso } from '../js/blocks.js';
 
 const each = (kind, f) => { for (let l = 0; l <= MAX[kind]; l++) for (let i = 0; i < 1500; i++) f(MAKE[kind](l), l); }, sum = a => a.reduce((x, v) => x + v, 0);
@@ -52,3 +52,8 @@ test('Weg zum Eisladen: Es gibt einen Weg, und auf der letzten Stufe zählt nur 
 test('Eisbecher: Reihenfolge zählt nach Karte, in Zahlen nur die Anzahl', () => each('scoop', (t, l) => { const back = [...t.sol].reverse(); assert.equal(RIGHT.scoop(t, back), l === 4 || String(back) === String(t.sol)); assert.ok(!RIGHT.scoop(t, t.sol.slice(1)) && t.n <= 7); if (l === 4) assert.ok(t.k > 0 && t.k < t.n); }));
 test('Perlen nehmen: Wer beginnt, hat immer einen sicheren Zug, und damit gewinnt das Kind gegen jede Antwort', () => each('nim', t => { assert.ok(pearls(t.n, t.k) > 0); for (let x = 1; x <= t.k; x++) { let left = t.n; const a = []; for (;;) { const v = pearls(left, t.k); assert.ok(v > 0); a.push(v); left -= v; if (!left) break; const o = Math.min(x, left); a.push(o); left -= o; assert.ok(left > 0); } assert.ok(RIGHT.nim(t, a)); } }));
 test('Zwei Würfel: erst mit allen Möglichkeiten fertig, und keine zählt doppelt', () => each('dice', t => { const w = ways(t); assert.ok(w.length >= 2 && w.length <= 6); assert.ok(!RIGHT.dice(t, w.slice(1)) && !RIGHT.dice(t, [...w.slice(1), w[1]])); }));
+test('Dinge verwandeln: Von drei Karten passt genau eine, und keine doppelt', () => each('turn', (t, l) => { assert.equal(t.choices.length, 3); assert.equal(new Set(t.choices.map(c => JSON.stringify(Object.entries(c).sort()))).size, 3); assert.equal(t.choices.filter(c => RIGHT.turn(t, c)).length, 1, `${l} ${JSON.stringify(t)}`); assert.equal(t.m.length, [1, 1, 2, 1, 2][l]); assert.equal(t.m.filter(m => !m).length, l > 2 ? 1 : 0); }));
+test('Formen fangen: Es gibt immer passende und andere Formen, und jede zählt', () => each('corners', t => { const n = t.list.filter(f => suits(t.want, f.k)).length; assert.ok(n > 1 && n < t.list.length && t.list.length <= 9 && t.list.every(f => FORM[f.k])); assert.ok(!RIGHT.corners(t, t.sol.slice(1)) && !RIGHT.corners(t, t.list.map((_, i) => i))); }));
+test('Falten: Alle Faltlinien stehen zur Wahl, dazu immer falsche', () => each('fold', (t, l) => { const all = Array.from({ length: 180 }, (_, w) => w).filter(w => folds(t.p, w)); assert.deepEqual(t.sol, all); assert.ok(l === 4 ? [5, 6].includes(t.sol.length) : t.sol.length === l + 1); assert.ok(t.w.length > t.sol.length && !RIGHT.fold(t, t.w)); }));
+test('Krug und Waage: Das größte passende Stück führt immer zum Ziel', () => { for (const k of ['jug', 'weigh']) each(k, t => { let left = t.n; const a = []; while (left > 0) { const v = Math.max(...t.pieces.filter(v => v <= left)); assert.ok(v > 0); a.push(v); left -= v; } assert.ok(RIGHT[k](t, a) && a.length < 9); assert.ok(!RIGHT[k](t, a.slice(1))); if (t.sacks) assert.equal(sum(t.sacks), t.n); }); });
+test('Umfüllen: Mit jeder Stufe braucht es mehr Handgriffe, und von jedem Stand aus geht es weiter', () => each('pour', (t, l) => { assert.equal(t.sol.length, 2 * l + 2); let s = [0, 0]; for (const k of ['fa', 'ab', 'ea', 'ba', 'fb', 'eb']) { s = tip(t, s, k); assert.ok(s[0] >= 0 && s[0] <= t.a && s[1] >= 0 && s[1] <= t.b && pourWay(t, s)); } }));

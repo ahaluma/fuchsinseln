@@ -17,12 +17,14 @@ import { Animals, Bridge, Garden } from './puzzles.js';
 import { Route, Scoops } from './ice.js';
 import { Loop, Track } from './rail.js';
 import { Dice, Nim } from './reef.js';
+import { Corners, Fold, Turn } from './mirror.js';
+import { Jug, Pour, Weigh } from './lake.js';
 import { Order, Plan, Rank } from './shore.js';
 import { Patterns, Shapes } from './shapes.js';
 import { Stairs } from './stairs.js';
 import { Water } from './water.js';
 
-const TASKS = { bridge: Bridge, steps: Steps, gate: Gate, lift: Lift, magic: Magic, wings: Wings, drum: Drum, stairs: Stairs, pattern: Patterns, shapes: Shapes, water: Water, dive: Balloon, clock: Clock, chart: Chart, luck: Luck, sort: Sort, glance: Glance, birds: Birds, knock: Knock, more: More, cubes: Cubes, views: Views, feed: Feed, check: Check, memory: Memory, pairs: Pairs, cargo: Cargo, place: Place, column: Column, plan: Plan, order: Order, rank: Rank, track: Track, loop: Loop, route: Route, scoop: Scoops, nim: Nim, dice: Dice };
+const TASKS = { bridge: Bridge, steps: Steps, gate: Gate, lift: Lift, magic: Magic, wings: Wings, drum: Drum, stairs: Stairs, pattern: Patterns, shapes: Shapes, water: Water, dive: Balloon, clock: Clock, chart: Chart, luck: Luck, sort: Sort, glance: Glance, birds: Birds, knock: Knock, more: More, cubes: Cubes, views: Views, feed: Feed, check: Check, memory: Memory, pairs: Pairs, cargo: Cargo, place: Place, column: Column, plan: Plan, order: Order, rank: Rank, track: Track, loop: Loop, route: Route, scoop: Scoops, nim: Nim, dice: Dice, turn: Turn, corners: Corners, fold: Fold, jug: Jug, weigh: Weigh, pour: Pour };
 /** Kulisse je Ort. */
 const LOOK = { wood: 'wald', snow: 'schnee', desert: 'wueste', jungle: 'regenwald', play: 'spiel', space: 'weltraum', sea: 'meer', dino: 'urzeit', aussie: 'outback', savanna: 'savanne', nepal: 'himalaya', mars: 'mars' };
 /** Boden beim Säen und Teilen je Ort. */
